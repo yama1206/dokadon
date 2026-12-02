@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.10';
+const VERSION='0.2.11';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -149,7 +149,7 @@ STAGES.forEach((st,i)=>{const s=i+1;
  QUESTS[`s${s}u`]={id:`s${s}u`,stage:s,type:'boss',boss:st.boss,name:st.uq,desc:`${ENEMIES[st.boss].name}を討伐せよ。`+(s<8?'討伐すると次のステージへ進めます。':'最後の戦いです。'),reward:{0:3,1:3,2:3},letters:2,unlock:s+1};
 });
 // 装備（ヒーロー装備と兵士装備は別）
-const SLOT_NAMES={hw:'ヒーローの武器',ha:'ヒーローの防具',sw:'兵士の武器',sa:'兵士の防具'};
+const SLOT_NAMES={hw:'武器（共有）',ha:'防具（共有）'};
 const ITEMS={hw0:{id:'hw0',slot:'hw',name:'木の剣',v:12,stage:0},ha0:{id:'ha0',slot:'ha',name:'旅の服',v:0,stage:0},sw0:{id:'sw0',slot:'sw',name:'木の兵具',v:0,stage:0},sa0:{id:'sa0',slot:'sa',name:'布の兵服',v:0,stage:0}};
 STAGES.forEach((st,i)=>{const s=i+1,m=k=>`s${s}_${k}`;
  const defs={hw:[`${st.pre}の剣`,`${st.bpre}の大剣`,12+9*s],ha:[`${st.pre}の鎧`,`${st.bpre}の鎧`,30*s],sw:[`${st.pre}の兵具`,`${st.bpre}の兵具`,5*s],sa:[`${st.pre}の兵装`,`${st.bpre}の兵装`,22*s]};
@@ -184,15 +184,15 @@ function letterText(L){return Object.entries(L.skills).map(([k,p])=>`${SKILLS[k]
 
 /* ======================= セーブ ======================= */
 const SAVE_KEY='dokadon_save_v1';
-function newSave(){return{name:'プレイヤー',mats:{},cleared:{},maxStage:1,owned:['hw0','ha0','sw0','sa0'],equip:{hw:'hw0',ha:'ha0',sw:'sw0',sa:'sa0',letter:null},letters:[],letterSeq:1,set:{vol:0.9,metro:0.5,offset:0}}}
+function newSave(){return{name:'プレイヤー',mats:{},cleared:{},maxStage:1,owned:['hw0','ha0','sw0','sa0'],equip:{hw:'hw0',ha:'ha0',letter:null},letters:[],letterSeq:1,set:{vol:0.9,metro:0.5,offset:0}}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.mats){const d=newSave();return Object.assign(d,s,{set:Object.assign(d.set,s.set||{}),equip:Object.assign(d.equip,s.equip||{})})}}catch(e){}return newSave()}
 let SAVE=loadSave();
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
 function matName(id){const m=/^s(\d)_(\d)$/.exec(id);return m?STAGES[m[1]-1].mats[m[2]]:id}
 function calcStats(){const L=SAVE.letters.find(l=>l.id===SAVE.equip.letter);const sk=L?L.skills:{};const g=k=>sk[k]||0;
- const it=sl=>ITEMS[SAVE.equip[sl]]||ITEMS[sl+'0'];const hw=it('hw'),ha=it('ha'),sw=it('sw'),sa=it('sa');
+ const it=sl=>ITEMS[SAVE.equip[sl]]||ITEMS[sl+'0'];const hw=it('hw'),ha=it('ha'),sw=hw,sa=ha;   // 装備はヒーローと兵士で共有
  const am=1+g('atk_up')/100+g('elem_up')/200,hm=1+g('hp_up')*0.02;
- return{sk,hero:{hp:(120+ha.v)*hm,atk:hw.v*am,wt:hw.name.endsWith('大剣')?'大剣':'片手剣'},shield:{hp:(95+sa.v*1.2)*hm,atk:(7+sw.v*0.8)*am,wt:'盾'},spear:{hp:(70+sa.v)*hm,atk:(9+sw.v)*1.2*am,wt:'槍'},archer:{hp:(60+sa.v*0.9)*hm,atk:(7+sw.v*0.9)*am,wt:'弓'}}}
+ return{sk,hero:{hp:(120+ha.v)*hm,atk:hw.v*am,wt:hw.name.endsWith('大剣')?'大剣':'片手剣'},shield:{hp:(95+sa.v*1.2)*hm,atk:(7+sw.v*0.8)*am,wt:'盾',sub:hw.name.endsWith('大剣')?'大剣':'片手剣'},spear:{hp:(70+sa.v)*hm,atk:(9+sw.v)*1.2*am,wt:'槍'},archer:{hp:(60+sa.v*0.9)*hm,atk:(7+sw.v*0.9)*am,wt:'弓'}}}
 
 /* ======================= 音 ======================= */
 const AU={ctx:null,out:null,noise:null,samples:{}};
@@ -346,7 +346,7 @@ function showHelp(){UI.show({key:'help',title:'あそびかた',info:
 　ドン・ドン・ドン・ドン ＝ 攻撃
 　ドン・ドン・ドン・カッ ＝ 前進
 　ドン・カッ・ドン・カッ ＝ ジャンプ回避（行動中〜次の入力の2拍目まで無敵）
-　カッ・カッ・ドン・ドン ＝ ガード（片手剣・大剣・盾。盾は味方全体を守る。片手剣はガード成功で次の攻撃＋50%）
+　カッ・カッ・ドン・ドン ＝ ガード（盾持ちのみ。盾がガード中は部隊全員ノーダメージ。武器が片手剣なら次の攻撃＋50%）
 　カッ・カッ・カッ・カッ ＝ 回避（次の1小節は無敵）
 　ドン・ドン・カッ・カッ ＝ 溜め（次の攻撃が2倍）
 命令を出すと、次の4拍で部隊が動きます。その間は叩いても入りません。
@@ -514,7 +514,7 @@ function buildStage(B){const r=mulberry32(B.seed),q=B.q,st=B.st,s=q.stage,sc=1+0
  while(x<end){const n=1+Math.floor(r()*(s>=3?3:2.4));for(let i=0;i<n;i++){let key=st.pool[Math.floor(r()*st.pool.length)];if(need>0&&(i===0||r()<0.5)){key=q.target;need--}add(key,x+i*58+r()*20)}x+=430+r()*230}
  let ex=end;while(need>0){add(q.target,ex);ex+=70;need--}
  if(q.type==='boss'){add(st.pool[0],B.L-460);add(st.boss,B.L-250)}}
-function makeSquad(S){const u=(role,off,s)=>({role,off,wt:s.wt,counter:false,hp:Math.round(s.hp),max:Math.round(s.hp),atk:s.atk,range:{hero:95,shield:72,spear:250,archer:420}[role],melee:role==='hero'||role==='shield',atkT:0,hurtT:0});
+function makeSquad(S){const u=(role,off,s)=>({role,off,wt:s.wt,sub:s.sub,counter:false,hp:Math.round(s.hp),max:Math.round(s.hp),atk:s.atk,range:{hero:95,shield:72,spear:250,archer:420}[role],melee:role==='hero'||role==='shield',atkT:0,hurtT:0});
  return{x:110,tx:110,hop:0,units:[u('hero',0,S.hero),u('shield',-38,S.shield),u('spear',-78,S.spear),u('archer',-118,S.archer)]}}
 const squadAlive=()=>B.squad.units.some(u=>u.hp>0);
 const shieldGuarding=()=>!!B.act&&B.act.cmd==='ガード'&&B.squad.units.some(u=>u.wt==='盾'&&u.hp>0);
@@ -535,7 +535,7 @@ function onDrum(sym,lag){if(!AU.ctx||!B)return;const now=AU.ctx.currentTime;(sym
  if(B.input.length===4){startCommand(COMMANDS[B.input.map(h=>h.sym).join('')],k);B.input=[]}}
 function startCommand(name,k){const perf=B.input.filter(h=>h.grade==='Perfect').length;const power=perf===4?1.15:0.8+0.05*perf;
  B.combo=(k-3===B.lastActEnd+1)?B.combo+1:1;const fever=B.combo>=5;
- const big=B.squad.units[0].wt==='大剣',mul=name==='攻撃'&&B.charge?2:1;if(name!=='溜め'&&(!big||name!=='ガード'))B.charge=false;   // 大剣はガード中だけチャージが途切れない
+ const big=B.squad.units[1].sub==='大剣',mul=name==='攻撃'&&B.charge?2:1;if(name!=='溜め'&&(!big||name!=='ガード'))B.charge=false;   // 大剣はガード中だけチャージが途切れない
  B.act={cmd:name,start:k+1,end:k+4,power,fever,mul};B.lastActEnd=k+4;
  if(name==='ジャンプ回避')B.dodge={from:k,to:k+6};   // 命令を打ち終えた拍〜行動ターン中ずっと〜次の命令入力の2拍目まで無敵
  B.cmdShow={txt:name+(mul>1?'（溜め攻撃）':'')+(perf===4?' ★':''),t:0};playChant(name,B.t0+(k+1)*BEAT)}
@@ -578,11 +578,11 @@ function resolveEnemyAttack(p){const e=B.emap[p.id];if(!e||e.dead)return;e.tele=
   if(dodge){B.texts.push({x:ux,y:GROUND-64,txt:'回避！',col:'#8fffa0',t:0});continue}
   if(p.kind!=='leap'&&Math.random()<g('evade')*0.015+g('dodge_dist')*0.01){B.texts.push({x:ux,y:GROUND-64,txt:'見切り！',col:'#8fffa0',t:0});continue}
   const gOn=!!a&&a.cmd==='ガード'&&p.h>=a.start&&p.h<=a.end&&p.kind!=='leap';
-  const gw=gOn&&['大剣','片手剣','盾'].includes(u.wt),ownShield=gOn&&S.units.some(v=>v.wt==='盾'&&v.hp>0);
+  const gw=gOn&&u.wt==='盾',ownShield=gOn&&S.units.some(v=>v.wt==='盾'&&v.hp>0);
   const allyShield=Object.values(B.others).some(o=>!o.gone&&o.alive&&o.sg&&o.cmd==='ガード');   // マルチの味方の盾がガード中
   const gM=ownShield?0:((gw||allyShield)?0.3:1);   // 自分の盾がガード中は部隊全員10割カット。味方の盾がガード中は7割減
   if(gM<1)B.texts.push({x:ux,y:GROUND-64,txt:'ガード！',col:'#9ad8ff',t:0});
-  if(gw&&u.wt==='片手剣')u.counter=true;
+  if(gw&&u.sub==='片手剣')u.counter=true;
   if(gM===0)continue;
   const dm=Math.max(1,Math.round(p.dmg*(1-Math.min(0.6,(g('def_up')+g('dmg_cut'))*0.01))*(u.role==='shield'?0.6:1)*gM));
   u.hp=Math.max(0,u.hp-dm);u.hurtT=0.3;hit=true;B.texts.push({x:ux,y:GROUND-58,txt:'-'+dm,col:'#ff8a8a',t:0})}
