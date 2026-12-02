@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.1';
+const VERSION='0.2.2';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -534,6 +534,7 @@ function startCommand(name,k){const perf=B.input.filter(h=>h.grade==='Perfect').
  B.combo=(k-3===B.lastActEnd+1)?B.combo+1:1;const fever=B.combo>=5;
  const mul=name==='攻撃'&&B.charge?2:1;if(name!=='溜め')B.charge=false;
  B.act={cmd:name,start:k+1,end:k+4,power,fever,mul};B.lastActEnd=k+4;
+ if(name==='回避')B.dodge={from:k,to:k+2};   // 命令を打ち終えた拍から、行動の2拍目まで無敵
  B.cmdShow={txt:name+(mul>1?'（溜め攻撃）':'')+(perf===4?' ★':''),t:0};playChant(name,B.t0+(k+1)*BEAT)}
 function onBeat(k){B.beatFlash=1;if(k<0)return;
  const a=B.act;if(a&&k>=a.start&&k<=a.end)doAction(a,k-a.start);if(a&&k>a.end)B.act=null;
@@ -568,7 +569,7 @@ function spawnEnemyShot(p){const e=B.emap[p.id];if(!e||e.dead)return;B.projs.pus
 function resolveEnemyAttack(p){const e=B.emap[p.id];if(!e||e.dead)return;e.tele=null;e.lunge=0.35;
  if(p.kind==='charge'&&NET.isHost)e.x=Math.max(p.x0+e.D.size*0.45+110,e.x-320);
  B.fx.push({k:p.kind==='slam'||p.kind==='charge'?'wave':p.kind==='shot'?'boom':'claw',x:(p.x0+p.x1)/2,w:p.x1-p.x0,y:GROUND-20,t:0,life:0.4});
- const S=B.squad,a=B.act,g=k=>B.stats.sk[k]||0,dodge=a&&a.cmd==='回避'&&p.h>=a.start&&p.h<=a.start+1;let hit=false;
+ const S=B.squad,a=B.act,g=k=>B.stats.sk[k]||0,dodge=!!B.dodge&&p.h>=B.dodge.from&&p.h<=B.dodge.to;let hit=false;
  for(const u of S.units){if(u.hp<=0)continue;const ux=S.x+u.off;if(ux<p.x0||ux>p.x1)continue;
   if(dodge){B.texts.push({x:ux,y:GROUND-64,txt:'回避！',col:'#8fffa0',t:0});continue}
   if(Math.random()<g('evade')*0.015+g('dodge_dist')*0.01){B.texts.push({x:ux,y:GROUND-64,txt:'見切り！',col:'#8fffa0',t:0});continue}
