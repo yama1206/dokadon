@@ -59,14 +59,14 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.3';
+const VERSION='0.2.4';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
 const FONT='"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif';
 const FB={project:'mondan-5e231',key:'AIzaSyAsbA5pIwu1r9YXMJZRkNZPWRlkGiv7oE8',col:'dokadon_rooms'};
 const PEER_PREFIX='dokadon-';
-const COMMANDS={'ドンドンドンドン':'攻撃','ドンカッドンカッ':'前進','カッカッカッカッ':'回避','ドンドンカッカッ':'溜め'};
+const COMMANDS={'ドンドンドンドン':'攻撃','ドンドンドンカッ':'前進','ドンカッドンカッ':'ジャンプ回避','ドンドンカッカッ':'溜め'};
 const CMD_SEQS=Object.keys(COMMANDS).map(k=>k.match(/ドン|カッ/g));
 const COLORS=['#ff6b5b','#4fb4ff','#ffc93a','#6ad66a','#c784ff'];
 const HPM=[1,1.5,2.1,2.8,3.6,4.6,5.8,7.2],ATM=[1,1.35,1.75,2.2,2.7,3.3,4,4.8];
@@ -233,7 +233,7 @@ function playKa(t){if(!AU.ctx)return;t=t||AU.ctx.currentTime;const v=SAVE.set.vo
  const g5=gnode(bus);env(g5,t,0.25,0.002,0.12);noise(t,0.14,filt('bandpass',190,3,g5));
 }
 function playTick(t,acc){const v=SAVE.set.metro*0.3;if(!AU.ctx||v<=0)return;const g=gnode();env(g,t,v*(acc?1:0.55),0.001,0.04);osc('sine',acc?1560:1040,t,0.06,g)}
-function playChant(cmd,t){const N={'攻撃':[784,784,784,1047],'前進':[659,784,659,784],'回避':[988,880,988,880],'溜め':[523,523,784,784]}[cmd];if(!N||!AU.ctx)return;
+function playChant(cmd,t){const N={'攻撃':[784,784,784,1047],'前進':[659,784,659,784],'ジャンプ回避':[988,880,988,880],'溜め':[523,523,784,784]}[cmd];if(!N||!AU.ctx)return;
  const v=0.05*Math.max(0.3,SAVE.set.vol);N.forEach((f,i)=>{const g=gnode();env(g,t+i*BEAT,v,0.01,0.18);osc('square',f,t+i*BEAT,0.22,g)})}
 function sfx(k){if(!AU.ctx)return;const t=AU.ctx.currentTime,v=0.6*Math.max(0.3,SAVE.set.vol);
  const tone=(f,dt,dur,type,vol,f2)=>{const g=gnode();env(g,t+dt,vol*v,0.005,dur);const o=osc(type,f,t+dt,dur+0.02,g);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dt+dur)};
@@ -344,12 +344,12 @@ function showTitle(){setMode('title');B=null;
 function showHelp(){UI.show({key:'help',title:'あそびかた',info:
 `太鼓をリズムに合わせて4回叩くと、部隊に命令が出ます。
 　ドン・ドン・ドン・ドン ＝ 攻撃
-　ドン・カッ・ドン・カッ ＝ 前進
-　カッ・カッ・カッ・カッ ＝ 回避（次の1小節は無敵）
+　ドン・ドン・ドン・カッ ＝ 前進
+　ドン・カッ・ドン・カッ ＝ ジャンプ回避（行動中〜次の入力の2拍目まで無敵）
 　ドン・ドン・カッ・カッ ＝ 溜め（次の攻撃が2倍）
 命令を出すと、次の4拍で部隊が動きます。その間は叩いても入りません。
 動き終わった直後にすぐ次の命令を叩くとコンボ。5コンボでフィーバー（攻撃・前進が強くなる）。
-敵の頭に「！」が出て地面が赤くなったら攻撃の合図。赤い所にいると当たるので、回避しよう。
+敵の頭に「！」が出て地面が赤くなったら攻撃の合図。赤い所にいると当たるので、回避しよう。紫の「↑」は、ジャンプ回避でしか避けられない攻撃です。
 
 操作
 ・コントローラー：×＝ドン　○＝カッ　OPTIONS＝ポーズ
@@ -534,7 +534,7 @@ function startCommand(name,k){const perf=B.input.filter(h=>h.grade==='Perfect').
  B.combo=(k-3===B.lastActEnd+1)?B.combo+1:1;const fever=B.combo>=5;
  const mul=name==='攻撃'&&B.charge?2:1;if(name!=='溜め')B.charge=false;
  B.act={cmd:name,start:k+1,end:k+4,power,fever,mul};B.lastActEnd=k+4;
- if(name==='回避')B.dodge={from:k,to:k+6};   // 命令を打ち終えた拍〜行動ターン中ずっと〜次の命令入力の2拍目まで無敵
+ if(name==='ジャンプ回避')B.dodge={from:k,to:k+6};   // 命令を打ち終えた拍〜行動ターン中ずっと〜次の命令入力の2拍目まで無敵
  B.cmdShow={txt:name+(mul>1?'（溜め攻撃）':'')+(perf===4?' ★':''),t:0};playChant(name,B.t0+(k+1)*BEAT)}
 function onBeat(k){B.beatFlash=1;if(k<0)return;
  const a=B.act;if(a&&k>=a.start&&k<=a.end)doAction(a,k-a.start);if(a&&k>a.end)B.act=null;
@@ -549,7 +549,7 @@ function blockX(){let b=1e9;for(const e of B.enemies){if(!e.dead&&e.x>B.squad.x-
 function doAction(a,rel){const S=B.squad;
  if(a.cmd==='前進')S.tx=Math.max(S.tx,Math.min(S.tx+(a.fever?64:50),blockX(),B.L));
  else if(a.cmd==='攻撃'){if(rel===0){const e=nearestAhead(S.x+40,560);if(e){const want=e.x-e.D.size*0.45-62;if(want>S.tx)S.tx=Math.min(want,S.tx+130,blockX())}}if(rel===1||rel===3)volley(a)}
- else if(a.cmd==='回避'){if(rel===0)S.hop=1}
+ else if(a.cmd==='ジャンプ回避'){if(rel===0)S.hop=1}
  else if(a.cmd==='溜め'){if(rel===0)B.charge=true}}
 function volley(a){const S=B.squad;let any=false;
  for(const u of S.units){if(u.hp<=0)continue;const ux=S.x+u.off,e=nearestAhead(ux,u.range);if(!e)continue;u.atkT=1;any=true;const dmg=calcDmg(u,a,e),ey=GROUND-e.D.size*0.5-(e.D.fly||0);
@@ -572,7 +572,7 @@ function resolveEnemyAttack(p){const e=B.emap[p.id];if(!e||e.dead)return;e.tele=
  const S=B.squad,a=B.act,g=k=>B.stats.sk[k]||0,dodge=!!B.dodge&&p.h>=B.dodge.from&&p.h<=B.dodge.to;let hit=false;
  for(const u of S.units){if(u.hp<=0)continue;const ux=S.x+u.off;if(ux<p.x0||ux>p.x1)continue;
   if(dodge){B.texts.push({x:ux,y:GROUND-64,txt:'回避！',col:'#8fffa0',t:0});continue}
-  if(Math.random()<g('evade')*0.015+g('dodge_dist')*0.01){B.texts.push({x:ux,y:GROUND-64,txt:'見切り！',col:'#8fffa0',t:0});continue}
+  if(p.kind!=='leap'&&Math.random()<g('evade')*0.015+g('dodge_dist')*0.01){B.texts.push({x:ux,y:GROUND-64,txt:'見切り！',col:'#8fffa0',t:0});continue}
   const dm=Math.max(1,Math.round(p.dmg*(1-Math.min(0.6,(g('def_up')+g('dmg_cut'))*0.01))*(u.role==='shield'?0.6:1)));
   u.hp=Math.max(0,u.hp-dm);u.hurtT=0.3;hit=true;B.texts.push({x:ux,y:GROUND-58,txt:'-'+dm,col:'#ff8a8a',t:0})}
  if(hit){sfx('hurt');B.shake=0.25}}
@@ -597,7 +597,8 @@ function hostBeat(k){const fr=playerFronts();
    else if(d<950)atk={kind:'shot',x0:tg.x-140,x1:tg.x+40,m:0.8}}
   else if(D.kind==='ranged'){if(d<580)atk={kind:'shot',x0:tg.x-70,x1:tg.x+30,m:1}}
   else if(d<half+110)atk={kind:'melee',x0:e.x-half-110,x1:e.x+20,m:1};
-  if(!atk)continue;let h=k+5;if(h%4===0)h++;   // 小節の1拍目には当てず、2拍目以降（メトロノームに合わせる）
+  if(!atk)continue;if(!e.boss&&Math.random()<0.25)atk.kind='leap';   // ジャンプ回避でしか避けられない攻撃
+  let h=k+5;if(h%4===0)h++;   // 小節の1拍目には当てず、2拍目以降（メトロノームに合わせる）
   e.busy=h+1;e.cd=e.boss?ri(3,5):ri(6,10);   // 予告は約4拍。当たるのは2〜4拍目
   toAll({t:'eatk',id:e.id,h,kind:atk.kind,x0:Math.round(atk.x0),x1:Math.round(atk.x1),dmg:Math.round(e.atk*atk.m)})}}
 function hostHandle(pid,d){if(!B||B.over)return;
@@ -721,7 +722,7 @@ function drawEnemy(g,e,t){const D=e.D,s=D.size;let x=e.rx,y=GROUND-(D.fly||0);if
  if(im){const h=s*1.2,w=h*im.width/im.height;g.drawImage(im,-w/2,-h,w,h);if(e.hitT>0){g.globalAlpha=0.5;g.globalCompositeOperation='lighter';g.drawImage(im,-w/2,-h,w,h)}}
  else drawBody(g,D,s,t+e.ph,e.hitT>0?'#ffffff':(tele?shade(D.color,0.15):D.color),e.boss);
  g.restore();
- if(tele){g.globalAlpha=0.6+0.4*Math.sin(t*14);txt(g,'！',x,y-s*1.08-(e.boss?0:6),'#ff3a3a',e.boss?40:28);g.globalAlpha=1}
+ if(tele){g.globalAlpha=0.6+0.4*Math.sin(t*14);txt(g,e.tele.kind==='leap'?'↑':'！',x,y-s*1.08-(e.boss?0:6),e.tele.kind==='leap'?'#c46bff':'#ff3a3a',e.boss?40:28);g.globalAlpha=1}
  if(!e.boss&&!e.dead&&e.hp<e.max)bar(g,x-20,y-s*1.02-4,40,5,e.hp/e.max,'#ff5a5a')}
 function eyes(g,x,y,r,boss){g.fillStyle=boss?'#ffe04a':'#fff';circ(g,x,y,r);g.fillStyle=boss?'#c01a1a':'#111';circ(g,x-r*0.35,y,r*0.55)}
 function drawBody(g,D,s,t,c,boss){const dk=shade(c==='#ffffff'?'#ffffff':c,-0.35),ac=D.acc,ph=Math.sin(t*6);
@@ -824,7 +825,7 @@ function drawHUD(g,W,t){const q=B.q,tb=bt(),cx=W/2;
  if(!squadAlive()&&!B.over)txt(g,'部隊が全滅…（仲間の戦いを見守ろう）',cx,270,'#ffb0b0',20);
  if(B.over)txt(g,B.endOk?'依頼達成！':'依頼失敗…',cx,260,B.endOk?'#ffd54a':'#ff8a8a',54);
  if(tb<24){g.globalAlpha=tb<20?0.85:Math.max(0,(24-tb)/4)*0.85;
-  txt(g,'ドンドンドンドン＝攻撃　ドンカッドンカッ＝前進',cx,H-36,'#fff',14);txt(g,'カッカッカッカッ＝回避　ドンドンカッカッ＝溜め',cx,H-16,'#fff',14);g.globalAlpha=1}
+  txt(g,'ドンドンドンドン＝攻撃　ドンドンドンカッ＝前進',cx,H-36,'#fff',14);txt(g,'ドンカッドンカッ＝ジャンプ回避　ドンドンカッカッ＝溜め',cx,H-16,'#fff',14);g.globalAlpha=1}
  if(B.drumFx&&B.drumFx.t<0.15){g.fillStyle=B.drumFx.sym==='ドン'?'rgba(232,70,46,.25)':'rgba(46,138,232,.25)';g.fillRect(0,0,W,H)}}
 
 // 拠点：img/bg/base.png があれば差し替え
