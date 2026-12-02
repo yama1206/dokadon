@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.0';
+const VERSION='0.2.1';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -568,7 +568,7 @@ function spawnEnemyShot(p){const e=B.emap[p.id];if(!e||e.dead)return;B.projs.pus
 function resolveEnemyAttack(p){const e=B.emap[p.id];if(!e||e.dead)return;e.tele=null;e.lunge=0.35;
  if(p.kind==='charge'&&NET.isHost)e.x=Math.max(p.x0+e.D.size*0.45+110,e.x-320);
  B.fx.push({k:p.kind==='slam'||p.kind==='charge'?'wave':p.kind==='shot'?'boom':'claw',x:(p.x0+p.x1)/2,w:p.x1-p.x0,y:GROUND-20,t:0,life:0.4});
- const S=B.squad,a=B.act,g=k=>B.stats.sk[k]||0,dodge=a&&a.cmd==='回避'&&p.h>=a.start&&p.h<=a.end;let hit=false;
+ const S=B.squad,a=B.act,g=k=>B.stats.sk[k]||0,dodge=a&&a.cmd==='回避'&&p.h>=a.start&&p.h<=a.start+1;let hit=false;
  for(const u of S.units){if(u.hp<=0)continue;const ux=S.x+u.off;if(ux<p.x0||ux>p.x1)continue;
   if(dodge){B.texts.push({x:ux,y:GROUND-64,txt:'回避！',col:'#8fffa0',t:0});continue}
   if(Math.random()<g('evade')*0.015+g('dodge_dist')*0.01){B.texts.push({x:ux,y:GROUND-64,txt:'見切り！',col:'#8fffa0',t:0});continue}
@@ -596,7 +596,8 @@ function hostBeat(k){const fr=playerFronts();
    else if(d<950)atk={kind:'shot',x0:tg.x-140,x1:tg.x+40,m:0.8}}
   else if(D.kind==='ranged'){if(d<580)atk={kind:'shot',x0:tg.x-70,x1:tg.x+30,m:1}}
   else if(d<half+110)atk={kind:'melee',x0:e.x-half-110,x1:e.x+20,m:1};
-  if(!atk)continue;const h=k+5;e.busy=h+1;e.cd=e.boss?ri(3,5):ri(6,10);   // 予告は4拍。5拍目に当たる
+  if(!atk)continue;let h=k+5;if(h%4===0)h++;   // 小節の1拍目には当てず、2拍目以降（メトロノームに合わせる）
+  e.busy=h+1;e.cd=e.boss?ri(3,5):ri(6,10);   // 予告は約4拍。当たるのは2〜4拍目
   toAll({t:'eatk',id:e.id,h,kind:atk.kind,x0:Math.round(atk.x0),x1:Math.round(atk.x1),dmg:Math.round(e.atk*atk.m)})}}
 function hostHandle(pid,d){if(!B||B.over)return;
  if(d.t==='dmg'){const e=B.emap[d.id];if(e&&!e.dead){e.hp-=d.v;e.hitT=0.18;hostCheckDeath(e)}}
