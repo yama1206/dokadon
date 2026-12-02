@@ -30,4 +30,8 @@ export("1b")
 im, rows = B.split(r"C:\Users\maild\Documents\dokadon\tools\pixel\parts_in\batch1\gpt_batch1.png")
 for sid, row in zip(["2b", "3b", "4b", "5b"], rows):
     B.use(im, row); export(sid)
+# 女の見た目（同じ4シリーズ、うすい影つきの画像）：セットidの前に f
+im, rows = B.split(r"C:/Users/maild/Documents/dokadon/tools/pixel/parts_in/female1/gpt_female1.png", 200)
+for sid, row in zip(["f2b", "f3b", "f4b", "f5b"], rows):
+    B.use(im, row); export(sid)
 print(json.dumps(DATA, separators=(",", ":"), ensure_ascii=False))

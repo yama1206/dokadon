@@ -18,13 +18,18 @@ _b, _a, _c = P.PARTS["torso"]; _ex = ((_c[0] - _a[0]) / math.dist(_a, _c), (_c[1
 _v = (P.SHOULDER[0] - _a[0], P.SHOULDER[1] - _a[1]); BULL_SH = ((_v[0] * _ex[0] + _v[1] * _ex[1]) / math.dist(_a, _c), (_v[0] * _ey[0] + _v[1] * _ey[1]) / math.dist(_a, _c))
 BULL_HEAD_H = 24   # 兜の絵の高さ（ドット）
 
-def split(sheet):
-    im = Image.open(sheet).convert("RGBA"); a = np.array(im)[..., 3] > 20
-    lab, n = ndimage.label(ndimage.binary_dilation(a, iterations=2))
+def split(sheet, th=None):
+    im = Image.open(sheet).convert("RGBA")
+    if th:   # うすい影がついている絵：影を消してから、くっきりした所だけで分ける
+        arr = np.array(im); arr[..., 3] = np.where(arr[..., 3] < 120, 0, arr[..., 3]); im = Image.fromarray(arr, "RGBA")
+        lab, n = ndimage.label(arr[..., 3] > th)
+    else:
+        a = np.array(im)[..., 3] > 20
+        lab, n = ndimage.label(ndimage.binary_dilation(a, iterations=2))
     boxes = []
     for s in ndimage.find_objects(lab):
         y0, y1, x0, x1 = s[0].start, s[0].stop, s[1].start, s[1].stop
-        if (x1 - x0) * (y1 - y0) >= 800: boxes.append((x0, y0, x1, y1))
+        if (x1 - x0) * (y1 - y0) >= (3000 if th else 800): boxes.append((x0, y0, x1, y1))
     boxes.sort(key=lambda b: (b[1] + b[3]) / 2); rows = [boxes[i:i + 6] for i in range(0, len(boxes), 6)]
     out = []
     for r in rows:
