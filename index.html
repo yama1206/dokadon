@@ -766,7 +766,7 @@ function unitTxtY(){return getImg('img/unit/hero.png')?UNIT_IMG_H+8:58}   // 味
 function heroTop(){return getImg('img/unit/hero.png')||getImg('img/unit/head_hero.png')?Math.round(UNIT_IMG_H*1.35)+6:62}   // 味方の名前を出す高さ
 // 棒人間の体＋頭の絵＋防具＋武器（img/unit/head_*.png があれば使う）。装備が見た目に出る
 const HEADS={hero:'hero',shield:'soldier',spear:'soldier',archer:'archer'};
-const WEAPON={wood:{len:0.55,gx:0.12},sword:{len:0.62,gx:0.12},great:{len:0.92,gx:0.1},spear:{len:1.35,gx:0.42},bow:{len:0.72,gx:0.5}};
+const WEAPON={wood:{len:0.55,gx:0.12},sword:{len:0.62,gx:0.12},great:{len:0.7,gx:0.1},spear:{len:1.35,gx:0.42},bow:{len:0.72,gx:0.5}};
 function EQ(){const e={hw:SAVE.equip.hw||'hw0'};ARMOR_SLOTS.forEach(sl=>e[sl]=SAVE.equip[sl]||sl+'0');return e}
 function weaponKind(role,hw){if(role==='spear')return'spear';if(role==='archer')return'bow';const it=ITEMS[hw]||ITEMS.hw0;return it.id==='hw0'?'wood':it.name.endsWith('大剣')?'great':'sword'}
 function drawWeapon(g,role,hw,x,y,rot,h){const k=weaponKind(role,hw),W=WEAPON[k];
