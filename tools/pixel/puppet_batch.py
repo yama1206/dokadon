@@ -12,6 +12,11 @@ FR = {"head": ((0.60, 0.94), (0.60, 0.50)), "torso": ((0.50, 0.92), (0.45, 0.10)
       "farm": ((0.10, 0.42), (0.88, 0.55)), "thigh": ((0.50, 0.06), (0.50, 0.94)), "shin": ((0.43, 0.05), (0.40, 0.99))}
 SHOULDER_FR = (0.28, 0.24)
 TORSO_PX = 28   # 胴の長さ（ドット）
+# 暴角に合わせる：骨の長さ（ドット）と、胴の中の肩の位置（胴の長さに対する割合：腰→首の方向へ・背中の方へ）
+BULL_L = {k: math.dist(a, c) * P.SC for k, (b, a, c) in P.PARTS.items()}
+_b, _a, _c = P.PARTS["torso"]; _ex = ((_c[0] - _a[0]) / math.dist(_a, _c), (_c[1] - _a[1]) / math.dist(_a, _c)); _ey = (-_ex[1], _ex[0])
+_v = (P.SHOULDER[0] - _a[0], P.SHOULDER[1] - _a[1]); BULL_SH = ((_v[0] * _ex[0] + _v[1] * _ex[1]) / math.dist(_a, _c), (_v[0] * _ey[0] + _v[1] * _ey[1]) / math.dist(_a, _c))
+BULL_HEAD_H = 24   # 兜の絵の高さ（ドット）
 
 def split(sheet):
     im = Image.open(sheet).convert("RGBA"); a = np.array(im)[..., 3] > 20
@@ -36,9 +41,11 @@ def use(im, row, fix=None):
         A = (b[0] + w * fa[0], b[1] + h * fa[1]); B = (b[0] + w * fb[0], b[1] + h * fb[1])
         P.PARTS[k] = (b, A, B)
         m = Image.new("RGBA", im.size, (0, 0, 0, 0)); m.paste(im.crop(b), b[:2]); P.IMG[k] = m; P.DK[k] = darken(m, 0.6)
-    tb = row["torso"]; P.SHOULDER = (tb[0] + (tb[2] - tb[0]) * SHOULDER_FR[0], tb[1] + (tb[3] - tb[1]) * SHOULDER_FR[1])
-    _, a, c = P.PARTS["torso"]; P.SC = TORSO_PX / math.dist(a, c)
-    P.L.clear(); P.L.update({k: math.dist(a, c) * P.SC for k, (b, a, c) in P.PARTS.items()})
+    _, a, c = P.PARTS["torso"]; lt = math.dist(a, c); ex = ((c[0] - a[0]) / lt, (c[1] - a[1]) / lt); ey = (-ex[1], ex[0])
+    P.SHOULDER = (a[0] + (ex[0] * BULL_SH[0] + ey[0] * BULL_SH[1]) * lt, a[1] + (ex[1] * BULL_SH[0] + ey[1] * BULL_SH[1]) * lt)
+    P.L.clear(); P.L.update(BULL_L)
+    hb, ha, hc = P.PARTS["head"]; P.L["head"] = BULL_HEAD_H * math.dist(ha, hc) / (hb[3] - hb[1])
+    P.SC = P.L["torso"] / lt
 
 def lineup(sheet, names, out, weapons=None):
     im, rows = split(sheet)

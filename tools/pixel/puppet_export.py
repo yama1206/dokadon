@@ -13,7 +13,7 @@ DATA = {}
 def export(set_id):
     d = {"p": {}}
     for k, (box, a, c) in P.PARTS.items():
-        k2 = PX * P.SC
+        k2 = PX * P.L[k] / math.dist(a, c)   # 部位ごとの縮尺（骨の長さを暴角にそろえる）
         img = P.IMG[k].crop(box)
         bb = img.getbbox(); img = img.crop(bb); ox, oy = box[0] + bb[0], box[1] + bb[1]
         w, h = max(1, round(img.width * k2)), max(1, round(img.height * k2))
