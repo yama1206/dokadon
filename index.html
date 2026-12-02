@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.15';
+const VERSION='0.2.16';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -719,9 +719,67 @@ function drawProps(g,cam,W,kind){for(let i=Math.floor((cam-200)/230);i<(cam+W+20
 const UNIT_IMG_H=114;   // 絵のキャラの高さ（ヒーローはこの1.35倍）
 const TINT={};function redImg(im,key){if(TINT[key])return TINT[key];const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(220,30,20,.55)';x.fillRect(0,0,c.width,c.height);return TINT[key]=c}   // やられた時の赤い絵（一度作って使い回す）
 function unitTxtY(){return getImg('img/unit/hero.png')?UNIT_IMG_H+8:58}   // 味方の上に出す数字の高さ
-function heroTop(){return getImg('img/unit/hero.png')?Math.round(UNIT_IMG_H*1.35)+6:62}   // 味方の名前を出す高さ
+function heroTop(){return getImg('img/unit/hero.png')||getImg('img/unit/head_hero.png')?Math.round(UNIT_IMG_H*1.35)+6:62}   // 味方の名前を出す高さ
+// 棒人間の体＋頭の絵＋防具＋武器（img/unit/head_*.png があれば使う）。装備が見た目に出る
+const HEADS={hero:'hero',shield:'soldier',spear:'soldier',archer:'archer'};
+const WEAPON={wood:{len:0.55,gx:0.12},sword:{len:0.62,gx:0.12},great:{len:0.92,gx:0.1},spear:{len:1.35,gx:0.42},bow:{len:0.72,gx:0.5}};
+function EQ(){return{hw:SAVE.equip.hw||'hw0',ha:SAVE.equip.ha||'ha0'}}
+function weaponKind(role,hw){if(role==='spear')return'spear';if(role==='archer')return'bow';const it=ITEMS[hw]||ITEMS.hw0;return it.id==='hw0'?'wood':it.name.endsWith('大剣')?'great':'sword'}
+function drawWeapon(g,role,hw,x,y,rot,h){const k=weaponKind(role,hw),W=WEAPON[k];
+ const im=(role==='hero'||role==='shield')&&getImg(`img/weapon/${hw}.png`)||getImg(`img/weapon/${k}.png`);if(!im)return;
+ g.save();g.translate(x,y);g.rotate(rot);
+ if(k==='bow'){const bh=h*W.len,bw=bh*im.width/im.height;g.drawImage(im,-bw*0.5,-bh/2,bw,bh)}
+ else{const L=h*W.len,T=L*im.height/im.width;g.drawImage(im,-L*W.gx,-T/2,L,T)}
+ g.restore()}
+function drawStick(g,role,o){const hd=getImg(`img/unit/head_${HEADS[role]}.png`);if(!hd)return false;
+ const h=UNIT_IMG_H,eq=o.eq||{hw:'hw0',ha:'ha0'},pl=Math.min(1,(o.bob||0)/3),st=o.step||0,at=o.atk||0,hu=o.hurtT||0,ak=Math.sin(at*Math.PI);
+ let dx=0,rot=0;
+ if(st)rot+=0.06;                                  // 歩き：前に傾ける
+ if(hu>0){const k=hu/0.3;dx-=k*10;rot-=k*0.12}       // やられた時：後ろへ
+ if(at>0&&role!=='archer')dx+=ak*(role==='spear'?6:10);   // 攻撃の踏み込み
+ g.translate(dx,-Math.abs(st)*4);g.rotate(rot);g.scale(1+pl*0.05,1-pl*0.07);   // 拍で弾む
+ const ink='#1a1410',lw=h*0.05,legL=h*0.23,hipY=-legL,torso=h*0.21,neckY=hipY-torso,shY=neckY+h*0.04;
+ const arm=(x0,y0,x1,y1,col)=>{g.strokeStyle=ink;g.lineWidth=lw*1.9;line(g,x0,y0,x1,y1);g.strokeStyle=col;g.lineWidth=lw*1.2;line(g,x0,y0,x1,y1)};
+ const hand=(x,y)=>{g.fillStyle='#f6dcc4';g.strokeStyle=ink;g.lineWidth=lw*0.45;g.beginPath();g.arc(x,y,h*0.032,0,Math.PI*2);g.fill();g.stroke()};
+ const ha=ITEMS[eq.ha]||ITEMS.ha0,armored=ha.id!=='ha0',stc=armored?STAGES[ha.stage-1]:null;
+ const cloth=role==='hero'?'#d4d2cc':'#7a7874',sleeve=armored?'#3a3434':cloth;
+ // 足
+ g.lineCap='round';g.strokeStyle=ink;g.lineWidth=lw;
+ const f1x=h*0.07+st*h*0.09,f1y=-Math.max(0,st)*h*0.05,f2x=-h*0.06-st*h*0.09,f2y=-Math.max(0,-st)*h*0.05;
+ g.beginPath();g.moveTo(0,hipY);g.quadraticCurveTo(f2x*0.5+h*0.03,(hipY+f2y)/2,f2x,f2y);g.stroke();
+ g.beginPath();g.moveTo(0,hipY);g.quadraticCurveTo(f1x*0.5+h*0.03,(hipY+f1y)/2,f1x,f1y);g.stroke();
+ g.fillStyle=ink;ell(g,f2x+h*0.015,f2y-h*0.01,h*0.035,h*0.018);ell(g,f1x+h*0.015,f1y-h*0.01,h*0.035,h*0.018);
+ // 腕と武器の位置（役ごと）
+ const sx=h*0.02,L=h*0.2;let back=null,front=null,wpn=null,shieldAt=null,bowString=null;
+ if(role==='hero'){const p=at>0?1-at:1,a=-2.1+p*3.1,hx=sx+Math.cos(a)*L,hy=shY+Math.sin(a)*L;front=[hx,hy];back=[hx-h*0.02,hy+h*0.02];wpn=[hx,hy,a-1.25]}
+ else if(role==='shield'){const p=at>0?1-at:1,a=-1.6+p*2.4;back=[sx-h*0.04+Math.cos(a)*L*0.9,shY+Math.sin(a)*L*0.9];wpn=[back[0],back[1],a-1.2];front=[sx+h*0.12+ak*h*0.06,shY+h*0.08];shieldAt=[front[0]+h*0.04,front[1]]}
+ else if(role==='spear'){const th=ak*h*0.16;front=[sx+h*0.15+th,shY+h*0.07];back=[sx+h*0.02+th,shY+h*0.1];wpn=[front[0],front[1],-0.06]}
+ else{const pull=at>0?ak:0.35;front=[sx+h*0.2,shY+h*0.02];back=[sx+h*0.12-pull*h*0.14,shY+h*0.03];wpn=[front[0],front[1],0];bowString=pull}
+ // 後ろの腕（体の後ろ）と、後ろ手の武器（盾持ち）
+ if(role==='shield'&&wpn)drawWeapon(g,role,eq.hw,wpn[0],wpn[1],wpn[2],h);
+ if(back){arm(sx-h*0.03,shY,back[0],back[1],sleeve);hand(back[0],back[1])}
+ // 胴（服・防具）。img/armor/<id>.png があれば差し替え
+ const aim=getImg(`img/armor/${ha.id}.png`);
+ if(aim){const aw=h*0.3,ah=aw*aim.height/aim.width;g.drawImage(aim,-aw/2,hipY+h*0.12-ah,aw,ah)}
+ else{g.fillStyle=armored?shade(stc.ground,-0.25):cloth;g.strokeStyle=ink;g.lineWidth=lw*0.55;
+  g.beginPath();g.moveTo(-h*0.08,neckY);g.lineTo(h*0.09,neckY);g.lineTo(h*0.12,hipY+h*0.02);g.lineTo(-h*0.11,hipY+h*0.02);g.closePath();g.fill();g.stroke();
+  g.fillStyle=role==='hero'?'#3a3a44':'#4a4844';g.beginPath();g.moveTo(-h*0.11,hipY);g.lineTo(h*0.12,hipY);g.lineTo(h*0.15,hipY+h*0.12);g.lineTo(-h*0.14,hipY+h*0.12);g.closePath();g.fill();g.stroke();   // 袴
+  if(armored){g.strokeStyle=ha.boss?'#e0b040':'rgba(255,255,255,.45)';g.lineWidth=lw*0.35;for(let i=1;i<5;i++){const y=neckY+torso*i/5;line(g,-h*0.09,y,h*0.1,y)}
+   g.fillStyle=shade(stc.ground,-0.4);g.strokeStyle=ink;g.lineWidth=lw*0.5;g.beginPath();g.rect(-h*0.13,neckY+h*0.01,h*0.07,h*0.09);g.fill();g.stroke()}   // 袖（肩の板）
+  else{g.strokeStyle=ink;g.lineWidth=lw*0.4;line(g,-h*0.02,neckY,h*0.05,neckY+torso*0.6)}   // 着物のえり
+  g.fillStyle=role==='hero'?'#c03028':'#40507a';g.fillRect(-h*0.115,hipY-h*0.03,h*0.235,h*0.035)}   // 帯
+ // 頭
+ const hh=h*0.52,hw=hh*hd.width/hd.height;g.drawImage(hd,-hw/2+h*0.01,neckY+h*0.05-hh,hw,hh);
+ if(hu>0){g.save();g.globalAlpha*=Math.min(1,hu/0.15)*0.6;g.drawImage(redImg(hd,'h_'+role),-hw/2+h*0.01,neckY+h*0.05-hh,hw,hh);g.restore()}
+ // 前の腕と武器
+ if(role!=='shield'&&wpn)drawWeapon(g,role,eq.hw,wpn[0],wpn[1],wpn[2],h);
+ if(bowString!=null){const bh=h*WEAPON.bow.len/2;g.strokeStyle='rgba(30,25,20,.8)';g.lineWidth=1;g.beginPath();g.moveTo(front[0]-h*0.02,front[1]-bh*0.92);g.lineTo(back[0],back[1]);g.lineTo(front[0]-h*0.02,front[1]+bh*0.92);g.stroke()}
+ if(front){arm(sx+h*0.03,shY,front[0],front[1],sleeve);hand(front[0],front[1])}
+ if(shieldAt){const si=getImg('img/unit/shield_board.png');if(si){const d=h*0.4;g.drawImage(si,shieldAt[0]-d/2,shieldAt[1]-d/2,d,d*si.height/si.width)}}
+ return true}
 function drawUnit(g,x,y,role,col,o){o=o||{};const s=o.s||(role==='hero'?1.35:1);g.save();g.translate(x,y);g.scale(s,s);if(o.alpha!=null)g.globalAlpha=o.alpha;
  if(o.dead){g.globalAlpha*=0.45;g.rotate(-Math.PI/2);g.translate(-14,-4)}
+ if(drawStick(g,role,o)){g.restore();return}
  const im=getImg(`img/unit/${role}.png`);
  if(im){const h=UNIT_IMG_H,w=h*im.width/im.height,pl=Math.min(1,(o.bob||0)/3),st=o.step||0,at=o.atk||0,hu=o.hurtT||0;
   let dx=0,rot=0,by=0;
@@ -821,7 +879,7 @@ function drawBattle(g,W,t){const sh=B.shake>0?rnd(-5,5)*B.shake*4:0,cam=B.cam+sh
  const bob=B.beatFlash*3;
  for(const o of Object.values(B.others)){if(o.gone)continue;drawUnit(g,o.rx,GROUND,'hero',o.color,{alpha:0.85,dead:!o.alive,bob});txt(g,o.name,o.rx,GROUND-heroTop(),o.color,13);if(o.cmd&&o.cmdT<1.6)txt(g,o.cmd,o.rx,GROUND-heroTop()-18,'#fff',14)}
  const S=B.squad,moving=S.x<S.tx-1,hop=-Math.sin(S.hop*Math.PI)*42;
- for(let i=S.units.length-1;i>=0;i--){const u=S.units[i];drawUnit(g,S.x+u.off+hop,GROUND-(S.hop>0?Math.sin(S.hop*Math.PI)*16:0),u.role,B.color,{dead:u.hp<=0,hurt:u.hurtT>0,hurtT:u.hurtT,atk:u.atkT,bob:u.hp>0?bob:0,step:moving?Math.sin(t*14+i):0})}
+ for(let i=S.units.length-1;i>=0;i--){const u=S.units[i];drawUnit(g,S.x+u.off+hop,GROUND-(S.hop>0?Math.sin(S.hop*Math.PI)*16:0),u.role,B.color,{dead:u.hp<=0,hurt:u.hurtT>0,hurtT:u.hurtT,atk:u.atkT,bob:u.hp>0?bob:0,step:moving?Math.sin(t*14+i):0,eq:EQ()})}
  if(B.charge){g.strokeStyle=`rgba(255,210,60,${0.5+0.3*Math.sin(t*12)})`;g.lineWidth=3;g.beginPath();g.ellipse(S.x-60,GROUND-30,95,44,0,0,Math.PI*2);g.stroke()}
  if(NET.mode!=='solo')txt(g,SAVE.name,S.x,GROUND-70,B.color,13);
  if(B.act&&B.act.end>=bnow-0.5)txt(g,B.act.cmd,S.x-50,GROUND-96,'#fff',16);
@@ -881,7 +939,7 @@ function drawBase(g,W,t){const im=getImg('img/bg/base.png');
   txt(g,'鍛冶屋',hx,GROUND-132,'#ffe9a0',18);g.fillStyle='#444';rr(g,hx-150,GROUND-26,50,18,4);g.fill();g.fillRect(hx-140,GROUND-10,30,10)}
  const bpos=(t%BEAT)/BEAT,bob=bpos<0.2?(1-bpos/0.2)*3:0;
  const col=COLORS[(NET.members.find(m=>m.pid===NET.pid)||{color:0}).color%5];
- const x0=Math.max(W*0.6,560);[['archer',-118],['spear',-78],['shield',-38],['hero',0]].forEach(([r,o])=>drawUnit(g,x0+o,GROUND,r,col,{bob}));
+ const x0=Math.max(W*0.6,560);[['archer',-118],['spear',-78],['shield',-38],['hero',0]].forEach(([r,o])=>drawUnit(g,x0+o,GROUND,r,col,{bob,eq:EQ()}));
  if(NET.mode!=='solo'){let i=0;for(const m of NET.members){if(m.pid===NET.pid)continue;const x=x0+70+i*62;drawUnit(g,x,GROUND,'hero',COLORS[m.color%5],{bob});txt(g,m.name,x,GROUND-heroTop(),COLORS[m.color%5],13);i++}}}
 // タイトル：img/bg/title.png があれば差し替え
 function drawTitle(g,W,t){const im=getImg('img/bg/title.png');
