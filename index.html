@@ -817,8 +817,9 @@ function drawStick(g,role,o){const hd=getImg(`img/unit/head_${HEADS[role]}.png`)
   g.fillStyle=role==='hero'?'#c03028':'#40507a';g.fillRect(-h*0.115,hipY-h*0.03,h*0.235,h*0.035)}   // 帯
  if(iW)put(iW,h*0.01,hipY+h*0.13,h*0.3);if(iB)put(iB,h*0.01,hipY+h*0.05,h*0.3);   // 腰・胴の絵
  // 頭
- const hh=h*0.52,hw=hh*hd.width/hd.height;g.drawImage(hd,-hw/2+h*0.01,neckY+h*0.05-hh,hw,hh);
- if(iH)put(iH,h*0.02,neckY+h*0.05-hh*0.6,hw*0.88);   // 兜の絵
+ const hh=h*0.52,hw=hh*hd.width/hd.height,hx=-hw/2+h*0.01,hy=neckY+h*0.05-hh,hc=iH?0.42:0;   // 兜をかぶる時は、頭の絵の上の方（髪・笠）を描かない
+ g.drawImage(hd,0,hd.height*hc,hd.width,hd.height*(1-hc),hx,hy+hh*hc,hw,hh*(1-hc));
+ if(iH)put(iH,h*0.02,hy+hh*(hc+0.2),hw*0.95);   // 兜の絵
  if(aH&&!iH){const tx=h*0.03,ty=neckY+h*0.05-hh*(role==='hero'?0.86:0.8);g.fillStyle=aH.boss?'#e0b040':shade(aH.c,0.25);g.strokeStyle=ink;g.lineWidth=lw*0.4;
   g.beginPath();g.moveTo(tx,ty+h*0.03);g.quadraticCurveTo(tx-h*0.1,ty-h*0.02,tx-h*0.08,ty-h*0.12);g.lineTo(tx-h*0.04,ty-h*0.01);g.lineTo(tx+h*0.04,ty-h*0.01);g.lineTo(tx+h*0.08,ty-h*0.12);g.quadraticCurveTo(tx+h*0.1,ty-h*0.02,tx,ty+h*0.03);g.fill();g.stroke()}   // 頭：兜の前立て
  if(hu>0){g.save();g.globalAlpha*=Math.min(1,hu/0.15)*0.6;g.drawImage(redImg(hd,'h_'+role),-hw/2+h*0.01,neckY+h*0.05-hh,hw,hh);g.restore()}
