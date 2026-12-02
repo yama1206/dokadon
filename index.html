@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.6';
+const VERSION='0.2.7';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -346,7 +346,7 @@ function showHelp(){UI.show({key:'help',title:'あそびかた',info:
 　ドン・ドン・ドン・ドン ＝ 攻撃
 　ドン・ドン・ドン・カッ ＝ 前進
 　ドン・カッ・ドン・カッ ＝ ジャンプ回避（行動中〜次の入力の2拍目まで無敵）
-　カッ・カッ・ドン・ドン ＝ ガード（槍・片手剣・大剣のみ。ガード成功で次の攻撃＋50%）
+　カッ・カッ・ドン・ドン ＝ ガード（槍・片手剣・大剣・盾。槍と片手剣はガード成功で次の攻撃＋50%）
 　カッ・カッ・カッ・カッ ＝ 回避（次の1小節は無敵）
 　ドン・ドン・カッ・カッ ＝ 溜め（次の攻撃が2倍）
 命令を出すと、次の4拍で部隊が動きます。その間は叩いても入りません。
@@ -576,8 +576,8 @@ function resolveEnemyAttack(p){const e=B.emap[p.id];if(!e||e.dead)return;e.tele=
  for(const u of S.units){if(u.hp<=0)continue;const ux=S.x+u.off;if(ux<p.x0||ux>p.x1)continue;
   if(dodge){B.texts.push({x:ux,y:GROUND-64,txt:'回避！',col:'#8fffa0',t:0});continue}
   if(p.kind!=='leap'&&Math.random()<g('evade')*0.015+g('dodge_dist')*0.01){B.texts.push({x:ux,y:GROUND-64,txt:'見切り！',col:'#8fffa0',t:0});continue}
-  const gd=!!a&&a.cmd==='ガード'&&p.h>=a.start&&p.h<=a.end&&p.kind!=='leap'&&['槍','大剣','片手剣'].includes(u.wt);
-  if(gd){if(u.wt!=='大剣')u.counter=true;B.texts.push({x:ux,y:GROUND-64,txt:'ガード！',col:'#9ad8ff',t:0})}
+  const gd=!!a&&a.cmd==='ガード'&&p.h>=a.start&&p.h<=a.end&&p.kind!=='leap'&&['槍','大剣','片手剣','盾'].includes(u.wt);
+  if(gd){if(u.wt==='槍'||u.wt==='片手剣')u.counter=true;B.texts.push({x:ux,y:GROUND-64,txt:'ガード！',col:'#9ad8ff',t:0})}
   const dm=Math.max(1,Math.round(p.dmg*(1-Math.min(0.6,(g('def_up')+g('dmg_cut'))*0.01))*(u.role==='shield'?0.6:1)*(gd?0.3:1)));
   u.hp=Math.max(0,u.hp-dm);u.hurtT=0.3;hit=true;B.texts.push({x:ux,y:GROUND-58,txt:'-'+dm,col:'#ff8a8a',t:0})}
  if(hit){sfx('hurt');B.shake=0.25}}
