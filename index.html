@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.11';
+const VERSION='0.2.12';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -195,7 +195,7 @@ function calcStats(){const L=SAVE.letters.find(l=>l.id===SAVE.equip.letter);cons
  return{sk,hero:{hp:(120+ha.v)*hm,atk:hw.v*am,wt:hw.name.endsWith('大剣')?'大剣':'片手剣'},shield:{hp:(95+sa.v*1.2)*hm,atk:(7+sw.v*0.8)*am,wt:'盾',sub:hw.name.endsWith('大剣')?'大剣':'片手剣'},spear:{hp:(70+sa.v)*hm,atk:(9+sw.v)*1.2*am,wt:'槍'},archer:{hp:(60+sa.v*0.9)*hm,atk:(7+sw.v*0.9)*am,wt:'弓'}}}
 
 /* ======================= 音 ======================= */
-const AU={ctx:null,out:null,noise:null,samples:{}};
+const AU={ctx:null,out:null,noise:null,samples:{},lat:null};
 let PAUSED=false;
 function audioInit(){
  if(AU.ctx){if(AU.ctx.state==='suspended'&&!PAUSED)AU.ctx.resume();return}
@@ -206,6 +206,11 @@ function audioInit(){
  const len=AU.ctx.sampleRate,b=AU.ctx.createBuffer(1,len,AU.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;AU.noise=b;
  loadSamples();
 }
+// 音が耳に届くまでの遅れ（秒）。getOutputTimestamp で測れればそれを、だめなら outputLatency を使う
+function measureLat(){const c=AU.ctx;if(!c||c.state!=='running')return;let l=-1;
+ try{if(c.getOutputTimestamp){const ts=c.getOutputTimestamp();if(ts.contextTime>0&&ts.performanceTime>0)l=c.currentTime-(ts.contextTime+(performance.now()-ts.performanceTime)/1000)}}catch(e){}
+ if(!(l>=0&&l<0.5))l=(c.outputLatency||0)+(c.baseLatency||0);if(!(l>=0&&l<0.5))l=0;
+ AU.lat=AU.lat==null?l:AU.lat+(l-AU.lat)*0.2}
 // sound/don.(wav|mp3|ogg) と sound/ka.(wav|mp3|ogg) があれば、そちらを鳴らす
 async function loadSamples(){for(const n of['don','ka'])for(const ext of['wav','mp3','ogg']){try{const r=await fetch(`sound/${n}.${ext}`);if(!r.ok)continue;AU.samples[n]=await AU.ctx.decodeAudioData(await r.arrayBuffer());break}catch(e){}}}
 function env(g,t,peak,att,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(0.0002,peak),t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec)}
@@ -423,7 +428,7 @@ async function showRoomList(){UI.show({key:'rl',title:'部屋一覧',info:'読�
  UI.show({key:'rl',title:'部屋一覧',info:rooms.length?'':'募集中の部屋はありません',items,back:showTitle})}
 
 /* ======================= 通信（PeerJS・部屋コード・ホスト処理） ======================= */
-const NET={mode:'solo',isHost:true,pid:'host',members:[],conns:{},hc:null,peer:null,code:'',offset:0,best:1e9,inBattle:false,timers:[]};
+const NET={mode:'solo',isHost:true,pid:'host',members:[],conns:{},hc:null,peer:null,code:'',offset:0,pings:[],rtt:0,inBattle:false,timers:[]};
 function soloMembers(){return[{pid:'host',name:SAVE.name,maxStage:SAVE.maxStage,color:0}]}
 NET.members=soloMembers();
 function netSolo(){netLeave();}
@@ -468,10 +473,11 @@ async function netJoin(code){netLeave();waitScreen(`部屋 ${code} に接続中�
  peer.on('error',e=>{if(NET.peer!==peer)return;toast(e.type==='peer-unavailable'?'部屋が見つかりませんでした':'通信エラー：'+e.type);netLeave();showTitle()})}
 function sendPing(){if(NET.hc&&NET.hc.open)NET.hc.send({t:'ping',c:performance.now()})}
 function clientRecv(d){if(!d||!d.t)return;
- if(d.t==='welcome'){Object.assign(NET,{mode:'client',isHost:false,pid:d.pid,code:d.code,best:1e9});NET.timers.push(setInterval(sendPing,1500));for(let i=0;i<6;i++)setTimeout(sendPing,80+i*160);showBase();return}
+ if(d.t==='welcome'){Object.assign(NET,{mode:'client',isHost:false,pid:d.pid,code:d.code,pings:[],rtt:0});NET.timers.push(setInterval(sendPing,1000));for(let i=0;i<6;i++)setTimeout(sendPing,80+i*160);showBase();return}
  if(d.t==='full'){toast('部屋が満員です');return}
  if(d.t==='busy'){toast('出撃中の部屋です。少し待ってから入ってね');return}
- if(d.t==='pong'){const now=performance.now(),rtt=now-d.c;if(rtt<=NET.best+4){NET.best=Math.min(NET.best,rtt);NET.offset=d.h-(d.c+now)/2}return}
+ if(d.t==='pong'){const now=performance.now(),P=NET.pings;P.push({rtt:now-d.c,off:d.h-(d.c+now)/2});if(P.length>10)P.shift();   // 直近10回で一番速かった往復から時計の差を出す（戦闘中もずっと更新）
+  const b=P.reduce((a,p)=>p.rtt<a.rtt?p:a);NET.offset=b.off;NET.rtt=b.rtt;return}
  clientHandle(d)}
 function clientHandle(d){
  if(d.t==='members'){NET.members=d.list;if(UI.cur&&UI.cur.key==='base')showBase()}
@@ -493,15 +499,21 @@ window.addEventListener('beforeunload',()=>{if(NET.mode==='host')fbDelete()});
 
 /* ======================= 戦闘 ======================= */
 let B=null;
-const bt=()=>AU.ctx.currentTime-B.t0;   // 戦闘の時計（秒）。0 が1拍目
+const bt=()=>AU.ctx.currentTime-(AU.lat||0)-B.t0;   // 戦闘の時計（秒）。0 が1拍目。音が「耳に届いた」時刻で数える
+// 拍の時計合わせ：ホストの時計で決めた「1拍目が聞こえる時刻」(B.hp0) に合う t0 を出す
+function clockTarget(){const P0=B.hp0-(NET.isHost?0:NET.offset);return AU.ctx.currentTime-(AU.lat||0)-(performance.now()-P0)/1000}
+function syncClock(dt){if((B.syncT+=dt)>=0.25){B.syncT=0;measureLat();
+  if(NET.mode!=='solo'&&AU.ctx.state==='running'){const tg=clockTarget(),err=tg-B.t0;B.drift=err;
+   if(Math.abs(err)>0.1){B.t0=tg;B.t0tgt=null}else B.t0tgt=Math.abs(err)>0.004?tg:null}}   // 大きくずれたら即合わせ、小さいずれは少しずつ寄せる
+ if(B.t0tgt!=null){const d=B.t0tgt-B.t0,m=dt*0.03;B.t0+=Math.max(-m,Math.min(m,d));if(Math.abs(d)<=m)B.t0tgt=null}}
 function hostStartQuest(q){const seed=(Math.random()*1e9)|0,lead=NET.mode==='host'?2500:1000;
  NET.inBattle=NET.mode==='host';fbSetRoom();
  toAll({t:'start',qid:q.id,seed,at:performance.now()+lead,players:NET.members.map(m=>({pid:m.pid,name:m.name,color:m.color}))})}
 function startBattle(d){audioInit();const q=QUESTS[d.qid];if(!q||!AU.ctx)return;
  UI.hide();setMode('battle');PAUSED=false;if(AU.ctx.state==='suspended')AU.ctx.resume();
- const localAt=d.at-(NET.isHost?0:NET.offset);
+ const localAt=d.at-(NET.isHost?0:NET.offset);measureLat();
  const me=d.players.find(p=>p.pid===NET.pid)||{color:0};
- B={q,st:STAGES[q.stage-1],seed:d.seed,t0:AU.ctx.currentTime+(localAt-performance.now())/1000+4*BEAT,lastBeat:-5,sched:-4,
+ B={q,st:STAGES[q.stage-1],seed:d.seed,hp0:d.at+4*BEAT*1000,t0:AU.ctx.currentTime-(AU.lat||0)+(localAt-performance.now())/1000+4*BEAT,syncT:0,t0tgt:null,drift:0,lastBeat:-5,sched:-4,
   nP:d.players.length,color:COLORS[me.color%5],L:q.type==='boss'?2700:3700,enemies:[],emap:{},others:{},input:[],act:null,lastActEnd:-99,combo:0,charge:false,
   pend:[],projs:[],fx:[],texts:[],gained:{},prog:0,over:false,endT:0,cam:0,judge:null,cmdShow:null,stTimer:0,esTimer:0,boss:null,beatFlash:0,shake:0,stats:calcStats(),wipeT:0};
  buildStage(B);B.squad=makeSquad(B.stats);
@@ -524,7 +536,7 @@ function heroHpr(){const u=B.squad.units[0];return Math.round(u.hp/u.max*100)/10
 // ---- 太鼓の入力（自分の分は手元で即判定・即発音） ----
 function onDrum(sym,lag){if(!AU.ctx||!B)return;const now=AU.ctx.currentTime;(sym==='ドン'?playDon:playKa)(now);B.drumFx={sym,t:0};
  if(B.over||PAUSED)return;
- const t=now-lag-B.t0-SAVE.set.offset/1000,k=Math.round(t/BEAT);if(k<0||!squadAlive())return;
+ const t=bt()-lag-SAVE.set.offset/1000,k=Math.round(t/BEAT);   // 聞こえた拍と比べる（音の遅れは自動で差し引き済み）if(k<0||!squadAlive())return;
  if(B.act&&k<=B.act.end){B.judge={txt:'行動中…',col:'#bbb',t:0};return}
  const diff=Math.abs(t-k*BEAT),grade=diff<=WIN_PERFECT?'Perfect':diff<=WIN_GOOD?'Good':'Miss';
  if(grade==='Miss'){B.input=[];B.combo=0;B.judge={txt:'Miss',col:'#ff7a7a',t:0};return}
@@ -609,7 +621,7 @@ function hostBeat(k){const fr=playerFronts();
   else if(D.kind==='ranged'){if(d<580)atk={kind:'shot',x0:tg.x-70,x1:tg.x+30,m:1}}
   else if(d<half+110)atk={kind:'melee',x0:e.x-half-110,x1:e.x+20,m:1};
   if(!atk)continue;if(Math.random()<(e.boss?0.35:0.15))atk.kind='leap';   // ジャンプ回避でしか避けられない攻撃
-  let h=k+5;if(h%4===0)h++;   // 小節の1拍目には当てず、2拍目以降（メトロノームに合わせる）
+  let h=k+(NET.mode==='host'?6:5);if(h%4===0)h++;   // マルチは通信の遅れのぶん予告を1拍長く   // 小節の1拍目には当てず、2拍目以降（メトロノームに合わせる）
   e.busy=h+1;e.cd=e.boss?ri(3,5):ri(6,10);   // 予告は約4拍。当たるのは2〜4拍目
   toAll({t:'eatk',id:e.id,h,kind:atk.kind,x0:Math.round(atk.x0),x1:Math.round(atk.x1),dmg:Math.round(e.atk*atk.m)})}}
 function hostHandle(pid,d){if(!B||B.over)return;
@@ -649,8 +661,8 @@ function openPause(){if(!B||B.over)return;const solo=NET.mode==='solo';if(solo){
  else items.push({label:'部屋を抜ける',act(){close();netLeave();showTitle()}});
  UI.show({key:'pause',title:'ポーズ',info:solo?'':'マルチプレイ中は止まりません',items,back:close})}
 
-function battleUpdate(dt){if(PAUSED)return;const t=bt();
- while(B.sched*BEAT<t+0.15){playTick(B.t0+B.sched*BEAT,B.sched%4===0);B.sched++}
+function battleUpdate(dt){if(PAUSED)return;syncClock(dt);const t=bt(),ac=AU.ctx.currentTime;
+ while(B.t0+B.sched*BEAT<ac+0.15){const at=B.t0+B.sched*BEAT;if(at>ac-0.02)playTick(at,B.sched%4===0);B.sched++}
  const k=Math.floor(t/BEAT);while(B.lastBeat<k){B.lastBeat++;onBeat(B.lastBeat)}
  const S=B.squad;if(S.x<S.tx)S.x=Math.min(S.tx,S.x+170*dt);S.hop=Math.max(0,S.hop-dt*1.1);
  for(const u of S.units){u.atkT=Math.max(0,u.atkT-dt*4);u.hurtT=Math.max(0,u.hurtT-dt)}
@@ -733,7 +745,7 @@ function drawEnemy(g,e,t){const D=e.D,s=D.size;let x=e.rx,y=GROUND-(D.fly||0);if
  if(im){const h=s*1.2,w=h*im.width/im.height;g.drawImage(im,-w/2,-h,w,h);if(e.hitT>0){g.globalAlpha=0.5;g.globalCompositeOperation='lighter';g.drawImage(im,-w/2,-h,w,h)}}
  else drawBody(g,D,s,t+e.ph,e.hitT>0?'#ffffff':(tele?shade(D.color,0.15):D.color),e.boss);
  g.restore();
- if(tele){g.globalAlpha=0.6+0.4*Math.sin(t*14);txt(g,e.tele.kind==='leap'?'↑':'！',x,y-s*1.08-(e.boss?0:6),e.tele.kind==='leap'?'#c46bff':'#ff3a3a',e.boss?40:28);g.globalAlpha=1}
+ if(tele){g.globalAlpha=0.6+0.4*Math.sin(t*14);const left=Math.ceil(e.tele.h-bt()/BEAT);txt(g,(e.tele.kind==='leap'?'↑':'！')+(left>0&&left<9?left:''),x,y-s*1.08-(e.boss?0:6),e.tele.kind==='leap'?'#c46bff':'#ff3a3a',e.boss?40:28);g.globalAlpha=1}
  if(!e.boss&&!e.dead&&e.hp<e.max)bar(g,x-20,y-s*1.02-4,40,5,e.hp/e.max,'#ff5a5a')}
 function eyes(g,x,y,r,boss){g.fillStyle=boss?'#ffe04a':'#fff';circ(g,x,y,r);g.fillStyle=boss?'#c01a1a':'#111';circ(g,x-r*0.35,y,r*0.55)}
 function drawBody(g,D,s,t,c,boss){const dk=shade(c==='#ffffff'?'#ffffff':c,-0.35),ac=D.acc,ph=Math.sin(t*6);
@@ -832,6 +844,8 @@ function drawHUD(g,W,t){const q=B.q,tb=bt(),cx=W/2;
  if(B.charge)txt(g,'溜め中',W-16,B.act&&B.act.fever?76:52,'#ffe070',16,'right');
  let oy=96;for(const o of Object.values(B.others)){if(o.gone)continue;g.font=`bold 12px ${FONT}`;g.textAlign='right';g.fillStyle=o.alive?o.color:'#777';g.fillText(o.name+(o.alive?'':'（全滅）'),W-16,oy);bar(g,W-96,oy+4,80,5,o.hpr,'#6ad66a');oy+=24}
  if(B.boss&&!B.boss.dead&&B.boss.aggro){const bw=Math.min(460,W*0.45);txt(g,B.boss.D.name,cx,200,'#ffb0a0',15);bar(g,cx-bw/2,208,bw,10,B.boss.hp/B.boss.max,'#e8402a')}
+ if(NET.mode!=='solo')txt(g,`${NET.isHost?'ホスト':'通信 '+Math.round(NET.rtt)+'ms'}　時計のずれ ${Math.round(B.drift*1000)}ms　音の遅れ ${Math.round((AU.lat||0)*1000)}ms`,16,140,'#fff',12,'left');   // 通信の確認用
+ if(AU.ctx.state!=='running'&&!PAUSED)txt(g,'画面をタップしてね（音が止まっています）',cx,230,'#ffe070',20);
  if(tb<0){const n=Math.ceil(-tb/BEAT);txt(g,n>1?String(n-1):'スタート！',cx,270,'#fff',n>1?64:48)}
  if(!squadAlive()&&!B.over)txt(g,'部隊が全滅…（仲間の戦いを見守ろう）',cx,270,'#ffb0b0',20);
  if(B.over)txt(g,B.endOk?'依頼達成！':'依頼失敗…',cx,260,B.endOk?'#ffd54a':'#ff8a8a',54);
