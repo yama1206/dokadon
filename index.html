@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.8';
+const VERSION='0.2.9';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -192,7 +192,7 @@ function matName(id){const m=/^s(\d)_(\d)$/.exec(id);return m?STAGES[m[1]-1].mat
 function calcStats(){const L=SAVE.letters.find(l=>l.id===SAVE.equip.letter);const sk=L?L.skills:{};const g=k=>sk[k]||0;
  const it=sl=>ITEMS[SAVE.equip[sl]]||ITEMS[sl+'0'];const hw=it('hw'),ha=it('ha'),sw=it('sw'),sa=it('sa');
  const am=1+g('atk_up')/100+g('elem_up')/200,hm=1+g('hp_up')*0.02;
- return{sk,hero:{hp:(120+ha.v)*hm,atk:hw.v*am,wt:hw.name.endsWith('大剣')?'大剣':'片手剣'},shield:{hp:(95+sa.v*1.2)*hm,atk:(7+sw.v*0.8)*am,wt:'盾'},spear:{hp:(70+sa.v)*hm,atk:(9+sw.v)*am,wt:'槍'},archer:{hp:(60+sa.v*0.9)*hm,atk:(7+sw.v*0.9)*am,wt:'弓'}}}
+ return{sk,hero:{hp:(120+ha.v)*hm,atk:hw.v*am,wt:hw.name.endsWith('大剣')?'大剣':'片手剣'},shield:{hp:(95+sa.v*1.2)*hm,atk:(7+sw.v*0.8)*am,wt:'盾'},spear:{hp:(70+sa.v)*hm,atk:(9+sw.v)*1.2*am,wt:'槍'},archer:{hp:(60+sa.v*0.9)*hm,atk:(7+sw.v*0.9)*am,wt:'弓'}}}
 
 /* ======================= 音 ======================= */
 const AU={ctx:null,out:null,noise:null,samples:{}};
@@ -346,7 +346,7 @@ function showHelp(){UI.show({key:'help',title:'あそびかた',info:
 　ドン・ドン・ドン・ドン ＝ 攻撃
 　ドン・ドン・ドン・カッ ＝ 前進
 　ドン・カッ・ドン・カッ ＝ ジャンプ回避（行動中〜次の入力の2拍目まで無敵）
-　カッ・カッ・ドン・ドン ＝ ガード（槍・片手剣・大剣・盾。盾は味方全体を守る。槍と片手剣はガード成功で次の攻撃＋50%）
+　カッ・カッ・ドン・ドン ＝ ガード（片手剣・大剣・盾。盾は味方全体を守る。片手剣はガード成功で次の攻撃＋50%）
 　カッ・カッ・カッ・カッ ＝ 回避（次の1小節は無敵）
 　ドン・ドン・カッ・カッ ＝ 溜め（次の攻撃が2倍）
 命令を出すと、次の4拍で部隊が動きます。その間は叩いても入りません。
@@ -577,10 +577,10 @@ function resolveEnemyAttack(p){const e=B.emap[p.id];if(!e||e.dead)return;e.tele=
   if(dodge){B.texts.push({x:ux,y:GROUND-64,txt:'回避！',col:'#8fffa0',t:0});continue}
   if(p.kind!=='leap'&&Math.random()<g('evade')*0.015+g('dodge_dist')*0.01){B.texts.push({x:ux,y:GROUND-64,txt:'見切り！',col:'#8fffa0',t:0});continue}
   const gOn=!!a&&a.cmd==='ガード'&&p.h>=a.start&&p.h<=a.end&&p.kind!=='leap';
-  const gw=gOn&&['槍','大剣','片手剣','盾'].includes(u.wt),shieldUp=gOn&&S.units.some(v=>v.wt==='盾'&&v.hp>0);
+  const gw=gOn&&['大剣','片手剣','盾'].includes(u.wt),shieldUp=gOn&&S.units.some(v=>v.wt==='盾'&&v.hp>0);
   const gM=(u.wt==='盾'&&gOn)?0:((gw||shieldUp)?0.3:1);   // 盾は自分10割カット、盾がいるとガードしてない味方は7割減
   if(gw||shieldUp)B.texts.push({x:ux,y:GROUND-64,txt:'ガード！',col:'#9ad8ff',t:0});
-  if(gw&&(u.wt==='槍'||u.wt==='片手剣'))u.counter=true;
+  if(gw&&u.wt==='片手剣')u.counter=true;
   if(gM===0)continue;
   const dm=Math.max(1,Math.round(p.dmg*(1-Math.min(0.6,(g('def_up')+g('dmg_cut'))*0.01))*(u.role==='shield'?0.6:1)*gM));
   u.hp=Math.max(0,u.hp-dm);u.hurtT=0.3;hit=true;B.texts.push({x:ux,y:GROUND-58,txt:'-'+dm,col:'#ff8a8a',t:0})}
