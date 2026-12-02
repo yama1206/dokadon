@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.20';
+const VERSION='0.2.21';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -856,9 +856,42 @@ function drawPainted(g,role,o){const G=lookG(),M=BODYM[G],base=getImg(`img/body/
  else if(role==='archer')drawWeapon(g,role,eq.hw,fx,fy,0,h);
  else{const si=getImg('img/unit/shield_board.png');if(si){const d=h*0.42;g.drawImage(si,fx-d*0.4+ak*h*0.06,fy-d/2,d,d*si.height/si.width)}}
  return true}
+// 紙人形（img/rig/<m|f>_<シリーズ>_<部位>.png）：全身の絵を部位に切ったものを、肩・ひじ・股・ひざで回して動かす
+// o：部位の絵の左上（512の絵の中）、pv：回す中心、sl：どの防具の部位の絵を使うか
+const RIG={m:{top:14,bot:501,cx:258,hand:[312,292],
+ parts:{head:{o:[175,0],sl:'head'},torso:{o:[218,90],sl:'body'},
+  armLu:{o:[172,100],pv:[203,118],sl:'arms'},armLf:{o:[172,198],pv:[200,208],sl:'arms'},
+  armRu:{o:[299,100],pv:[304,120],sl:'arms'},armRf:{o:[299,198],pv:[311,208],sl:'arms'},
+  legLu:{o:[196,224],pv:[240,234],sl:'waist'},legLl:{o:[170,350],pv:[222,360],sl:'legs'},
+  legRu:{o:[262,224],pv:[283,234],sl:'waist'},legRl:{o:[260,350],pv:[284,360],sl:'legs'}}}};
+function drawRig(g,role,o){const G=lookG(),R=RIG[G];if(!R||!getImg(`img/rig/${G}_0_torso.png`))return false;
+ const h=UNIT_IMG_H,eq=o.eq||{hw:'hw0'},pl=Math.min(1,(o.bob||0)/3),st=o.step||0,at=o.atk||0,hu=o.hurtT||0,ak=Math.sin(at*Math.PI),t=performance.now()/1000;
+ let dx=0,rot=0;if(st)rot+=0.04;if(hu>0){const k=hu/0.3;dx-=k*10;rot-=k*0.12}if(at>0&&role!=='archer')dx+=ak*(role==='spear'?8:10);
+ g.translate(dx,-Math.abs(st)*3);g.rotate(rot);g.scale(1+pl*0.03,1-pl*0.05);
+ const sc=h*0.98/(R.bot-R.top);g.scale(sc,sc);g.translate(-R.cx,-R.bot);
+ const set=sl=>{const it=ITEMS[eq[sl]];return it&&it.set||'0'};
+ const img=n=>{const P=R.parts[n];return getImg(`img/rig/${G}_${set(P.sl)}_${n}.png`)||getImg(`img/rig/${G}_0_${n}.png`)};
+ const put=n=>{const im=img(n);if(!im)return;const P=R.parts[n];g.drawImage(im,P.o[0],P.o[1]);if(hu>0){g.save();g.globalAlpha*=Math.min(1,hu/0.15)*0.6;g.drawImage(redImg(im,`r${G}${set(P.sl)}${n}`),P.o[0],P.o[1]);g.restore()}};
+ const turn=(n,a)=>{const p=R.parts[n].pv;g.translate(p[0],p[1]);g.rotate(a);g.translate(-p[0],-p[1])};
+ // 角度（右回りが正）：歩くと足と腕を前後に振る。攻撃で前の腕を動かす
+ const sw=st*0.3,idle=Math.sin(t*2)*0.03;
+ let aRu=-sw*0.6+idle,aRf=-0.25,aLu=sw*0.6-idle,aLf=-0.15;
+ if(role==='hero'){const p=at>0?1-at:1;aRu=-2.6+p*2.3;aRf=-0.4*(1-p)-0.3}          // 振りかぶって振り下ろす
+ else if(role==='spear'){aRu=-1.25-ak*0.25;aRf=0}                                  // 前に突き出す
+ else if(role==='archer'){aRu=-1.45;aRf=0;aLu=-1.2+ak*0.3;aLf=-0.6}                // 弓を前に、もう片方で弦を引く
+ else{aRu=-1.0-ak*0.3;aRf=-0.6}                                                     // 盾を前に構える
+ const legs=(u,l,a,b)=>{g.save();turn(u,a);put(u);turn(l,b);put(l);g.restore()};
+ const arm=(u,f,a,b,wp)=>{g.save();turn(u,a);put(u);turn(f,b);put(f);if(wp)wp();g.restore()};
+ arm('armLu','armLf',aLu,aLf);
+ legs('legLu','legLl',-sw,Math.max(0,sw)*0.6);legs('legRu','legRl',sw,Math.max(0,-sw)*0.6);
+ put('torso');put('head');
+ arm('armRu','armRf',aRu,aRf,()=>{const[hx,hy]=R.hand,k=1/sc;g.translate(hx,hy);g.scale(k,k);   // 武器は前の手に持たせる（ゲームの大きさに戻して描く）
+  if(role==='hero')drawWeapon(g,role,eq.hw,0,0,-0.2,h);else if(role==='spear')drawWeapon(g,role,eq.hw,0,0,-1.57,h);else if(role==='archer')drawWeapon(g,role,eq.hw,0,0,1.45,h);
+  else{const si=getImg('img/unit/shield_board.png');if(si){const d=h*0.42;g.drawImage(si,-d*0.3,-d/2,d,d*si.height/si.width)}}});
+ return true}
 function drawUnit(g,x,y,role,col,o){o=o||{};const s=o.s||(role==='hero'?1.35:1);g.save();g.translate(x,y);g.scale(s,s);if(o.alpha!=null)g.globalAlpha=o.alpha;
  if(o.dead){g.globalAlpha*=0.45;g.rotate(-Math.PI/2);g.translate(-14,-4)}
- if(drawPainted(g,role,o)||drawStick(g,role,o)){g.restore();return}
+ if(drawRig(g,role,o)||drawPainted(g,role,o)||drawStick(g,role,o)){g.restore();return}
  const im=getImg(`img/unit/${role}.png`);
  if(im){const h=UNIT_IMG_H,w=h*im.width/im.height,pl=Math.min(1,(o.bob||0)/3),st=o.step||0,at=o.atk||0,hu=o.hurtT||0;
   let dx=0,rot=0,by=0;
