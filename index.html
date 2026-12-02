@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.12';
+const VERSION='0.2.13';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -714,10 +714,12 @@ function drawProps(g,cam,W,kind){for(let i=Math.floor((cam-200)/230);i<(cam+W+20
  g.restore()}}
 
 // 部隊のキャラ（太鼓の体）。img/unit/hero.png などがあれば差し替え
+const UNIT_IMG_H=76;   // 絵のキャラの高さ（ヒーローはこの1.35倍）
+function heroTop(){return getImg('img/unit/hero.png')?Math.round(UNIT_IMG_H*1.35)+6:62}   // 味方の名前を出す高さ
 function drawUnit(g,x,y,role,col,o){o=o||{};const s=o.s||(role==='hero'?1.35:1);g.save();g.translate(x,y);g.scale(s,s);if(o.alpha!=null)g.globalAlpha=o.alpha;
  if(o.dead){g.globalAlpha*=0.45;g.rotate(-Math.PI/2);g.translate(-14,-4)}
  const im=getImg(`img/unit/${role}.png`);
- if(im){const h=52,w=h*im.width/im.height;g.drawImage(im,-w/2,-h-(o.bob||0),w,h);g.restore();return}
+ if(im){const h=UNIT_IMG_H,w=h*im.width/im.height;g.drawImage(im,-w/2,-h-(o.bob||0),w,h);g.restore();return}
  g.translate(0,-(o.bob||0));const st=o.step||0,at=o.atk||0,cy=-27,R=15;
  if(role==='hero'){g.fillStyle=col;g.beginPath();g.moveTo(-6,cy-12);g.lineTo(-26,cy+18+Math.sin(performance.now()/150)*2);g.lineTo(-4,cy+12);g.fill()}
  g.strokeStyle='#2a1e14';g.lineWidth=3.5;g.lineCap='round';line(g,-6,-10,-7-st*4,0);line(g,6,-10,7+st*4,0);
@@ -736,17 +738,18 @@ function drawUnit(g,x,y,role,col,o){o=o||{};const s=o.s||(role==='hero'?1.35:1);
  g.restore();g.restore()}
 
 // 敵。img/enemy/<名前>.png があれば差し替え（左向き・足元が画像の下端）
+const ENEMY_IMG_K=1.4;   // 絵の敵は大きめに描く（絵のキャラに合わせる）
 function drawEnemy(g,e,t){const D=e.D,s=D.size;let x=e.rx,y=GROUND-(D.fly||0);if(D.fly)y+=Math.sin(t*3+e.ph)*6;
  if(e.lunge>0)x-=Math.sin(e.lunge/0.35*Math.PI)*(e.boss?44:18);
  const tele=e.tele&&!e.dead;if(tele)x+=Math.sin(t*55)*2;
  g.save();g.translate(x,y);
  if(e.dead){const k=Math.min(1,e.deadT/0.6);g.globalAlpha=1-k;g.translate(0,k*8);g.scale(1,1-k*0.5)}
- const im=getImg(`img/enemy/${e.key}.png`);
- if(im){const h=s*1.2,w=h*im.width/im.height;g.drawImage(im,-w/2,-h,w,h);if(e.hitT>0){g.globalAlpha=0.5;g.globalCompositeOperation='lighter';g.drawImage(im,-w/2,-h,w,h)}}
+ const im=getImg(`img/enemy/${e.key}.png`),top=im?s*1.2*ENEMY_IMG_K*0.92:s*1.08;
+ if(im){const h=s*1.2*ENEMY_IMG_K,w=h*im.width/im.height;g.drawImage(im,-w/2,-h,w,h);if(e.hitT>0){g.globalAlpha=0.5;g.globalCompositeOperation='lighter';g.drawImage(im,-w/2,-h,w,h)}}
  else drawBody(g,D,s,t+e.ph,e.hitT>0?'#ffffff':(tele?shade(D.color,0.15):D.color),e.boss);
  g.restore();
- if(tele){g.globalAlpha=0.6+0.4*Math.sin(t*14);const left=Math.ceil(e.tele.h-bt()/BEAT);txt(g,(e.tele.kind==='leap'?'↑':'！')+(left>0&&left<9?left:''),x,y-s*1.08-(e.boss?0:6),e.tele.kind==='leap'?'#c46bff':'#ff3a3a',e.boss?40:28);g.globalAlpha=1}
- if(!e.boss&&!e.dead&&e.hp<e.max)bar(g,x-20,y-s*1.02-4,40,5,e.hp/e.max,'#ff5a5a')}
+ if(tele){g.globalAlpha=0.6+0.4*Math.sin(t*14);const left=Math.ceil(e.tele.h-bt()/BEAT);txt(g,(e.tele.kind==='leap'?'↑':'！')+(left>0&&left<9?left:''),x,y-top-(e.boss?0:6),e.tele.kind==='leap'?'#c46bff':'#ff3a3a',e.boss?40:28);g.globalAlpha=1}
+ if(!e.boss&&!e.dead&&e.hp<e.max)bar(g,x-20,y-top+s*0.06-4,40,5,e.hp/e.max,'#ff5a5a')}
 function eyes(g,x,y,r,boss){g.fillStyle=boss?'#ffe04a':'#fff';circ(g,x,y,r);g.fillStyle=boss?'#c01a1a':'#111';circ(g,x-r*0.35,y,r*0.55)}
 function drawBody(g,D,s,t,c,boss){const dk=shade(c==='#ffffff'?'#ffffff':c,-0.35),ac=D.acc,ph=Math.sin(t*6);
  g.lineCap='round';
@@ -805,7 +808,7 @@ function drawBattle(g,W,t){const sh=B.shake>0?rnd(-5,5)*B.shake*4:0,cam=B.cam+sh
   g.strokeStyle='rgba(255,80,80,.9)';g.lineWidth=2;g.strokeRect(p.x0,GROUND-4,p.x1-p.x0,24);if(left>0)txt(g,String(Math.ceil(left)),(p.x0+p.x1)/2,GROUND+46,'#ff6a6a',20)}
  for(const e of B.enemies)if(!(e.dead&&e.deadT>0.7))drawEnemy(g,e,t);
  const bob=B.beatFlash*3;
- for(const o of Object.values(B.others)){if(o.gone)continue;drawUnit(g,o.rx,GROUND,'hero',o.color,{alpha:0.85,dead:!o.alive,bob});txt(g,o.name,o.rx,GROUND-62,o.color,13);if(o.cmd&&o.cmdT<1.6)txt(g,o.cmd,o.rx,GROUND-80,'#fff',14)}
+ for(const o of Object.values(B.others)){if(o.gone)continue;drawUnit(g,o.rx,GROUND,'hero',o.color,{alpha:0.85,dead:!o.alive,bob});txt(g,o.name,o.rx,GROUND-heroTop(),o.color,13);if(o.cmd&&o.cmdT<1.6)txt(g,o.cmd,o.rx,GROUND-heroTop()-18,'#fff',14)}
  const S=B.squad,moving=S.x<S.tx-1,hop=-Math.sin(S.hop*Math.PI)*42;
  for(let i=S.units.length-1;i>=0;i--){const u=S.units[i];drawUnit(g,S.x+u.off+hop,GROUND-(S.hop>0?Math.sin(S.hop*Math.PI)*16:0),u.role,B.color,{dead:u.hp<=0,hurt:u.hurtT>0,atk:u.atkT,bob:u.hp>0?bob:0,step:moving?Math.sin(t*14+i):0})}
  if(B.charge){g.strokeStyle=`rgba(255,210,60,${0.5+0.3*Math.sin(t*12)})`;g.lineWidth=3;g.beginPath();g.ellipse(S.x-60,GROUND-30,95,44,0,0,Math.PI*2);g.stroke()}
@@ -865,7 +868,7 @@ function drawBase(g,W,t){const im=getImg('img/bg/base.png');
  const bpos=(t%BEAT)/BEAT,bob=bpos<0.2?(1-bpos/0.2)*3:0;
  const col=COLORS[(NET.members.find(m=>m.pid===NET.pid)||{color:0}).color%5];
  const x0=Math.max(W*0.6,560);[['archer',-118],['spear',-78],['shield',-38],['hero',0]].forEach(([r,o])=>drawUnit(g,x0+o,GROUND,r,col,{bob}));
- if(NET.mode!=='solo'){let i=0;for(const m of NET.members){if(m.pid===NET.pid)continue;const x=x0+70+i*62;drawUnit(g,x,GROUND,'hero',COLORS[m.color%5],{bob});txt(g,m.name,x,GROUND-62,COLORS[m.color%5],13);i++}}}
+ if(NET.mode!=='solo'){let i=0;for(const m of NET.members){if(m.pid===NET.pid)continue;const x=x0+70+i*62;drawUnit(g,x,GROUND,'hero',COLORS[m.color%5],{bob});txt(g,m.name,x,GROUND-heroTop(),COLORS[m.color%5],13);i++}}}
 // タイトル：img/bg/title.png があれば差し替え
 function drawTitle(g,W,t){const im=getImg('img/bg/title.png');
  if(im){const w=im.width*H/im.height;g.drawImage(im,(W-w)/2,0,w,H)}
