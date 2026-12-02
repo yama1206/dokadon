@@ -59,14 +59,14 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.5';
+const VERSION='0.2.6';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
 const FONT='"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif';
 const FB={project:'mondan-5e231',key:'AIzaSyAsbA5pIwu1r9YXMJZRkNZPWRlkGiv7oE8',col:'dokadon_rooms'};
 const PEER_PREFIX='dokadon-';
-const COMMANDS={'ドンドンドンドン':'攻撃','ドンドンドンカッ':'前進','ドンカッドンカッ':'ジャンプ回避','カッカッカッカッ':'回避','ドンドンカッカッ':'溜め'};
+const COMMANDS={'ドンドンドンドン':'攻撃','ドンドンドンカッ':'前進','ドンカッドンカッ':'ジャンプ回避','カッカッカッカッ':'回避','ドンドンカッカッ':'溜め','カッカッドンドン':'ガード'};
 const CMD_SEQS=Object.keys(COMMANDS).map(k=>k.match(/ドン|カッ/g));
 const COLORS=['#ff6b5b','#4fb4ff','#ffc93a','#6ad66a','#c784ff'];
 const HPM=[1,1.5,2.1,2.8,3.6,4.6,5.8,7.2],ATM=[1,1.35,1.75,2.2,2.7,3.3,4,4.8];
@@ -192,7 +192,7 @@ function matName(id){const m=/^s(\d)_(\d)$/.exec(id);return m?STAGES[m[1]-1].mat
 function calcStats(){const L=SAVE.letters.find(l=>l.id===SAVE.equip.letter);const sk=L?L.skills:{};const g=k=>sk[k]||0;
  const it=sl=>ITEMS[SAVE.equip[sl]]||ITEMS[sl+'0'];const hw=it('hw'),ha=it('ha'),sw=it('sw'),sa=it('sa');
  const am=1+g('atk_up')/100+g('elem_up')/200,hm=1+g('hp_up')*0.02;
- return{sk,hero:{hp:(120+ha.v)*hm,atk:hw.v*am},shield:{hp:(95+sa.v*1.2)*hm,atk:(7+sw.v*0.8)*am},spear:{hp:(70+sa.v)*hm,atk:(9+sw.v)*am},archer:{hp:(60+sa.v*0.9)*hm,atk:(7+sw.v*0.9)*am}}}
+ return{sk,hero:{hp:(120+ha.v)*hm,atk:hw.v*am,wt:hw.name.endsWith('大剣')?'大剣':'片手剣'},shield:{hp:(95+sa.v*1.2)*hm,atk:(7+sw.v*0.8)*am,wt:'盾'},spear:{hp:(70+sa.v)*hm,atk:(9+sw.v)*am,wt:'槍'},archer:{hp:(60+sa.v*0.9)*hm,atk:(7+sw.v*0.9)*am,wt:'弓'}}}
 
 /* ======================= 音 ======================= */
 const AU={ctx:null,out:null,noise:null,samples:{}};
@@ -233,7 +233,7 @@ function playKa(t){if(!AU.ctx)return;t=t||AU.ctx.currentTime;const v=SAVE.set.vo
  const g5=gnode(bus);env(g5,t,0.25,0.002,0.12);noise(t,0.14,filt('bandpass',190,3,g5));
 }
 function playTick(t,acc){const v=SAVE.set.metro*0.3;if(!AU.ctx||v<=0)return;const g=gnode();env(g,t,v*(acc?1:0.55),0.001,0.04);osc('sine',acc?1560:1040,t,0.06,g)}
-function playChant(cmd,t){const N={'攻撃':[784,784,784,1047],'前進':[659,784,659,784],'ジャンプ回避':[988,880,988,880],'回避':[659,659,880,880],'溜め':[523,523,784,784]}[cmd];if(!N||!AU.ctx)return;
+function playChant(cmd,t){const N={'攻撃':[784,784,784,1047],'前進':[659,784,659,784],'ジャンプ回避':[988,880,988,880],'回避':[659,659,880,880],'ガード':[523,659,523,659],'溜め':[523,523,784,784]}[cmd];if(!N||!AU.ctx)return;
  const v=0.05*Math.max(0.3,SAVE.set.vol);N.forEach((f,i)=>{const g=gnode();env(g,t+i*BEAT,v,0.01,0.18);osc('square',f,t+i*BEAT,0.22,g)})}
 function sfx(k){if(!AU.ctx)return;const t=AU.ctx.currentTime,v=0.6*Math.max(0.3,SAVE.set.vol);
  const tone=(f,dt,dur,type,vol,f2)=>{const g=gnode();env(g,t+dt,vol*v,0.005,dur);const o=osc(type,f,t+dt,dur+0.02,g);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dt+dur)};
@@ -346,6 +346,7 @@ function showHelp(){UI.show({key:'help',title:'あそびかた',info:
 　ドン・ドン・ドン・ドン ＝ 攻撃
 　ドン・ドン・ドン・カッ ＝ 前進
 　ドン・カッ・ドン・カッ ＝ ジャンプ回避（行動中〜次の入力の2拍目まで無敵）
+　カッ・カッ・ドン・ドン ＝ ガード（槍・片手剣・大剣のみ。ガード成功で次の攻撃＋50%）
 　カッ・カッ・カッ・カッ ＝ 回避（次の1小節は無敵）
 　ドン・ドン・カッ・カッ ＝ 溜め（次の攻撃が2倍）
 命令を出すと、次の4拍で部隊が動きます。その間は叩いても入りません。
@@ -513,7 +514,7 @@ function buildStage(B){const r=mulberry32(B.seed),q=B.q,st=B.st,s=q.stage,sc=1+0
  while(x<end){const n=1+Math.floor(r()*(s>=3?3:2.4));for(let i=0;i<n;i++){let key=st.pool[Math.floor(r()*st.pool.length)];if(need>0&&(i===0||r()<0.5)){key=q.target;need--}add(key,x+i*58+r()*20)}x+=430+r()*230}
  let ex=end;while(need>0){add(q.target,ex);ex+=70;need--}
  if(q.type==='boss'){add(st.pool[0],B.L-460);add(st.boss,B.L-250)}}
-function makeSquad(S){const u=(role,off,s)=>({role,off,hp:Math.round(s.hp),max:Math.round(s.hp),atk:s.atk,range:{hero:95,shield:72,spear:250,archer:420}[role],melee:role==='hero'||role==='shield',atkT:0,hurtT:0});
+function makeSquad(S){const u=(role,off,s)=>({role,off,wt:s.wt,counter:false,hp:Math.round(s.hp),max:Math.round(s.hp),atk:s.atk,range:{hero:95,shield:72,spear:250,archer:420}[role],melee:role==='hero'||role==='shield',atkT:0,hurtT:0});
  return{x:110,tx:110,hop:0,units:[u('hero',0,S.hero),u('shield',-38,S.shield),u('spear',-78,S.spear),u('archer',-118,S.archer)]}}
 const squadAlive=()=>B.squad.units.some(u=>u.hp>0);
 function frontX(){const al=B.squad.units.filter(u=>u.hp>0);return B.squad.x+(al.length?Math.max(...al.map(u=>u.off)):0)}
@@ -533,7 +534,7 @@ function onDrum(sym,lag){if(!AU.ctx||!B)return;const now=AU.ctx.currentTime;(sym
  if(B.input.length===4){startCommand(COMMANDS[B.input.map(h=>h.sym).join('')],k);B.input=[]}}
 function startCommand(name,k){const perf=B.input.filter(h=>h.grade==='Perfect').length;const power=perf===4?1.15:0.8+0.05*perf;
  B.combo=(k-3===B.lastActEnd+1)?B.combo+1:1;const fever=B.combo>=5;
- const mul=name==='攻撃'&&B.charge?2:1;if(name!=='溜め')B.charge=false;
+ const big=B.squad.units[0].wt==='大剣',mul=name==='攻撃'&&B.charge?2:1;if(name!=='溜め'&&(!big||name==='攻撃'||name==='回避'||name==='ジャンプ回避'))B.charge=false;   // 大剣は前進・ガードでチャージが途切れない
  B.act={cmd:name,start:k+1,end:k+4,power,fever,mul};B.lastActEnd=k+4;
  if(name==='ジャンプ回避')B.dodge={from:k,to:k+6};   // 命令を打ち終えた拍〜行動ターン中ずっと〜次の命令入力の2拍目まで無敵
  B.cmdShow={txt:name+(mul>1?'（溜め攻撃）':'')+(perf===4?' ★':''),t:0};playChant(name,B.t0+(k+1)*BEAT)}
@@ -553,7 +554,8 @@ function doAction(a,rel){const S=B.squad;
  else if(a.cmd==='ジャンプ回避'||a.cmd==='回避'){if(rel===0)S.hop=1}
  else if(a.cmd==='溜め'){if(rel===0)B.charge=true}}
 function volley(a){const S=B.squad;let any=false;
- for(const u of S.units){if(u.hp<=0)continue;const ux=S.x+u.off,e=nearestAhead(ux,u.range);if(!e)continue;u.atkT=1;any=true;const dmg=calcDmg(u,a,e),ey=GROUND-e.D.size*0.5-(e.D.fly||0);
+ for(const u of S.units){if(u.hp<=0)continue;const ux=S.x+u.off,e=nearestAhead(ux,u.range);if(!e)continue;u.atkT=1;any=true;const dmg=calcDmg(u,a,e);if(u.counter){dmg.v=Math.round(dmg.v*1.5);u.counter=false}   // ガード成功の次の攻撃は1.5倍
+  const ey=GROUND-e.D.size*0.5-(e.D.fly||0);
   if(u.melee){applyHit(e,dmg);B.fx.push({k:'slash',x:e.rx-e.D.size*0.3,y:ey,t:0,life:0.25})}
   else B.projs.push({k:u.role==='archer'?'arrow':'spear',x0:ux+12,y0:GROUND-34,x1:e.rx,y1:ey,t:0,dur:u.role==='archer'?0.45:0.32,eid:e.id,dmg})}
  if(any)sfx('swing')}
@@ -574,7 +576,9 @@ function resolveEnemyAttack(p){const e=B.emap[p.id];if(!e||e.dead)return;e.tele=
  for(const u of S.units){if(u.hp<=0)continue;const ux=S.x+u.off;if(ux<p.x0||ux>p.x1)continue;
   if(dodge){B.texts.push({x:ux,y:GROUND-64,txt:'回避！',col:'#8fffa0',t:0});continue}
   if(p.kind!=='leap'&&Math.random()<g('evade')*0.015+g('dodge_dist')*0.01){B.texts.push({x:ux,y:GROUND-64,txt:'見切り！',col:'#8fffa0',t:0});continue}
-  const dm=Math.max(1,Math.round(p.dmg*(1-Math.min(0.6,(g('def_up')+g('dmg_cut'))*0.01))*(u.role==='shield'?0.6:1)));
+  const gd=!!a&&a.cmd==='ガード'&&p.h>=a.start&&p.h<=a.end&&p.kind!=='leap'&&['槍','大剣','片手剣'].includes(u.wt);
+  if(gd){if(u.wt!=='大剣')u.counter=true;B.texts.push({x:ux,y:GROUND-64,txt:'ガード！',col:'#9ad8ff',t:0})}
+  const dm=Math.max(1,Math.round(p.dmg*(1-Math.min(0.6,(g('def_up')+g('dmg_cut'))*0.01))*(u.role==='shield'?0.6:1)*(gd?0.3:1)));
   u.hp=Math.max(0,u.hp-dm);u.hurtT=0.3;hit=true;B.texts.push({x:ux,y:GROUND-58,txt:'-'+dm,col:'#ff8a8a',t:0})}
  if(hit){sfx('hurt');B.shake=0.25}}
 // ---- ホストだけが動かす部分（敵の移動・攻撃の予告・撃破・依頼の達成） ----
