@@ -1,0 +1,64 @@
+# 4シリーズまとめの画像（4段×6部品）から人形を組む
+import sys, math
+from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from scipy import ndimage
+import puppet as P
+from hybrid import darken, S
+
+ORDER = ["head", "torso", "uarm", "farm", "thigh", "shin"]
+# 部品ごとの「つけ根」「先」の位置（切り出し枠の中の割合）
+FR = {"head": ((0.60, 0.94), (0.60, 0.50)), "torso": ((0.50, 0.92), (0.45, 0.10)), "uarm": ((0.45, 0.12), (0.45, 0.93)),
+      "farm": ((0.07, 0.50), (0.90, 0.55)), "thigh": ((0.50, 0.06), (0.50, 0.94)), "shin": ((0.43, 0.05), (0.40, 0.99))}
+SHOULDER_FR = (0.28, 0.24)
+TORSO_PX = 28   # 胴の長さ（ドット）
+
+def split(sheet):
+    im = Image.open(sheet).convert("RGBA"); a = np.array(im)[..., 3] > 20
+    lab, n = ndimage.label(ndimage.binary_dilation(a, iterations=2))
+    boxes = []
+    for s in ndimage.find_objects(lab):
+        y0, y1, x0, x1 = s[0].start, s[0].stop, s[1].start, s[1].stop
+        if (x1 - x0) * (y1 - y0) >= 800: boxes.append((x0, y0, x1, y1))
+    boxes.sort(key=lambda b: (b[1] + b[3]) / 2); rows = [boxes[i:i + 6] for i in range(0, len(boxes), 6)]
+    out = []
+    for r in rows:
+        r.sort(key=lambda b: b[0])
+        # 並び：頭・胴・上腕・前腕（横長）・もも・すね
+        out.append(dict(zip(ORDER, r)))
+    return im, out
+
+def use(im, row, fix=None):
+    fix = fix or {}
+    P.PARTS.clear(); P.IMG.clear(); P.DK.clear()
+    for k, b in row.items():
+        fa, fb = fix.get(k, FR[k]); w, h = b[2] - b[0], b[3] - b[1]
+        A = (b[0] + w * fa[0], b[1] + h * fa[1]); B = (b[0] + w * fb[0], b[1] + h * fb[1])
+        P.PARTS[k] = (b, A, B)
+        m = Image.new("RGBA", im.size, (0, 0, 0, 0)); m.paste(im.crop(b), b[:2]); P.IMG[k] = m; P.DK[k] = darken(m, 0.6)
+    tb = row["torso"]; P.SHOULDER = (tb[0] + (tb[2] - tb[0]) * SHOULDER_FR[0], tb[1] + (tb[3] - tb[1]) * SHOULDER_FR[1])
+    _, a, c = P.PARTS["torso"]; P.SC = TORSO_PX / math.dist(a, c)
+    P.L.clear(); P.L.update({k: math.dist(a, c) * P.SC for k, (b, a, c) in P.PARTS.items()})
+
+def lineup(sheet, names, out, weapons=None):
+    im, rows = split(sheet)
+    def sh(J, **kw):
+        for k, v in kw.items(): J[k] = (v[0] + 10, v[1] + 10)
+    CW = 150 * S // 2; poses = 4
+    big = Image.new("RGBA", (poses * CW, len(rows) * CW), (236, 230, 216, 255))
+    saved = dict(P.WPN)
+    for r, row in enumerate(rows):
+        use(im, row); P.WPN.clear()
+        J2 = P.pose("idle", 0); sh(J2, elF=(88, 38), haF=(102, 36), elB=(64, 36), haB=(82, 36)); J2["pull"] = 1
+        J3 = P.pose("idle", 0); sh(J3, elF=(84, 66), haF=(96, 66), elB=(76, 68), haB=(86, 67))
+        shots = [P.frame(P.pose("idle", 0.25), "katana"), P.frame(P.pose("slash", 0.51), "katana"), P.frame(J3, "spear"), P.frame(J2, "bow")]
+        for c, s in enumerate(shots):
+            big.alpha_composite(s.crop((0, 0, 150 * S, 150 * S)).resize((CW, CW), Image.LANCZOS), (c * CW, r * CW))
+    P.WPN.update(saved)
+    d = ImageDraw.Draw(big); f = ImageFont.truetype(r"C:\Windows\Fonts\meiryo.ttc", 22)
+    for r, nm in enumerate(names): d.text((10, r * CW + 6), nm, fill=(40, 30, 30), font=f)
+    big.convert("RGB").save(out); return rows
+
+if __name__ == "__main__":
+    rows = lineup(sys.argv[1], sys.argv[3].split(","), sys.argv[2])
+    for r in rows: print(r)

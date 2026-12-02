@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.21';
+const VERSION='0.2.22';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -856,6 +856,47 @@ function drawPainted(g,role,o){const G=lookG(),M=BODYM[G],base=getImg(`img/body/
  else if(role==='archer')drawWeapon(g,role,eq.hw,fx,fy,0,h);
  else{const si=getImg('img/unit/shield_board.png');if(si){const d=h*0.42;g.drawImage(si,fx-d*0.4+ak*h*0.06,fy-d/2,d,d*si.height/si.width)}}
  return true}
+// 切り絵人形（img/puppet/<セット>_<部位>.png）：ChatGPTに描いてもらった部品を、頭・胴・上腕・前腕・もも・すねの骨でつなぐ。
+// PUPPET：部品の絵の中の「つけ根 a」と「先 b」（絵のpx）、胴の絵の中の肩 sh。絵は1ドット＝PUP_PX px で書き出してある
+const PUPPET={"1b":{"p":{"head":{"a":[55.9,93.6],"b":[55.9,57.2]},"torso":{"a":[43.9,115.2],"b":[48.6,15.1]},"uarm":{"a":[33.3,38.7],"b":[32.0,98.0]},"farm":{"a":[28.3,12.0],"b":[40.6,88.7]},"thigh":{"a":[26.5,13.0],"b":[23.7,92.3]},"shin":{"a":[25.0,12.2],"b":[22.9,120.9]}},"sh":[26.0,45.8]},"2b":{"p":{"head":{"a":[96.4,129.3],"b":[96.4,68.8]},"torso":{"a":[49.8,125.5],"b":[44.8,13.6]},"uarm":{"a":[38.3,15.5],"b":[38.3,119.9]},"farm":{"a":[8.5,34.8],"b":[108.8,38.3]},"thigh":{"a":[34.3,7.9],"b":[34.3,123.9]},"shin":{"a":[32.2,6.7],"b":[29.9,132.2]}},"sh":[27.9,32.7]},"3b":{"p":{"head":{"a":[94.4,128.2],"b":[94.4,68.2]},"torso":{"a":[55.1,125.5],"b":[49.6,13.6]},"uarm":{"a":[44.3,16.2],"b":[44.3,125.2]},"farm":{"a":[9.3,36.7],"b":[119.6,40.4]},"thigh":{"a":[37.0,7.9],"b":[37.0,124.4]},"shin":{"a":[38.4,6.7],"b":[35.7,132.7]}},"sh":[30.9,32.7]},"4b":{"p":{"head":{"a":[95.2,129.3],"b":[95.2,68.8]},"torso":{"a":[51.9,125.5],"b":[46.7,13.6]},"uarm":{"a":[45.7,16.0],"b":[45.7,123.6]},"farm":{"a":[9.0,32.4],"b":[116.0,35.6]},"thigh":{"a":[40.2,8.0],"b":[40.2,125.0]},"shin":{"a":[37.1,6.6],"b":[34.5,131.6]}},"sh":[29.1,32.7]},"5b":{"p":{"head":{"a":[71.5,127.2],"b":[71.5,67.6]},"torso":{"a":[53.0,125.5],"b":[47.7,13.6]},"uarm":{"a":[43.9,15.4],"b":[43.9,119.4]},"farm":{"a":[9.2,38.7],"b":[118.1,42.6]},"thigh":{"a":[37.3,7.9],"b":[37.3,123.4]},"shin":{"a":[36.2,6.6],"b":[33.7,130.5]}},"sh":[29.7,32.7]}};
+const PUP_PX=4,PUP_BASE='1b';   // 防具を着ていない部位は、ひとまず暴角の絵（旅装束の絵ができたら差し替え）
+const PUP_SLOT={head:'head',torso:'body',uarm:'arms',farm:'arms',thigh:'waist',shin:'legs'};
+const DARK={};function darkImg(im,key){if(DARK[key])return DARK[key];const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,0,c.width,c.height);return DARK[key]=c}   // 奥の腕と脚は暗く
+const lerpA=(a,b,k)=>a+(b-a)*k;
+function drawPuppet(g,role,o){if(lookG()!=='m')return false;
+ const eq=o.eq||{},setOf=k=>{const it=ITEMS[eq[PUP_SLOT[k]]],s=it&&it.set;return s&&PUPPET[s]?s:PUP_BASE};
+ const P={};let miss=false;for(const k in PUP_SLOT){const s=setOf(k),im=getImg(`img/puppet/${s}_${k}.png`);if(!im){miss=true;continue}const d=PUPPET[s].p[k];P[k]={s,im,d,L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX,t:PUPPET[s]}}if(miss)return false;   // 全部の絵を読み込み始めてから、そろうまでは前の描き方
+ const h=UNIT_IMG_H,pl=Math.min(1,(o.bob||0)/3),st=o.step||0,at=o.atk||0,hu=o.hurtT||0,ak=Math.sin(at*Math.PI),t=performance.now()/1000;
+ // 骨の角度（画面の向き、右が0・下が正）。もとはドット絵の動き（pix4 の pose）から
+ let T=-1.466,thF=1.107,snF=1.30,thB=1.85,snB=1.85,uaF=1.058,faF=0.197,uaB=1.35,faB=0.165,sw=-0.7,dx=0;
+ if(st){const s=st;T=-1.44;thF=Math.atan2(21,2+10*s);snF=Math.atan2(22,-2+8*s)-Math.max(0,-s)*0.25;thB=Math.atan2(21,-2-10*s);snB=Math.atan2(22,-2-8*s)-Math.max(0,s)*0.25}
+ T+=Math.sin(t*2)*0.015;
+ if(role==='hero'){if(at>0){const p=(1-at)*3,i=Math.min(2,Math.floor(p)),f=p-i;
+   const UA=[0.927,-1.515,0.489,0.945],FA=[-0.381,-2.034,0.035,0.785],SW=[-0.7,-2.3,0.3,1.1],LE=[0,-0.06,0.1,0.08];   // 構え→振りかぶり→前へ振る→振り抜き
+   uaF=lerpA(UA[i],UA[i+1],f);faF=lerpA(FA[i],FA[i+1],f);sw=lerpA(SW[i],SW[i+1],f);T+=lerpA(LE[i],LE[i+1],f);dx=ak*10}
+  else{uaF=1.058;faF=0.197}
+  uaB=uaF+0.14;faB=faF+0.14}
+ else if(role==='spear'){uaF=0.858;faF=0;uaB=1.04;faB=-0.1;dx=ak*8}
+ else if(role==='archer'){uaF=-0.255;faF=-0.142;uaB=-1.326+ak*0.2;faB=0}
+ let hx=0;if(hu>0){const k=hu/0.3;hx-=k*10}
+ const go=(p,a,l)=>[p[0]+Math.cos(a)*l,p[1]+Math.sin(a)*l];
+ // 体を組む（腰が原点）。胴の絵の中の肩の位置を、胴の向きに合わせて写す
+ const hip=[0,0],neck=go(hip,T,P.torso.L),td=P.torso.d,tb=Math.atan2(td.b[1]-td.a[1],td.b[0]-td.a[0]),sh0=P.torso.t.sh,
+  vx=(sh0[0]-td.a[0])/PUP_PX,vy=(sh0[1]-td.a[1])/PUP_PX,ra=T-tb,sh=[vx*Math.cos(ra)-vy*Math.sin(ra),vx*Math.sin(ra)+vy*Math.cos(ra)],
+  head=go(neck,T,P.head.L),elF=go(sh,uaF,P.uarm.L),haF=go(elF,faF,P.farm.L),elB=go(sh,uaB,P.uarm.L),haB=go(elB,faB,P.farm.L),
+  knF=go(hip,thF,P.thigh.L),ftF=go(knF,snF,P.shin.L),knB=go(hip,thB,P.thigh.L),ftB=go(knB,snB,P.shin.L);
+ const H0=P.thigh.L*0.894+P.shin.L*0.964+P.torso.L+P.head.L*1.9,sc=h*0.98/H0,foot=Math.max(ftF[1],ftB[1]);
+ g.translate(dx+hx,-Math.abs(st)*2);g.scale(1+pl*0.03,1-pl*0.05);g.scale(sc,sc);g.translate(0,-foot);
+ const put=(k,a,b,dark)=>{const Q=P[k],d=Q.d,ang=Math.atan2(b[1]-a[1],b[0]-a[0])-Math.atan2(d.b[1]-d.a[1],d.b[0]-d.a[0]);
+  g.save();g.translate(a[0],a[1]);g.rotate(ang);g.scale(1/PUP_PX,1/PUP_PX);const im=dark?darkImg(Q.im,Q.s+k):Q.im;g.drawImage(im,-d.a[0],-d.a[1]);
+  if(hu>0){g.globalAlpha*=Math.min(1,hu/0.15)*0.6;g.drawImage(redImg(Q.im,'p'+Q.s+k),-d.a[0],-d.a[1])}g.restore()};
+ const wpn=()=>{g.save();g.translate(haF[0],haF[1]);g.scale(1/sc,1/sc);
+  if(role==='hero')drawWeapon(g,role,eq.hw,0,0,sw,h);else if(role==='spear')drawWeapon(g,role,eq.hw,ak*6,0,-0.08,h);else if(role==='archer')drawWeapon(g,role,eq.hw,0,0,0,h);
+  else{const si=getImg('img/unit/shield_board.png');if(si){const d=h*0.42;g.drawImage(si,-d*0.3,-d/2,d,d*si.height/si.width)}}g.restore()};
+ put('uarm',sh,elB,1);put('farm',elB,haB,1);put('shin',knB,ftB,1);put('thigh',hip,knB,1);
+ put('shin',knF,ftF);put('thigh',hip,knF);put('torso',hip,neck);put('head',neck,head);
+ if(role!=='shield')wpn();put('uarm',sh,elF);put('farm',elF,haF);if(role==='shield')wpn();
+ return true}
 // 紙人形（img/rig/<m|f>_<シリーズ>_<部位>.png）：全身の絵を部位に切ったものを、肩・ひじ・股・ひざで回して動かす
 // o：部位の絵の左上（512の絵の中）、pv：回す中心、sl：どの防具の部位の絵を使うか
 const RIG={m:{top:14,bot:501,cx:258,hand:[312,292],
@@ -891,7 +932,7 @@ function drawRig(g,role,o){const G=lookG(),R=RIG[G];if(!R||!getImg(`img/rig/${G}
  return true}
 function drawUnit(g,x,y,role,col,o){o=o||{};const s=o.s||(role==='hero'?1.35:1);g.save();g.translate(x,y);g.scale(s,s);if(o.alpha!=null)g.globalAlpha=o.alpha;
  if(o.dead){g.globalAlpha*=0.45;g.rotate(-Math.PI/2);g.translate(-14,-4)}
- if(drawRig(g,role,o)||drawPainted(g,role,o)||drawStick(g,role,o)){g.restore();return}
+ if(drawPuppet(g,role,o)||drawRig(g,role,o)||drawPainted(g,role,o)||drawStick(g,role,o)){g.restore();return}
  const im=getImg(`img/unit/${role}.png`);
  if(im){const h=UNIT_IMG_H,w=h*im.width/im.height,pl=Math.min(1,(o.bob||0)/3),st=o.step||0,at=o.atk||0,hu=o.hurtT||0;
   let dx=0,rot=0,by=0;
