@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.14';
+const VERSION='0.2.15';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -576,7 +576,8 @@ function calcDmg(u,a,e){const g=k=>B.stats.sk[k]||0;let d=u.atk*a.power*a.mul*(a
  d*=e.boss?1+g('boss_hunter')*0.015:1+g('minion_hunter')*0.015;
  let crit=false;if(Math.random()<0.05+g('crit_up')*0.01+(e.boss?g('weakness')*0.01:0)){d*=1.5+g('crit_dmg')*0.03;crit=true}
  return{v:Math.max(1,Math.round(d-e.def*0.5)),crit}}
-function applyHit(e,dmg){if(e.dead)return;e.hp-=dmg.v;e.hitT=0.18;
+function applyHit(e,dmg){if(e.dead)return;e.hp-=dmg.v;e.hitT=0.18;B.fx.push({k:'ink',x:e.rx,y:GROUND-e.D.size*0.55-(e.D.fly||0),t:0,life:0.45,r:Math.random()*6,big:dmg.crit});   // ⑤墨のしぶき
+
  B.texts.push({x:e.rx+ri(-12,12),y:GROUND-e.D.size-(e.D.fly||0)-8,txt:String(dmg.v),col:dmg.crit?'#ffdf4a':'#fff',t:0,big:dmg.crit});sfx('hit');
  if(NET.isHost)hostCheckDeath(e);else toHost({t:'dmg',id:e.id,v:dmg.v})}
 // ---- 敵の攻撃（ホストが「いつ・どこに」を決めて全員に配る。当たったかは各自で判定） ----
@@ -593,11 +594,11 @@ function resolveEnemyAttack(p){const e=B.emap[p.id];if(!e||e.dead)return;e.tele=
   const gw=gOn&&u.wt==='盾',ownShield=gOn&&S.units.some(v=>v.wt==='盾'&&v.hp>0);
   const allyShield=Object.values(B.others).some(o=>!o.gone&&o.alive&&o.sg&&o.cmd==='ガード');   // マルチの味方の盾がガード中
   const gM=ownShield?0:((gw||allyShield)?0.3:1);   // 自分の盾がガード中は部隊全員10割カット。味方の盾がガード中は7割減
-  if(gM<1)B.texts.push({x:ux,y:GROUND-64,txt:'ガード！',col:'#9ad8ff',t:0});
+  if(gM<1)B.texts.push({x:ux,y:GROUND-unitTxtY()-6,txt:'ガード！',col:'#9ad8ff',t:0});
   if(gw&&u.sub==='片手剣')u.counter=true;
   if(gM===0)continue;
   const dm=Math.max(1,Math.round(p.dmg*(1-Math.min(0.6,(g('def_up')+g('dmg_cut'))*0.01))*(u.role==='shield'?0.6:1)*gM));
-  u.hp=Math.max(0,u.hp-dm);u.hurtT=0.3;hit=true;B.texts.push({x:ux,y:GROUND-58,txt:'-'+dm,col:'#ff8a8a',t:0})}
+  u.hp=Math.max(0,u.hp-dm);u.hurtT=0.3;hit=true;B.fx.push({k:'ink',x:ux,y:GROUND-UNIT_IMG_H*0.5,t:0,life:0.4,r:Math.random()*6});B.texts.push({x:ux,y:GROUND-unitTxtY(),txt:'-'+dm,col:'#ff8a8a',t:0})}
  if(hit){sfx('hurt');B.shake=0.25}}
 // ---- ホストだけが動かす部分（敵の移動・攻撃の予告・撃破・依頼の達成） ----
 function playerFronts(){const a=[{pid:NET.pid,x:frontX(),alive:squadAlive()}];for(const p in B.others){const o=B.others[p];if(!o.gone)a.push({pid:p,x:o.x,alive:o.alive})}return a}
@@ -664,7 +665,8 @@ function openPause(){if(!B||B.over)return;const solo=NET.mode==='solo';if(solo){
 function battleUpdate(dt){if(PAUSED)return;syncClock(dt);const t=bt(),ac=AU.ctx.currentTime;
  while(B.t0+B.sched*BEAT<ac+0.15){const at=B.t0+B.sched*BEAT;if(at>ac-0.02)playTick(at,B.sched%4===0);B.sched++}
  const k=Math.floor(t/BEAT);while(B.lastBeat<k){B.lastBeat++;onBeat(B.lastBeat)}
- const S=B.squad;if(S.x<S.tx)S.x=Math.min(S.tx,S.x+170*dt);S.hop=Math.max(0,S.hop-dt*1.1);
+ const S=B.squad;if(S.x<S.tx){S.x=Math.min(S.tx,S.x+170*dt);if(Math.random()<dt*7)B.fx.push({k:'dust',x:S.x+ri(-120,0),y:GROUND,t:0,life:0.6})}   // ⑤歩くと土煙
+ S.hop=Math.max(0,S.hop-dt*1.1);
  for(const u of S.units){u.atkT=Math.max(0,u.atkT-dt*4);u.hurtT=Math.max(0,u.hurtT-dt)}
  for(const e of B.enemies){e.rx+=(e.x-e.rx)*Math.min(1,dt*10);e.hitT=Math.max(0,e.hitT-dt);e.lunge=Math.max(0,e.lunge-dt);if(e.dead)e.deadT+=dt}
  for(const o of Object.values(B.others)){o.rx+=(o.x-o.rx)*Math.min(1,dt*6);o.cmdT+=dt}
@@ -715,11 +717,20 @@ function drawProps(g,cam,W,kind){for(let i=Math.floor((cam-200)/230);i<(cam+W+20
 
 // 部隊のキャラ（太鼓の体）。img/unit/hero.png などがあれば差し替え
 const UNIT_IMG_H=114;   // 絵のキャラの高さ（ヒーローはこの1.35倍）
+const TINT={};function redImg(im,key){if(TINT[key])return TINT[key];const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(220,30,20,.55)';x.fillRect(0,0,c.width,c.height);return TINT[key]=c}   // やられた時の赤い絵（一度作って使い回す）
+function unitTxtY(){return getImg('img/unit/hero.png')?UNIT_IMG_H+8:58}   // 味方の上に出す数字の高さ
 function heroTop(){return getImg('img/unit/hero.png')?Math.round(UNIT_IMG_H*1.35)+6:62}   // 味方の名前を出す高さ
 function drawUnit(g,x,y,role,col,o){o=o||{};const s=o.s||(role==='hero'?1.35:1);g.save();g.translate(x,y);g.scale(s,s);if(o.alpha!=null)g.globalAlpha=o.alpha;
  if(o.dead){g.globalAlpha*=0.45;g.rotate(-Math.PI/2);g.translate(-14,-4)}
  const im=getImg(`img/unit/${role}.png`);
- if(im){const h=UNIT_IMG_H,w=h*im.width/im.height;g.drawImage(im,-w/2,-h-(o.bob||0),w,h);g.restore();return}
+ if(im){const h=UNIT_IMG_H,w=h*im.width/im.height,pl=Math.min(1,(o.bob||0)/3),st=o.step||0,at=o.atk||0,hu=o.hurtT||0;
+  let dx=0,rot=0,by=0;
+  if(at>0){const k=Math.sin(at*Math.PI);if(role==='archer')dx=-k*8;else{dx=k*(role==='spear'?16:12);rot=k*0.12}}   // ③攻撃の踏み込み（弓は引く）
+  if(st){rot+=0.07;by=Math.abs(st)*5}   // ②歩き：前に傾けて上下にゆれる
+  if(hu>0){const k=hu/0.3;dx-=k*10;rot-=k*0.1}   // ④やられた時：後ろへ下がる
+  g.translate(dx,-by);g.rotate(rot);g.scale(1+pl*0.05,1-pl*0.07);   // ①拍で弾む（足元を中心に縮む）
+  g.drawImage(im,-w/2,-h,w,h);if(hu>0){g.globalAlpha*=Math.min(1,hu/0.15)*0.6;g.drawImage(redImg(im,role),-w/2,-h,w,h)}
+  g.restore();return}
  g.translate(0,-(o.bob||0));const st=o.step||0,at=o.atk||0,cy=-27,R=15;
  if(role==='hero'){g.fillStyle=col;g.beginPath();g.moveTo(-6,cy-12);g.lineTo(-26,cy+18+Math.sin(performance.now()/150)*2);g.lineTo(-4,cy+12);g.fill()}
  g.strokeStyle='#2a1e14';g.lineWidth=3.5;g.lineCap='round';line(g,-6,-10,-7-st*4,0);line(g,6,-10,7+st*4,0);
@@ -810,7 +821,7 @@ function drawBattle(g,W,t){const sh=B.shake>0?rnd(-5,5)*B.shake*4:0,cam=B.cam+sh
  const bob=B.beatFlash*3;
  for(const o of Object.values(B.others)){if(o.gone)continue;drawUnit(g,o.rx,GROUND,'hero',o.color,{alpha:0.85,dead:!o.alive,bob});txt(g,o.name,o.rx,GROUND-heroTop(),o.color,13);if(o.cmd&&o.cmdT<1.6)txt(g,o.cmd,o.rx,GROUND-heroTop()-18,'#fff',14)}
  const S=B.squad,moving=S.x<S.tx-1,hop=-Math.sin(S.hop*Math.PI)*42;
- for(let i=S.units.length-1;i>=0;i--){const u=S.units[i];drawUnit(g,S.x+u.off+hop,GROUND-(S.hop>0?Math.sin(S.hop*Math.PI)*16:0),u.role,B.color,{dead:u.hp<=0,hurt:u.hurtT>0,atk:u.atkT,bob:u.hp>0?bob:0,step:moving?Math.sin(t*14+i):0})}
+ for(let i=S.units.length-1;i>=0;i--){const u=S.units[i];drawUnit(g,S.x+u.off+hop,GROUND-(S.hop>0?Math.sin(S.hop*Math.PI)*16:0),u.role,B.color,{dead:u.hp<=0,hurt:u.hurtT>0,hurtT:u.hurtT,atk:u.atkT,bob:u.hp>0?bob:0,step:moving?Math.sin(t*14+i):0})}
  if(B.charge){g.strokeStyle=`rgba(255,210,60,${0.5+0.3*Math.sin(t*12)})`;g.lineWidth=3;g.beginPath();g.ellipse(S.x-60,GROUND-30,95,44,0,0,Math.PI*2);g.stroke()}
  if(NET.mode!=='solo')txt(g,SAVE.name,S.x,GROUND-70,B.color,13);
  if(B.act&&B.act.end>=bnow-0.5)txt(g,B.act.cmd,S.x-50,GROUND-96,'#fff',16);
@@ -818,7 +829,9 @@ function drawBattle(g,W,t){const sh=B.shake>0?rnd(-5,5)*B.shake*4:0,cam=B.cam+sh
   if(p.k==='eshot'){g.fillStyle=p.col||'#f84';circ(g,x,y,8);g.fillStyle='rgba(255,255,255,.6)';circ(g,x-2,y-2,3)}
   else{const a=Math.atan2((p.y1-p.y0)-Math.cos(k*Math.PI)*Math.PI*40,(p.x1-p.x0));g.save();g.translate(x,y);g.rotate(a);g.strokeStyle=p.k==='arrow'?'#e8dcc0':'#8a6a3a';g.lineWidth=p.k==='arrow'?2:3;line(g,-14,0,8,0);g.fillStyle='#dfe4ec';g.beginPath();g.moveTo(8,-4);g.lineTo(15,0);g.lineTo(8,4);g.fill();g.restore()}}
  for(const f of B.fx){const k=f.t/f.life;g.globalAlpha=1-k;
-  if(f.k==='slash'){g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(f.x,f.y,18+k*14,-1.2,1.0);g.stroke()}
+  if(f.k==='ink'){const n=f.big?11:8,R=(f.big?46:32)*(0.4+k*0.8);g.fillStyle='#1a1410';for(let i=0;i<n;i++){const a=f.r+i*2.399,rr=R*(0.55+0.45*Math.sin(i*7.1+f.r));circ(g,f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr*0.8,Math.max(0.5,(f.big?6:4.5)*(1-k)*(0.6+0.4*Math.cos(i*3.3))))}circ(g,f.x,f.y,(f.big?9:6)*(1-k))}
+  else if(f.k==='dust'){g.fillStyle='rgba(120,110,95,.35)';circ(g,f.x-k*18,f.y-6-k*10,6+k*12)}
+  else if(f.k==='slash'){g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(f.x,f.y,18+k*14,-1.2,1.0);g.stroke()}
   else if(f.k==='wave'){g.strokeStyle='#ffb070';g.lineWidth=6;g.beginPath();g.ellipse(f.x,GROUND,f.w*0.5*(0.6+k*0.5),18+k*10,0,Math.PI,0);g.stroke()}
   else if(f.k==='boom'){g.fillStyle='#ffa050';circ(g,f.x,GROUND-10,20+k*30)}
   else{g.strokeStyle='#ff6060';g.lineWidth=4;for(let i=0;i<3;i++)line(g,f.x-20+i*14,GROUND-50,f.x-30+i*14,GROUND-10)}
