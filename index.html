@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.9';
+const VERSION='0.2.10';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -517,6 +517,7 @@ function buildStage(B){const r=mulberry32(B.seed),q=B.q,st=B.st,s=q.stage,sc=1+0
 function makeSquad(S){const u=(role,off,s)=>({role,off,wt:s.wt,counter:false,hp:Math.round(s.hp),max:Math.round(s.hp),atk:s.atk,range:{hero:95,shield:72,spear:250,archer:420}[role],melee:role==='hero'||role==='shield',atkT:0,hurtT:0});
  return{x:110,tx:110,hop:0,units:[u('hero',0,S.hero),u('shield',-38,S.shield),u('spear',-78,S.spear),u('archer',-118,S.archer)]}}
 const squadAlive=()=>B.squad.units.some(u=>u.hp>0);
+const shieldGuarding=()=>!!B.act&&B.act.cmd==='ガード'&&B.squad.units.some(u=>u.wt==='盾'&&u.hp>0);
 function frontX(){const al=B.squad.units.filter(u=>u.hp>0);return B.squad.x+(al.length?Math.max(...al.map(u=>u.off)):0)}
 function heroHpr(){const u=B.squad.units[0];return Math.round(u.hp/u.max*100)/100}
 
@@ -577,9 +578,10 @@ function resolveEnemyAttack(p){const e=B.emap[p.id];if(!e||e.dead)return;e.tele=
   if(dodge){B.texts.push({x:ux,y:GROUND-64,txt:'回避！',col:'#8fffa0',t:0});continue}
   if(p.kind!=='leap'&&Math.random()<g('evade')*0.015+g('dodge_dist')*0.01){B.texts.push({x:ux,y:GROUND-64,txt:'見切り！',col:'#8fffa0',t:0});continue}
   const gOn=!!a&&a.cmd==='ガード'&&p.h>=a.start&&p.h<=a.end&&p.kind!=='leap';
-  const gw=gOn&&['大剣','片手剣','盾'].includes(u.wt),shieldUp=gOn&&S.units.some(v=>v.wt==='盾'&&v.hp>0);
-  const gM=(u.wt==='盾'&&gOn)?0:((gw||shieldUp)?0.3:1);   // 盾は自分10割カット、盾がいるとガードしてない味方は7割減
-  if(gw||shieldUp)B.texts.push({x:ux,y:GROUND-64,txt:'ガード！',col:'#9ad8ff',t:0});
+  const gw=gOn&&['大剣','片手剣','盾'].includes(u.wt),ownShield=gOn&&S.units.some(v=>v.wt==='盾'&&v.hp>0);
+  const allyShield=Object.values(B.others).some(o=>!o.gone&&o.alive&&o.sg&&o.cmd==='ガード');   // マルチの味方の盾がガード中
+  const gM=ownShield?0:((gw||allyShield)?0.3:1);   // 自分の盾がガード中は部隊全員10割カット。味方の盾がガード中は7割減
+  if(gM<1)B.texts.push({x:ux,y:GROUND-64,txt:'ガード！',col:'#9ad8ff',t:0});
   if(gw&&u.wt==='片手剣')u.counter=true;
   if(gM===0)continue;
   const dm=Math.max(1,Math.round(p.dmg*(1-Math.min(0.6,(g('def_up')+g('dmg_cut'))*0.01))*(u.role==='shield'?0.6:1)*gM));
@@ -612,7 +614,7 @@ function hostBeat(k){const fr=playerFronts();
   toAll({t:'eatk',id:e.id,h,kind:atk.kind,x0:Math.round(atk.x0),x1:Math.round(atk.x1),dmg:Math.round(e.atk*atk.m)})}}
 function hostHandle(pid,d){if(!B||B.over)return;
  if(d.t==='dmg'){const e=B.emap[d.id];if(e&&!e.dead){e.hp-=d.v;e.hitT=0.18;hostCheckDeath(e)}}
- else if(d.t==='st'){const o=B.others[pid];if(o){o.x=d.x;o.alive=d.alive;o.hpr=d.hpr;if(d.cmd!==o.cmd){o.cmd=d.cmd;o.cmdT=0}}}}
+ else if(d.t==='st'){const o=B.others[pid];if(o){o.x=d.x;o.alive=d.alive;o.hpr=d.hpr;o.sg=!!d.sg;if(d.cmd!==o.cmd){o.cmd=d.cmd;o.cmdT=0}}}}
 function hostCheckDeath(e){if(e.dead||e.hp>0||B.over)return;const s=B.q.stage,q=B.q,drops={};
  if(e.boss){drops[`s${s}_2`]=ri(2,3);drops[`s${s}_0`]=2;drops[`s${s}_1`]=2}else if(Math.random()<0.65)drops[`s${s}_${e.D.kind==='ranged'?1:0}`]=1;
  if(q.type==='kill'&&e.key===q.target)B.prog++;
@@ -620,7 +622,7 @@ function hostCheckDeath(e){if(e.dead||e.hp>0||B.over)return;const s=B.q.stage,q=
  if((q.type==='kill'&&B.prog>=q.count)||(q.type==='boss'&&e.boss))hostEnd(true)}
 function hostEnd(ok){if(!B||B.over)return;NET.inBattle=false;toAll({t:'end',ok});fbSetRoom()}
 function applySnapshot(d){for(const a of d.e){const e=B.emap[a[0]];if(!e||e.dead)continue;e.x=a[1];e.hp=a[2];e.aggro=!!a[3]}B.prog=d.p;
- for(const o of d.ps){if(o.pid===NET.pid)continue;const O=B.others[o.pid];if(!O)continue;O.x=o.x;O.alive=o.alive;O.hpr=o.hpr;if(o.cmd!==O.cmd){O.cmd=o.cmd;O.cmdT=0}}}
+ for(const o of d.ps){if(o.pid===NET.pid)continue;const O=B.others[o.pid];if(!O)continue;O.x=o.x;O.alive=o.alive;O.hpr=o.hpr;O.sg=!!o.sg;if(o.cmd!==O.cmd){O.cmd=o.cmd;O.cmdT=0}}}
 function onKill(d){const e=B.emap[d.id];if(e&&!e.dead){e.dead=true;e.deadT=0;e.hp=0;e.tele=null}const gu=(B.stats.sk.gather_up||0)*0.03;let y=0;
  for(const[m,n]of Object.entries(d.drops)){const c=n+(Math.random()<gu?1:0);SAVE.mats[m]=(SAVE.mats[m]||0)+c;B.gained[m]=(B.gained[m]||0)+c;
   if(e)B.texts.push({x:e.rx,y:GROUND-(e.D.fly||0)-e.D.size-34-y,txt:`+${matName(m)}${c>1?'×'+c:''}`,col:'#a8ffb0',t:0,life:1.6,small:true});y+=18}
@@ -661,10 +663,10 @@ function battleUpdate(dt){if(PAUSED)return;const t=bt();
  if(B.judge)B.judge.t+=dt;if(B.cmdShow)B.cmdShow.t+=dt;if(B.drumFx)B.drumFx.t+=dt;
  B.beatFlash=Math.max(0,B.beatFlash-dt*4);B.shake=Math.max(0,B.shake-dt);
  if(NET.isHost&&!B.over)hostTick(dt);
- if(NET.mode==='client'&&(B.stTimer+=dt)>=0.1){B.stTimer=0;if(NET.hc&&NET.hc.open)NET.hc.send({t:'st',x:Math.round(frontX()),alive:squadAlive(),hpr:heroHpr(),cmd:B.act?B.act.cmd:null})}
+ if(NET.mode==='client'&&(B.stTimer+=dt)>=0.1){B.stTimer=0;if(NET.hc&&NET.hc.open)NET.hc.send({t:'st',x:Math.round(frontX()),alive:squadAlive(),hpr:heroHpr(),cmd:B.act?B.act.cmd:null,sg:shieldGuarding()})}
  if(NET.mode==='host'&&(B.esTimer+=dt)>=0.1){B.esTimer=0;
   const msg={t:'es',e:B.enemies.filter(e=>!e.dead).map(e=>[e.id,Math.round(e.x),Math.round(e.hp),e.aggro?1:0]),p:B.prog,
-   ps:[{pid:NET.pid,x:Math.round(frontX()),alive:squadAlive(),hpr:heroHpr(),cmd:B.act?B.act.cmd:null},...Object.values(B.others).map(o=>({pid:o.pid,x:o.x,alive:o.alive,hpr:o.hpr,cmd:o.cmd}))]};
+   ps:[{pid:NET.pid,x:Math.round(frontX()),alive:squadAlive(),hpr:heroHpr(),cmd:B.act?B.act.cmd:null,sg:shieldGuarding()},...Object.values(B.others).map(o=>({pid:o.pid,x:o.x,alive:o.alive,hpr:o.hpr,cmd:o.cmd,sg:o.sg}))]};
   for(const pid in NET.conns)try{NET.conns[pid].send(msg)}catch(e){}}
  let target=S.x-VIEW.W*0.32;
  if(!squadAlive()){const al=Object.values(B.others).filter(o=>o.alive&&!o.gone);if(al.length)target=Math.max(...al.map(o=>o.rx))-VIEW.W*0.32}
