@@ -817,6 +817,9 @@ function drawStick(g,role,o){const hd=getImg(`img/unit/head_${HEADS[role]}.png`)
   g.fillStyle=role==='hero'?'#c03028':'#40507a';g.fillRect(-h*0.115,hipY-h*0.03,h*0.235,h*0.035)}   // 帯
  if(iW)put(iW,h*0.01,hipY+h*0.13,h*0.3);if(iB)put(iB,h*0.01,hipY+h*0.05,h*0.3);   // 腰・胴の絵
  // 頭
+ const hwn=aH&&aH.it.set&&getImg(`img/unit/worn/${HEADS[role]}_${aH.it.set}.png`);   // かぶり物をかぶった頭の絵（まるごと描いたもの）があれば、それを頭として使う
+ if(hwn){const hh=h*0.52,hw=hh*hwn.width/hwn.height;g.drawImage(hwn,-hw/2+h*0.01,neckY+h*0.05-hh,hw,hh);if(hu>0){g.save();g.globalAlpha*=Math.min(1,hu/0.15)*0.6;g.drawImage(redImg(hwn,'w_'+role+aH.it.set),-hw/2+h*0.01,neckY+h*0.05-hh,hw,hh);g.restore()}}
+ else{
  const hb=iH&&getImg(`img/unit/bare_${HEADS[role]}.png`),hd2=hb||hd;   // 頭の防具を着ける時は、はちまき・笠のない頭（bare_*.png）にかぶせる
  const hh=h*0.52,hw=hh*hd2.width/hd2.height,hx=-hw/2+h*0.01,hy=neckY+h*0.05-hh,hc=iH?(hb?0.36:0.42):0;
  if(iH)put(iH,h*0.015,hy+hh*0.86,hw*1.18);   // 兜・頭巾の絵（先に描いて、顔を中に入れる）
@@ -824,7 +827,7 @@ function drawStick(g,role,o){const hd=getImg(`img/unit/head_${HEADS[role]}.png`)
  else g.drawImage(hd2,hx,hy,hw,hh);
  if(aH&&!iH){const tx=h*0.03,ty=neckY+h*0.05-hh*(role==='hero'?0.86:0.8);g.fillStyle=aH.boss?'#e0b040':shade(aH.c,0.25);g.strokeStyle=ink;g.lineWidth=lw*0.4;
   g.beginPath();g.moveTo(tx,ty+h*0.03);g.quadraticCurveTo(tx-h*0.1,ty-h*0.02,tx-h*0.08,ty-h*0.12);g.lineTo(tx-h*0.04,ty-h*0.01);g.lineTo(tx+h*0.04,ty-h*0.01);g.lineTo(tx+h*0.08,ty-h*0.12);g.quadraticCurveTo(tx+h*0.1,ty-h*0.02,tx,ty+h*0.03);g.fill();g.stroke()}   // 頭：兜の前立て
- if(hu>0){g.save();g.globalAlpha*=Math.min(1,hu/0.15)*0.6;g.drawImage(redImg(hd2,(hb?'b_':'h_')+role),0,hd2.height*hc,hd2.width,hd2.height*(1-hc),hx,hy+hh*hc,hw,hh*(1-hc));g.restore()}
+ if(hu>0){g.save();g.globalAlpha*=Math.min(1,hu/0.15)*0.6;g.drawImage(redImg(hd2,(hb?'b_':'h_')+role),0,hd2.height*hc,hd2.width,hd2.height*(1-hc),hx,hy+hh*hc,hw,hh*(1-hc));g.restore()}}
  // 前の腕と武器
  if(role!=='shield'&&wpn)drawWeapon(g,role,eq.hw,wpn[0],wpn[1],wpn[2],h);
  if(bowString!=null){const bh=h*WEAPON.bow.len/2;g.strokeStyle='rgba(30,25,20,.8)';g.lineWidth=1;g.beginPath();g.moveTo(front[0]-h*0.02,front[1]-bh*0.92);g.lineTo(back[0],back[1]);g.lineTo(front[0]-h*0.02,front[1]+bh*0.92);g.stroke()}
