@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.32';
+const VERSION='0.3.33';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -1133,6 +1133,67 @@ function drawBug(g,e,t,s){const R=BUG[e.key],I={};for(const p of['head','body','
  g.save();g.translate(fx,0);pic(I.body,'body',x0,by+(tele?bh*0.02:0));g.restore();
  legs.filter(L=>!L.far).forEach(leg);
  g.restore();return k*(R.legs[1][2]*bh+drop)}
+// 3面の切り絵の敵。img/enemy/s/<名前>_<部品>.png（右向き）
+// カエル：頭と胴・前脚・もも・すねの4部品。進んだ分だけ跳ねる（しゃがむ→後ろ脚をけって跳ぶ→着地）。足が地面をすべらないよう、地面にいる間は体を止めて跳ぶ間に進む
+// hp=胴の腰, sh=胴の肩, th=もも[腰側,ひざ側], sn=すねのひざ, ar=前脚の肩（割合）
+const FROG={poison_frog:{hp:[0.17,0.62],sh:[0.68,0.74],th:[[0.12,0.35],[0.35,0.88]],sn:[0.1,0.1],ar:[0.45,0.1],ta:-0.9,sa:0.6,aa:0,ls:0.9,tl:-0.35,hop:1.1}};
+function drawFrog(g,e,t,s){const R=FROG[e.key],I={};for(const p of['body','arm','thigh','shin']){const im=getImg(`img/enemy/s/${e.key}_${p}.png`);if(!im)return 0;I[p]=im}
+ const bw=I.body.width,bh=I.body.height,k=s*1.2*ENEMY_IMG_K*0.75/bh,D=bw*R.hop;   // D=1回の跳びで進む長さ（絵の大きさで）
+ const dx=Math.abs(e.rx-(e.qx??e.rx));e.qx=e.rx;e.qm=(e.qm||0)+((dx>0.05?1:0)-(e.qm||0))*0.1;const mv=e.qm;
+ e.fph=(e.fph||0)+dx/(D*k);const p=e.fph%1,air=p<0.3?0:p>0.85?1:(p-0.3)/0.55,ea=(1-Math.cos(air*Math.PI))/2;   // 0〜0.3は地面でしゃがむ、0.3〜0.85は跳んでいる
+ const lk=e.lunge>0?Math.sin(e.lunge/0.35*Math.PI):0,tele=e.tele&&!e.dead;
+ const jump=Math.sin(air*Math.PI)*mv,crouch=(p<0.3?Math.sin(p/0.3*Math.PI):0)*mv;   // jump=跳んでいる高さの割合
+ const ext=Math.max(jump*1.2,lk)*(1-0.3*air),cr=Math.max(crouch*0.6,tele?1:0);   // ext=後ろ脚を伸ばす, cr=しゃがみ
+ const off=(ea-p)*D*mv;   // 進む向き（絵の右）へのずれ
+ const pic=(im,key,x,y,dark)=>{g.drawImage(dark?darkImg(im,'f'+e.key+key):im,x,y);if(e.hitT>0)g.drawImage(flashImg(im,'f'+e.key+key),x,y)};
+ const x0=-bw/2+off+lk*bw*0.15,lift=jump*bh*0.8+lk*bh*0.15;
+ const T=I.thigh,N=I.shin,A=I.arm,tw=T.width,thh=T.height;
+ // 体の傾き：跳ぶ時は頭を上げ、着地で頭を下げる
+ const tilt=R.tl*(1-Math.max(jump,lk))-jump*0.12*(1-air*1.6)-lk*0.05+cr*0.05;
+ const ta=R.ta+ext*2.5-cr*0.15,sa=R.sa-ext*0.5+cr*0.2;   // もも・すねの回り
+ // 部品ごとの向き（DOMMatrix）。足先の点からいちばん低い所を出して、地面に合わせる
+ const piv=[x0+bw*0.2,bh*0.9],M0=()=>new DOMMatrix().translate(piv[0],piv[1]).rotate(tilt*180/Math.PI).translate(-piv[0],-piv[1]);
+ const legM=(fo,a,b)=>{const m=M0().translate(x0+R.hp[0]*bw+fo,R.hp[1]*bh).rotate(a*180/Math.PI).scale(R.ls),kx=(R.th[1][0]-R.th[0][0])*tw,ky=(R.th[1][1]-R.th[0][1])*thh;
+   return[m.translate(-R.th[0][0]*tw,-R.th[0][1]*thh),m.translate(kx,ky).rotate(b*180/Math.PI).translate(-R.sn[0]*N.width,-R.sn[1]*N.height)]};
+ const armM=fo=>M0().translate(x0+R.sh[0]*bw+fo,R.sh[1]*bh).rotate((R.aa-jump*0.5-lk*0.6+cr*0.1)*180/Math.PI).scale(R.ls).translate(-R.ar[0]*A.width,-R.ar[1]*A.height);
+ const lowOf=(m,im)=>{let y=-1e9;for(const[px,py]of legPts(im)){const q=m.transformPoint({x:px,y:py});if(q.y>y)y=q.y}return y};
+ const rest=legM(0,R.ta-cr*0.15,R.sa+cr*0.2),bl=lowOf(M0().translate(x0,0),I.body),gy=Math.max(lowOf(rest[1],N),lowOf(armM(0),A),bl);   // 地面にいる時の足の高さ
+ e.fdbg=[gy,bl];
+ const pm=(m,im,key,dark)=>{g.save();g.transform(m.a,m.b,m.c,m.d,m.e,m.f);pic(im,key,0,0,dark);g.restore()};
+ const cur=legM(0,ta,sa),gc=Math.max(lowOf(cur[1],N),lowOf(armM(0),A),bl),up=Math.max(gy+lift,gc);   // 後ろ脚を伸ばした時は足先が地面につくまで体を持ち上げる
+ const leg=(dark,fo)=>{const[mt,ms]=legM(fo,ta,sa);pm(ms,N,'shin',dark);pm(mt,T,'thigh',dark)};
+ const arm=(dark,fo)=>pm(armM(fo),A,'arm',dark);
+ g.save();g.scale(-k,k);g.translate(0,-up);
+ leg(true,-bw*0.06);arm(true,-bw*0.06);
+ pm(M0().translate(x0,0),I.body,'body');
+ arm(false,0);leg(false,0);
+ g.restore();return k*up}
+// ヒル：1枚の絵を細い帯に切って曲げ、尺取り虫のように進む（尾を止めて頭を伸ばす→頭を止めて背を丸め尾を引き寄せる）
+const LEECH={leech:{len:3.6,st:0.22}};
+function drawLeech(g,e,t,s){const R=LEECH[e.key],im=getImg(`img/enemy/s/${e.key}.png`);if(!im)return 0;
+ const L=im.width,h=im.height,k=s*R.len/L,D=L*R.st,N=32,ez=u=>(1-Math.cos(Math.min(1,Math.max(0,u))*Math.PI))/2;
+ const dx=Math.abs(e.rx-(e.qx??e.rx));e.qx=e.rx;e.qm=(e.qm||0)+((dx>0.05?1:0)-(e.qm||0))*0.1;const mv=e.qm;
+ e.lph=(e.lph||0)+dx/(D*k);const p=e.lph%1,lk=e.lunge>0?Math.sin(e.lunge/0.35*Math.PI):0,tele=e.tele&&!e.dead;
+ const c=Math.max((p<0.5?1-ez(p*2):ez((p-0.5)*2))*mv,tele?0.8:0)*(1-lk),lf=1-R.st*c+lk*0.25,hump=c*h*1.6;   // c=背の丸まり
+ const tail=-L/2+(-p*D+(p>=0.5?D*c:0))*mv-lk*L*0.05+Math.sin(t*2+e.ph)*h*0.05*(1-mv);
+ const P=u=>[tail+lf*L*u,-hump*Math.pow(Math.sin(Math.PI*Math.min(1,u*1.15)),2)-lk*h*0.9*u*u*u+Math.sin(t*5+e.ph+u*6)*h*0.04];   // 帯の下の線
+ const src=e.hitT>0?flashImg(im,'l'+e.key):im;
+ g.save();g.scale(-k,k);
+ for(let i=0;i<N;i++){const[a0,b0]=P(i/N),[a1,b1]=P((i+1)/N),sl=Math.hypot(a1-a0,b1-b0);g.save();g.translate(a0,b0);g.rotate(Math.atan2(b1-b0,a1-a0));const w=Math.min(L/N*1.8,L-i*L/N);g.drawImage(im,i*L/N,0,w,h,0,-h,sl*w*N/L,h);if(e.hitT>0)g.drawImage(src,i*L/N,0,w,h,0,-h,sl*w*N/L,h);g.restore()}
+ g.restore();return k*(h+hump)}
+// 食虫花：根もと・茎・頭の3部品。動かずに茎をゆらし、構えで頭を引いて、攻撃でかみつくように突き出す
+// st=根もとの茎の差し込み, sb/stp=茎の下と上, hd=頭の付く点, gy=根もとの地面の高さ（割合）
+const PLANT={carnivore_plant:{st:[0.5,0.14],sb:[0.45,0.95],stp:[0.86,0.14],hd:[0.3,0.55],gy:0.88,ht:1.5}};
+function drawPlant(g,e,t,s){const R=PLANT[e.key],I={};for(const p of['base','stem','head']){const im=getImg(`img/enemy/s/${e.key}_${p}.png`);if(!im)return 0;I[p]=im}
+ const B=I.base,S=I.stem,Hd=I.head,tot=B.height*R.gy+S.height*(R.sb[1]-R.stp[1])+Hd.height*0.5,k=s*R.ht*1.2/tot;
+ const lk=e.lunge>0?Math.sin(e.lunge/0.35*Math.PI):0,tele=e.tele&&!e.dead,tl=tele?1:0;
+ const pic=(im,key,x,y)=>{g.drawImage(im,x,y);if(e.hitT>0)g.drawImage(flashImg(im,'p'+e.key+key),x,y)};
+ const sw=Math.sin(t*1.6+e.ph)*0.06-tl*0.18+lk*0.45,hr=Math.sin(t*2.3+e.ph)*0.1-tl*0.35+lk*0.5+Math.sin(t*40)*0.03*tl;   // 茎と頭の回り
+ g.save();g.scale(-k,k);g.translate(-R.st[0]*B.width,-R.gy*B.height);
+ g.save();g.translate(R.st[0]*B.width,R.st[1]*B.height);g.rotate(sw);g.translate(-R.sb[0]*S.width,-R.sb[1]*S.height);pic(S,'stem',0,0);
+ g.translate(R.stp[0]*S.width,R.stp[1]*S.height);g.rotate(hr-sw*0.3);g.scale(1+lk*0.12,1-lk*0.06);pic(Hd,'head',-R.hd[0]*Hd.width,-R.hd[1]*Hd.height);g.restore();
+ pic(B,'base',0,0);
+ g.restore();return k*tot}
 function blobSquash(g,e,t){const dx=Math.abs(e.rx-(e.qx??e.rx));e.qx=e.rx;e.qm=(e.qm||0)+((dx>0.05?1:0)-(e.qm||0))*0.1;   // スライム：足元を軸にぷるぷる伸び縮み
  const lk=e.lunge>0?Math.sin(e.lunge/0.35*Math.PI):0,q=Math.sin(t*(4+e.qm*6)+e.ph)*(0.05+e.qm*0.05),c=e.tele&&!e.dead?0.12:0;
  g.scale(0.72*(1+q+c+lk*0.22),0.72*(1-q-c*1.2-lk*0.12))}   // 横長の絵なので少し小さめ
@@ -1148,7 +1209,7 @@ function drawEnemy(g,e,t){const D=e.D,s=D.size;let x=e.rx,y=GROUND-(D.fly||0);if
  const tele=e.tele&&!e.dead;if(tele)x+=Math.sin(t*55)*2;
  g.save();g.translate(x,y);
  if(e.dead){const k=Math.min(1,e.deadT/0.6);g.globalAlpha=1-k;g.translate(0,k*8);g.scale(1,1-k*0.5)}
- const qt=QUAD[e.key]?drawQuad(g,e,t,s):BUG[e.key]?drawBug(g,e,t,s):GOB[e.key]?drawGob(g,e,t,s):0,im=qt?null:getImg(`img/enemy/${e.key}.png`),top=qt||(im?s*1.2*ENEMY_IMG_K*0.92:s*1.08);
+ const qt=QUAD[e.key]?drawQuad(g,e,t,s):BUG[e.key]?drawBug(g,e,t,s):GOB[e.key]?drawGob(g,e,t,s):FROG[e.key]?drawFrog(g,e,t,s):LEECH[e.key]?drawLeech(g,e,t,s):PLANT[e.key]?drawPlant(g,e,t,s):0,im=qt?null:getImg(`img/enemy/${e.key}.png`),top=qt||(im?s*1.2*ENEMY_IMG_K*0.92:s*1.08);
  if(qt){}
  else if(im){if(D.body==='blob')blobSquash(g,e,t);const h=s*1.2*ENEMY_IMG_K,w=h*im.width/im.height;g.drawImage(im,-w/2,-h,w,h);if(e.hitT>0){g.globalAlpha=0.5;g.globalCompositeOperation='lighter';g.drawImage(im,-w/2,-h,w,h)}}
  else drawBody(g,D,s,t+e.ph,e.hitT>0?'#ffffff':(tele?shade(D.color,0.15):D.color),e.boss);
