@@ -18,11 +18,12 @@ def measure(sid, pup, ARM, scale=4):
     pick = {k: sid for k in ["head", "torso", "uarm", "farm", "thigh", "shin"]}
     kw = dict(scale=scale, size=(80, 130), origin=(35, 125))
     h, O = G.render(pick, pup, ARM, only={"head"}, **kw); t, _ = G.render(pick, pup, ARM, only={"torso"}, **kw); th, _ = G.render(pick, pup, ARM, only={"thigh"}, **kw)
-    # 頭は後ろ（左）に髪・角・ひれが付くので、首より BACK ドットより後ろは数えない
+    # 頭は後ろ（左）に髪・角・ひれが付くので、首より BACK ドットより後ろは数えない。
+    # 胴も背中に羽・毛皮・マントが付く（大顎・毒蟲の羽で前に寄りすぎた）ので、首より TBACK ドットより後ろは数えない
     nk = neck_screen_x(sid, pup, ARM, scale, O)
-    return dict(head=core_x(h, 0.25, 0.8, nk - BACK * scale), torso=core_x(t, 0.3, 0.75), thigh=core_x(th, 0.0, 0.25), hip=O[0], scale=scale)
+    return dict(head=core_x(h, 0.25, 0.8, nk - BACK * scale), torso=core_x(t, 0.3, 0.75, nk - TBACK * scale), thigh=core_x(th, 0.0, 0.25), hip=O[0], scale=scale)
 
-BACK = 6
+BACK, TBACK = 6, 8
 def neck_screen_x(sid, pup, ARM, scale, O):
     """首のつなぎ目（胴の骨の先）の画面の x（render と同じ計算）"""
     import math
