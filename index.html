@@ -1194,11 +1194,11 @@ function drawBug(g,e,t,s){const R=BUG[e.key],I={};for(const p of['head','body',.
 // カエル：頭と胴・前脚・もも・すねの4部品。進んだ分だけ跳ねる（しゃがむ→後ろ脚をけって跳ぶ→着地）。足が地面をすべらないよう、地面にいる間は体を止めて跳ぶ間に進む
 // 本物のカエルに合わせる：腰は胴の後ろの端、ももを前へ折ってひざは胴の横、すねを後ろへ折って足首は尻の下、足の裏は地面に平ら、前脚は短く頭の下
 // hp=胴の腰, sh=胴の肩, th=もも[腰側,ひざ側], sn=すねのひざ, ar=前脚の肩（割合）
-const FROG={giant_frog:{hp:[0.14,0.7],sh:[0.7,0.74],th:[[0.1,0.4],[0.9,0.45]],sn:[0.3,0.12],ak:[0.25,0.62],fa:-1.15,ar:[0.75,0.12],ta:-0.1,sa:1.5,te:2.6,se:-3.0,aa:0,ls:1,as:0.6,tl:-0.25,hop:0.9},   // 大蛙：ももは腰から前へ（ひざは胴の横のまん中）、すねは後ろへ折り、足は分けて地面に平ら
+const FROG={giant_frog:{hp:[0.14,0.7],sh:[0.58,0.8],th:[[0.12,0.72],[0.88,0.2]],sn:[0.55,0.1],ak:[0.12,0.52],fa:0,ar:[0.7,0.12],ta:0.4,sa:-0.05,te:2.9,se:-2.85,aa:0,ls:0.8,as:0.5,tl:-0.35,sz:1.35,hop:0.9},   // 大蛙：ももは腰から前へ（ひざは胴の横のまん中）、すねは後ろへ折り、足は分けて地面に平ら
  poison_frog:{hp:[0.14,0.55],sh:[0.68,0.74],th:[[0.12,0.35],[0.35,0.88]],sn:[0.1,0.1],ar:[0.45,0.1],ta:-1.6,sa:1.9,aa:0,ls:1,as:0.6,tl:-0.35,hop:1.1}};
 const SPLIT=new Map();function splitShin(im,ay){let P=SPLIT.get(im);if(P)return P;const h=im.height,cut=Math.round(ay*h);P=[0,1].map(i=>{const c=document.createElement('canvas');c.width=im.width;c.height=h;const x=c.getContext('2d');if(i)x.drawImage(im,0,cut-8,im.width,h-cut+8,0,cut-8,im.width,h-cut+8);else x.drawImage(im,0,0,im.width,cut+8,0,0,im.width,cut+8);return c});SPLIT.set(im,P);return P}   // すねの絵を足首の高さで、すね（上）と足（下）に分ける
 function drawFrog(g,e,t,s){const R=FROG[e.key],I={};for(const p of['body','arm','thigh','shin']){const im=getImg(`img/enemy/s/${e.key}_${p}.png`);if(!im)return 0;I[p]=im}
- const bw=I.body.width,bh=I.body.height,k=s*1.2*ENEMY_IMG_K*0.75/bh,D=bw*R.hop;   // D=1回の跳びで進む長さ（絵の大きさで）
+ const bw=I.body.width,bh=I.body.height,k=s*1.2*ENEMY_IMG_K*0.75*(R.sz||1)/bh,D=bw*R.hop;   // D=1回の跳びで進む長さ（絵の大きさで）
  const dx=Math.abs(e.rx-(e.qx??e.rx));e.qx=e.rx;e.qm=(e.qm||0)+((dx>0.05?1:0)-(e.qm||0))*0.1;const mv=e.qm;
  e.fph=(e.fph||0)+dx/(D*k);const p=e.fph%1,air=p<0.3?0:p>0.85?1:(p-0.3)/0.55,ea=(1-Math.cos(air*Math.PI))/2;   // 0〜0.3は地面でしゃがむ、0.3〜0.85は跳んでいる
  const lk=e.lunge>0?Math.sin(e.lunge/0.35*Math.PI):0,tele=e.tele&&!e.dead;
