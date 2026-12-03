@@ -158,7 +158,7 @@ const STAGES=[
  {name:'忘却の地下墓地',pre:'冥府',bpre:'怨霊',sky:['#14101e','#3a2a4a'],far:'#2a2038',near:'#201828',ground:'#2a2430',prop:'tomb',pool:['skeleton','skeleton','hobgoblin','sniper'],boss:'yomi_samurai',mats:['骸骨兵の骨','狙撃手の矢じり','怨霊武者の鬼面','首狩りの兜','冥府の糸'],
   q:[['hobgoblin',7,'ホブゴブリン討伐','ホブゴブリンを討伐せよ。'],['sniper',5,'狙撃手の掃討','骸骨の狙撃手を片付けよ。']],uq:'【緊急】黄泉の怨霊武者'},
 ];
-// 依頼（各ステージ：討伐2つ＋探索＋緊急。討伐2つを達成すると緊急が出る。緊急を達成すると次のステージ）
+// 依頼（各ステージ：討伐2つ＋探索＋緊急。討伐2つで強敵2体が出て、強敵2体を倒すと大ボス（緊急）が出る。緊急を達成すると次のステージ）
 const QUESTS={};
 STAGES.forEach((st,i)=>{const s=i+1;
  st.q.forEach((q,j)=>{const id=`s${s}k${j+1}`;QUESTS[id]={id,stage:s,type:'kill',target:q[0],count:q[1],name:q[2],desc:`${q[3]}（${ENEMIES[q[0]].name}を${q[1]}体）`,reward:{0:3,1:2},letters:1}});
@@ -429,11 +429,13 @@ function showBase(){setMode('base');B=null;const inRoom=NET.mode!=='solo';const 
  items.push(inRoom?{label:NET.isHost?'部屋を閉じてタイトルへ':'部屋を出てタイトルへ',act(){netLeave();showTitle()}}:{label:'タイトルへ',act:showTitle});
  UI.show({key:'base',title:inRoom?'拠点（マルチ）':'拠点',info,items,back:null})}
 
-function questAvail(q){const max=roomMax();if(q.stage>max)return false;if(q.type!=='boss')return true;return q.stage<max||(SAVE.cleared[`s${q.stage}k1`]&&SAVE.cleared[`s${q.stage}k2`])}
+function questAvail(q){const max=roomMax();if(q.stage>max)return false;if(q.type!=='boss')return true;const c=k=>SAVE.cleared[`s${q.stage}${k}`];
+ if(q.stage<max)return true;return c('k1')&&c('k2')&&(q.id!==`s${q.stage}u`||(c('x1')&&c('x2')))}   // 強敵2体を倒すと大ボスが出現
+function lockText(q){return q.id===`s${q.stage}u`&&SAVE.cleared[`s${q.stage}k1`]&&SAVE.cleared[`s${q.stage}k2`]?'強敵を2体討伐すると出現':'討伐の依頼を2つ達成すると出現'}
 function rewardText(q){return'報酬：'+Object.entries(q.reward).map(([i,n])=>`${STAGES[q.stage-1].mats[i]}×${n}`).join('、')+`、手紙×${q.letters}`}
 function showQuestStages(){const max=roomMax();UI.show({key:'qst',title:'依頼：ステージを選ぶ',items:STAGES.map((st,i)=>({label:`${i+1}. ${st.name}`,sub:i+1>max?'未解放':undefined,dis:i+1>max,why:'まだ解放されていません',act:()=>showQuests(i+1)})),back:showBase})}
 function showQuests(s){const qs=['k1','k2','ex','x1','x2','u'].map(k=>QUESTS[`s${s}${k}`]);
- UI.show({key:'q'+s,title:`依頼：${STAGES[s-1].name}`,items:qs.map(q=>{const ok=questAvail(q);return{label:(SAVE.cleared[q.id]?'★ ':'')+q.name,sub:ok?rewardText(q):'討伐の依頼を2つ達成すると出現',dis:!ok,why:'討伐の依頼を2つ達成すると挑めます',desc:q.desc,act:()=>confirmQuest(q)}}),back:showQuestStages})}
+ UI.show({key:'q'+s,title:`依頼：${STAGES[s-1].name}`,items:qs.map(q=>{const ok=questAvail(q);return{label:(SAVE.cleared[q.id]?'★ ':'')+q.name,sub:ok?rewardText(q):lockText(q),dis:!ok,why:lockText(q).replace('出現','挑めます'),desc:q.desc,act:()=>confirmQuest(q)}}),back:showQuestStages})}
 function confirmQuest(q){UI.show({key:'qc',title:q.name,info:q.desc+'\n'+rewardText(q)+(NET.mode==='host'?`\n参加：${NET.members.length}人（全員いっしょに出撃します）`:''),items:[{label:'出撃！',act:()=>hostStartQuest(q)},{label:'やめる',act:()=>showQuests(q.stage)}],back:()=>showQuests(q.stage)})}
 
 function skText(o){return Object.entries(o||{}).filter(([k])=>SKILLS[k]).map(([k,v])=>`${SKILLS[k].n}+${v}`).join(' ')}
@@ -732,7 +734,9 @@ function showResult(){const ok=B.endOk,r=B.result,gm=Object.entries(B.gained).fi
  let info='戦闘で手に入れた素材：\n'+(gm.length?gm.map(([m,n])=>`・${matName(m)}×${n}`).join('\n'):'・なし');
  if(ok&&r){info+='\n\n依頼の報酬：\n'+Object.entries(r.got).map(([m,n])=>`・${matName(m)}×${n}`).join('\n')+(r.letters.length?'\n'+r.letters.map(L=>`・${L.name}（${letterText(L)}）`).join('\n'):'');
   if(r.unlocked)info+=`\n\n★ ステージ${SAVE.maxStage}「${STAGES[SAVE.maxStage-1].name}」が解放されました！`;
-  if(B.q.stage===8&&B.q.type==='boss')info+='\n\n★ 全ステージクリア！おめでとうございます！'}
+  const qs=B.q.stage,cl=k=>SAVE.cleared[`s${qs}${k}`];
+  if(/x[12]$/.test(B.q.id)&&cl('x1')&&cl('x2')&&!cl('u'))info+=`\n\n★ 大ボス「${ENEMIES[STAGES[qs-1].boss].name}」が出現しました！`;
+  if(B.q.id==='s8u')info+='\n\n★ 全ステージクリア！おめでとうございます！'}
  UI.show({key:'res',title:ok?'依頼達成！':'依頼失敗…',info,items:[{label:'拠点へ戻る',act(){B=null;showBase()}}],back:null})}
 function openPause(){if(!B||B.over)return;const solo=NET.mode==='solo';if(solo){PAUSED=true;AU.ctx.suspend()}
  const close=()=>{UI.hide();if(PAUSED){PAUSED=false;AU.ctx.resume()}};
