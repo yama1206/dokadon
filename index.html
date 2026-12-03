@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.73';
+const VERSION='0.2.74';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -802,7 +802,7 @@ const HEADS={hero:'hero',shield:'soldier',spear:'soldier',archer:'archer'};
 const WEAPON={wood:{len:0.55,gx:0.19},sword:{len:0.8,gx:0.13},great:{len:0.7,gx:0.2},spear:{len:1.35,gx:0.2},hammer:{len:0.6,gx:0.12},bow:{len:0.72,gx:0.5}};
 function EQ(){const e={hw:SAVE.equip.hw||'hw0'};ARMOR_SLOTS.forEach(sl=>e[sl]=SAVE.equip[sl]||sl+'0');return e}
 function weaponKind(role,hw){if(role==='spear')return'spear';if(role==='archer')return'bow';const it=ITEMS[hw]||ITEMS.hw0;return it.id==='hw0'?'wood':it.wt==='great'?'great':it.wt==='hammer'?'hammer':'sword'}
-const WPN_ART=new Set(['w_tachi_1a','w_tachi_2a','w_tachi_3a','w_tachi_4a','w_tachi_5a','w_tachi_6a','w_tachi_7a','w_tachi_8a','w_tachi_1b','w_tachi_2b','w_tachi_3b','w_tachi_4b','w_tachi_5b','w_tachi_6b','w_tachi_7b','w_tachi_8b']);   // 絵のある武器のid（img/weapon/<id>.png）。ない武器は種類ごとの絵
+const WPN_ART=new Set(['w_tachi_1c','w_tachi_2c','w_tachi_3c','w_tachi_4c','w_tachi_5c','w_tachi_6c','w_tachi_7c','w_tachi_8c','w_tachi_1a','w_tachi_2a','w_tachi_3a','w_tachi_4a','w_tachi_5a','w_tachi_6a','w_tachi_7a','w_tachi_8a','w_tachi_1b','w_tachi_2b','w_tachi_3b','w_tachi_4b','w_tachi_5b','w_tachi_6b','w_tachi_7b','w_tachi_8b']);   // 絵のある武器のid（img/weapon/<id>.png）。ない武器は種類ごとの絵
 function drawWeapon(g,role,hw,x,y,rot,h){const k=weaponKind(role,hw),W=WEAPON[k];
  const im=WPN_ART.has(hw)&&getImg(`img/weapon/${hw}.png`)||getImg(`img/weapon/${k}.png`);if(!im)return;
  g.save();g.translate(x,y);g.rotate(rot);
