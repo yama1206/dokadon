@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.08';
+const VERSION='0.3.09';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -913,7 +913,7 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
  const h=UNIT_IMG_H,pl=Math.min(1,(o.bob||0)/3),st=o.step||0,at=o.atk||0,hu=o.hurtT||0,ak=Math.sin(at*Math.PI),t=performance.now()/1000;
  // 骨の角度（画面の向き、右が0・下が正）。もとはドット絵の動き（pix4 の pose）から
  let T=-1.466,thF=1.107,snF=1.30,thB=1.85,snB=1.85,uaF=1.058,faF=0.197,uaB=1.35,faB=0.165,sw=-0.7,dx=0,wr=null,arw=true,bowP=null,bowN=false,bowB=0;   // arw：弓に矢をつがえているか。wr：手首で決める武器の向き（null なら前腕に直角）
- if(st){const s=st;T=-1.44;thF=Math.atan2(21,2+10*s);snF=Math.atan2(22,-2+8*s)-Math.max(0,-s)*0.25;thB=Math.atan2(21,-2-10*s);snB=Math.atan2(22,-2-8*s)-Math.max(0,s)*0.25}
+ {const wk=o.wk!=null?Math.min(1,o.wk):(st?1:0);if(wk>0.001){const s=st,m=(a,b)=>a+(b-a)*wk;T=m(T,-1.44);thF=m(thF,Math.atan2(21,2+10*s));snF=m(snF,Math.atan2(22,-2+8*s)-Math.max(0,-s)*0.25);thB=m(thB,Math.atan2(21,-2-10*s));snB=m(snB,Math.atan2(22,-2-8*s)-Math.max(0,s)*0.25)}}   // 止まると足を開いた構えに戻る（歩く速さで混ぜる）
  T+=Math.sin(t*2)*0.015;
  if(role==='hero'){if(at>0){const p=(1-at)*3,i=Math.min(2,Math.floor(p)),f=p-i;
    const UA=[0.927,-1.515,1.15,2.05],FA=[-0.381,-2.034,1.0,1.9],SW=[-0.7,-2.3,0.3,1.1],LE=[0,-0.06,0.1,0.08];   // 構え→振りかぶり→前へ振る→振り抜き
@@ -1072,7 +1072,7 @@ function blobSquash(g,e,t){const dx=Math.abs(e.rx-(e.qx??e.rx));e.qx=e.rx;e.qm=(
 const GOB={goblin:{base:'gob',role:'hero',eq:{hw:'hw0'}},goblin_archer:{base:'gar',role:'archer',eq:{}}};
 function drawGob(g,e,t,s){const G=GOB[e.key];if(!PUPPET[G.base])return 0;const dx=Math.abs(e.rx-(e.qx??e.rx));e.qx=e.rx;e.qm=(e.qm||0)+((dx>0.05?1:0)-(e.qm||0))*0.1;e.wph=(e.wph||0)+dx*0.11;
  const k=s*2.1/UNIT_IMG_H,tele=e.tele&&!e.dead;g.save();g.scale(-k,k);   // 構えの間は攻撃の始めの形で止める
- const ok=drawPuppet(g,G.role,{base:G.base,fem:false,eq:G.eq,step:Math.sin(e.wph)*e.qm,atk:e.lunge>0?e.lunge/0.35:tele?(G.role==='archer'?0.9:0.97):0,hurtT:e.hitT>0?e.hitT*1.6:0});
+ const ok=drawPuppet(g,G.role,{base:G.base,fem:false,eq:G.eq,step:Math.sin(e.wph)*e.qm,wk:e.qm,atk:e.lunge>0?e.lunge/0.35:tele?(G.role==='archer'?0.9:0.97):0,hurtT:e.hitT>0?e.hitT*1.6:0});
  g.restore();return ok?s*2*0.95:0}
 function drawEnemy(g,e,t){const D=e.D,s=D.size;let x=e.rx,y=GROUND-(D.fly||0);if(D.fly)y+=Math.sin(t*3+e.ph)*6;
  if(e.stunK&&!e.dead&&Math.floor(bt()/BEAT)<e.stunK){g.save();g.fillStyle='#ffe066';g.strokeStyle='#5a4a10';g.lineWidth=1.5;for(let i=0;i<3;i++){const a=t*4+i*2.09,sx=x+Math.cos(a)*s*0.3,sy=y-s*0.95+Math.sin(a)*s*0.08;g.beginPath();for(let j=0;j<10;j++){const r=j%2?3:7,b=j*Math.PI/5-Math.PI/2;g.lineTo(sx+Math.cos(b)*r,sy+Math.sin(b)*r)}g.closePath();g.fill();g.stroke()}g.restore()}   // スタン中は頭の上に星
@@ -1147,7 +1147,7 @@ function drawBattle(g,W,t){const sh=B.shake>0?rnd(-5,5)*B.shake*4:0,cam=B.cam+sh
  const bob=B.beatFlash*3;
  for(const o of Object.values(B.others)){if(o.gone)continue;drawUnit(g,o.rx,GROUND,'hero',o.color,{alpha:0.85,dead:!o.alive,bob});txt(g,o.name,o.rx,GROUND-heroTop(),o.color,13);if(o.cmd&&o.cmdT<1.6)txt(g,o.cmd,o.rx,GROUND-heroTop()-18,'#fff',14)}
  const S=B.squad,moving=S.x<S.tx-1,hop=-Math.sin(S.hop*Math.PI)*42;
- for(let i=S.units.length-1;i>=0;i--){const u=S.units[i];drawUnit(g,S.x+(u.px??u.off)+hop,GROUND-(S.hop>0?Math.sin(S.hop*Math.PI)*16:0),u.role,B.color,{lead:u.lead,sh:u.sh,...(SOLDIER[i]||{}),dead:u.hp<=0,hurt:u.hurtT>0,hurtT:u.hurtT,atk:u.atkT,bob:u.hp>0?bob:0,step:Math.sin(u.wph||0)*(u.wsp||0),eq:Object.assign(EQ(),{hw:u.hw})})}
+ for(let i=S.units.length-1;i>=0;i--){const u=S.units[i];drawUnit(g,S.x+(u.px??u.off)+hop,GROUND-(S.hop>0?Math.sin(S.hop*Math.PI)*16:0),u.role,B.color,{lead:u.lead,sh:u.sh,...(SOLDIER[i]||{}),dead:u.hp<=0,hurt:u.hurtT>0,hurtT:u.hurtT,atk:u.atkT,bob:u.hp>0?bob:0,step:Math.sin(u.wph||0)*(u.wsp||0),wk:u.wsp||0,eq:Object.assign(EQ(),{hw:u.hw})})}
  if(B.charge){g.strokeStyle=`rgba(255,210,60,${0.5+0.3*Math.sin(t*12)})`;g.lineWidth=3;g.beginPath();g.ellipse(S.x-60,GROUND-30,95,44,0,0,Math.PI*2);g.stroke()}
  if(NET.mode!=='solo')txt(g,SAVE.name,S.x,GROUND-70,B.color,13);
  if(B.act&&B.act.end>=bnow-0.5)txt(g,B.act.cmd,S.x-50,GROUND-96,'#fff',16);
