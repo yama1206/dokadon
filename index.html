@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.61';
+const VERSION='0.2.62';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -872,16 +872,20 @@ function drawPuppet(g,role,o){const fem=lookG()==='f',eq=o.eq||{};
 P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*ks[0],t:PUPPET[s]}}if(miss)return false;   // 全部の絵を読み込み始めてから、そろうまでは前の描き方
  const h=UNIT_IMG_H,pl=Math.min(1,(o.bob||0)/3),st=o.step||0,at=o.atk||0,hu=o.hurtT||0,ak=Math.sin(at*Math.PI),t=performance.now()/1000;
  // 骨の角度（画面の向き、右が0・下が正）。もとはドット絵の動き（pix4 の pose）から
- let T=-1.466,thF=1.107,snF=1.30,thB=1.85,snB=1.85,uaF=1.058,faF=0.197,uaB=1.35,faB=0.165,sw=-0.7,dx=0,wr=null;   // wr：手首で決める武器の向き（null なら前腕に直角）
+ let T=-1.466,thF=1.107,snF=1.30,thB=1.85,snB=1.85,uaF=1.058,faF=0.197,uaB=1.35,faB=0.165,sw=-0.7,dx=0,wr=null,arw=true;   // arw：弓に矢をつがえているか。wr：手首で決める武器の向き（null なら前腕に直角）
  if(st){const s=st;T=-1.44;thF=Math.atan2(21,2+10*s);snF=Math.atan2(22,-2+8*s)-Math.max(0,-s)*0.25;thB=Math.atan2(21,-2-10*s);snB=Math.atan2(22,-2-8*s)-Math.max(0,s)*0.25}
  T+=Math.sin(t*2)*0.015;
  if(role==='hero'){if(at>0){const p=(1-at)*3,i=Math.min(2,Math.floor(p)),f=p-i;
    const UA=[0.927,-1.515,1.15,2.05],FA=[-0.381,-2.034,1.0,1.9],SW=[-0.7,-2.3,0.3,1.1],LE=[0,-0.06,0.1,0.08];   // 構え→振りかぶり→前へ振る→振り抜き
-   uaF=lerpA(UA[i],UA[i+1],f);faF=lerpA(FA[i],FA[i+1],f);sw=lerpA(SW[i],SW[i+1],f);T+=lerpA(LE[i],LE[i+1],f);dx=ak*10}
+   uaF=lerpA(UA[i],UA[i+1],f);faF=lerpA(FA[i],FA[i+1],f);sw=lerpA(SW[i],SW[i+1],f);T+=lerpA(LE[i],LE[i+1],f);
+   const LG=[0,-0.4,0.85,1],v=lerpA(LG[i],LG[i+1],f),lg=Math.max(0,v),cr=Math.max(0,-v);dx=v>0?v*32:v*6;thF+=-0.6*lg+0.1*cr;snF+=0.4*lg+0.25*cr;thB+=0.5*lg+0.05*cr;snB+=0.5*lg+0.3*cr}   // 振りかぶりで少し沈み、斬りで前の膝を曲げて大きく踏み込む
   else{uaF=1.058;faF=0.197}
   uaB=uaF+0.14;faB=faF+0.14}
  else if(role==='spear'){wr=-0.1;const p=1-at,k=at>0?(p<0.3?-p/0.3:p<0.6?-1+(p-0.3)/0.15:Math.max(0,1-(p-0.6)/0.4)):0,kk=Math.max(-1,Math.min(1,k));const lg=Math.max(0,kk),cr=Math.max(0,-kk);uaF=lerpA(1.95+0.5*cr,0.3,lg);faF=lerpA(1.45,0.12,lg);uaB=uaF+0.3;faB=faF-0.2;wr=-0.1-0.1*cr+0.04*lg;dx=kk>0?kk*40:kk*8;T+=kk*0.14;thF+=-0.6*lg+0.1*cr;snF+=0.4*lg+0.25*cr;thB+=0.5*lg+0.05*cr;snB+=0.5*lg+0.3*cr}   // 突きは前の膝を曲げて大きく踏み込む（後ろ脚は伸ばす）   // 引いて→ぐっと突き出す→戻す   // 槍も刀と同じく拳に固定（前腕に直角）。前腕を下へ向けて槍を前へ
- else if(role==='archer'){uaF=-0.255;faF=-0.142;uaB=-1.326+ak*0.2;faB=0}
+ else if(role==='archer'){uaF=-0.255;faF=-0.142;const p=at>0?1-at:1,B=[-1.326,0],C=[-2.6,-3.0],A=[-0.45,-0.3],m=(x,y,k)=>[lerpA(x[0],y[0],k),lerpA(x[1],y[1],k)],e=k=>k*k*(3-2*k);   // 弓：放つ（手が後ろへ抜ける）→矢をつがえる→頬まで引く（いつもは引いた形）
+  const q=p<0.15?m(B,C,e(p/0.15)):p<0.4?m(C,A,e((p-0.15)/0.25)):m(A,B,e((p-0.4)/0.6));uaB=q[0];faB=q[1];arw=p>0.35;dx=p<0.15?-6*Math.sin(p/0.15*Math.PI):0}
+ else if(role==='shield'){const p=1-at,k=at>0?(p<0.3?-p/0.3:p<0.55?-1+(p-0.3)/0.125:Math.max(0,1-(p-0.55)/0.45)):0,kk=Math.max(-1,Math.min(1,k)),lg=Math.max(0,kk),cr=Math.max(0,-kk);   // 盾：腰を落として引き、盾ごと前へ押し出す
+  uaF=lerpA(1.058+0.4*cr,0.25,lg);faF=lerpA(0.197+0.3*cr,-0.15,lg);uaB=uaF+0.3;faB=faF+0.3;dx=kk>0?kk*28:kk*6;T+=kk*0.12;thF+=-0.45*lg+0.1*cr;snF+=0.3*lg+0.2*cr;thB+=0.4*lg+0.05*cr;snB+=0.4*lg+0.25*cr}
  let hx=0;if(hu>0){const k=hu/0.3;hx-=k*10}
  const go=(p,a,l)=>[p[0]+Math.cos(a)*l,p[1]+Math.sin(a)*l];
  // 体を組む（腰が原点）。胴の絵の中の肩の位置を、胴の向きに合わせて写す
@@ -897,7 +901,9 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
   if(hu>0){g.globalAlpha*=Math.min(1,hu/0.15)*0.6;g.drawImage(redImg(Q.im,'p'+Q.s+k),-d.a[0],-d.a[1])}g.restore()};
  // 刀は前腕に固定：前腕に直角で、つばが拳のすぐ上
  const wpn=()=>{g.save();g.translate(haF[0],haF[1]);g.scale(1/sc,1/sc);
-  if(role==='hero')drawWeapon(g,role,eq.hw,0,0,faF-Math.PI/2,h);else if(role==='spear')drawWeapon(g,role,eq.hw,0,0,wr??faF-Math.PI/2,h);else if(role==='archer')drawWeapon(g,role,eq.hw,0,0,0,h);
+  if(role==='hero')drawWeapon(g,role,eq.hw,0,0,faF-Math.PI/2,h);else if(role==='spear')drawWeapon(g,role,eq.hw,0,0,wr??faF-Math.PI/2,h);else if(role==='archer'){drawWeapon(g,role,eq.hw,0,0,0,h);if(arw){g.scale(sc,sc);const vx=haF[0]-haB[0],vy=haF[1]-haB[1],d=Math.hypot(vx,vy),ux=vx/d,uy=vy/d,ex=-(d+6)*ux,ey=-(d+6)*uy,tx=ux*6,ty=uy*6;   // 矢：引き手から弓の先まで
+   g.strokeStyle='#7a5a32';g.lineWidth=0.7;g.beginPath();g.moveTo(ex+(d+6)*ux-d*ux,ey+(d+6)*uy-d*uy);g.lineTo(tx,ty);g.stroke();g.fillStyle='#9aa0a8';g.beginPath();g.moveTo(tx+ux*2.4,ty+uy*2.4);g.lineTo(tx-uy*0.9,ty+ux*0.9);g.lineTo(tx+uy*0.9,ty-ux*0.9);g.closePath();g.fill();
+   const fx=haB[0]-haF[0],fy=haB[1]-haF[1];g.fillStyle='#e8e2d0';g.beginPath();g.moveTo(fx+ux*3.5,fy+uy*3.5);g.lineTo(fx-uy*1.1,fy+ux*1.1);g.lineTo(fx+uy*1.1,fy-ux*1.1);g.closePath();g.fill()}}
   else{const si=getImg('img/unit/shield_board.png');if(si){const d=h*0.42;g.drawImage(si,-d*0.3,-d/2,d,d*si.height/si.width)}}g.restore()};
  put('uarm',sh,elB,1);put('farm',elB,haB,1);put('shin',knB,ftB,1);put('thigh',hip,knB,1);
  put('shin',knF,ftF);put('thigh',hip,knF);put('torso',hip,neck);put('head',neck,head);
