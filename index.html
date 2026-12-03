@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.91';
+const VERSION='0.2.92';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -937,8 +937,8 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
   knF=go(hip,thF,P.thigh.L),ftF=go(knF,snF,P.shin.L),knB=go(hip,thB,P.thigh.L),ftB=go(knB,snB,P.shin.L);
  const H0=P.thigh.L*0.894+P.shin.L*0.964+P.torso.L+P.head.L*1.9,sc=h*0.98/H0,foot=Math.max(ftF[1],ftB[1]);
  g.translate(dx+hx,-Math.abs(st)*2);g.scale(1+pl*0.03,1-pl*0.05);g.scale(sc,sc);g.translate(0,-foot);
- const put=(k,a,b,dark)=>{const Q=P[k],d=Q.d,ang=Math.atan2(b[1]-a[1],b[0]-a[0])-Math.atan2(d.b[1]-d.a[1],d.b[0]-d.a[0]);
-  g.save();g.translate(a[0],a[1]);g.rotate(ang);g.scale(1/PUP_PX,1/PUP_PX);const kl=Q.kl*Math.hypot(b[0]-a[0],b[1]-a[1])/Q.L;if(kl!==1||Q.kw!==1){const th=Math.atan2(d.b[1]-d.a[1],d.b[0]-d.a[0]);g.rotate(th);g.scale(kl,Q.kw);g.rotate(-th)}const im=dark?darkImg(Q.im,Q.s+k):Q.im;g.drawImage(im,-d.a[0],-d.a[1]);
+ const put=(k,a,b,dark,ws=1)=>{const Q=P[k],d=Q.d,ang=Math.atan2(b[1]-a[1],b[0]-a[0])-Math.atan2(d.b[1]-d.a[1],d.b[0]-d.a[0]);
+  g.save();g.translate(a[0],a[1]);g.rotate(ang);g.scale(1/PUP_PX,1/PUP_PX);const kl=Q.kl*Math.hypot(b[0]-a[0],b[1]-a[1])/Q.L;if(kl!==1||Q.kw*ws!==1){const th=Math.atan2(d.b[1]-d.a[1],d.b[0]-d.a[0]);g.rotate(th);g.scale(kl,Q.kw*ws);g.rotate(-th)}const im=dark?darkImg(Q.im,Q.s+k):Q.im;g.drawImage(im,-d.a[0],-d.a[1]);
   if(hu>0){g.globalAlpha*=Math.min(1,hu/0.15)*0.6;g.drawImage(redImg(Q.im,'p'+Q.s+k),-d.a[0],-d.a[1])}g.restore()};
  // 刀は前腕に固定：前腕に直角で、つばが拳のすぐ上
  const grip=P.farm.L*0.16,wpn=()=>{g.save();g.translate(haF[0],haF[1]);if(role==='hero')g.translate(-Math.cos(faF)*grip,-Math.sin(faF)*grip);   // 刀は拳の真ん中を通す（柄が拳に隠れる）
@@ -950,7 +950,7 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
  put('uarm',twoH?shB:sh,elB,1);put('farm',elB,haB,1);
  if(o.sh&&role==='hero'&&(ITEMS[o.sh]||{}).wt==='sword'){g.save();g.translate(haB[0]-Math.cos(faB)*P.farm.L*0.16,haB[1]-Math.sin(faB)*P.farm.L*0.16);g.scale(1/sc,1/sc);drawWeapon(g,'hero',o.sh,0,0,faB-Math.PI/2,h);g.restore()}   // 双剣の左手
  else if(o.sh&&role==='hero'){const si=WPN_ART.has(o.sh)&&getImg(`img/weapon/${o.sh}.png`)||getImg('img/unit/shield_board.png');if(si){g.save();g.translate(haB[0],haB[1]);g.scale(1/sc,1/sc);const d=h*0.3;g.drawImage(si,-d*0.3,-d/2,d,d*si.height/si.width);g.restore()}}   // 片手剣の盾（左手）
- put('shin',knB,ftB,1);put('thigh',hip,knB,1);
+ {const BL=0.95,sk=q=>[hip[0]+(q[0]-hip[0])*BL,hip[1]+(q[1]-hip[1])*BL],kB=sk(knB),fB=sk(ftB);put('shin',kB,fB,1,BL);put('thigh',hip,kB,1,BL)}   // 奥の脚はほんの少し小さく
  put('shin',knF,ftF);put('thigh',hip,knF);put('torso',hip,neck);put('head',neck,head);
  if(role!=='shield')wpn();put('uarm',sh,elF);put('farm',elF,haF);if(role==='shield')wpn();
  return true}
