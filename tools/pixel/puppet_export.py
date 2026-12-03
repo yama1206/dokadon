@@ -40,7 +40,7 @@ BATCHES = [
     ("batch3/gpt_batch3.png", "female3/gpt_female3.png", None, ["1c", "2a", "2c", "3a"]),  # 鎧犀・大顎・跳ね兎・大蛙王（debg.py 45 "" 90 3）
     ("batch4/gpt_batch4.png", "female4/gpt_female4.png", None, ["3c", "4a", "4c", "5a"]),  # 毒蟲・水瀑大亀・雷鳴・土竜（debg.py 45 "" 90 3）
     ("batch5/gpt_batch5.png", "female5/gpt_female5.png", None, ["5c", "6a", "6c", "7a"]),  # 百足・熔鉄の魔獣・紅蓮蛇・氷冠の大鹿（男は debg.py 45 "" 90 3／女は背景が透明のまま使えた）
-    ("batch6/gpt_batch6.png", None, None, ["7c", "8a", "8c"]),  # 永冬竜・首狩り・冥府蜘蛛（debg.py 45 "" 90 3、左上に残った背景は手で消した）
+    ("batch6/gpt_batch6.png", "female6/gpt_female6.png", None, ["7c", "8a", "8c"]),  # 永冬竜・首狩り・冥府蜘蛛（debg.py 45 "" 90 3、左上に残った背景は手で消した）
 ]
 ROWS = {}
 for m, f, th, ids in BATCHES:
