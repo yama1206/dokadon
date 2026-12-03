@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.38';
+const VERSION='0.3.39';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -1050,7 +1050,7 @@ const QUAD={
  rhino:{hz:1.95,nk:[0.88,0.45],hd:[0.3,0.55],tl:[0.06,0.3],tp:[0.9,0.13],sh:[0.72,0.76],hp:[0.28,0.76],leg:{fu:[0.493,0.507],fl:[0.468,0.582],bu:[0.465,0.484],bl:[0.509,0.631]}},
  forest_wolf:{hz:2,ana:1,cad:2.3,gal:1,gstep:1.88,tilt:-0.08,nk:[0.86,0.35],hd:[0.28,0.55],tl:[0.06,0.4],tp:[0.92,0.42],sh:[0.74,0.8],hp:[0.25,0.68],leg:{fu:[0.513,0.516],fl:[0.536,0.536],bu:[0.525,0.52],bl:[0.535,0.535]}},
  forest_rabbit:{lsp:1.5,cad:1,gal:'hop',nk:[0.9,0.35],hd:[0.25,0.75],tl:[0.04,0.45],tp:[0.7,0.5],sh:[0.8,0.78],hp:[0.3,0.68],leg:{fu:[0.494,0.494],fl:[0.541,0.547],bu:[0.517,0.496],bl:[0.49,0.49]}},
- hydra:{hz:1.3,nk:[0.86,0.42],hd:[0.35,0.88],tl:[0.08,0.55],tp:[0.95,0.72],sh:[0.75,0.8],hp:[0.25,0.8],leg:{fu:[0.5,0.6],fl:[0.45,0.6],bu:[0.5,0.35],bl:[0.6,0.45]},heads:[[0.7,0.3,-0.6,0.85,1],[0.95,0.5,0.5,0.85,1],[0.85,0.42,-0.05,1,0]]},
+ hydra:{hz:1.3,ana:1,nk:[0.86,0.42],hd:[0.35,0.88],tl:[0.08,0.55],tp:[0.95,0.72],sh:[0.75,0.8],hp:[0.25,0.8],leg:{fu:[0.5,0.6],fl:[0.45,0.6],bu:[0.5,0.35],bl:[0.6,0.45]},heads:[[0.7,0.3,-0.6,0.85,1],[0.95,0.5,0.5,0.85,1],[0.85,0.42,-0.05,1,0]]},
  wolf:{hz:2,ana:1,cad:2.3,gal:1,gstep:0.4,tilt:-0.08,nk:[0.86,0.38],hd:[0.28,0.55],tl:[0.06,0.42],tp:[0.92,0.47],sh:[0.72,0.78],hp:[0.25,0.66],leg:{fu:[0.466,0.525],fl:[0.512,0.516],bu:[0.506,0.502],bl:[0.543,0.543]}}};
 const QP=['head','body','fu','fl','bu','bl','tail'];
 const FLASH={};function flashImg(im,key){if(FLASH[key])return FLASH[key];const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,255,255,.75)';x.fillRect(0,0,c.width,c.height);return FLASH[key]=c}   // 攻撃が当たった時に白く光らせる
@@ -1114,8 +1114,14 @@ function drawGallop(g,e,t,s,R,I,k,mv,lk,tele,pic,hipH){const bw=I.body.width,bh=
  g.restore();return s*1.2*ENEMY_IMG_K*0.92}
 // 虫の切り絵の敵。img/enemy/b/<名前>_<部品>.png（右向き）。脚は1本の絵を付け根で回し、3本ずつ交互に運ぶ
 // nk=胴の首の位置, hd=頭の回る点, ls=脚の大きさ, legs=[部品,胴の付け根x,y], P=脚の絵の付け根pと足先f（割合）
+<<<<<<< Updated upstream
 const BUG={venomKing:{nk:[0.95,0.5],hd:[0.08,0.5],ls:0.7,tl:[0.05,0.45],tp:[0.9,0.85],legs:[['l1',0.8,0.8],['l2',0.62,0.82],['l3',0.44,0.82],['l4',0.26,0.8]],P:{l1:{p:[0.78,0.13],f:[0.17,0.97]},l2:{p:[0.82,0.12],f:[0.12,0.97]},l3:{p:[0.8,0.12],f:[0.15,0.97]},l4:{p:[0.8,0.12],f:[0.25,0.97]}}},
  beetle:{nk:[0.93,0.6],hd:[0.15,0.55],ls:1,ly:0.67,legs:[['lf',0.84,0.6],['lm',0.58,0.62],['lb',0.32,0.6]],P:{lf:{p:[0.642,0.112],f:[0.705,0.984]},lm:{p:[0.504,0.112],f:[0.883,0.984]},lb:{p:[0.543,0.112],f:[0.641,0.987]}}},
+=======
+// 毒蟲王＝本物のサソリに合わせる：脚4対は前の体（頭胸部）の下にまとまって付き、前の2対は前へ、後ろの2対は後ろへ向く
+const BUG={venomKing:{nk:[0.95,0.5],hd:[0.08,0.5],ls:0.7,tl:[0.05,0.45],tp:[0.9,0.85],legs:[['l1',1.0,0.82],['l2',0.9,0.84],['l3',0.8,0.84],['l4',0.7,0.82]],P:{l1:{p:[0.22,0.13],f:[0.83,0.97]},l2:{p:[0.18,0.12],f:[0.88,0.97]},l3:{p:[0.8,0.12],f:[0.15,0.97]},l4:{p:[0.8,0.12],f:[0.25,0.97]}}},
+ beetle:{nk:[0.93,0.6],hd:[0.15,0.55],ls:0.5,legs:[['lf',0.84,0.6],['lm',0.58,0.62],['lb',0.32,0.6]],P:{lf:{p:[0.642,0.112],f:[0.705,0.984]},lm:{p:[0.504,0.112],f:[0.883,0.984]},lb:{p:[0.543,0.112],f:[0.641,0.987]}}},
+>>>>>>> Stashed changes
  stag_beetle:{lsp:1.5,nk:[0.92,0.5],hd:[0.2,0.6],ls:0.55,legs:[['lf',0.9,0.7],['lm',0.6,0.8],['lb',0.24,0.8]],P:{lf:{p:[0.335,0.121],f:[0.966,0.975]},lm:{p:[0.52,0.122],f:[0.036,0.973]},lb:{p:[0.388,0.117],f:[0.346,0.979]}}}};
 function drawBug(g,e,t,s){const R=BUG[e.key],I={};for(const p of['head','body',...R.legs.map(l=>l[0]),...(R.tl?['tail']:[])]){const im=getImg(`img/enemy/b/${e.key}_${p}.png`);if(!im)return 0;I[p]=im}
  const bw=I.body.width,bh=I.body.height,ls=R.ls,A=0.26,x0=-bw/2;
@@ -1141,9 +1147,10 @@ function drawBug(g,e,t,s){const R=BUG[e.key],I={};for(const p of['head','body',.
  g.restore();return k*(R.legs[1][2]*bh+drop)}
 // 3面の切り絵の敵。img/enemy/s/<名前>_<部品>.png（右向き）
 // カエル：頭と胴・前脚・もも・すねの4部品。進んだ分だけ跳ねる（しゃがむ→後ろ脚をけって跳ぶ→着地）。足が地面をすべらないよう、地面にいる間は体を止めて跳ぶ間に進む
+// 本物のカエルに合わせる：腰は胴の後ろの端、ももを前へ折ってひざは胴の横、すねを後ろへ折って足首は尻の下、足の裏は地面に平ら、前脚は短く頭の下
 // hp=胴の腰, sh=胴の肩, th=もも[腰側,ひざ側], sn=すねのひざ, ar=前脚の肩（割合）
-const FROG={giant_frog:{hp:[0.18,0.62],sh:[0.7,0.74],th:[[0.12,0.45],[0.35,0.88]],sn:[0.3,0.15],ar:[0.75,0.12],ta:-0.9,sa:0.6,aa:0,ls:0.8,tl:-0.15,hop:0.9},
- poison_frog:{hp:[0.17,0.62],sh:[0.68,0.74],th:[[0.12,0.35],[0.35,0.88]],sn:[0.1,0.1],ar:[0.45,0.1],ta:-0.9,sa:0.6,aa:0,ls:0.9,tl:-0.35,hop:1.1}};
+const FROG={giant_frog:{hp:[0.14,0.45],sh:[0.7,0.74],th:[[0.12,0.45],[0.35,0.88]],sn:[0.3,0.15],ar:[0.75,0.12],ta:-1,sa:1.6,aa:0,ls:1,as:0.6,tl:-0.35,hop:0.9},
+ poison_frog:{hp:[0.14,0.55],sh:[0.68,0.74],th:[[0.12,0.35],[0.35,0.88]],sn:[0.1,0.1],ar:[0.45,0.1],ta:-1.6,sa:1.9,aa:0,ls:1,as:0.6,tl:-0.35,hop:1.1}};
 function drawFrog(g,e,t,s){const R=FROG[e.key],I={};for(const p of['body','arm','thigh','shin']){const im=getImg(`img/enemy/s/${e.key}_${p}.png`);if(!im)return 0;I[p]=im}
  const bw=I.body.width,bh=I.body.height,k=s*1.2*ENEMY_IMG_K*0.75/bh,D=bw*R.hop;   // D=1回の跳びで進む長さ（絵の大きさで）
  const dx=Math.abs(e.rx-(e.qx??e.rx));e.qx=e.rx;e.qm=(e.qm||0)+((dx>0.05?1:0)-(e.qm||0))*0.1;const mv=e.qm;
@@ -1162,10 +1169,10 @@ function drawFrog(g,e,t,s){const R=FROG[e.key],I={};for(const p of['body','arm',
  const piv=[x0+bw*0.2,bh*0.9],M0=()=>new DOMMatrix().translate(piv[0],piv[1]).rotate(tilt*180/Math.PI).translate(-piv[0],-piv[1]);
  const legM=(fo,a,b)=>{const m=M0().translate(x0+R.hp[0]*bw+fo,R.hp[1]*bh).rotate(a*180/Math.PI).scale(R.ls),kx=(R.th[1][0]-R.th[0][0])*tw,ky=(R.th[1][1]-R.th[0][1])*thh;
    return[m.translate(-R.th[0][0]*tw,-R.th[0][1]*thh),m.translate(kx,ky).rotate(b*180/Math.PI).translate(-R.sn[0]*N.width,-R.sn[1]*N.height)]};
- const armM=fo=>M0().translate(x0+R.sh[0]*bw+fo,R.sh[1]*bh).rotate((R.aa-jump*0.5-lk*0.6+cr*0.1)*180/Math.PI).scale(R.ls).translate(-R.ar[0]*A.width,-R.ar[1]*A.height);
+ const armM=fo=>M0().translate(x0+R.sh[0]*bw+fo,R.sh[1]*bh).rotate((R.aa-jump*0.5-lk*0.6+cr*0.1)*180/Math.PI).scale(R.as||R.ls).translate(-R.ar[0]*A.width,-R.ar[1]*A.height);
  const lowOf=(m,im)=>{let y=-1e9;for(const[px,py]of legPts(im)){const q=m.transformPoint({x:px,y:py});if(q.y>y)y=q.y}return y};
  const rest=legM(0,R.ta-cr*0.15,R.sa+cr*0.2),bl=lowOf(M0().translate(x0,0),I.body),gy=Math.max(lowOf(rest[1],N),lowOf(armM(0),A),bl);   // 地面にいる時の足の高さ
- e.fdbg=[gy,bl];
+ if(e.dbgF){const iv=M0().inverse(),Q=(m,im,u,v)=>{const q=iv.multiply(m).transformPoint({x:u*im.width,y:v*im.height});return[(q.x-x0)/bw,q.y/bh]};const W=M0(),fa=(m=>Math.atan2(m.b,m.a))(rest[1]);e.fdbg={gy:gy/bh,bl:bl/bh,knee:Q(rest[0],T,R.th[1][0],R.th[1][1]),ank:Q(rest[1],N,...(R.ak||[0.2,0.7])),toe:Q(rest[1],N,...(R.toe||[0.95,0.8])),hand:Q(armM(0),A,...(R.hn||[0.6,0.95])),fa}}
  const pm=(m,im,key,dark)=>{g.save();g.transform(m.a,m.b,m.c,m.d,m.e,m.f);pic(im,key,0,0,dark);g.restore()};
  const cur=legM(0,ta,sa),gc=Math.max(lowOf(cur[1],N),lowOf(armM(0),A),bl),up=Math.max(gy+lift,gc);   // 後ろ脚を伸ばした時は足先が地面につくまで体を持ち上げる
  const leg=(dark,fo)=>{const[mt,ms]=legM(fo,ta,sa);pm(ms,N,'shin',dark);pm(mt,T,'thigh',dark)};
