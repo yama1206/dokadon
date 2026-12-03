@@ -38,18 +38,37 @@ def split(sheet, th=None):
         out.append(dict(zip(ORDER, r)))
     return im, out
 
-def use(im, row, fix=None):
+def front_h(im, b, frac=0.45):
+    """頭の絵の前（右）側 frac の幅だけで、上から下までの高さ（後ろに伸びた髪を数えない兜と首の高さ）"""
+    a = np.array(im.crop((round(b[2] - (b[2] - b[0]) * frac), b[1], b[2], b[3])))[..., 3] > 100
+    ys = np.where(a.any(1))[0]; return (ys[-1] - ys[0] + 1, b[1] + ys[0]) if len(ys) else (b[3] - b[1], b[1])
+
+def head_box(im, row, ref):
+    """女の頭は兜の後ろに髪が伸びて枠が大きくなる。男の同じシリーズの頭と「前側の高さ」が同じになる大きさの枠を、
+    前（右）の端と兜の上の端にそろえて作り、「兜の枠」とする。つけ根・先の位置と頭の大きさはこの枠で決める（絵は髪ごと全部使う）"""
+    mim, mrow = ref; mb = mrow["head"]; b = row["head"]
+    mh, _ = front_h(mim, mb); fh, top = front_h(im, b)
+    H = (mb[3] - mb[1]) * fh / mh; Wd = (mb[2] - mb[0]) * H / (mb[3] - mb[1])
+    return (b[2] - Wd, top, b[2], top + H)
+
+# 女の頭の大きさの倍率（測ると男とほぼ同じ高さだが、女の兜は細く首が長く描かれていて小さく見えるので、少し大きくする）
+FEM_HEAD_K = 1.1
+HEAD_K = {"f2a": 1.2}   # 大顎の女は兜がとくに小さく描かれている
+
+def use(im, row, fix=None, ref=None, head_k=1.0):
+    """ref：女の見た目のとき、男の同じシリーズの（画像, 段）。頭の大きさを男にそろえる"""
     fix = fix or {}
     P.PARTS.clear(); P.IMG.clear(); P.DK.clear()
+    hbox = head_box(im, row, ref) if ref else None
     for k, b in row.items():
-        fa, fb = fix.get(k, FR[k]); w, h = b[2] - b[0], b[3] - b[1]
-        A = (b[0] + w * fa[0], b[1] + h * fa[1]); B = (b[0] + w * fb[0], b[1] + h * fb[1])
+        fa, fb = fix.get(k, FR[k]); g = hbox if (k == "head" and hbox) else b; w, h = g[2] - g[0], g[3] - g[1]
+        A = (g[0] + w * fa[0], g[1] + h * fa[1]); B = (g[0] + w * fb[0], g[1] + h * fb[1])
         P.PARTS[k] = (b, A, B)
         m = Image.new("RGBA", im.size, (0, 0, 0, 0)); m.paste(im.crop(b), b[:2]); P.IMG[k] = m; P.DK[k] = darken(m, 0.6)
     _, a, c = P.PARTS["torso"]; lt = math.dist(a, c); ex = ((c[0] - a[0]) / lt, (c[1] - a[1]) / lt); ey = (-ex[1], ex[0])
     P.SHOULDER = (a[0] + (ex[0] * BULL_SH[0] + ey[0] * BULL_SH[1]) * lt, a[1] + (ex[1] * BULL_SH[0] + ey[1] * BULL_SH[1]) * lt)
     P.L.clear(); P.L.update(BULL_L)
-    hb, ha, hc = P.PARTS["head"]; P.L["head"] = BULL_HEAD_H * math.dist(ha, hc) / (hb[3] - hb[1])
+    hb, ha, hc = P.PARTS["head"]; hb = hbox or hb; P.L["head"] = BULL_HEAD_H * math.dist(ha, hc) / (hb[3] - hb[1]) * head_k
     P.SC = P.L["torso"] / lt
 
 def lineup(sheet, names, out, weapons=None):

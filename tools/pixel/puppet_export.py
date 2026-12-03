@@ -26,25 +26,20 @@ def export(set_id):
 
 # 暴角（1枚目の頼み方の画像）
 export("1b")
-# 4シリーズまとめ
-im, rows = B.split(r"C:\Users\maild\Documents\dokadon\tools\pixel\parts_in\batch1\gpt_batch1.png")
-for sid, row in zip(["2b", "3b", "4b", "5b"], rows):
-    B.use(im, row); export(sid)
-# 女の見た目（同じ4シリーズ、うすい影つきの画像）：セットidの前に f
-im, rows = B.split(r"C:/Users/maild/Documents/dokadon/tools/pixel/parts_in/female1/gpt_female1.png", 200)
-for sid, row in zip(["f2b", "f3b", "f4b", "f5b"], rows):
-    B.use(im, row); export(sid)
-# 2回目の4シリーズ：炎獄竜・剛猿・怨霊武者・轟牙（背景つきで来たので debg.py で背景を消した画像）
-im, rows = B.split(r"C:/Users/maild/Documents/dokadon/tools/pixel/parts_in/batch2/gpt_batch2.png")
-for sid, row in zip(["6b", "7b", "8b", "1a"], rows):
-    B.use(im, row); export(sid)
-# 2回目の女の見た目（debg.py で 45 "" 90 3）
-im, rows = B.split(r"C:/Users/maild/Documents/dokadon/tools/pixel/parts_in/female2/gpt_female2.png")
-for sid, row in zip(["f6b", "f7b", "f8b", "f1a"], rows):
-    B.use(im, row); export(sid)
-# 3回目：鎧犀・大顎・跳ね兎・大蛙王（男・女。debg.py で 45 "" 90 3）
-for f, pre in (("batch3/gpt_batch3.png", ""), ("female3/gpt_female3.png", "f")):
-    im, rows = B.split(r"C:/Users/maild/Documents/dokadon/tools/pixel/parts_in/" + f)
-    for sid, row in zip(["1c", "2a", "2c", "3a"], rows):
-        B.use(im, row); export(pre + sid)
+# 4シリーズずつまとめた画像：（男の画像, 女の画像, 女の split の th, セットid）。女はセットidの前に f、頭の大きさは男にそろえる
+PX_IN = r"C:/Users/maild/Documents/dokadon/tools/pixel/parts_in/"
+BATCHES = [
+    ("batch1/gpt_batch1.png", "female1/gpt_female1.png", 200, ["2b", "3b", "4b", "5b"]),   # 古狼・多頭竜・蒼海竜・王（女はうすい影つき）
+    ("batch2/gpt_batch2.png", "female2/gpt_female2.png", None, ["6b", "7b", "8b", "1a"]),  # 炎獄竜・剛猿・怨霊武者・轟牙（debg.py 45 "" 90 1／女は 3）
+    ("batch3/gpt_batch3.png", "female3/gpt_female3.png", None, ["1c", "2a", "2c", "3a"]),  # 鎧犀・大顎・跳ね兎・大蛙王（debg.py 45 "" 90 3）
+]
+ROWS = {}
+for m, f, th, ids in BATCHES:
+    im, rows = B.split(PX_IN + m)
+    for sid, row in zip(ids, rows):
+        B.use(im, row); export(sid); ROWS[sid] = (im, row)
+    if f:
+        im, rows = B.split(PX_IN + f, th)
+        for sid, row in zip(ids, rows):
+            B.use(im, row, ref=ROWS[sid], head_k=B.HEAD_K.get("f" + sid, B.FEM_HEAD_K)); export("f" + sid); ROWS["f" + sid] = (im, row)
 print(json.dumps(DATA, separators=(",", ":"), ensure_ascii=False))
