@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.69';
+const VERSION='0.2.70';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -941,7 +941,8 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
   else{const si=WPN_ART.has(eq.hw)&&getImg(`img/weapon/${eq.hw}.png`)||getImg('img/unit/shield_board.png');if(si){const d=h*0.42;g.drawImage(si,-d*0.3,-d/2,d,d*si.height/si.width)}}g.restore()};
  put('uarm',sh,elB,1);put('farm',elB,haB,1);
  if(o.sh&&role==='hero'&&(ITEMS[o.sh]||{}).wt==='sword'){g.save();g.translate(haB[0],haB[1]);g.scale(1/sc,1/sc);drawWeapon(g,'hero',o.sh,0,0,faB-Math.PI/2,h);g.restore()}   // 双剣の左手
- else if(o.sh&&role==='hero'){const si=WPN_ART.has(o.sh)&&getImg(`img/weapon/${o.sh}.png`)||getImg('img/unit/shield_board.png');if(si){g.save();g.translate(haB[0],haB[1]);g.scale(1/sc,1/sc);const d=h*0.3;g.drawImage(si,-d*0.3,-d/2,d,d*si.height/si.width);g.restore()}}   // 片手剣の盾（左手）put('shin',knB,ftB,1);put('thigh',hip,knB,1);
+ else if(o.sh&&role==='hero'){const si=WPN_ART.has(o.sh)&&getImg(`img/weapon/${o.sh}.png`)||getImg('img/unit/shield_board.png');if(si){g.save();g.translate(haB[0],haB[1]);g.scale(1/sc,1/sc);const d=h*0.3;g.drawImage(si,-d*0.3,-d/2,d,d*si.height/si.width);g.restore()}}   // 片手剣の盾（左手）
+ put('shin',knB,ftB,1);put('thigh',hip,knB,1);
  put('shin',knF,ftF);put('thigh',hip,knF);put('torso',hip,neck);put('head',neck,head);
  if(role!=='shield')wpn();put('uarm',sh,elF);put('farm',elF,haF);if(role==='shield')wpn();
  return true}
