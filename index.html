@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.90';
+const VERSION='0.2.91';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -943,9 +943,9 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
  // 刀は前腕に固定：前腕に直角で、つばが拳のすぐ上
  const grip=P.farm.L*0.16,wpn=()=>{g.save();g.translate(haF[0],haF[1]);if(role==='hero')g.translate(-Math.cos(faF)*grip,-Math.sin(faF)*grip);   // 刀は拳の真ん中を通す（柄が拳に隠れる）
  g.scale(1/sc,1/sc);
-  if(role==='hero')drawWeapon(g,role,eq.hw,0,0,faF-Math.PI/2,h);else if(role==='spear')drawWeapon(g,role,eq.hw,0,0,wr??faF-Math.PI/2,h);else if(role==='archer'){drawWeapon(g,role,eq.hw,0,0,0,h);if(arw){g.scale(sc,sc);const vx=haF[0]-haB[0],vy=haF[1]-haB[1],d=Math.hypot(vx,vy),ux=vx/d,uy=vy/d,ex=-(d+6)*ux,ey=-(d+6)*uy,tx=ux*6,ty=uy*6;   // 矢：引き手から弓の先まで
-   g.strokeStyle='#7a5a32';g.lineWidth=0.7;g.beginPath();g.moveTo(ex+(d+6)*ux-d*ux,ey+(d+6)*uy-d*uy);g.lineTo(tx,ty);g.stroke();g.fillStyle='#9aa0a8';g.beginPath();g.moveTo(tx+ux*2.4,ty+uy*2.4);g.lineTo(tx-uy*0.9,ty+ux*0.9);g.lineTo(tx+uy*0.9,ty-ux*0.9);g.closePath();g.fill();
-   const fx=haB[0]-haF[0],fy=haB[1]-haF[1];g.fillStyle='#e8e2d0';g.beginPath();g.moveTo(fx+ux*3.5,fy+uy*3.5);g.lineTo(fx-uy*1.1,fy+ux*1.1);g.lineTo(fx+uy*1.1,fy-ux*1.1);g.closePath();g.fill()}}
+  if(role==='hero')drawWeapon(g,role,eq.hw,0,0,faF-Math.PI/2,h);else if(role==='spear')drawWeapon(g,role,eq.hw,0,0,wr??faF-Math.PI/2,h);else if(role==='archer'){drawWeapon(g,role,eq.hw,0,0,0,h);if(arw){g.scale(sc,sc);const vx=haF[0]-haB[0],vy=haF[1]-haB[1],d=Math.hypot(vx,vy),ux=vx/d,uy=vy/d,ex=-(d+6)*ux,ey=-(d+6)*uy,tx=ux*(d+12),ty=uy*(d+12);   // 矢：引き手から弓の先まで
+   g.strokeStyle='#7a5a32';g.lineWidth=1.4;g.beginPath();g.moveTo(ex+(d+6)*ux-d*ux,ey+(d+6)*uy-d*uy);g.lineTo(tx,ty);g.stroke();g.fillStyle='#9aa0a8';g.beginPath();g.moveTo(tx+ux*4.8,ty+uy*4.8);g.lineTo(tx-uy*1.8,ty+ux*1.8);g.lineTo(tx+uy*1.8,ty-ux*1.8);g.closePath();g.fill();
+   const fx=haB[0]-haF[0],fy=haB[1]-haF[1];g.fillStyle='#e8e2d0';g.beginPath();g.moveTo(fx+ux*7,fy+uy*7);g.lineTo(fx-uy*2.2,fy+ux*2.2);g.lineTo(fx+uy*2.2,fy-ux*2.2);g.closePath();g.fill()}}
   else{const si=WPN_ART.has(eq.hw)&&getImg(`img/weapon/${eq.hw}.png`)||getImg('img/unit/shield_board.png');if(si){const d=h*0.42;g.drawImage(si,-d*0.3,-d/2,d,d*si.height/si.width)}}g.restore()};
  put('uarm',twoH?shB:sh,elB,1);put('farm',elB,haB,1);
  if(o.sh&&role==='hero'&&(ITEMS[o.sh]||{}).wt==='sword'){g.save();g.translate(haB[0]-Math.cos(faB)*P.farm.L*0.16,haB[1]-Math.sin(faB)*P.farm.L*0.16);g.scale(1/sc,1/sc);drawWeapon(g,'hero',o.sh,0,0,faB-Math.PI/2,h);g.restore()}   // 双剣の左手
@@ -1096,7 +1096,7 @@ function drawBattle(g,W,t){const sh=B.shake>0?rnd(-5,5)*B.shake*4:0,cam=B.cam+sh
  if(B.act&&B.act.end>=bnow-0.5)txt(g,B.act.cmd,S.x-50,GROUND-96,'#fff',16);
  for(const p of B.projs){const k=Math.min(1,p.t/p.dur),x=p.x0+(p.x1-p.x0)*k,y=p.y0+(p.y1-p.y0)*k-Math.sin(k*Math.PI)*(p.k==='eshot'?60:40);
   if(p.k==='eshot'){g.fillStyle=p.col||'#f84';circ(g,x,y,8);g.fillStyle='rgba(255,255,255,.6)';circ(g,x-2,y-2,3)}
-  else{const a=Math.atan2((p.y1-p.y0)-Math.cos(k*Math.PI)*Math.PI*40,(p.x1-p.x0));g.save();g.translate(x,y);g.rotate(a);g.strokeStyle=p.k==='arrow'?'#e8dcc0':'#8a6a3a';g.lineWidth=p.k==='arrow'?2:3;line(g,-14,0,8,0);g.fillStyle='#dfe4ec';g.beginPath();g.moveTo(8,-4);g.lineTo(15,0);g.lineTo(8,4);g.fill();g.restore()}}
+  else{const a=Math.atan2((p.y1-p.y0)-Math.cos(k*Math.PI)*Math.PI*40,(p.x1-p.x0));g.save();g.translate(x,y);g.rotate(a);g.strokeStyle=p.k==='arrow'?'#e8dcc0':'#8a6a3a';const ar=p.k==='arrow'?2:1;g.lineWidth=p.k==='arrow'?4:3;line(g,-14*ar,0,8*ar,0);g.fillStyle='#dfe4ec';g.beginPath();g.moveTo(8*ar,-4*ar);g.lineTo(15*ar,0);g.lineTo(8*ar,4*ar);g.fill();g.restore()}}
  for(const f of B.fx){const k=f.t/f.life;g.globalAlpha=1-k;
   if(f.k==='ink'){const n=f.big?11:8,R=(f.big?46:32)*(0.4+k*0.8);g.fillStyle='#1a1410';for(let i=0;i<n;i++){const a=f.r+i*2.399,rr=R*(0.55+0.45*Math.sin(i*7.1+f.r));circ(g,f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr*0.8,Math.max(0.5,(f.big?6:4.5)*(1-k)*(0.6+0.4*Math.cos(i*3.3))))}circ(g,f.x,f.y,(f.big?9:6)*(1-k))}
   else if(f.k==='dust'){g.fillStyle='rgba(120,110,95,.35)';circ(g,f.x-k*18,f.y-6-k*10,6+k*12)}
