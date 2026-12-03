@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.57';
+const VERSION='0.2.58';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -880,7 +880,7 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
    uaF=lerpA(UA[i],UA[i+1],f);faF=lerpA(FA[i],FA[i+1],f);sw=lerpA(SW[i],SW[i+1],f);T+=lerpA(LE[i],LE[i+1],f);dx=ak*10}
   else{uaF=1.058;faF=0.197}
   uaB=uaF+0.14;faB=faF+0.14}
- else if(role==='spear'){uaF=0.858;faF=0;uaB=1.04;faB=-0.1;dx=ak*8}
+ else if(role==='spear'){uaF=1.75-ak*0.35;faF=1.45;uaB=2.05-ak*0.3;faB=1.25;dx=ak*8}   // 槍も刀と同じく拳に固定（前腕に直角）。前腕を下へ向けて槍を前へ
  else if(role==='archer'){uaF=-0.255;faF=-0.142;uaB=-1.326+ak*0.2;faB=0}
  let hx=0;if(hu>0){const k=hu/0.3;hx-=k*10}
  const go=(p,a,l)=>[p[0]+Math.cos(a)*l,p[1]+Math.sin(a)*l];
@@ -897,7 +897,7 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
   if(hu>0){g.globalAlpha*=Math.min(1,hu/0.15)*0.6;g.drawImage(redImg(Q.im,'p'+Q.s+k),-d.a[0],-d.a[1])}g.restore()};
  // 刀は前腕に固定：前腕に直角で、つばが拳のすぐ上
  const wpn=()=>{g.save();g.translate(haF[0],haF[1]);g.scale(1/sc,1/sc);
-  if(role==='hero')drawWeapon(g,role,eq.hw,0,0,faF-Math.PI/2,h);else if(role==='spear')drawWeapon(g,role,eq.hw,ak*6,0,-0.08,h);else if(role==='archer')drawWeapon(g,role,eq.hw,0,0,0,h);
+  if(role==='hero')drawWeapon(g,role,eq.hw,0,0,faF-Math.PI/2,h);else if(role==='spear')drawWeapon(g,role,eq.hw,0,0,faF-Math.PI/2,h);else if(role==='archer')drawWeapon(g,role,eq.hw,0,0,0,h);
   else{const si=getImg('img/unit/shield_board.png');if(si){const d=h*0.42;g.drawImage(si,-d*0.3,-d/2,d,d*si.height/si.width)}}g.restore()};
  put('uarm',sh,elB,1);put('farm',elB,haB,1);put('shin',knB,ftB,1);put('thigh',hip,knB,1);
  put('shin',knF,ftF);put('thigh',hip,knF);put('torso',hip,neck);put('head',neck,head);
