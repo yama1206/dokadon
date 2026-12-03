@@ -57,6 +57,8 @@ fg = ndimage.binary_opening(fg, iterations=2)
 lab2, n2 = ndimage.label(fg); sz = ndimage.sum(fg, lab2, range(1, n2 + 1))
 keep = np.zeros(n2 + 1, bool); md = ndimage.mean(dist1, lab2, range(1, n2 + 1))
 keep[1:] = (sz > 5000) & (md > 40)   # 背景の暗いむら（色が背景に近い塊）は捨てる
+for i, sl in enumerate(ndimage.find_objects(lab2)):   # 画像の端の近くの暗い背景のむらも捨てる
+    if min(sl[0].start, sl[1].start, H - sl[0].stop, W - sl[1].stop) < 10 and md[i] < 70: keep[i + 1] = False
 fg = keep[lab2]
 alpha = Image.fromarray((fg * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))
 Image.fromarray(np.dstack([np.array(im), np.array(alpha)]).astype(np.uint8), "RGBA").save(dst)

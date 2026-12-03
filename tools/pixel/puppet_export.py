@@ -42,4 +42,9 @@ for sid, row in zip(["6b", "7b", "8b", "1a"], rows):
 im, rows = B.split(r"C:/Users/maild/Documents/dokadon/tools/pixel/parts_in/female2/gpt_female2.png")
 for sid, row in zip(["f6b", "f7b", "f8b", "f1a"], rows):
     B.use(im, row); export(sid)
+# 3回目：鎧犀・大顎・跳ね兎・大蛙王（男・女。debg.py で 45 "" 90 3）
+for f, pre in (("batch3/gpt_batch3.png", ""), ("female3/gpt_female3.png", "f")):
+    im, rows = B.split(r"C:/Users/maild/Documents/dokadon/tools/pixel/parts_in/" + f)
+    for sid, row in zip(["1c", "2a", "2c", "3a"], rows):
+        B.use(im, row); export(pre + sid)
 print(json.dumps(DATA, separators=(",", ":"), ensure_ascii=False))
