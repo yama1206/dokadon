@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.43';
+const VERSION='0.3.44';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -676,6 +676,7 @@ function startCommand(name,k){const perf=B.input.filter(h=>h.grade==='Perfect').
  B.combo=(k-3===B.lastActEnd+1)?B.combo+1:1;const fever=B.combo>=5;
  const big=B.squad.units.some(u=>u.wt==='大剣'&&u.hp>0),mul=name==='攻撃'&&B.charge?2:1;if(name!=='溜め'&&(!big||name!=='ガード'))B.charge=false;   // 大剣はガード中だけチャージが途切れない
  B.act={cmd:name,start:k+1,end:k+4,power,fever,mul};B.lastActEnd=k+4;
+ for(const p of B.pend)if(p.h===k+1){p.h++;const e=B.emap[p.id];if(e&&e.tele)e.tele.h=p.h}   // 行動の1拍目には敵の攻撃を当てない：その拍に来る攻撃は1拍遅らせる（自分の部隊だけ）
  if(name==='ジャンプ回避')B.dodge={from:k,to:k+6};   // 命令を打ち終えた拍〜行動ターン中ずっと〜次の命令入力の2拍目まで無敵
  B.cmdShow={txt:name+(mul>1?'（溜め攻撃）':'')+(perf===4?' ★':''),t:0};playChant(name,B.t0+(k+1)*BEAT)}
 function onBeat(k){B.beatFlash=1;if(k<0)return;
