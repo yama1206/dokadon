@@ -20,7 +20,8 @@ dcut = np.min(np.abs(np.broadcast_to(pos, al.shape)[..., None] - np.array(cuts)[
 for i in range(n):
     if area[i] < 0.02 * area.max(): continue   # 小さいかけらは、あとでいちばん近い本体へ
     m = lab == i + 1; s0, s1 = objs[i][ax].start, objs[i][ax].stop
-    if band(s0) == band(s1 - 1): seed[m] = band(cen[i][ax])
+    cnt = np.bincount(bm[m], minlength=N)
+    if band(s0) == band(s1 - 1) or cnt.max() > 0.9 * cnt.sum(): seed[m] = int(np.argmax(cnt))   # ほとんど1つの段にある部品は、まるごとその段（はみ出た角や王冠も）
     else: mm = m & (dcut > gap); seed[mm] = bm[mm]   # くっついている：線から離れた所だけを種にする
 _, ind = ndimage.distance_transform_edt(seed < 0, return_indices=True)
 own = np.where(al, seed[ind[0], ind[1]], -1)   # 残りは、いちばん近い種の武器
