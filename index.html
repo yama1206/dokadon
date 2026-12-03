@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.22';
+const VERSION='0.3.23';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -1074,7 +1074,7 @@ function drawQuad(g,e,t,s){const R=QUAD[e.key],I={};for(const p of QP){const im=
  g.restore();return s*1.2*ENEMY_IMG_K*0.92}
 // 虫の切り絵の敵。img/enemy/b/<名前>_<部品>.png（右向き）。脚は1本の絵を付け根で回し、3本ずつ交互に運ぶ
 // nk=胴の首の位置, hd=頭の回る点, ls=脚の大きさ, legs=[部品,胴の付け根x,y], P=脚の絵の付け根pと足先f（割合）
-const BUG={beetle:{nk:[0.93,0.6],hd:[0.15,0.55],ls:0.75,legs:[['lf',0.76,0.76],['lm',0.52,0.82],['lb',0.26,0.78]],P:{lf:{p:[0.642,0.112],f:[0.705,0.984]},lm:{p:[0.504,0.112],f:[0.883,0.984]},lb:{p:[0.543,0.112],f:[0.641,0.987]}}}};
+const BUG={beetle:{nk:[0.93,0.6],hd:[0.15,0.55],ls:0.75,legs:[['lf',0.9,0.74],['lm',0.6,0.82],['lb',0.3,0.8]],P:{lf:{p:[0.642,0.112],f:[0.705,0.984]},lm:{p:[0.504,0.112],f:[0.883,0.984]},lb:{p:[0.543,0.112],f:[0.641,0.987]}}}};
 function drawBug(g,e,t,s){const R=BUG[e.key],I={};for(const p of['head','body','lf','lm','lb']){const im=getImg(`img/enemy/b/${e.key}_${p}.png`);if(!im)return 0;I[p]=im}
  const bw=I.body.width,bh=I.body.height,ls=R.ls,A=0.26,x0=-bw/2;
  const V=n=>{const im=I[n],P=R.P[n];return[(P.f[0]-P.p[0])*im.width*ls,(P.f[1]-P.p[1])*im.height*ls]};
