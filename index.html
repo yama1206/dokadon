@@ -89,7 +89,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.51';
+const VERSION='0.3.52';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -1515,9 +1515,25 @@ function drawHUD(g,W,t){const q=B.q,tb=bt(),cx=W/2;
   g.globalAlpha=ok?1:0.35;ctxt(g,COMMANDS[c],x+70,y+1,14,ok&&ph?'#ffe9a0':UIC.cream);g.globalAlpha=1});
  if(B.drumFx&&B.drumFx.t<0.15){g.fillStyle=B.drumFx.sym==='ドン'?'rgba(232,70,46,.2)':'rgba(46,138,232,.2)';g.fillRect(0,0,W,H)}}
 
-// 拠点：img/bg/base.png があれば差し替え
-function drawBase(g,W,t){const im=getImg('img/bg/base.png');
- if(im){const w=im.width*H/im.height;g.drawImage(im,(W-w)/2,0,w,H)}
+// 拠点：夕方の村（img/bg/base.jpg）＋炉の火・煙・提灯のゆらぎ
+const BASE_FX={sp:[],sm:[]};
+function drawBase(g,W,t){const im=getImg('img/bg/base.jpg');
+ if(im){const sc=Math.max(W/im.width,H/im.height),w=im.width*sc,h=im.height*sc,ox=(W-w)/2,oy=Math.min(0,Math.max(H-h,GROUND-0.82*h));   // 画面いっぱいに。広場の高さを地面に合わせる
+  g.drawImage(im,ox,oy,w,h);const X=x=>ox+x*w/1536,Y=y=>oy+y*h/1024,k=w/1536;
+  g.save();g.globalCompositeOperation='lighter';
+  // 炉の火（ゆらゆら明るさが変わる）
+  const fl=0.55+0.25*Math.sin(t*7.3)+0.15*Math.sin(t*12.1+1);let rg=g.createRadialGradient(X(1158),Y(585),4*k,X(1158),Y(585),120*k);rg.addColorStop(0,`rgba(255,170,60,${0.45*fl})`);rg.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=rg;g.fillRect(X(1038),Y(465),240*k,240*k);
+  // 提灯・やぐらの灯り
+  [[570,555],[662,555],[740,560],[913,535],[1520,540],[614,272],[1462,198]].forEach(([x,y],i)=>{const a=0.28+0.12*Math.sin(t*3.1+i*1.7)+0.06*Math.sin(t*9+i);rg=g.createRadialGradient(X(x),Y(y),2*k,X(x),Y(y),38*k);rg.addColorStop(0,`rgba(255,150,70,${a})`);rg.addColorStop(1,'rgba(255,110,50,0)');g.fillStyle=rg;g.fillRect(X(x)-38*k,Y(y)-38*k,76*k,76*k)});
+  // 炉からの火の粉
+  const sp=BASE_FX.sp;if(sp.length<14&&Math.random()<0.12)sp.push({x:1150+Math.random()*30,v:30+Math.random()*30,ph:Math.random()*6,t0:t,r:0.8+Math.random()*1.2});
+  for(let i=sp.length-1;i>=0;i--){const p=sp[i],a=t-p.t0;if(a>1.6){sp.splice(i,1);continue}g.fillStyle=`rgba(255,${170+((p.ph*30)|0)%60},70,${0.8*(1-a/1.6)})`;circ(g,X(p.x+Math.sin(a*3+p.ph)*10),Y(585)-a*p.v*k*2,p.r*k*2)}
+  g.restore();
+  // 煙突の煙（ふわっと上って消える）
+  const sm=BASE_FX.sm;if(!sm.length||t-sm[sm.length-1].t0>0.7)sm.push({t0:t,ph:Math.random()*6});
+  for(let i=sm.length-1;i>=0;i--){const p=sm[i],a=(t-p.t0)/6;if(a>1){sm.splice(i,1);continue}g.fillStyle=`rgba(225,215,220,${0.32*Math.sin(Math.PI*Math.min(1,a*1.4))*(1-a)})`;circ(g,X(1258+a*90+Math.sin(a*5+p.ph)*14),Y(275-a*230),(12+a*40)*k)}
+  // 左側を少し暗くしてメニューを読みやすく
+  const gr=g.createLinearGradient(0,0,W*0.5,0);gr.addColorStop(0,'rgba(8,4,14,.45)');gr.addColorStop(1,'rgba(8,4,14,0)');g.fillStyle=gr;g.fillRect(0,0,W*0.5,H)}
  else{const gr=g.createLinearGradient(0,0,0,GROUND);gr.addColorStop(0,'#f09a58');gr.addColorStop(1,'#ffe2b8');g.fillStyle=gr;g.fillRect(0,0,W,GROUND);
   hills(g,0,W,'#c88a6a',300,80,0.005,4);hills(g,0,W,'#8a6a4a',380,50,0.012,7);g.fillStyle='#6a5236';g.fillRect(0,GROUND,W,H-GROUND);
   const hx=W*0.8;g.fillStyle='#5a3a28';g.fillRect(hx-90,GROUND-120,180,120);g.fillStyle='#8a2a1a';g.beginPath();g.moveTo(hx-110,GROUND-120);g.lineTo(hx,GROUND-190);g.lineTo(hx+110,GROUND-120);g.fill();
@@ -1526,7 +1542,7 @@ function drawBase(g,W,t){const im=getImg('img/bg/base.png');
   txt(g,'鍛冶屋',hx,GROUND-132,'#ffe9a0',18);g.fillStyle='#444';rr(g,hx-150,GROUND-26,50,18,4);g.fill();g.fillRect(hx-140,GROUND-10,30,10)}
  const bpos=(t%BEAT)/BEAT,bob=bpos<0.2?(1-bpos/0.2)*3:0;
  const col=COLORS[(NET.members.find(m=>m.pid===NET.pid)||{color:0}).color%5];
- const x0=Math.max(W*0.6,560);(ms=>{const F=formation(ms);return ms.map((m,i)=>[m,F[i],i])})(calcStats().members).reverse().forEach(([m,o,i])=>drawUnit(g,x0+o,GROUND,m.pose,col,{bob,...(SOLDIER[i]||{}),lead:i===0,sh:m.off,eq:Object.assign(EQ(),{hw:m.hw})}));
+ const x0=Math.max(W*0.7,560);(ms=>{const F=formation(ms);return ms.map((m,i)=>[m,F[i],i])})(calcStats().members).reverse().forEach(([m,o,i])=>drawUnit(g,x0+o,GROUND,m.pose,col,{bob,...(SOLDIER[i]||{}),lead:i===0,sh:m.off,eq:Object.assign(EQ(),{hw:m.hw})}));
  if(NET.mode!=='solo'){let i=0;for(const m of NET.members){if(m.pid===NET.pid)continue;const x=x0+70+i*62;drawUnit(g,x,GROUND,'hero',COLORS[m.color%5],{bob});txt(g,m.name,x,GROUND-heroTop(),COLORS[m.color%5],13);i++}}}
 // タイトル：キービジュアル（img/bg/title.jpg）＋拍で広がる金の輪・ロゴの光・火の粉
 const TITLE={sp:[]};
