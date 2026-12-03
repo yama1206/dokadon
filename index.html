@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.47';
+const VERSION='0.3.48';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -147,7 +147,7 @@ const STAGES=[
   q:[['beetle',6,'甲虫狩り','森の甲虫を狩ってほしい。'],['mushroom',6,'キノコの退治','毒の胞子をまくキノコを退治せよ。']],uq:'【緊急】古狼討伐'},
  {name:'腐毒の沼地',bgf:'#33302a',pre:'沼地',bpre:'多頭竜',sky:['#5a6a50','#a8b890'],far:'#4a5a40',near:'#3a4a30',ground:'#3a3a28',prop:'reed',pool:['poison_frog','poison_frog','leech','carnivore_plant'],boss:'hydra',mats:['毒ガエルの皮','食虫花の蔓','多頭竜の鱗','大蛙の皮','毒蟲王の針'],
   q:[['poison_frog',7,'毒沼の討伐','毒ガエルを退治してほしい。'],['carnivore_plant',5,'花食いの刈り取り','人を食う花を刈り取れ。']],uq:'【緊急】多頭竜の沼'},
- {name:'蒼流の水辺',bgf:'#39553a',pre:'水辺',bpre:'蒼海竜',sky:['#4ab0e8','#d8f4ff'],far:'#6aa0c0',near:'#3a7a8a',ground:'#4a7a6a',prop:'rock',pool:['water_lizard','water_lizard','piranha','jellyfish','water_spirit'],boss:'aquarios',mats:['水棲トカゲの鱗','水霊の雫','蒼海竜の逆鱗','大亀の甲羅','雷鰻の皮'],
+ {name:'蒼流の水辺',bgf:'#39553a',pre:'水辺',bpre:'蒼海竜',sky:['#4ab0e8','#d8f4ff'],far:'#6aa0c0',near:'#3a7a8a',ground:'#4a7a6a',prop:'rock',pool:['water_lizard','water_lizard','piranha','jellyfish'],boss:'aquarios',mats:['水棲トカゲの鱗','クラゲの泡','蒼海竜の逆鱗','大亀の甲羅','雷鰻の皮'],
   q:[['water_lizard',7,'水辺のトカゲ狩り','水辺のトカゲを狩ってほしい。'],['jellyfish',5,'漂う泡の掃除','漂うクラゲを片付けてくれ。']],uq:'【緊急】滝つぼの海竜'},
  {name:'晶石の大洞窟',pre:'晶石',bpre:'地底王',sky:['#1a1a2e','#3a3a5e'],far:'#2a2a48',near:'#3a3a5a',ground:'#3a3448',prop:'crystal',pool:['cave_bat','crystal_slime','rock_shell','cave_spider'],boss:'grados',mats:['輝晶のかけら','鍾乳蜘蛛の糸','地底王の甲殻','土竜の爪','大百足の殻'],
   q:[['cave_bat',7,'洞窟コウモリの掃討','洞窟のコウモリを追い払え。'],['crystal_slime',6,'輝晶スライムの採取','輝晶スライムを倒して結晶を集めよ。']],uq:'【緊急】地底王グラドス'},
@@ -1272,9 +1272,9 @@ function drawGob(g,e,t,s){const G=GOB[e.key];if(!PUPPET[G.base])return 0;const d
 // 4面（蒼流の水辺）の切り絵の敵。img/enemy/w/<名前>_<部品>.png（右向きに描いた部品を、左向きにして動かす）
 // うねる体（海竜・大鰻・ピラニア）：頭→胴の節→尾を角度の波でつなぐ。各部品の左の端はなめらかに透明で、前の部品の下に重ねる
 // seq=節の並び（節の画像番号）, S=節の[幅,右の端の筒の中心の高さ,左の端の筒の中心の高さ], hc/tc=頭・尾の筒の中心, z=頭の高さ（敵の大きさに対する割合）, y0=体の浮く高さ, amp=うねりの角度, wv=うねりの速さ
-// neck=首を立てた頭（海竜）：[付け根x,y（頭の絵の割合）, 先頭からの距離（節の幅の割合）], fin=胸びれ[付け根x,y, 体の上の位置x,y, 大きさ, 後ろへ流す角度]
+// neck=首を立てた頭（海竜）：[首の中心x, 曲げ始めy, 曲げ終わりy（頭の絵の割合）, 先の太さの倍率, 胴に重ねる長さ], fin=胸びれ[付け根x,y, 体の上の位置x,y, 大きさ, 後ろへ流す角度]
 const SERP={
- aquarios:{z:0.85,y0:0.55,amp:0.15,wv:2.2,seq:[0],S:[[355,0.789,0.799]],tc:0.589,neck:[0.56,0.93,-0.04],fin:[0.92,0.07,0.12,0.6,0.62,0.5]},
+ aquarios:{z:0.85,y0:0.55,amp:0.15,wv:2.2,seq:[0],S:[[355,0.789,0.799]],tc:0.589,neck:[0.42,0.67,0.88,0.7,60],fin:[0.92,0.07,0.12,0.6,0.62,0.5]},
  thunderEel:{z:0.34,y0:0.42,amp:0.24,wv:3,seq:[0,1,2],S:[[290,0.6,0.613],[290,0.723,0.626],[274,0.676,0.712]],hc:0.683,tc:0.617},
  piranha:{z:0.95,y0:0.45,amp:0.3,wv:7,seq:[],S:[],hc:0.551,tc:0.452}};
 const W4F=16;   // つなぎ目の重なり（画素）
@@ -1294,7 +1294,14 @@ function drawSerp(g,e,t,s){const R=SERP[e.key],I={},need=['tail',...(R.neck?['he
  const xs=pts.map(q=>q[0]).concat([x,R.neck?0:I.head.width*0.8]),cx=(Math.max(...xs)+Math.min(...xs))/2,bob=Math.sin(t*1.7+e.ph)*Hs*0.02/k;
  g.save();g.scale(-k,k);g.translate(-cx,-R.y0*Hs/k+bob);
  for(let i=N-1;i>=0;i--){const p=P[i],[px,py]=pts[i];g.save();g.translate(px,py);g.rotate(p.a+(i===N-1?0.08*Math.sin(ph*1.3-N):0));pic(p.im,p.key,-p.im.width,-p.c*p.im.height);g.restore()}
- if(R.neck){const[nx,ny,nu]=R.neck,d=nu*P[0].im.width,a0=P[0].a;g.save();g.translate(-Math.cos(a0)*d,-Math.sin(a0)*d);g.rotate(a0*0.5+ha*0.6);pic(I.head,'head',-nx*I.head.width,-ny*I.head.height);g.restore();
+ if(R.neck){const[ncx,y0f,y1f,sx1,ov]=R.neck,im=I.head,W=im.width,Hh=im.height,cxb=ncx*W,yb=y0f*Hh,Lb=(y1f-y0f)*Hh,a0=P[0].a,pm=Math.PI/2-ha*0.8,r=Lb/pm;
+  // 首の下を曲げて胴へつなぐ：首の下の部分を細い帯に分け、弧にそって後ろへ曲げる（腹側が下になり、胴の太さに合わせて細く、先は胴の上でなめらかに消える）
+  const E=[cxb-r+r*Math.cos(pm),yb+r*Math.sin(pm)],R0=a0+Math.PI-Math.atan2(Math.cos(pm),-Math.sin(pm)),fl=e.hitT>0?flashImg(im,'whead'):null;
+  const sub=(sy,sh,dx,dy,dw,dh)=>{g.drawImage(im,0,sy,W,sh,dx,dy,dw,dh);if(fl)g.drawImage(fl,0,sy,W,sh,dx,dy,dw,dh)};
+  g.save();g.translate(-Math.cos(a0)*ov,-Math.sin(a0)*ov);g.rotate(R0);g.translate(-E[0],-E[1]);
+  sub(0,yb+1,0,0,W,yb+1);
+  for(let d=0;d<Lb;d+=2){const f=d/r,ga=g.globalAlpha;g.save();g.translate(cxb-r+r*Math.cos(f),yb+r*Math.sin(f));g.rotate(f);g.scale(1+(sx1-1)*d/Lb,1);if(d>Lb-24)g.globalAlpha=ga*(Lb-d)/24;sub(yb+d,2,-cxb,0,W,4);g.restore()}
+  g.restore();
   const[fx,fy,bx,by,fs,fa]=R.fin,w0=P[0].im.width;g.save();g.translate(-Math.cos(a0)*bx*w0,-Math.sin(a0)*bx*w0+P[0].im.height*(by-P[0].c));g.rotate(a0+fa+Math.sin(ph*0.8)*0.2+(tele?-0.2:0));g.scale(fs,fs);pic(I.fin,'fin',-fx*I.fin.width,-fy*I.fin.height);g.restore()}
  else{g.save();g.rotate(ha);pic(I.head,'head',0,-R.hc*I.head.height);g.restore()}
  g.restore();return Hs*(R.neck?0.95:R.y0+0.35)}
@@ -1306,21 +1313,13 @@ function drawJelly(g,e,t,s){const B=getImg('img/enemy/w/jellyfish_bell.png'),T=g
  g.save();g.translate(0,by);g.transform(1,0,0.16*Math.sin(t*2.4+e.ph+1),1,0,0);g.scale(1-0.05*p,1+0.08*p);pic(T,'t',-T.width/2,-T.height*0.05);g.restore();
  g.save();g.translate(0,by+B.height*0.05);g.scale(1+0.07*p,1-0.09*p);pic(B,'b',-B.width/2,-B.height*0.93);g.restore();
  g.restore();return Hs}
-// 水霊：体をゆらして浮かび、腕を上げて構え、前へ突き出して放つ
-function drawSpirit(g,e,t,s){const B=getImg('img/enemy/w/water_spirit_body.png'),A=getImg('img/enemy/w/water_spirit_arm.png');if(!B||!A)return 0;
- const Hs=s*1.2*ENEMY_IMG_K,k=Hs/B.height,tele=e.tele&&!e.dead,lk=e.lunge>0?Math.sin(e.lunge/0.35*Math.PI):0;
- const pic=(im,key,x,y)=>{g.drawImage(im,x,y);if(e.hitT>0)g.drawImage(flashImg(im,'ws'+key),x,y)};
- g.save();g.scale(-k,k);g.translate(0,-B.height*0.55);g.rotate(Math.sin(t*1.6+e.ph)*0.04);const x0=-B.width*0.6,y0=-B.height*0.45;
- pic(B,'b',x0,y0);
- g.save();g.translate(x0+0.68*B.width,y0+0.46*B.height);g.rotate(0.35+Math.sin(t*2+e.ph)*0.06-(tele?0.95:0)-lk*0.55);pic(A,'a',-0.13*A.width,-0.1*A.height);g.restore();
- g.restore();return Hs}
 function drawEnemy(g,e,t){const D=e.D,s=D.size;let x=e.rx,y=GROUND-(D.fly||0);if(D.fly)y+=Math.sin(t*3+e.ph)*6;
  if(e.stunK&&!e.dead&&Math.floor(bt()/BEAT)<e.stunK){g.save();g.fillStyle='#ffe066';g.strokeStyle='#5a4a10';g.lineWidth=1.5;for(let i=0;i<3;i++){const a=t*4+i*2.09,sx=x+Math.cos(a)*s*0.3,sy=y-s*0.95+Math.sin(a)*s*0.08;g.beginPath();for(let j=0;j<10;j++){const r=j%2?3:7,b=j*Math.PI/5-Math.PI/2;g.lineTo(sx+Math.cos(b)*r,sy+Math.sin(b)*r)}g.closePath();g.fill();g.stroke()}g.restore()}   // スタン中は頭の上に星
  if(e.lunge>0)x-=Math.sin(e.lunge/0.35*Math.PI)*(e.boss?44:18);
  const tele=e.tele&&!e.dead;if(tele)x+=Math.sin(t*55)*2;
  g.save();g.translate(x,y);
  if(e.dead){const k=Math.min(1,e.deadT/0.6);g.globalAlpha=1-k;g.translate(0,k*8);g.scale(1,1-k*0.5)}
- const qt=QUAD[e.key]?drawQuad(g,e,t,s):BUG[e.key]?drawBug(g,e,t,s):GOB[e.key]?drawGob(g,e,t,s):FROG[e.key]?drawFrog(g,e,t,s):LEECH[e.key]?drawLeech(g,e,t,s):PLANT[e.key]?drawPlant(g,e,t,s):SERP[e.key]?drawSerp(g,e,t,s):e.key==='jellyfish'?drawJelly(g,e,t,s):e.key==='water_spirit'?drawSpirit(g,e,t,s):0,im=qt?null:getImg(`img/enemy/${e.key}.png`),top=qt||(im?s*1.2*ENEMY_IMG_K*0.92:s*1.08);
+ const qt=QUAD[e.key]?drawQuad(g,e,t,s):BUG[e.key]?drawBug(g,e,t,s):GOB[e.key]?drawGob(g,e,t,s):FROG[e.key]?drawFrog(g,e,t,s):LEECH[e.key]?drawLeech(g,e,t,s):PLANT[e.key]?drawPlant(g,e,t,s):SERP[e.key]?drawSerp(g,e,t,s):e.key==='jellyfish'?drawJelly(g,e,t,s):0,im=qt?null:getImg(`img/enemy/${e.key}.png`),top=qt||(im?s*1.2*ENEMY_IMG_K*0.92:s*1.08);
  if(qt){}
  else if(im){if(D.body==='blob')blobSquash(g,e,t);const h=s*1.2*ENEMY_IMG_K,w=h*im.width/im.height;g.drawImage(im,-w/2,-h,w,h);if(e.hitT>0){g.globalAlpha=0.5;g.globalCompositeOperation='lighter';g.drawImage(im,-w/2,-h,w,h)}}
  else drawBody(g,D,s,t+e.ph,e.hitT>0?'#ffffff':(tele?shade(D.color,0.15):D.color),e.boss);
