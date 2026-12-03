@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.65';
+const VERSION='0.2.66';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -242,8 +242,8 @@ function calcStats(){const L=SAVE.letters.find(l=>l.id===SAVE.equip.letter);cons
  const ha={v:arm.reduce((t,a)=>t+a.v,0)},sa=ha;   // 装備はヒーローと兵士で共有
  const am=1+g('atk_up')/100+g('elem_up')/200,hm=1+g('hp_up')*0.02;
  // 4人それぞれの武器（片手剣だけ盾も持てる）
- const members=MEMBERS.map((M,i)=>{let w=it(M.w);if(!w.wt||WT[w.wt].off)w=ITEMS[DEF_EQ[M.w]];const T=WT[w.wt],sh=w.wt==='sword'&&ITEMS[SAVE.equip[M.o]];const off=sh&&sh.wt==='shield'?sh:null;
-  return{hw:w.id,off:off&&off.id,type:w.wt,wt:T.n,pose:T.pose,hp:(T.hp+ha.v*T.ha+(off?off.v*1.5:0))*hm,atk:T.atk(w.v)*am,guard:!!(T.guard||off),cut:T.cut||(off?0.8:1)}});
+ const members=MEMBERS.map((M,i)=>{let w=it(M.w);if(!w.wt||WT[w.wt].off)w=ITEMS[DEF_EQ[M.w]];const T=WT[w.wt],sh=w.wt==='sword'&&ITEMS[SAVE.equip[M.o]];const off=sh&&(sh.wt==='shield'||sh.wt==='sword')?sh:null,dual=!!off&&off.wt==='sword',sd=!!off&&!dual;   // 左手：盾なら剣盾、片手剣なら双剣
+  return{hw:w.id,off:off&&off.id,type:dual?'dual':w.wt,wt:dual?'双剣':T.n,pose:T.pose,hp:(T.hp+ha.v*T.ha+(sd?off.v*1.5:0))*hm,atk:(T.atk(w.v)+(dual?0.6*off.v:0))*am,guard:!!(T.guard||sd),cut:T.cut||(sd?0.8:1)}});
  return{sk,sets,members,hero:members[0]}}
 
 /* ======================= 音 ======================= */
@@ -419,7 +419,7 @@ function showHelp(){UI.show({key:'help',title:'あそびかた',info:
 
 function roomMax(){return Math.max(SAVE.maxStage,...NET.members.map(m=>m.maxStage||1))}
 function showBase(){setMode('base');B=null;const inRoom=NET.mode!=='solo';const st=calcStats();
- let info=st.members.map((m,i)=>`${i+1}. ${m.wt}${m.off?'＋盾':''}：攻撃${Math.round(m.atk)}　体力${Math.round(m.hp)}`).join('\n');
+ let info=st.members.map((m,i)=>`${i+1}. ${m.wt}${m.off&&m.wt!=='双剣'?'＋盾':''}：攻撃${Math.round(m.atk)}　体力${Math.round(m.hp)}`).join('\n');
  if(inRoom)info+=`\n\n部屋コード：${NET.code}（${NET.members.length}/${MAXP}人）\n`+NET.members.map(m=>`・${m.name}${m.pid===NET.pid?'（自分）':''}　ステージ${m.maxStage}`).join('\n')+`\n解放範囲：ステージ${roomMax()}まで（いちばん進んでいる人に合わせる）`;
  const items=[];
  if(NET.isHost)items.push({label:'出撃する（依頼を選ぶ）',act:showQuestStages});
@@ -449,7 +449,9 @@ function showSmithList(sl,wt){const max=roomMax();const list=Object.values(ITEMS
   return{label:it.name+(own?'（作成済み）':''),sub:statText(it)+(own?'':'　'+costText(it.cost)),desc:setText(it),dis:own||!canCraft(it),why:own?'もう持っています':'素材が足りません',
    act(){for(const[m,n]of Object.entries(it.cost))SAVE.mats[m]-=n;SAVE.owned.push(it.id);saveGame();sfx('clear');confirmEquip(it,()=>showSmithList(sl,wt))}}}),back:wt?showSmithWeapons:showSmith})}
 function confirmEquip(it,back){const put=sl=>({act(){SAVE.equip[sl]=it.id;saveGame();toast(`${it.name} を装備しました`);back()}});
- const items=it.slot!=='hw'?[Object.assign({label:'装備する'},put(it.slot))]:MEMBERS.filter(M=>it.wt!=='shield'||(ITEMS[SAVE.equip[M.w]]||{}).wt==='sword').map(M=>Object.assign({label:`${M.n}に持たせる`,sub:`今：${(ITEMS[SAVE.equip[it.wt==='shield'?M.o:M.w]]||{name:'なし'}).name}`},put(it.wt==='shield'?M.o:M.w)));
+ const isSw=M=>(ITEMS[SAVE.equip[M.w]]||{}).wt==='sword',opt=(M,sl,t)=>Object.assign({label:`${M.n}の${t}に持たせる`,sub:`今：${(ITEMS[SAVE.equip[sl]]||{name:'なし'}).name}`},put(sl));
+ const items=it.slot!=='hw'?[Object.assign({label:'装備する'},put(it.slot))]:[];
+ if(it.slot==='hw'){for(const M of MEMBERS){if(it.wt!=='shield')items.push(opt(M,M.w,'右手'));if((it.wt==='shield'||it.wt==='sword')&&isSw(M))items.push(opt(M,M.o,'左手'))}}   // 片手剣の人だけ左手に盾か片手剣（双剣）
  if(it.wt==='shield'&&!items.length)items.push({label:'片手剣を持っている人がいません',dis:true,why:'先に片手剣を持たせてください'});
  items.push({label:'やめる',act:back});UI.show({key:'ceq',title:`${it.name} を装備しますか？`,info:statText(it),items,back})}
 function showEquip(){const st0=calcStats();const items=MEMBERS.map((M,i)=>{const m=st0.members[i];return{label:`武器：${M.n}`,sub:ITEMS[m.hw].name+(m.off?'＋'+ITEMS[m.off].name:''),act:()=>showMemberEquip(i)}})
@@ -457,12 +459,12 @@ function showEquip(){const st0=calcStats();const items=MEMBERS.map((M,i)=>{const
  const L=SAVE.letters.find(l=>l.id===SAVE.equip.letter);items.push({label:'手紙',sub:L?`${L.name}：${letterText(L)}`:'なし',act:showLetters});
  const st=calcStats();UI.show({key:'equip',title:'装備',info:st.sets.length?'一式効果：'+st.sets.join('、'):'',items,back:showBase})}
 function showMemberEquip(i){const M=MEMBERS[i],w=ITEMS[SAVE.equip[M.w]]||ITEMS[DEF_EQ[M.w]],o=ITEMS[SAVE.equip[M.o]];
- const items=[{label:'武器',sub:`${w.name}（${statText(w)}）`,act:()=>showWeaponList(i,false)}];if(w.wt==='sword')items.push({label:'盾（左手）',sub:o?`${o.name}（${statText(o)}）`:'なし',act:()=>showWeaponList(i,true)});
+ const items=[{label:'右手（武器）',sub:`${w.name}（${statText(w)}）`,act:()=>showWeaponList(i,false)}];if(w.wt==='sword')items.push({label:'左手（盾か片手剣）',sub:o?`${o.name}（${statText(o)}）`:'なし',act:()=>showWeaponList(i,true)});
  UI.show({key:'meq'+i,title:`武器：${M.n}`,items,back:showEquip})}
-function showWeaponList(i,off){const M=MEMBERS[i],sl=off?M.o:M.w,list=SAVE.owned.map(id=>ITEMS[id]).filter(it=>it&&it.slot==='hw'&&!!off===(it.wt==='shield')).sort((a,b)=>(a.wt>b.wt?1:a.wt<b.wt?-1:a.v-b.v));
+function showWeaponList(i,off){const M=MEMBERS[i],sl=off?M.o:M.w,list=SAVE.owned.map(id=>ITEMS[id]).filter(it=>it&&it.slot==='hw'&&(off?(it.wt==='shield'||it.wt==='sword'):it.wt!=='shield')).sort((a,b)=>(a.wt>b.wt?1:a.wt<b.wt?-1:a.v-b.v));
  const items=list.map(it=>({label:(SAVE.equip[sl]===it.id?'【装備中】':'')+it.name,sub:statText(it),act(){SAVE.equip[sl]=it.id;saveGame();toast(`${it.name} を装備しました`);showMemberEquip(i)}}));
- if(off)items.unshift({label:(SAVE.equip[sl]?'':'【装備中】')+'盾なし',act(){SAVE.equip[sl]=null;saveGame();showMemberEquip(i)}});
- UI.show({key:'wl'+i+(off?'o':''),title:`${M.n}の${off?'盾':'武器'}`,items,back:()=>showMemberEquip(i)})}
+ if(off)items.unshift({label:(SAVE.equip[sl]?'':'【装備中】')+'左手になにも持たない',act(){SAVE.equip[sl]=null;saveGame();showMemberEquip(i)}});
+ UI.show({key:'wl'+i+(off?'o':''),title:`${M.n}の${off?'左手':'武器'}`,items,back:()=>showMemberEquip(i)})}
 function showEquipList(sl){const list=SAVE.owned.map(id=>ITEMS[id]).filter(it=>it&&it.slot===sl).sort((a,b)=>a.v-b.v);
  UI.show({key:'eq_'+sl,title:SLOT_NAMES[sl],items:list.map(it=>({label:(SAVE.equip[sl]===it.id?'【装備中】':'')+it.name,sub:statText(it),desc:setText(it),act:()=>SAVE.equip[sl]===it.id?toast('装備中です'):confirmEquip(it,()=>showEquipList(sl))})),back:showEquip})}
 function showLetters(){const items=SAVE.letters.slice().sort((a,b)=>b.tier-a.tier||b.id-a.id).map(L=>({label:(SAVE.equip.letter===L.id?'【持たせ中】':'')+L.name,sub:letterText(L),desc:Object.keys(L.skills).map(k=>`${SKILLS[k].n}：${SKILLS[k].d}`).join('\n'),act:()=>letterMenu(L)}));
@@ -933,7 +935,8 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
    const fx=haB[0]-haF[0],fy=haB[1]-haF[1];g.fillStyle='#e8e2d0';g.beginPath();g.moveTo(fx+ux*3.5,fy+uy*3.5);g.lineTo(fx-uy*1.1,fy+ux*1.1);g.lineTo(fx+uy*1.1,fy-ux*1.1);g.closePath();g.fill()}}
   else{const si=WPN_ART.has(eq.hw)&&getImg(`img/weapon/${eq.hw}.png`)||getImg('img/unit/shield_board.png');if(si){const d=h*0.42;g.drawImage(si,-d*0.3,-d/2,d,d*si.height/si.width)}}g.restore()};
  put('uarm',sh,elB,1);put('farm',elB,haB,1);
- if(o.sh&&role==='hero'){const si=WPN_ART.has(o.sh)&&getImg(`img/weapon/${o.sh}.png`)||getImg('img/unit/shield_board.png');if(si){g.save();g.translate(haB[0],haB[1]);g.scale(1/sc,1/sc);const d=h*0.3;g.drawImage(si,-d*0.3,-d/2,d,d*si.height/si.width);g.restore()}}   // 片手剣の盾（左手）put('shin',knB,ftB,1);put('thigh',hip,knB,1);
+ if(o.sh&&role==='hero'&&(ITEMS[o.sh]||{}).wt==='sword'){g.save();g.translate(haB[0],haB[1]);g.scale(1/sc,1/sc);drawWeapon(g,'hero',o.sh,0,0,faB-Math.PI/2,h);g.restore()}   // 双剣の左手
+ else if(o.sh&&role==='hero'){const si=WPN_ART.has(o.sh)&&getImg(`img/weapon/${o.sh}.png`)||getImg('img/unit/shield_board.png');if(si){g.save();g.translate(haB[0],haB[1]);g.scale(1/sc,1/sc);const d=h*0.3;g.drawImage(si,-d*0.3,-d/2,d,d*si.height/si.width);g.restore()}}   // 片手剣の盾（左手）put('shin',knB,ftB,1);put('thigh',hip,knB,1);
  put('shin',knF,ftF);put('thigh',hip,knF);put('torso',hip,neck);put('head',neck,head);
  if(role!=='shield')wpn();put('uarm',sh,elF);put('farm',elF,haF);if(role==='shield')wpn();
  return true}
@@ -1096,7 +1099,7 @@ function drawHUD(g,W,t){const q=B.q,tb=bt(),cx=W/2;
  txt(g,q.name,62,28,'#fff',17,'left');
  let pg='';if(q.type==='kill')pg=`${ENEMIES[q.target].name}　${B.prog}/${q.count}`;else if(q.type==='explore')pg=`ゴールまで ${Math.max(0,Math.round((B.L-frontX())/10))}m`;else pg='ボスを倒せ！';
  txt(g,pg,62,50,'#ffe9a0',14,'left');
-  B.squad.units.forEach((u,i)=>{const y=66+i*15;g.font=`bold 11px ${FONT}`;g.textAlign='left';g.fillStyle=u.hp>0?'#fff':'#888';g.fillText(u.sh?'剣盾':u.wt,16,y+8);bar(g,66,y,90,7,u.hp/u.max,u.hp/u.max>0.3?'#6ad66a':'#ff6a4a')});
+  B.squad.units.forEach((u,i)=>{const y=66+i*15;g.font=`bold 11px ${FONT}`;g.textAlign='left';g.fillStyle=u.hp>0?'#fff':'#888';g.fillText(u.wt==='片手剣'&&u.sh?'剣盾':u.wt,16,y+8);bar(g,66,y,90,7,u.hp/u.max,u.hp/u.max>0.3?'#6ad66a':'#ff6a4a')});
  // 拍の表示
  const k=Math.floor(tb/BEAT),bi=((k%4)+4)%4,acting=B.act&&k>=B.act.start-0.5;
  for(let i=0;i<4;i++){const x=cx+(i-1.5)*44,on=i===bi&&tb>=-4*BEAT;g.fillStyle=on?(acting?'#6ad66a':'#ffd54a'):'rgba(0,0,0,.45)';circ(g,x,38,on?16:13);g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=2;g.beginPath();g.arc(x,38,15,0,Math.PI*2);g.stroke()}
