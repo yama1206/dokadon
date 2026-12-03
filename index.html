@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.04';
+const VERSION='0.3.05';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -776,8 +776,8 @@ function ell(g,x,y,rx,ry){g.beginPath();g.ellipse(x,y,Math.max(0.1,rx),Math.max(
 function line(g,x1,y1,x2,y2){g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
 
 // 背景：img/bg/stageN.png（無ければプログラムで描く）
-function drawBG(g,cam,W,st,key){const base=key.replace('.png',''),L=[['_far',0.1,1,H],['_mid',0.35,0.62,GROUND+45],['_near',1,1,H]].map(([n,k,sc,bot])=>[getImg(base+n+'.png'),k,sc,bot]);   // [絵, 動く速さ, 高さの割合, 下端の位置]：中景は小さめにして遠くに見せる
- if(L[0][0]){for(const[im,k,sc,bot]of L){if(!im)continue;const hh=H*sc,w=im.width*hh/im.height;let x=-((cam*k)%w);for(;x<W;x+=w)g.drawImage(im,x,bot-hh,w,hh)}if(!L[2][0]){g.fillStyle=st.ground;g.fillRect(0,GROUND,W,H-GROUND);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(0,GROUND,W,5)}return true}   // 近景が無い間は地面だけ描く。3枚重ね（stageN_far/_mid/_near.png）：奥ほどゆっくり動く
+function drawBG(g,cam,W,st,key){const base=key.replace('.png',''),L=[['_far',0.1,1,H],['_mid',0.35,0.62,GROUND+45],['_near',1,0.6,GROUND+50]].map(([n,k,sc,bot])=>[getImg(base+n+'.png'),k,sc,bot]);   // [絵, 動く速さ, 高さの割合, 下端の位置]：中景は小さめにして遠くに見せる
+ if(L[0][0]){for(const[im,k,sc,bot]of L){if(!im)continue;const hh=H*sc,w=im.width*hh/im.height;let x=-((cam*k)%w);for(;x<W;x+=w)g.drawImage(im,x,bot-hh,w,hh);if(bot<H){g.fillStyle='#334d21';g.fillRect(0,bot-1,W,H-bot+1)}}if(!L[2][0]){g.fillStyle=st.ground;g.fillRect(0,GROUND,W,H-GROUND);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(0,GROUND,W,5)}return true}   // 近景が無い間は地面だけ描く。3枚重ね（stageN_far/_mid/_near.png）：奥ほどゆっくり動く
  const im=getImg(key);
  if(im){const w=im.width*H/im.height;let x=-((cam*0.35)%w);for(;x<W;x+=w)g.drawImage(im,x,0,w,H);return true}
  const gr=g.createLinearGradient(0,0,0,GROUND);gr.addColorStop(0,st.sky[0]);gr.addColorStop(1,st.sky[1]);g.fillStyle=gr;g.fillRect(0,0,W,GROUND);
