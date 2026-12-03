@@ -1102,6 +1102,8 @@ const QUAD={
  forest_wolf:{hz:2,ana:1,cad:2.3,gal:1,gstep:1.88,tilt:-0.08,nk:[0.86,0.35],hd:[0.28,0.55],tl:[0.06,0.4],tp:[0.92,0.42],sh:[0.74,0.8],hp:[0.25,0.68],leg:{fu:[0.513,0.516],fl:[0.536,0.536],bu:[0.525,0.52],bl:[0.535,0.535]}},
  forest_rabbit:{lsp:1.5,cad:1,gal:'hop',nk:[0.9,0.35],hd:[0.25,0.75],tl:[0.04,0.45],tp:[0.7,0.5],sh:[0.8,0.78],hp:[0.3,0.68],leg:{fu:[0.494,0.494],fl:[0.541,0.547],bu:[0.517,0.496],bl:[0.49,0.49]}},
  hydra:{hz:1.3,ana:1,nk:[0.86,0.42],hd:[0.35,0.88],tl:[0.08,0.55],tp:[0.95,0.72],sh:[0.75,0.8],hp:[0.25,0.8],leg:{fu:[0.5,0.6],fl:[0.45,0.6],bu:[0.5,0.35],bl:[0.6,0.45]},heads:[[0.7,0.3,-0.6,0.85,1],[0.95,0.5,0.5,0.85,1],[0.85,0.42,-0.05,1,0]]},
+ water_lizard:{hz:2,ana:1,nk:[0.97,0.42],hd:[0.2,0.72],tl:[0.03,0.62],tp:[0.97,0.55],sh:[0.79,0.8],hp:[0.19,0.8],leg:{fu:[0.554,0.489],fl:[0.507,0.527],bu:[0.504,0.731],bl:[0.581,0.634]}},
+ turtle:{hz:2,ana:1,lb:1,tf:1,nk:[0.92,0.67],hd:[0.05,0.72],tl:[0.08,0.68],tp:[0.97,0.6],sh:[0.72,0.82],hp:[0.28,0.82],leg:{fu:[0.449,0.679],fl:[0.434,0.85],bu:[0.47,0.554],bl:[0.388,0.869]}},
  wolf:{hz:2,ana:1,cad:2.3,gal:1,gstep:0.4,tilt:-0.08,nk:[0.86,0.38],hd:[0.28,0.55],tl:[0.06,0.42],tp:[0.92,0.47],sh:[0.72,0.78],hp:[0.25,0.66],leg:{fu:[0.466,0.525],fl:[0.512,0.516],bu:[0.506,0.502],bl:[0.543,0.543]}}};
 const QP=['head','body','fu','fl','bu','bl','tail'];
 const FLASH={};function flashImg(im,key){if(FLASH[key])return FLASH[key];const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,255,255,.75)';x.fillRect(0,0,c.width,c.height);return FLASH[key]=c}   // 攻撃が当たった時に白く光らせる
@@ -1126,9 +1128,10 @@ function drawQuad(g,e,t,s){const R=QUAD[e.key],I={};for(const p of QP){const im=
  // heads=首が何本もある竜：[胴の首の位置x,y, 傾き, 大きさ, 奥(暗く)]。首ごとに少しずつずらしてゆらし、構えで首を後ろへ引き、攻撃で順にかみつく
  const heads=dk=>R.heads.forEach(([nx,ny,a,sc,d],i)=>{if(!!d!==!!dk)return;const ph=e.ph+i*2.1,st=Math.max(0,Math.min(1,lk*1.6-i*0.3));g.save();g.translate(x0+nx*bw,by+ny*bh);g.rotate(a+Math.sin(t*1.8+ph)*0.08+mv*Math.sin(e.wph*2+i)*0.04-(tele?0.3:0)+st*0.55);g.scale(sc,sc);pic(I.head,'head',-R.hd[0]*I.head.width,-R.hd[1]*I.head.height,d);g.restore()});
  if(R.heads)heads(1);
- g.save();g.translate(x0+R.tl[0]*bw,by+R.tl[1]*bh);g.rotate(Math.sin(t*3+e.ph)*0.12+mv*Math.sin(e.wph)*0.1);pic(I.tail,'tail',-R.tp[0]*I.tail.width,-R.tp[1]*I.tail.height);g.restore();
- pic(I.body,'body',x0,by);
- leg('bu','bl',hx,hy,G[2],false);leg('fu','fl',sx,sy,G[3],true);
+ const tail=()=>{g.save();g.translate(x0+R.tl[0]*bw,by+R.tl[1]*bh);g.rotate(Math.sin(t*3+e.ph)*0.12+mv*Math.sin(e.wph)*0.1);pic(I.tail,'tail',-R.tp[0]*I.tail.width,-R.tp[1]*I.tail.height);g.restore();};if(!R.tf)tail();   // tf=尾を胴の前に描く（大亀）
+ if(R.lb){leg('bu','bl',hx,hy,G[2],false);leg('fu','fl',sx,sy,G[3],true)}   // lb=脚を甲羅の下（胴の後ろ）に描く
+ pic(I.body,'body',x0,by);if(R.tf)tail();
+ if(!R.lb){leg('bu','bl',hx,hy,G[2],false);leg('fu','fl',sx,sy,G[3],true)}
  if(R.heads)heads(0);else{g.save();g.translate(x0+R.nk[0]*bw,by+R.nk[1]*bh);g.rotate(Math.sin(t*2.2+e.ph)*0.03+mv*Math.sin(e.wph*2)*0.04+(tele?0.22:0)-lk*0.35);pic(I.head,'head',-R.hd[0]*I.head.width,-R.hd[1]*I.head.height);g.restore()}   // 構えで頭を下げ、突進で突き上げる
  g.restore();return s*1.2*ENEMY_IMG_K*0.92}
 // 駆け足（参考：狼の走りの連続絵）。脚ごとに、着地→地面をけって後ろへ伸ばす→たたんで前へ運ぶ→前へ伸ばして着地、の角度をなめらかにつなぐ
@@ -1266,13 +1269,58 @@ function drawGob(g,e,t,s){const G=GOB[e.key];if(!PUPPET[G.base])return 0;const d
  const k=s*2.1/UNIT_IMG_H,tele=e.tele&&!e.dead;g.save();g.scale(-k,k);   // 構えの間は攻撃の始めの形で止める
  const ok=drawPuppet(g,G.role,{base:G.base,fem:false,eq:G.eq,step:Math.sin(e.wph)*e.qm,wk:e.qm,atk:e.lunge>0?e.lunge/0.35:tele?(G.role==='archer'?0.9:0.97):0,hurtT:e.hitT>0?e.hitT*1.6:0});
  g.restore();return ok?s*2*0.95:0}
+// 4面（蒼流の水辺）の切り絵の敵。img/enemy/w/<名前>_<部品>.png（右向きに描いた部品を、左向きにして動かす）
+// うねる体（海竜・大鰻・ピラニア）：頭→胴の節→尾を角度の波でつなぐ。各部品の左の端はなめらかに透明で、前の部品の下に重ねる
+// seq=節の並び（節の画像番号）, S=節の[幅,右の端の筒の中心の高さ,左の端の筒の中心の高さ], hc/tc=頭・尾の筒の中心, z=頭の高さ（敵の大きさに対する割合）, y0=体の浮く高さ, amp=うねりの角度, wv=うねりの速さ
+// neck=首を立てた頭（海竜）：[付け根x,y（頭の絵の割合）, 先頭からの距離（節の幅の割合）], fin=胸びれ[付け根x,y, 体の上の位置x,y, 大きさ, 後ろへ流す角度]
+const SERP={
+ aquarios:{z:0.85,y0:0.55,amp:0.15,wv:2.2,seq:[0],S:[[355,0.789,0.799]],tc:0.589,neck:[0.56,0.93,-0.04],fin:[0.92,0.07,0.12,0.6,0.62,0.5]},
+ thunderEel:{z:0.34,y0:0.42,amp:0.24,wv:3,seq:[0,1,2],S:[[290,0.6,0.613],[290,0.723,0.626],[274,0.676,0.712]],hc:0.683,tc:0.617},
+ piranha:{z:0.95,y0:0.45,amp:0.3,wv:7,seq:[],S:[],hc:0.551,tc:0.452}};
+const W4F=16;   // つなぎ目の重なり（画素）
+function drawSerp(g,e,t,s){const R=SERP[e.key],I={},need=['tail',...(R.neck?['head','fin','s0f']:['head']),...R.S.map((_,i)=>'s'+i)];
+ for(const p of need){const im=getImg(`img/enemy/w/${e.key}_${p}.png`);if(!im)return 0;I[p]=im}
+ const Hs=s*1.2*ENEMY_IMG_K,k=Hs*R.z/I.head.height;
+ const dx=Math.abs(e.rx-(e.qx??e.rx));e.qx=e.rx;e.qm=(e.qm||0)+((dx>0.05?1:0)-(e.qm||0))*0.1;const mv=e.qm;
+ e.wph=(e.wph||0)+dx*0.02;const ph=t*R.wv*(1+mv*0.5)+e.wph+e.ph,lk=e.lunge>0?Math.sin(e.lunge/0.35*Math.PI):0,tele=e.tele&&!e.dead;
+ const pic=(im,key,x,y)=>{g.drawImage(im,x,y);if(e.hitT>0)g.drawImage(flashImg(im,'w'+e.key+key),x,y)};
+ // 部品の並び（頭の後ろから尾へ）と角度。後ろほど大きくうねる
+ const P=R.seq.map((i,j)=>({im:I[j===0&&R.neck?'s0f':'s'+i],key:j===0&&R.neck?'s0f':'s'+i,c:R.S[i][1],cl:R.S[i][2]})).concat([{im:I.tail,key:'tail',c:R.tc,cl:R.tc}]),N=P.length;
+ const amp=R.amp*(tele?0.6:1)*(1+lk*0.5);
+ P.forEach((p,i)=>{p.a=amp*(0.35+0.65*(i+1)/N)*Math.sin(ph-(i+1)*0.9)});
+ const ha=R.amp*0.3*Math.sin(ph)-(tele?0.25:0)+lk*0.3;   // 構えで頭を上げ、攻撃で頭を前へ下ろす
+ // 先頭の点から、前の部品の後ろの端（重なり分を残す）へ順につなぐ
+ let x=0,y=0;const pts=[];P.forEach((p,i)=>{const L=p.im.width-W4F;if(i===0&&!R.neck){x+=Math.cos(ha)*W4F;y+=Math.sin(ha)*W4F}pts.push([x,y]);const v=(p.cl-p.c)*p.im.height,ca=Math.cos(p.a),sa=Math.sin(p.a);x+=-ca*L-sa*v;y+=-sa*L+ca*v});   // 次の部品の頭＝この部品の左の端の筒の中心
+ const xs=pts.map(q=>q[0]).concat([x,R.neck?0:I.head.width*0.8]),cx=(Math.max(...xs)+Math.min(...xs))/2,bob=Math.sin(t*1.7+e.ph)*Hs*0.02/k;
+ g.save();g.scale(-k,k);g.translate(-cx,-R.y0*Hs/k+bob);
+ for(let i=N-1;i>=0;i--){const p=P[i],[px,py]=pts[i];g.save();g.translate(px,py);g.rotate(p.a+(i===N-1?0.08*Math.sin(ph*1.3-N):0));pic(p.im,p.key,-p.im.width,-p.c*p.im.height);g.restore()}
+ if(R.neck){const[nx,ny,nu]=R.neck,d=nu*P[0].im.width,a0=P[0].a;g.save();g.translate(-Math.cos(a0)*d,-Math.sin(a0)*d);g.rotate(a0*0.5+ha*0.6);pic(I.head,'head',-nx*I.head.width,-ny*I.head.height);g.restore();
+  const[fx,fy,bx,by,fs,fa]=R.fin,w0=P[0].im.width;g.save();g.translate(-Math.cos(a0)*bx*w0,-Math.sin(a0)*bx*w0+P[0].im.height*(by-P[0].c));g.rotate(a0+fa+Math.sin(ph*0.8)*0.2+(tele?-0.2:0));g.scale(fs,fs);pic(I.fin,'fin',-fx*I.fin.width,-fy*I.fin.height);g.restore()}
+ else{g.save();g.rotate(ha);pic(I.head,'head',0,-R.hc*I.head.height);g.restore()}
+ g.restore();return Hs*(R.neck?0.95:R.y0+0.35)}
+// クラゲ：かさがふくらんで縮み、触手がゆれる
+function drawJelly(g,e,t,s){const B=getImg('img/enemy/w/jellyfish_bell.png'),T=getImg('img/enemy/w/jellyfish_tent.png');if(!B||!T)return 0;
+ const Hs=s*1.2*ENEMY_IMG_K,k=Hs/(B.height*0.88+T.height*0.95),tele=e.tele&&!e.dead,p=tele?0.8+0.2*Math.sin(t*20):Math.sin(t*3+e.ph);
+ const pic=(im,key,x,y)=>{g.drawImage(im,x,y);if(e.hitT>0)g.drawImage(flashImg(im,'wj'+key),x,y)};
+ g.save();g.scale(-k,k);const by=-T.height*0.95*(1+0.08*p);   // かさの下の端
+ g.save();g.translate(0,by);g.transform(1,0,0.16*Math.sin(t*2.4+e.ph+1),1,0,0);g.scale(1-0.05*p,1+0.08*p);pic(T,'t',-T.width/2,-T.height*0.05);g.restore();
+ g.save();g.translate(0,by+B.height*0.05);g.scale(1+0.07*p,1-0.09*p);pic(B,'b',-B.width/2,-B.height*0.93);g.restore();
+ g.restore();return Hs}
+// 水霊：体をゆらして浮かび、腕を上げて構え、前へ突き出して放つ
+function drawSpirit(g,e,t,s){const B=getImg('img/enemy/w/water_spirit_body.png'),A=getImg('img/enemy/w/water_spirit_arm.png');if(!B||!A)return 0;
+ const Hs=s*1.2*ENEMY_IMG_K,k=Hs/B.height,tele=e.tele&&!e.dead,lk=e.lunge>0?Math.sin(e.lunge/0.35*Math.PI):0;
+ const pic=(im,key,x,y)=>{g.drawImage(im,x,y);if(e.hitT>0)g.drawImage(flashImg(im,'ws'+key),x,y)};
+ g.save();g.scale(-k,k);g.translate(0,-B.height*0.55);g.rotate(Math.sin(t*1.6+e.ph)*0.04);const x0=-B.width*0.6,y0=-B.height*0.45;
+ pic(B,'b',x0,y0);
+ g.save();g.translate(x0+0.68*B.width,y0+0.46*B.height);g.rotate(0.35+Math.sin(t*2+e.ph)*0.06-(tele?0.95:0)-lk*0.55);pic(A,'a',-0.13*A.width,-0.1*A.height);g.restore();
+ g.restore();return Hs}
 function drawEnemy(g,e,t){const D=e.D,s=D.size;let x=e.rx,y=GROUND-(D.fly||0);if(D.fly)y+=Math.sin(t*3+e.ph)*6;
  if(e.stunK&&!e.dead&&Math.floor(bt()/BEAT)<e.stunK){g.save();g.fillStyle='#ffe066';g.strokeStyle='#5a4a10';g.lineWidth=1.5;for(let i=0;i<3;i++){const a=t*4+i*2.09,sx=x+Math.cos(a)*s*0.3,sy=y-s*0.95+Math.sin(a)*s*0.08;g.beginPath();for(let j=0;j<10;j++){const r=j%2?3:7,b=j*Math.PI/5-Math.PI/2;g.lineTo(sx+Math.cos(b)*r,sy+Math.sin(b)*r)}g.closePath();g.fill();g.stroke()}g.restore()}   // スタン中は頭の上に星
  if(e.lunge>0)x-=Math.sin(e.lunge/0.35*Math.PI)*(e.boss?44:18);
  const tele=e.tele&&!e.dead;if(tele)x+=Math.sin(t*55)*2;
  g.save();g.translate(x,y);
  if(e.dead){const k=Math.min(1,e.deadT/0.6);g.globalAlpha=1-k;g.translate(0,k*8);g.scale(1,1-k*0.5)}
- const qt=QUAD[e.key]?drawQuad(g,e,t,s):BUG[e.key]?drawBug(g,e,t,s):GOB[e.key]?drawGob(g,e,t,s):FROG[e.key]?drawFrog(g,e,t,s):LEECH[e.key]?drawLeech(g,e,t,s):PLANT[e.key]?drawPlant(g,e,t,s):0,im=qt?null:getImg(`img/enemy/${e.key}.png`),top=qt||(im?s*1.2*ENEMY_IMG_K*0.92:s*1.08);
+ const qt=QUAD[e.key]?drawQuad(g,e,t,s):BUG[e.key]?drawBug(g,e,t,s):GOB[e.key]?drawGob(g,e,t,s):FROG[e.key]?drawFrog(g,e,t,s):LEECH[e.key]?drawLeech(g,e,t,s):PLANT[e.key]?drawPlant(g,e,t,s):SERP[e.key]?drawSerp(g,e,t,s):e.key==='jellyfish'?drawJelly(g,e,t,s):e.key==='water_spirit'?drawSpirit(g,e,t,s):0,im=qt?null:getImg(`img/enemy/${e.key}.png`),top=qt||(im?s*1.2*ENEMY_IMG_K*0.92:s*1.08);
  if(qt){}
  else if(im){if(D.body==='blob')blobSquash(g,e,t);const h=s*1.2*ENEMY_IMG_K,w=h*im.width/im.height;g.drawImage(im,-w/2,-h,w,h);if(e.hitT>0){g.globalAlpha=0.5;g.globalCompositeOperation='lighter';g.drawImage(im,-w/2,-h,w,h)}}
  else drawBody(g,D,s,t+e.ph,e.hitT>0?'#ffffff':(tele?shade(D.color,0.15):D.color),e.boss);
