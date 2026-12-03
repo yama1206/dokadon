@@ -1,5 +1,8 @@
 # 切り絵人形の部品をゲーム用に書き出す：img/puppet/<セット>_<部位>.png と、関節の位置（JSON）
-import json, math, os
+import json, math, os, re, sys
+# ゲームにもう入っているセットは、index.html の値（あとで合わせ直した胴のつなぎ目など）と絵をそのまま使う。
+# 全部書き出し直すときは  python puppet_export.py --all
+ALL = "--all" in sys.argv; sys.argv = sys.argv[:1]   # puppet は sys.argv[1] を画像として読むので外す
 from PIL import Image
 import numpy as np
 import puppet as P
@@ -9,8 +12,11 @@ OUT = r"C:\Users\maild\Documents\dokadon\img\puppet"
 PX = 4   # ドット1つ分を何pxで書き出すか
 os.makedirs(OUT, exist_ok=True)
 DATA = {}
+HTML = r"C:\Users\maild\Documents\dokadon\index.html"
+OLD = {} if ALL else json.loads(re.search(r"const PUPPET=(\{.*?\});\n", open(HTML, encoding="utf-8").read()).group(1))
 
 def export(set_id):
+    if set_id in OLD: DATA[set_id] = OLD[set_id]; return
     d = {"p": {}}
     for k, (box, a, c) in P.PARTS.items():
         k2 = PX * P.L[k] / math.dist(a, c)   # 部位ごとの縮尺（骨の長さを暴角にそろえる）

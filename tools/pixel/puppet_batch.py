@@ -38,6 +38,14 @@ def split(sheet, th=None):
         out.append(dict(zip(ORDER, r)))
     return im, out
 
+NECK_TOP, NECK_DARK, NECK_SAT, LEAN = 0.18, 80, 30, 0.047
+def neck_x(im, b):
+    """胴の絵の首の付け根（上の方の暗い筒）の真ん中の x。羽・髪・毛皮で枠が横に広がっても体の真ん中を通すため。
+    上から18%の帯で、不透明で暗く色の薄い所の x の中央値（見つからなければ None）"""
+    a = np.array(im.crop((b[0], b[1], b[2], b[1] + max(3, int((b[3] - b[1]) * NECK_TOP))))).astype(int)
+    rgb = a[..., :3]; m = (a[..., 3] > 200) & (rgb.max(2) < NECK_DARK) & (rgb.max(2) - rgb.min(2) < NECK_SAT)
+    xs = np.where(m)[1]; return b[0] + float(np.median(xs)) if len(xs) else None
+
 def front_h(im, b, frac=0.45):
     """頭の絵の前（右）側 frac の幅だけで、上から下までの高さ（後ろに伸びた髪を数えない兜と首の高さ）"""
     a = np.array(im.crop((round(b[2] - (b[2] - b[0]) * frac), b[1], b[2], b[3])))[..., 3] > 100
@@ -65,6 +73,9 @@ def use(im, row, fix=None, ref=None, head_k=1.0):
     for k, b in row.items():
         fa, fb = fix.get(k, FR[k]); g = hbox if (k == "head" and hbox) else b; w, h = g[2] - g[0], g[3] - g[1]
         A = (g[0] + w * fa[0], g[1] + h * fa[1]); B = (g[0] + w * fb[0], g[1] + h * fb[1])
+        if k == "torso" and k not in fix:   # 首の付け根の真ん中に合わせ、腰は暴角と同じだけ後ろ（左）へ
+            nx = neck_x(im, b)
+            if nx is not None: B = (nx, B[1]); A = (nx - LEAN * (A[1] - B[1]), A[1])
         P.PARTS[k] = (b, A, B)
         m = Image.new("RGBA", im.size, (0, 0, 0, 0)); m.paste(im.crop(b), b[:2]); P.IMG[k] = m; P.DK[k] = darken(m, 0.6)
     _, a, c = P.PARTS["torso"]; lt = math.dist(a, c); ex = ((c[0] - a[0]) / lt, (c[1] - a[1]) / lt); ey = (-ex[1], ex[0])

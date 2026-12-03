@@ -24,6 +24,10 @@ for k, (b, a, c) in PARTS.items():
     m = Image.new("RGBA", SRC.size, (0, 0, 0, 0)); m.paste(SRC.crop(b), b[:2]); IMG[k] = m; DK[k] = darken(m, 0.6)
 L = {k: math.dist(a, c) * SC for k, (b, a, c) in PARTS.items()}
 
+# 腕の大きさ（ゲームの PUP_ARM と同じ）：部位 → (長さ, 太さ) の倍率。絵を描くときだけ使う（書き出しの縮尺は変えない）
+ARM = {"uarm": (0.64, 0.8), "farm": (0.88, 0.8)}
+def LA(k): return L[k] * ARM[k][0]
+
 def unit(a, b):
     d = (b[0] - a[0], b[1] - a[1]); n = math.hypot(*d) or 1; return (d[0] / n, d[1] / n)
 def go(p, u, l): return (p[0] + u[0] * l, p[1] + u[1] * l)
@@ -52,12 +56,12 @@ def rig(J):
     if False and "sword" in J:   # （戻した）斬り：ひじは自然な向きにだけ曲げる（上腕の角度、前腕の角度）
         SL = [(70, 15), (-115, -150), (-15, -25), (45, 35)][int(J["t"] * 4) % 4]
     for s in "FB":
-        el = go(sh, unit(J["sh" + s], J["el" + s]), L["uarm"]); ha = go(el, unit(J["el" + s], J["ha" + s]), L["farm"])
+        el = go(sh, unit(J["sh" + s], J["el" + s]), LA("uarm")); ha = go(el, unit(J["el" + s], J["ha" + s]), LA("farm"))
         if SL and s in ("F", "B" if isinstance(SL, tuple) else "F"):
-            r = [math.radians(x + (8 if s == "B" else 0)) for x in SL]; el = go(sh, (math.cos(r[0]), math.sin(r[0])), L["uarm"]); ha = go(el, (math.cos(r[1]), math.sin(r[1])), L["farm"])
+            r = [math.radians(x + (8 if s == "B" else 0)) for x in SL]; el = go(sh, (math.cos(r[0]), math.sin(r[0])), LA("uarm")); ha = go(el, (math.cos(r[1]), math.sin(r[1])), LA("farm"))
         if SL and s == "B" and not isinstance(SL, tuple):   # 奥の手は柄の少し下を握る（両手持ち）。ひじは下側に曲げる
             ang = J["sword"]; tgt = (R["haF"][0] - math.cos(ang) * 4, R["haF"][1] - math.sin(ang) * 4)
-            el, ha = ik(sh, tgt, L["uarm"], L["farm"])
+            el, ha = ik(sh, tgt, LA("uarm"), LA("farm"))
         kn = go(hip, unit(J["hip"], J["kn" + s]), L["thigh"]); ft = go(kn, unit(J["kn" + s], J["ft" + s]), L["shin"])
         R.update({"sh" + s: sh, "el" + s: el, "ha" + s: ha, "kn" + s: kn, "ft" + s: ft})
     dy = 128 + 10 - max(R["ftF"][1], R["ftB"][1]) if J.get("ground", True) else 0   # 足を地面に
@@ -66,7 +70,7 @@ def rig(J):
     return R
 
 def put(cv, k, a, b, dark=False):
-    _, sa, sb = PARTS[k]; place(cv, (DK if dark else IMG)[k], sa, sb, X(a), X(b), 1.0)
+    _, sa, sb = PARTS[k]; place(cv, (DK if dark else IMG)[k], sa, sb, X(a), X(b), ARM[k][1] / ARM[k][0] if k in ARM else 1.0)
 
 # 武器の絵（ChatGPT）：切り出し範囲、握る点、向きの点、縮尺
 WSHEET = SHEET.replace("gpt_puppet2.png", "gpt_weapons1.png")
