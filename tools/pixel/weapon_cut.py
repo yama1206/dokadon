@@ -29,7 +29,7 @@ for k, wid in enumerate(ids):
     m = own == k; l2, n2 = ndimage.label(m)   # 本体から離れた小さいくず（隣の武器の飾りのかけら）は捨てる
     if n2 > 1:
         ar = ndimage.sum(m, l2, range(1, n2 + 1)); top = int(np.argmax(ar)) + 1; near = ndimage.binary_dilation(l2 == top, iterations=12)
-        m = np.isin(l2, [j + 1 for j in range(n2) if ar[j] > 0.05 * ar.max() or (near & (l2 == j + 1)).any()])
+        m = np.isin(l2, [j + 1 for j in range(n2) if ar[j] > 0.05 * ar.max()])   # 近くのかけらも隣の武器のものが多いので捨てる
     ys, xs = np.where(m); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     b = a[y0:y1, x0:x1].copy(); b[..., 3] = np.where(m[y0:y1, x0:x1], b[..., 3], 0)
     out = Image.fromarray(b, "RGBA")
