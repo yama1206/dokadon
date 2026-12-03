@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.95';
+const VERSION='0.2.96';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -644,7 +644,7 @@ function volley(a){const S=B.squad;let any=false;
  for(const u of S.units){if(u.hp<=0)continue;const ux=S.x+u.off,e=nearestAhead(ux,u.range);if(!e)continue;u.atkT=1;any=true;const dmg=calcDmg(u,a,e);dmg.stun=u.stun;if(u.counter){dmg.v=Math.round(dmg.v*1.5);u.counter=false}   // ガード成功の次の攻撃は1.5倍
   const ey=GROUND-e.D.size*0.5-(e.D.fly||0);
   if(u.melee){applyHit(e,dmg);B.fx.push({k:'slash',x:e.rx-e.D.size*0.3,y:ey,t:0,life:0.25})}
-  else B.projs.push({k:u.role==='archer'?'arrow':'spear',x0:ux+12,y0:GROUND-34,x1:e.rx,y1:ey,t:0,dur:u.role==='archer'?0.45:0.32,eid:e.id,dmg})}
+  else B.projs.push({k:u.role==='archer'?'arrow':'spear',x0:ux+12,y0:GROUND-34,x1:e.rx,y1:ey,t:u.role==='archer'?-0.1:0,dur:u.role==='archer'?0.45:0.32,eid:e.id,dmg})}
  if(any)sfx('swing')}
 function calcDmg(u,a,e){const g=k=>B.stats.sk[k]||0;let d=u.atk*a.power*a.mul*(a.fever?1.3:1);
  d*=e.boss?1+g('boss_hunter')*0.015:1+g('minion_hunter')*0.015;
@@ -918,7 +918,7 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
   else{uaF=1.058;faF=0.197}
   uaB=uaF+0.14;faB=faF+0.14}
  else if(role==='spear'){wr=-0.1;const p=1-at,k=at>0?(p<0.3?-p/0.3:p<0.6?-1+(p-0.3)/0.15:Math.max(0,1-(p-0.6)/0.4)):0,kk=Math.max(-1,Math.min(1,k));const lg=Math.max(0,kk),cr=Math.max(0,-kk);uaF=lerpA(1.95+0.5*cr,0.3,lg);faF=lerpA(1.45,0.12,lg);uaB=uaF+0.3;faB=faF-0.2;wr=-0.1-0.1*cr+0.04*lg;dx=kk>0?kk*40:kk*8;T+=kk*0.14;thF+=-0.6*lg+0.1*cr;snF+=0.4*lg+0.25*cr;thB+=0.5*lg+0.05*cr;snB+=0.5*lg+0.3*cr}   // 突きは前の膝を曲げて大きく踏み込む（後ろ脚は伸ばす）   // 引いて→ぐっと突き出す→戻す   // 槍も刀と同じく拳に固定（前腕に直角）。前腕を下へ向けて槍を前へ
- else if(role==='archer'){uaF=-0.255;faF=-0.142;bowP=at>0?1-at:1;dx=bowP>0.12&&bowP<0.3?-6*Math.sin((bowP-0.12)/0.18*Math.PI):0}   // 弓：さらに引き絞る→放つ（手が後ろへ抜ける）→弦へ戻って矢をつがえる→引く（いつもは引いた形）。引き手は左手を逆運動で動かす
+ else if(role==='archer'){uaF=-0.255;faF=-0.142;bowP=at>0?1-at:1;dx=bowP>0.4&&bowP<0.58?-6*Math.sin((bowP-0.4)/0.18*Math.PI):0}   // 弓：さらに引き絞る→放つ（手が後ろへ抜ける）→弦へ戻って矢をつがえる→引く（いつもは引いた形）。引き手は左手を逆運動で動かす
  else if(role==='shield'){const p=1-at,k=at>0?(p<0.3?-p/0.3:p<0.55?-1+(p-0.3)/0.125:Math.max(0,1-(p-0.55)/0.45)):0,kk=Math.max(-1,Math.min(1,k)),lg=Math.max(0,kk),cr=Math.max(0,-kk);   // 盾：腰を落として引き、盾ごと前へ押し出す
   uaF=lerpA(1.058+0.4*cr,0.25,lg);faF=lerpA(0.197+0.3*cr,-0.15,lg);uaB=uaF+0.3;faB=faF+0.3;dx=kk>0?kk*28:kk*6;T+=kk*0.12;thF+=-0.45*lg+0.1*cr;snF+=0.3*lg+0.2*cr;thB+=0.4*lg+0.05*cr;snB+=0.4*lg+0.25*cr}
  let hx=0;if(hu>0){const k=hu/0.3;hx-=k*10}
@@ -933,10 +933,11 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
   elF=go(sh,uaF,P.uarm.L*rF),haF=go(elF,faF,P.farm.L*rF),[elB,haB]=(()=>{const LU=P.uarm.L*rB,LF=P.farm.L*rB,two=twoH;   // 両手持ち：左手も柄（右手の少し下）を握る
    if(bowP!=null){const bi=getImg(`img/weapon/${WPN_ART.has(eq.hw)?eq.hw:'bow'}.png`),bs=BOW_STR[WPN_ART.has(eq.hw)?eq.hw:'bow']||[0.2,0.08,0.2,0.92],s0=h*0.98/(P.thigh.L*0.894+P.shin.L*0.964+P.torso.L+P.head.L*1.9),bh=h*WEAPON.bow.len/s0,bw=bi?bh*bi.width/bi.height:bh*0.26,
      F=haF[0]-sh[0],Dh=F-P.uarm.L*0.24-P.farm.L,Df=Dh+P.farm.L*0.85,Rs=(0.5-(bs[0]+bs[2])/2)*bw,p=bowP,e=k=>k*k*(3-2*k);let d,up=0;
-    if(p<0.12){d=Dh+(Df-Dh)*e(p/0.12);bowN=true;arw=true}   // さらに引き絞る
-    else if(p<0.25){const k=Math.sin((p-0.12)/0.13*Math.PI/2);d=Df+F*0.25*k;up=F*0.12*k;bowN=false;arw=false}   // 放つ：手は後ろへ抜け、弦は戻る
-    else if(p<0.5){const k=e((p-0.25)/0.25);d=Df+F*0.25+(Rs-Df-F*0.25)*k;up=F*0.12*(1-k);bowN=false;arw=p>0.42}   // 弦へ手を戻し、矢をつがえる
-    else{d=Rs+(Dh-Rs)*e((p-0.5)/0.5);bowN=true;arw=true}   // 引く
+    if(p<0.3){d=Dh+(Df-Dh)*p/0.3;bowN=true;arw=true}   // 同じペースで引き絞る
+    else if(p<0.4){d=Df;bowN=true;arw=true}   // 少しだけ待つ
+    else if(p<0.5){const k=Math.sin((p-0.4)/0.1*Math.PI/2);d=Df+F*0.25*k;up=F*0.12*k;bowN=false;arw=false}   // 放つ：手は後ろへ抜け、弦は戻る
+    else if(p<0.65){const k=e((p-0.5)/0.15);d=Df+F*0.25+(Rs-Df-F*0.25)*k;up=F*0.12*(1-k);bowN=false;arw=p>0.6}   // 弦へ手を戻し、矢をつがえる
+    else{d=Rs+(Dh-Rs)*(p-0.65)/0.35;bowN=true;arw=true}   // 引く（同じペース）
     bowB=bowN?Math.max(0,(d-Rs)/(Df-Rs)):0;const T=[haF[0]-d,haF[1]-P.farm.L*0.12-up],dx0=T[0]-sh[0],dy0=T[1]-sh[1],dd=Math.min(Math.hypot(dx0,dy0),(LU+LF)*0.999),a0=Math.atan2(dy0,dx0),al=Math.acos(Math.max(-1,Math.min(1,(LU*LU+dd*dd-LF*LF)/(2*LU*dd)))),c1=go(sh,a0+al,LU),c2=go(sh,a0-al,LU),el=c1[1]<c2[1]?c1:c2;   // ひじは上げる
     faB=Math.atan2(T[1]-el[1],T[0]-el[0]);uaB=Math.atan2(el[1]-sh[1],el[0]-sh[0]);return[el,go(el,faB,LF)]}
    if(!two){const e=go(sh,uaB,LU);return[e,go(e,faB,LF)]}
@@ -1107,7 +1108,7 @@ function drawBattle(g,W,t){const sh=B.shake>0?rnd(-5,5)*B.shake*4:0,cam=B.cam+sh
  if(B.charge){g.strokeStyle=`rgba(255,210,60,${0.5+0.3*Math.sin(t*12)})`;g.lineWidth=3;g.beginPath();g.ellipse(S.x-60,GROUND-30,95,44,0,0,Math.PI*2);g.stroke()}
  if(NET.mode!=='solo')txt(g,SAVE.name,S.x,GROUND-70,B.color,13);
  if(B.act&&B.act.end>=bnow-0.5)txt(g,B.act.cmd,S.x-50,GROUND-96,'#fff',16);
- for(const p of B.projs){const k=Math.min(1,p.t/p.dur),x=p.x0+(p.x1-p.x0)*k,y=p.y0+(p.y1-p.y0)*k-Math.sin(k*Math.PI)*(p.k==='eshot'?60:40);
+ for(const p of B.projs){if(p.t<0)continue;const k=Math.min(1,p.t/p.dur),x=p.x0+(p.x1-p.x0)*k,y=p.y0+(p.y1-p.y0)*k-Math.sin(k*Math.PI)*(p.k==='eshot'?60:40);
   if(p.k==='eshot'){g.fillStyle=p.col||'#f84';circ(g,x,y,8);g.fillStyle='rgba(255,255,255,.6)';circ(g,x-2,y-2,3)}
   else{const a=Math.atan2((p.y1-p.y0)-Math.cos(k*Math.PI)*Math.PI*40,(p.x1-p.x0));g.save();g.translate(x,y);g.rotate(a);g.strokeStyle=p.k==='arrow'?'#e8dcc0':'#8a6a3a';const ar=p.k==='arrow'?2:1;g.lineWidth=p.k==='arrow'?4:3;line(g,-14*ar,0,8*ar,0);g.fillStyle='#dfe4ec';g.beginPath();g.moveTo(8*ar,-4*ar);g.lineTo(15*ar,0);g.lineTo(8*ar,4*ar);g.fill();g.restore()}}
  for(const f of B.fx){const k=f.t/f.life;g.globalAlpha=1-k;
