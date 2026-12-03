@@ -8,17 +8,28 @@ src, ids = sys.argv[1], sys.argv[2].split(","); vert = len(sys.argv) > 3 and sys
 OUT = sys.argv[4] if len(sys.argv) > 4 else "img/weapon"
 im = Image.open(src).convert("RGBA"); a = np.array(im); al = a[..., 3] > 20
 lab, n = ndimage.label(al); objs = ndimage.find_objects(lab); area = ndimage.sum(al, lab, range(1, n + 1))
-big = sorted([i for i in range(n) if area[i] > 0.25 * max(area)], key=lambda i: area[i], reverse=True)[:len(ids)]
-key = (lambda s: (s[1].start + s[1].stop) / 2) if vert else (lambda s: (s[0].start + s[0].stop) / 2)
-big.sort(key=lambda i: key(objs[i]))
-owner = np.zeros(n, int) - 1
-for k, i in enumerate(big): owner[i] = k
-for i in range(n):   # 小さいかけら（飾り・ふさ）は、いちばん近い本体につける
-    if owner[i] >= 0 or area[i] < 15: continue
-    c = key(objs[i]); owner[i] = min(range(len(big)), key=lambda k: abs(key(objs[big[k]]) - c))
+N = len(ids); ax = 1 if vert else 0   # 並ぶ向き（横向きの武器は縦に並ぶ＝y で分ける）
+prof = ndimage.uniform_filter1d(al.sum(1 - ax).astype(float), 9); L = len(prof)
+W2 = int(L / N * 0.35); cuts = [int(L * j / N) - W2 + int(np.argmin(prof[int(L * j / N) - W2:int(L * j / N) + W2])) for j in range(1, N)]
+band = lambda c: sum(c >= x for x in cuts)   # 位置 → 何本目か（谷で区切る）
+cen = ndimage.center_of_mass(al, lab, range(1, n + 1))
+pos = np.arange(al.shape[ax])[:, None] if ax == 0 else np.arange(al.shape[1])[None, :]
+bandmap = np.vectorize(band)(pos)
+seed = np.zeros(al.shape, int) - 1; bm = np.broadcast_to(bandmap, al.shape); gap = L / N * 0.3
+dcut = np.min(np.abs(np.broadcast_to(pos, al.shape)[..., None] - np.array(cuts)[None, None, :]), axis=2)
+for i in range(n):
+    if area[i] < 0.02 * area.max(): continue   # 小さいかけらは、あとでいちばん近い本体へ
+    m = lab == i + 1; s0, s1 = objs[i][ax].start, objs[i][ax].stop
+    if band(s0) == band(s1 - 1): seed[m] = band(cen[i][ax])
+    else: mm = m & (dcut > gap); seed[mm] = bm[mm]   # くっついている：線から離れた所だけを種にする
+_, ind = ndimage.distance_transform_edt(seed < 0, return_indices=True)
+own = np.where(al, seed[ind[0], ind[1]], -1)   # 残りは、いちばん近い種の武器
 res = {}
 for k, wid in enumerate(ids):
-    m = np.isin(lab, [i + 1 for i in range(n) if owner[i] == k])
+    m = own == k; l2, n2 = ndimage.label(m)   # 本体から離れた小さいくず（隣の武器の飾りのかけら）は捨てる
+    if n2 > 1:
+        ar = ndimage.sum(m, l2, range(1, n2 + 1)); top = int(np.argmax(ar)) + 1; near = ndimage.binary_dilation(l2 == top, iterations=12)
+        m = np.isin(l2, [j + 1 for j in range(n2) if ar[j] > 0.05 * ar.max() or (near & (l2 == j + 1)).any()])
     ys, xs = np.where(m); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     b = a[y0:y1, x0:x1].copy(); b[..., 3] = np.where(m[y0:y1, x0:x1], b[..., 3], 0)
     out = Image.fromarray(b, "RGBA")
