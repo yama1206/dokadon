@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.07';
+const VERSION='0.3.08';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -925,6 +925,7 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
  else if(role==='archer'){uaF=-0.255;faF=-0.142;bowP=at>0?1-at:1;dx=bowP>0.4&&bowP<0.58?-6*Math.sin((bowP-0.4)/0.18*Math.PI):0}   // 弓：さらに引き絞る→放つ（手が後ろへ抜ける）→弦へ戻って矢をつがえる→引く（いつもは引いた形）。引き手は左手を逆運動で動かす
  else if(role==='shield'){const p=1-at,k=at>0?(p<0.3?-p/0.3:p<0.55?-1+(p-0.3)/0.125:Math.max(0,1-(p-0.55)/0.45)):0,kk=Math.max(-1,Math.min(1,k)),lg=Math.max(0,kk),cr=Math.max(0,-kk);   // 盾：腰を落として引き、盾ごと前へ押し出す
   uaF=lerpA(1.058+0.4*cr,0.25,lg);faF=lerpA(0.197+0.3*cr,-0.15,lg);uaB=uaF+0.3;faB=faF+0.3;dx=kk>0?kk*28:kk*6;T+=kk*0.12;thF+=-0.45*lg+0.1*cr;snF+=0.3*lg+0.2*cr;thB+=0.4*lg+0.05*cr;snB+=0.4*lg+0.25*cr}
+ if(st&&!at){const a=role==='archer'?0.1:role==='spear'?0.25:0.6,b=role==='archer'||role==='spear'?0.1:0.7;uaF+=st*a;faF+=st*a*0.6;uaB-=st*b;faB-=st*b*0.6}   // 歩くと腕を脚と逆に振る（弓と槍は武器を構えたまま少しだけ）
  let hx=0;if(hu>0){const k=hu/0.3;hx-=k*10}
  const go=(p,a,l)=>[p[0]+Math.cos(a)*l,p[1]+Math.sin(a)*l];
  // 体を組む（腰が原点）。胴の絵の中の肩の位置を、胴の向きに合わせて写す
