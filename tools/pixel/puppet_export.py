@@ -32,12 +32,13 @@ BATCHES = [
     ("batch1/gpt_batch1.png", "female1/gpt_female1.png", 200, ["2b", "3b", "4b", "5b"]),   # 古狼・多頭竜・蒼海竜・王（女はうすい影つき）
     ("batch2/gpt_batch2.png", "female2/gpt_female2.png", None, ["6b", "7b", "8b", "1a"]),  # 炎獄竜・剛猿・怨霊武者・轟牙（debg.py 45 "" 90 1／女は 3）
     ("batch3/gpt_batch3.png", "female3/gpt_female3.png", None, ["1c", "2a", "2c", "3a"]),  # 鎧犀・大顎・跳ね兎・大蛙王（debg.py 45 "" 90 3）
+    ("batch4/gpt_batch4.png", None, None, ["3c", "4a", "4c", "5a"]),  # 毒蟲・水瀑大亀・雷鳴・土竜（debg.py 45 "" 90 3、女はまだ）
 ]
 ROWS = {}
 for m, f, th, ids in BATCHES:
     im, rows = B.split(PX_IN + m)
     for sid, row in zip(ids, rows):
-        B.use(im, row); export(sid); ROWS[sid] = (im, row)
+        B.use(im, row, head_k=B.HEAD_K.get(sid, 1.0)); export(sid); ROWS[sid] = (im, row)
     if f:
         im, rows = B.split(PX_IN + f, th)
         for sid, row in zip(ids, rows):
