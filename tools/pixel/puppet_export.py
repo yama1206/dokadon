@@ -38,4 +38,8 @@ for sid, row in zip(["f2b", "f3b", "f4b", "f5b"], rows):
 im, rows = B.split(r"C:/Users/maild/Documents/dokadon/tools/pixel/parts_in/batch2/gpt_batch2.png")
 for sid, row in zip(["6b", "7b", "8b", "1a"], rows):
     B.use(im, row); export(sid)
+# 2回目の女の見た目（debg.py で 45 "" 90 3）
+im, rows = B.split(r"C:/Users/maild/Documents/dokadon/tools/pixel/parts_in/female2/gpt_female2.png")
+for sid, row in zip(["f6b", "f7b", "f8b", "f1a"], rows):
+    B.use(im, row); export(sid)
 print(json.dumps(DATA, separators=(",", ":"), ensure_ascii=False))

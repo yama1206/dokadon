@@ -1,4 +1,6 @@
 # 背景つきの画像（暗いグラデーション・色の光）から部品を切り抜いて透過PNGにする
+# 使い方：python debg.py <元> <出力> [色の差 45] [背景の見本図 or ""] [にじみの差 90] [輪郭のすき間ふさぎ 1]
+# 例：batch2 は 45 "" 90 1、female2 は 45 "" 90 3
 # 1) 背景の色をなめらかな面（多項式）で見積もる 2) 背景から色が離れた所と黒い輪郭線を部品とする 3) 輪郭線の内側を埋める
 import sys
 from PIL import Image, ImageFilter
@@ -25,7 +27,8 @@ model = Bf @ coef
 def mask(model):
     dist = np.sqrt(((a - model) ** 2).sum(2))
     T2 = float(sys.argv[5]) if len(sys.argv) > 5 else 90
-    wall = ndimage.binary_closing((mx < 34) & (dist > 14), iterations=1)
+    WC = int(sys.argv[6]) if len(sys.argv) > 6 else 1   # 輪郭線のすき間をふさぐ強さ
+    wall = ndimage.binary_closing((mx < 34) & (dist > 14), iterations=WC)
     # 外から、輪郭線をまたがず「背景か、ぼんやりした光（背景に近い色）」だけを通ってたどれる所＝背景
     pas = ~wall & (dist < T2)
     lab, n = ndimage.label(pas)
@@ -53,7 +56,7 @@ fg, dist, wall = mask(model)
 fg = ndimage.binary_opening(fg, iterations=2)
 lab2, n2 = ndimage.label(fg); sz = ndimage.sum(fg, lab2, range(1, n2 + 1))
 keep = np.zeros(n2 + 1, bool); md = ndimage.mean(dist1, lab2, range(1, n2 + 1))
-keep[1:] = (sz > 1500) & (md > 40)   # 背景の暗いむら（色が背景に近い塊）は捨てる
+keep[1:] = (sz > 5000) & (md > 40)   # 背景の暗いむら（色が背景に近い塊）は捨てる
 fg = keep[lab2]
 alpha = Image.fromarray((fg * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))
 Image.fromarray(np.dstack([np.array(im), np.array(alpha)]).astype(np.uint8), "RGBA").save(dst)
