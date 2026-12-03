@@ -54,7 +54,10 @@ def front_h(im, b, frac=0.45):
 def head_box(im, row, ref):
     """女の頭は兜の後ろに髪が伸びて枠が大きくなる。男の同じシリーズの頭と「前側の高さ」が同じになる大きさの枠を、
     前（右）の端と兜の上の端にそろえて作り、「兜の枠」とする。つけ根・先の位置と頭の大きさはこの枠で決める（絵は髪ごと全部使う）"""
-    mim, mrow = ref; mb = mrow["head"]; b = row["head"]
+    b = row["head"]
+    if ref == "auto":   # 男の絵がまだ無いとき：男の頭の枠は「前側の高さ」の約1.03倍、横は縦の約1.15倍（1〜4回目の男16人の中央値）
+        fh, top = front_h(im, b); H = 1.03 * fh; return (b[2] - 1.15 * H, top, b[2], top + H)
+    mim, mrow = ref; mb = mrow["head"]
     mh, _ = front_h(mim, mb); fh, top = front_h(im, b)
     H = (mb[3] - mb[1]) * fh / mh; Wd = (mb[2] - mb[0]) * H / (mb[3] - mb[1])
     return (b[2] - Wd, top, b[2], top + H)
