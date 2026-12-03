@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.74';
+const VERSION='0.2.75';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -926,7 +926,11 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
  const hip=[0,0],neck=go(hip,T,P.torso.L),td=P.torso.d,tb=Math.atan2(td.b[1]-td.a[1],td.b[0]-td.a[0]),sh0=P.torso.t.sh,
   vx=(sh0[0]-td.a[0])/PUP_PX,vy=(sh0[1]-td.a[1])/PUP_PX,ra=T-tb,sh=[vx*Math.cos(ra)-vy*Math.sin(ra),vx*Math.sin(ra)+vy*Math.cos(ra)],
   head=go(neck,T,P.head.L),rch=a=>1+PUP_REACH*Math.max(0,Math.cos(a))**4,rF=rch(uaF),rB=rch(uaB),   // 上腕を前へ伸ばすほど腕（上腕・前腕）を少し長く。下げているときはほぼそのまま
-  elF=go(sh,uaF,P.uarm.L*rF),haF=go(elF,faF,P.farm.L*rF),elB=go(sh,uaB,P.uarm.L*rB),haB=go(elB,faB,P.farm.L*rB),
+  elF=go(sh,uaF,P.uarm.L*rF),haF=go(elF,faF,P.farm.L*rF),[elB,haB]=(()=>{const LU=P.uarm.L*rB,LF=P.farm.L*rB,two=role==='hero'&&!o.sh&&['tachi','great','hammer'].includes((ITEMS[eq.hw]||{wt:'tachi'}).wt);   // 両手持ち：左手も柄（右手の少し下）を握る
+   if(!two){const e=go(sh,uaB,LU);return[e,go(e,faB,LF)]}
+   const pa=faF+Math.PI/2,T=go(haF,pa,P.farm.L*0.3),dx0=T[0]-sh[0],dy0=T[1]-sh[1],d=Math.min(Math.hypot(dx0,dy0),(LU+LF)*0.999),a0=Math.atan2(dy0,dx0),
+    al=Math.acos(Math.max(-1,Math.min(1,(LU*LU+d*d-LF*LF)/(2*LU*d)))),c1=go(sh,a0+al,LU),c2=go(sh,a0-al,LU),e=c1[1]>c2[1]?c1:c2;   // 肘は下へ曲げる
+   faB=Math.atan2(T[1]-e[1],T[0]-e[0]);uaB=Math.atan2(e[1]-sh[1],e[0]-sh[0]);return[e,go(e,faB,LF)]})(),
   knF=go(hip,thF,P.thigh.L),ftF=go(knF,snF,P.shin.L),knB=go(hip,thB,P.thigh.L),ftB=go(knB,snB,P.shin.L);
  const H0=P.thigh.L*0.894+P.shin.L*0.964+P.torso.L+P.head.L*1.9,sc=h*0.98/H0,foot=Math.max(ftF[1],ftB[1]);
  g.translate(dx+hx,-Math.abs(st)*2);g.scale(1+pl*0.03,1-pl*0.05);g.scale(sc,sc);g.translate(0,-foot);
