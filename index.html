@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.37';
+const VERSION='0.3.38';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -1115,11 +1115,11 @@ function drawGallop(g,e,t,s,R,I,k,mv,lk,tele,pic,hipH){const bw=I.body.width,bh=
 // 虫の切り絵の敵。img/enemy/b/<名前>_<部品>.png（右向き）。脚は1本の絵を付け根で回し、3本ずつ交互に運ぶ
 // nk=胴の首の位置, hd=頭の回る点, ls=脚の大きさ, legs=[部品,胴の付け根x,y], P=脚の絵の付け根pと足先f（割合）
 const BUG={venomKing:{nk:[0.95,0.5],hd:[0.08,0.5],ls:0.7,tl:[0.05,0.45],tp:[0.9,0.85],legs:[['l1',0.8,0.8],['l2',0.62,0.82],['l3',0.44,0.82],['l4',0.26,0.8]],P:{l1:{p:[0.78,0.13],f:[0.17,0.97]},l2:{p:[0.82,0.12],f:[0.12,0.97]},l3:{p:[0.8,0.12],f:[0.15,0.97]},l4:{p:[0.8,0.12],f:[0.25,0.97]}}},
- beetle:{nk:[0.93,0.6],hd:[0.15,0.55],ls:1,legs:[['lf',0.84,0.6],['lm',0.58,0.62],['lb',0.32,0.6]],P:{lf:{p:[0.642,0.112],f:[0.705,0.984]},lm:{p:[0.504,0.112],f:[0.883,0.984]},lb:{p:[0.543,0.112],f:[0.641,0.987]}}},
+ beetle:{nk:[0.93,0.6],hd:[0.15,0.55],ls:1,ly:0.67,legs:[['lf',0.84,0.6],['lm',0.58,0.62],['lb',0.32,0.6]],P:{lf:{p:[0.642,0.112],f:[0.705,0.984]},lm:{p:[0.504,0.112],f:[0.883,0.984]},lb:{p:[0.543,0.112],f:[0.641,0.987]}}},
  stag_beetle:{lsp:1.5,nk:[0.92,0.5],hd:[0.2,0.6],ls:0.55,legs:[['lf',0.9,0.7],['lm',0.6,0.8],['lb',0.24,0.8]],P:{lf:{p:[0.335,0.121],f:[0.966,0.975]},lm:{p:[0.52,0.122],f:[0.036,0.973]},lb:{p:[0.388,0.117],f:[0.346,0.979]}}}};
 function drawBug(g,e,t,s){const R=BUG[e.key],I={};for(const p of['head','body',...R.legs.map(l=>l[0]),...(R.tl?['tail']:[])]){const im=getImg(`img/enemy/b/${e.key}_${p}.png`);if(!im)return 0;I[p]=im}
  const bw=I.body.width,bh=I.body.height,ls=R.ls,A=0.26,x0=-bw/2;
- const V=n=>{const im=I[n],P=R.P[n];return[(P.f[0]-P.p[0])*im.width*ls,(P.f[1]-P.p[1])*im.height*ls]};
+ const ly=R.ly||1,V=n=>{const im=I[n],P=R.P[n];return[(P.f[0]-P.p[0])*im.width*ls,(P.f[1]-P.p[1])*im.height*ls*ly]};   // ly=脚の長さの倍率（太さは変えない）
  const drop=Math.max(...R.legs.map(([n])=>V(n)[1])),Ht=R.legs[1][2]*bh+drop*0.55/ls,k=s*1.2*ENEMY_IMG_K*0.62/Ht;   // 脚を大きくしても胴の大きさは変えない
  const dx=Math.abs(e.rx-(e.qx??e.rx));e.qx=e.rx;e.qm=(e.qm||0)+((dx>0.05?1:0)-(e.qm||0))*0.1;const mv=e.qm;
  e.wph=(e.wph||0)+dx*Math.PI/(2*A*drop*k)*(R.lsp||1);   // lsp=足運びの速さの倍率
@@ -1128,10 +1128,10 @@ function drawBug(g,e,t,s){const R=BUG[e.key],I={};for(const p of['head','body',.
  const ang=o=>A*Math.sin(e.wph+o)*mv,lift=o=>Math.max(0,-Math.cos(e.wph+o))*drop*0.12*mv;
  const legs=[];for(const far of[1,0])R.legs.forEach(([n,hx,hy],j)=>{const o=((j%2)^far)?Math.PI:0;legs.push({n,far,hx:x0+hx*bw+(far?bw*0.05:0),hy:hy*bh-(far?bh*0.03:0),th:ang(o),ly:lift(o)})});
  // 体の高さ：いちばん低い足先がちょうど地面につくように
- let low=-1e9;for(const L of legs){const im=I[L.n],P=R.P[L.n],px=P.p[0]*im.width,py=P.p[1]*im.height,sn=Math.sin(L.th),c=Math.cos(L.th);for(const[x,y]of legPts(im))low=Math.max(low,L.hy-L.ly+((x-px)*sn+(y-py)*c)*ls)}   // 足の絵の、描かれている所のいちばん低い点
+ let low=-1e9;for(const L of legs){const im=I[L.n],P=R.P[L.n],px=P.p[0]*im.width,py=P.p[1]*im.height,sn=Math.sin(L.th),c=Math.cos(L.th);for(const[x,y]of legPts(im))low=Math.max(low,L.hy-L.ly+((x-px)*sn+(y-py)*ly*c)*ls)}   // 足の絵の、描かれている所のいちばん低い点
  const by=-low+Math.sin(t*2+e.ph)*bh*0.005,fx=lk*bw*0.12;
  const pic=(im,key,x,y,dark)=>{g.drawImage(dark?darkImg(im,'b'+e.key+key):im,x,y);if(e.hitT>0)g.drawImage(flashImg(im,'b'+e.key+key),x,y)};
- const leg=L=>{const im=I[L.n],P=R.P[L.n];g.save();g.translate(L.hx+fx,by+L.hy-L.ly);g.rotate(L.th);g.scale(ls,ls);pic(im,L.n,-P.p[0]*im.width,-P.p[1]*im.height,L.far);g.restore()};
+ const leg=L=>{const im=I[L.n],P=R.P[L.n];g.save();g.translate(L.hx+fx,by+L.hy-L.ly);g.rotate(L.th);g.scale(ls,ls*ly);pic(im,L.n,-P.p[0]*im.width,-P.p[1]*im.height,L.far);g.restore()};
  g.save();g.scale(-k,k);
  legs.filter(L=>L.far).forEach(leg);
  if(R.tl){g.save();g.translate(x0+R.tl[0]*bw+fx,by+R.tl[1]*bh);g.rotate(Math.sin(t*2+e.ph)*0.05+mv*Math.sin(e.wph)*0.04-(tele?0.2:0)+lk*0.45);pic(I.tail,'tail',-R.tp[0]*I.tail.width,-R.tp[1]*I.tail.height);g.restore()}   // 尾：構えで後ろへ引き、攻撃で毒針を前へ振り下ろす
