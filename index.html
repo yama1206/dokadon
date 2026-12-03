@@ -6,7 +6,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>dokadon</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#0e0c14;overflow:hidden;color:#f4efe2;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -25,7 +24,7 @@ html,body{margin:0;height:100%;background:#0e0c14;overflow:hidden;color:#f4efe2;
 #panel .desc{font-size:12.5px;color:#cfc4e4;margin:8px 4px 0;min-height:18px;white-space:pre-line}
 #panel .hint{font-size:11.5px;color:#8a80a0;margin:6px 4px 0}
 #panel input{width:100%;font-size:18px;padding:8px;border-radius:8px;border:2px solid #5a4f6e;background:#120e1a;color:#fff;margin:0 0 8px;font-family:inherit;user-select:text;-webkit-user-select:text}
-#ver{position:absolute;top:10px;right:12px;display:none;align-items:center;gap:8px;font-size:13px;color:#d8d0e8;background:rgba(0,0,0,.4);padding:5px 8px;border-radius:8px;z-index:4}
+#ver{position:absolute;bottom:10px;right:12px;display:none;align-items:center;gap:8px;font-size:13px;color:#d8d0e8;background:rgba(0,0,0,.4);padding:5px 8px;border-radius:8px;z-index:4}
 #ver button{font-size:12px;padding:4px 10px;border-radius:6px;border:none;background:#4c8cff;color:#fff;font-family:inherit}
 #toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(0,0,0,.8);padding:8px 16px;border-radius:10px;font-size:14px;display:none;z-index:6;max-width:90vw;text-align:center}
 #pauseBtn{position:absolute;top:8px;left:8px;width:42px;height:42px;border-radius:10px;border:none;background:rgba(0,0,0,.45);color:#fff;font-size:16px;display:none;z-index:4}
@@ -60,11 +59,10 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.49';
+const VERSION='0.3.50';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
-const LOGO_FONT='"Dela Gothic One","Hiragino Kaku Gothic StdN","Arial Black",sans-serif';
 const FONT='"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif';
 const FB={project:'mondan-5e231',key:'AIzaSyAsbA5pIwu1r9YXMJZRkNZPWRlkGiv7oE8',col:'dokadon_rooms'};
 const PEER_PREFIX='dokadon-';
@@ -1098,7 +1096,7 @@ const ENEMY_IMG_K=1.4;   // 絵の敵は大きめに描く（絵のキャラに�
 // hz=脚を短くした分（体の大きさを保つ）, ana=犬の関節（前脚のひじは後ろ、後ろ脚のひざは前に曲げる）, nk=胴の首の位置, hd=頭の回る点, tl=胴の尾の位置, tp=尾の付け根, sh/hp=胴の肩と腰, leg=脚の画像の上と下の中心（横の割合）
 const QUAD={
  wild_boar:{nk:[0.86,0.42],hd:[0.3,0.58],tl:[0.06,0.3],tp:[0.95,0.08],sh:[0.72,0.76],hp:[0.28,0.76],leg:{fu:[0.5,0.49],fl:[0.55,0.56],bu:[0.47,0.43],bl:[0.54,0.54]}},
- meadow_bull:{nk:[0.88,0.4],hd:[0.3,0.55],tl:[0.05,0.25],tp:[0.92,0.05],sh:[0.72,0.76],hp:[0.28,0.76],leg:{fu:[0.48,0.41],fl:[0.52,0.6],bu:[0.48,0.31],bl:[0.57,0.53]}},
+ meadow_bull:{ll:0.78,nk:[0.88,0.4],hd:[0.3,0.55],tl:[0.05,0.25],tp:[0.92,0.05],sh:[0.72,0.76],hp:[0.28,0.76],leg:{fu:[0.48,0.41],fl:[0.52,0.6],bu:[0.48,0.31],bl:[0.57,0.53]}},
  boar:{hz:1.95,nk:[0.88,0.42],hd:[0.32,0.6],tl:[0.05,0.3],tp:[0.92,0.1],sh:[0.72,0.76],hp:[0.28,0.76],leg:{fu:[0.546,0.543],fl:[0.539,0.639],bu:[0.461,0.517],bl:[0.548,0.661]}},
  rhino:{hz:1.95,nk:[0.88,0.45],hd:[0.3,0.55],tl:[0.06,0.3],tp:[0.9,0.13],sh:[0.72,0.76],hp:[0.28,0.76],leg:{fu:[0.493,0.507],fl:[0.468,0.582],bu:[0.465,0.484],bl:[0.509,0.631]}},
  forest_wolf:{hz:2,ana:1,cad:2.3,gal:1,gstep:1.88,tilt:-0.08,nk:[0.86,0.35],hd:[0.28,0.55],tl:[0.06,0.4],tp:[0.92,0.42],sh:[0.74,0.8],hp:[0.25,0.68],leg:{fu:[0.513,0.516],fl:[0.536,0.536],bu:[0.525,0.52],bl:[0.535,0.535]}},
@@ -1110,19 +1108,19 @@ const QUAD={
 const QP=['head','body','fu','fl','bu','bl','tail'];
 const FLASH={};function flashImg(im,key){if(FLASH[key])return FLASH[key];const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,255,255,.75)';x.fillRect(0,0,c.width,c.height);return FLASH[key]=c}   // 攻撃が当たった時に白く光らせる
 function drawQuad(g,e,t,s){const R=QUAD[e.key],I={};for(const p of QP){const im=getImg(`img/enemy/q/${e.key}_${p}.png`);if(!im)return 0;I[p]=im}
- const bw=I.body.width,bh=I.body.height,L=(u,l)=>I[u].height*0.53+I[l].height*0.86,hipH=Math.min(L('fu','fl'),L('bu','bl'))*(R.cad?0.86:0.97),k=s*1.2*ENEMY_IMG_K*0.8/(hipH*(R.hz||1)+R.sh[1]*bh);
+ const bw=I.body.width,bh=I.body.height,L=(u,l)=>(I[u].height*0.53+I[l].height*0.86)*(R.ll||1),hipH=Math.min(L('fu','fl'),L('bu','bl'))*(R.cad?0.86:0.97),k=s*1.2*ENEMY_IMG_K*0.8/(hipH*(R.hz||1)+R.sh[1]*bh);
  const dx=Math.abs(e.rx-(e.qx??e.rx));e.qx=e.rx;e.qm=(e.qm||0)+((dx>0.05?1:0)-(e.qm||0))*0.1;const mv=e.qm;   // 動いた分だけ足を運ぶ
  e.wph=(e.wph||0)+dx*Math.PI/(hipH*0.25*k*(R.cad||1));   // cad=歩幅を大きくして足運びをゆっくりに
  const lk=e.lunge>0?Math.sin(e.lunge/0.35*Math.PI):0,tele=e.tele&&!e.dead;
  const by=-hipH-R.sh[1]*bh-Math.abs(Math.sin(e.wph))*bh*0.03*mv+Math.sin(t*2+e.ph)*bh*0.008,x0=-bw/2;
  const pic=(im,key,x,y,dark)=>{g.drawImage(dark?darkImg(im,'q'+e.key+key):im,x,y);if(e.hitT>0)g.drawImage(flashImg(im,'q'+e.key+key),x,y)};
  if(R.gal)return drawGallop(g,e,t,s,R,I,k,mv,lk,tele,pic,hipH);
- const leg=(u,l,hx,hy,o,front,dark)=>{const U=I[u],W=I[l],a1=U.height*0.53,a2=W.height*0.86,St=(a1+a2)*0.22*(R.cad||1),c=e.wph+o;
+ const leg=(u,l,hx,hy,o,front,dark)=>{const U=I[u],W=I[l],ll=R.ll||1,a1=U.height*0.53*ll,a2=W.height*0.86*ll,St=(a1+a2)*0.22*(R.cad||1),c=e.wph+o;
   const fx=hx+Math.cos(c)*St*mv,fy=Math.sin(c)<0?Math.sin(c)*(a1+a2)*0.14*mv:0;   // 足先：上げている間に前へ運び、地面では後ろへける
   const ddx=fx-hx,ddy=fy-hy,d=Math.min(Math.hypot(ddx,ddy),(a1+a2)*0.999),A=Math.acos(Math.max(-1,Math.min(1,(a1*a1+d*d-a2*a2)/(2*a1*d)))),th=Math.atan2(ddy,ddx)+((front!==!!R.ana)?-A:A);
   const kx=hx+Math.cos(th)*a1,ky=hy+Math.sin(th)*a1,th2=Math.atan2(fy-ky,fx-kx);
-  g.save();g.translate(hx,hy);g.rotate(th-Math.PI/2);pic(U,u,-R.leg[u][0]*U.width,-0.35*U.height,dark);g.restore();
-  g.save();g.translate(kx,ky);g.rotate(th2-Math.PI/2);pic(W,l,-R.leg[l][0]*W.width,-0.14*W.height,dark);g.restore()};
+  g.save();g.translate(hx,hy);g.rotate(th-Math.PI/2);g.scale(ll,ll);pic(U,u,-R.leg[u][0]*U.width,-0.35*U.height,dark);g.restore();
+  g.save();g.translate(kx,ky);g.rotate(th2-Math.PI/2);g.scale(ll,ll);pic(W,l,-R.leg[l][0]*W.width,-0.14*W.height,dark);g.restore()};
  g.save();g.scale(-k,k);
  const sx=x0+R.sh[0]*bw,sy=by+R.sh[1]*bh,hx=x0+R.hp[0]*bw,hy=by+R.hp[1]*bh,far=bw*0.07;
  const G=R.gal?[0.7,Math.PI+0.7,0,Math.PI]:[Math.PI,0,0,Math.PI];   // gal=駆け足（後ろ脚2本・前脚2本が続けて着地：タタッ、タタッ）
@@ -1450,45 +1448,22 @@ function drawBase(g,W,t){const im=getImg('img/bg/base.png');
  const col=COLORS[(NET.members.find(m=>m.pid===NET.pid)||{color:0}).color%5];
  const x0=Math.max(W*0.6,560);(ms=>{const F=formation(ms);return ms.map((m,i)=>[m,F[i],i])})(calcStats().members).reverse().forEach(([m,o,i])=>drawUnit(g,x0+o,GROUND,m.pose,col,{bob,...(SOLDIER[i]||{}),lead:i===0,sh:m.off,eq:Object.assign(EQ(),{hw:m.hw})}));
  if(NET.mode!=='solo'){let i=0;for(const m of NET.members){if(m.pid===NET.pid)continue;const x=x0+70+i*62;drawUnit(g,x,GROUND,'hero',COLORS[m.color%5],{bob});txt(g,m.name,x,GROUND-heroTop(),COLORS[m.color%5],13);i++}}}
-// タイトル：草原の背景＋部隊と暴角獣のにらみ合い＋ロゴ（太鼓の拍で光る）
-const TITLE={bull:null,sp:[]};try{document.fonts.load('92px "Dela Gothic One"')}catch(e){}
-function drawTitle(g,W,t){const st=STAGES[0],bp=(t%BEAT)/BEAT,hit=bp<0.18?1-bp/0.18:0;
- drawBG(g,t*14,W,st,'img/bg/stage1.png')||(()=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2a1a40');gr.addColorStop(1,'#7a3a4a');g.fillStyle=gr;g.fillRect(0,0,W,H)})();
- // 夕焼けの色をかぶせる（上は暗く、地平は赤く）
- let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(20,10,40,.55)');gr.addColorStop(0.55,'rgba(200,80,40,.22)');gr.addColorStop(1,'rgba(20,8,20,.55)');g.fillStyle=gr;g.fillRect(0,0,W,H);
- const boot=GAME.mode==='boot',cx=boot?W/2:Math.max(W*0.66,520);
- // 暴角獣（右奥）と部隊（中央）
- const bx=Math.min(W-100,cx+300);
- if(!TITLE.bull)TITLE.bull={key:'meadow_bull',D:ENEMIES.meadow_bull,rx:0,ph:0,hp:1,max:1,boss:true,hitT:0,lunge:0};
- const e=TITLE.bull;e.rx=bx;e.lunge=bp<0.35&&Math.floor(t/BEAT)%4===3?bp:0;
- g.save();g.globalAlpha=0.92;drawEnemy(g,e,t);g.restore();
- const ms=calcStats().members,F=formation(ms),x0=cx+(boot?-10:30),bob=hit*3;
- ms.map((m,i)=>[m,F[i],i]).reverse().forEach(([m,o,i])=>drawUnit(g,x0+o,GROUND,m.pose,COLORS[0],{bob,...(SOLDIER[i]||{}),lead:i===0,sh:m.off,eq:Object.assign(EQ(),{hw:m.hw})}));
+// タイトル：キービジュアル（img/bg/title.jpg）＋拍で広がる金の輪・ロゴの光・火の粉
+const TITLE={sp:[]};
+function drawTitle(g,W,t){const im=getImg('img/bg/title.jpg'),bp=(t%BEAT)/BEAT,hit=bp<0.18?1-bp/0.18:0,boot=GAME.mode==='boot';
+ if(im){const z=1.015+0.015*Math.sin(t*0.15),sc=Math.max(W/im.width,H/im.height)*z,w=im.width*sc,h=im.height*sc;   // 画面いっぱいに、ゆっくり寄ったり引いたり
+  g.drawImage(im,(W-w)*0.9,(H-h)*0.5,w,h);
+  // 太鼓の拍で、太鼓のまわりに金の輪が広がる
+  const dx=(W-w)*0.9+w*0.635,dy=(H-h)*0.5+h*0.93;g.save();g.globalCompositeOperation='lighter';for(let i=0;i<2;i++){const k=(bp+i*0.5)%1;g.strokeStyle=`rgba(255,200,90,${0.5*(1-k)})`;g.lineWidth=3;g.beginPath();g.ellipse(dx,dy,60+k*240,14+k*50,0,0,Math.PI*2);g.stroke()}g.restore();
+  // ロゴのあたりを拍で光らせる
+  if(hit>0){const lx=(W-w)*0.9+w*0.81,ly=(H-h)*0.5+h*0.17;g.save();g.globalCompositeOperation='lighter';g.translate(lx,ly);g.scale(1,0.45);const rg=g.createRadialGradient(0,0,10,0,0,w*0.15);rg.addColorStop(0,`rgba(255,190,80,${0.35*hit})`);rg.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=rg;g.fillRect(-w*0.15,-w*0.15,w*0.3,w*0.3);g.restore()}}
+ else{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2a1a40');gr.addColorStop(1,'#7a3a4a');g.fillStyle=gr;g.fillRect(0,0,W,H);txt(g,'DOKADON',W/2,140,'#ffd54a',64)}
  // 火の粉
  const sp=TITLE.sp;if(sp.length<40&&Math.random()<0.5)sp.push({x:Math.random()*W,y:H+10,v:20+Math.random()*40,r:1+Math.random()*2.2,ph:Math.random()*6,t0:t});
  g.save();g.globalCompositeOperation='lighter';for(let i=sp.length-1;i>=0;i--){const p=sp[i],a=t-p.t0,y=p.y-a*p.v;if(y<-10){sp.splice(i,1);continue}const al=Math.min(1,a)*Math.min(1,y/(H*0.6));g.fillStyle=`rgba(255,${150+((p.ph*40)|0)%80},60,${0.7*al})`;circ(g,p.x+Math.sin(a*1.3+p.ph)*14,y,p.r)}g.restore();
  // 左側を暗くしてメニューを読みやすく
- if(!boot){gr=g.createLinearGradient(0,0,W*0.5,0);gr.addColorStop(0,'rgba(8,4,14,.6)');gr.addColorStop(1,'rgba(8,4,14,0)');g.fillStyle=gr;g.fillRect(0,0,W*0.5,H)}
- drawLogo(g,cx,boot?150:92,boot?1.1:0.72,t,hit);
- if(boot&&Math.sin(t*4)>-0.3)txt(g,'タップ・クリック・ボタンでスタート',W/2,500,'#fff',20)}
-// ロゴ：太い金文字＋黒ふち＋拍で光る輪
-function drawLogo(g,x,y,sc,t,hit){g.save();g.translate(x,y);g.scale(sc*(1+hit*0.04),sc*(1+hit*0.04));
- g.save();g.scale(1,0.42);g.globalCompositeOperation='lighter';const rg=g.createRadialGradient(0,0,10,0,0,330);rg.addColorStop(0,`rgba(255,170,60,${0.25+hit*0.35})`);rg.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=rg;g.fillRect(-340,-340,680,680);g.restore();
- // 交差した太鼓のバチ（文字の後ろ）
- for(const d of[-1,1]){g.save();g.translate(0,6);g.rotate(d*(0.42+hit*0.05));g.fillStyle='#7a4220';g.strokeStyle='#1a0c06';g.lineWidth=5;rr(g,-195,-9,390,18,9);g.stroke();g.fill();g.fillStyle='#e8462e';circ(g,d>0?-195:195,0,15);g.stroke();g.restore()}
- g.font=`900 92px ${LOGO_FONT}`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';const s='DOKADON';
- g.save();g.transform(1,0,-0.12,1,0,0);   // 少し前のめりに傾ける
- g.lineWidth=22;g.strokeStyle='#1a0c06';g.strokeText(s,4,8);g.strokeText(s,0,0);
- g.lineWidth=8;g.strokeStyle='#7a2a10';g.strokeText(s,0,0);
- const lg=g.createLinearGradient(0,-44,0,44);lg.addColorStop(0,'#fff6c8');lg.addColorStop(0.45,'#ffd23a');lg.addColorStop(0.55,'#f39a1c');lg.addColorStop(1,'#b8420e');g.fillStyle=lg;g.fillText(s,0,0);
- // 光が文字を走る
- const sw=((t*0.35)%1.6-0.3)*700-350;g.globalCompositeOperation='source-atop';const sg=g.createLinearGradient(sw-40,0,sw+40,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(0.5,'rgba(255,255,255,.65)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillText(s,0,0);g.globalCompositeOperation='source-over';
- g.restore();
- // 下の帯：太鼓のバチ2本と副題
- g.fillStyle='rgba(20,8,6,.8)';g.beginPath();g.moveTo(-190,50);g.lineTo(190,50);g.lineTo(175,82);g.lineTo(-175,82);g.closePath();g.fill();g.strokeStyle='#d8a040';g.lineWidth=2;g.stroke();
- g.font=`bold 19px ${FONT}`;g.fillStyle='#f6e2b0';g.fillText('太鼓で率いる　部隊バトル',0,67);
- g.restore()}
-
+ if(!boot){const gr=g.createLinearGradient(0,0,W*0.5,0);gr.addColorStop(0,'rgba(8,4,14,.55)');gr.addColorStop(1,'rgba(8,4,14,0)');g.fillStyle=gr;g.fillRect(0,0,W*0.5,H)}
+ if(boot&&Math.sin(t*4)>-0.3)txt(g,'タップ・クリック・ボタンでスタート',W*0.3,480,'#fff',20)}
 function draw(){const g=CTX,V=VIEW;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0e0c14';g.fillRect(0,0,cv.width,cv.height);
  g.setTransform(V.dpr*V.scale,0,0,V.dpr*V.scale,V.dpr*(V.ox||0),V.dpr*V.oy);g.save();g.beginPath();g.rect(0,0,V.W,H);g.clip();
  const t=performance.now()/1000;
