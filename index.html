@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.58';
+const VERSION='0.2.59';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -766,7 +766,7 @@ function unitTxtY(){return getImg('img/unit/hero.png')?UNIT_IMG_H+8:58}   // 味
 function heroTop(){return getImg('img/unit/hero.png')||getImg('img/unit/head_hero.png')?Math.round(UNIT_IMG_H*1.35)+6:62}   // 味方の名前を出す高さ
 // 棒人間の体＋頭の絵＋防具＋武器（img/unit/head_*.png があれば使う）。装備が見た目に出る
 const HEADS={hero:'hero',shield:'soldier',spear:'soldier',archer:'archer'};
-const WEAPON={wood:{len:0.55,gx:0.19},sword:{len:0.62,gx:0.2},great:{len:0.7,gx:0.2},spear:{len:1.35,gx:0.42},bow:{len:0.72,gx:0.5}};
+const WEAPON={wood:{len:0.55,gx:0.19},sword:{len:0.62,gx:0.2},great:{len:0.7,gx:0.2},spear:{len:1.35,gx:0.2},bow:{len:0.72,gx:0.5}};
 function EQ(){const e={hw:SAVE.equip.hw||'hw0'};ARMOR_SLOTS.forEach(sl=>e[sl]=SAVE.equip[sl]||sl+'0');return e}
 function weaponKind(role,hw){if(role==='spear')return'spear';if(role==='archer')return'bow';const it=ITEMS[hw]||ITEMS.hw0;return it.id==='hw0'?'wood':it.name.endsWith('大剣')?'great':'sword'}
 function drawWeapon(g,role,hw,x,y,rot,h){const k=weaponKind(role,hw),W=WEAPON[k];
@@ -880,7 +880,7 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
    uaF=lerpA(UA[i],UA[i+1],f);faF=lerpA(FA[i],FA[i+1],f);sw=lerpA(SW[i],SW[i+1],f);T+=lerpA(LE[i],LE[i+1],f);dx=ak*10}
   else{uaF=1.058;faF=0.197}
   uaB=uaF+0.14;faB=faF+0.14}
- else if(role==='spear'){uaF=1.75-ak*0.35;faF=1.45;uaB=2.05-ak*0.3;faB=1.25;dx=ak*8}   // 槍も刀と同じく拳に固定（前腕に直角）。前腕を下へ向けて槍を前へ
+ else if(role==='spear'){const p=1-at,k=at>0?(p<0.3?-p/0.3:p<0.6?-1+(p-0.3)/0.15:Math.max(0,1-(p-0.6)/0.4)):0,kk=Math.max(-1,Math.min(1,k));uaF=1.95-0.4*kk;faF=1.45;uaB=uaF+0.3;faB=1.25;dx=kk>0?kk*30:kk*8;T+=kk*0.08}   // 引いて→ぐっと突き出す→戻す   // 槍も刀と同じく拳に固定（前腕に直角）。前腕を下へ向けて槍を前へ
  else if(role==='archer'){uaF=-0.255;faF=-0.142;uaB=-1.326+ak*0.2;faB=0}
  let hx=0;if(hu>0){const k=hu/0.3;hx-=k*10}
  const go=(p,a,l)=>[p[0]+Math.cos(a)*l,p[1]+Math.sin(a)*l];
