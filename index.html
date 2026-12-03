@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.35';
+const VERSION='0.3.36';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -1050,6 +1050,7 @@ const QUAD={
  rhino:{hz:1.95,nk:[0.88,0.45],hd:[0.3,0.55],tl:[0.06,0.3],tp:[0.9,0.13],sh:[0.72,0.76],hp:[0.28,0.76],leg:{fu:[0.493,0.507],fl:[0.468,0.582],bu:[0.465,0.484],bl:[0.509,0.631]}},
  forest_wolf:{hz:2,ana:1,cad:2.3,gal:1,gstep:1.88,tilt:-0.08,nk:[0.86,0.35],hd:[0.28,0.55],tl:[0.06,0.4],tp:[0.92,0.42],sh:[0.74,0.8],hp:[0.25,0.68],leg:{fu:[0.513,0.516],fl:[0.536,0.536],bu:[0.525,0.52],bl:[0.535,0.535]}},
  forest_rabbit:{lsp:1.5,cad:1,gal:'hop',nk:[0.9,0.35],hd:[0.25,0.75],tl:[0.04,0.45],tp:[0.7,0.5],sh:[0.8,0.78],hp:[0.3,0.68],leg:{fu:[0.494,0.494],fl:[0.541,0.547],bu:[0.517,0.496],bl:[0.49,0.49]}},
+ hydra:{hz:1.3,nk:[0.86,0.42],hd:[0.35,0.88],tl:[0.08,0.55],tp:[0.95,0.72],sh:[0.75,0.8],hp:[0.25,0.8],leg:{fu:[0.5,0.6],fl:[0.45,0.6],bu:[0.5,0.35],bl:[0.6,0.45]},heads:[[0.7,0.3,-0.6,0.85,1],[0.95,0.5,0.5,0.85,1],[0.85,0.42,-0.05,1,0]]},
  wolf:{hz:2,ana:1,cad:2.3,gal:1,gstep:0.4,tilt:-0.08,nk:[0.86,0.38],hd:[0.28,0.55],tl:[0.06,0.42],tp:[0.92,0.47],sh:[0.72,0.78],hp:[0.25,0.66],leg:{fu:[0.466,0.525],fl:[0.512,0.516],bu:[0.506,0.502],bl:[0.543,0.543]}}};
 const QP=['head','body','fu','fl','bu','bl','tail'];
 const FLASH={};function flashImg(im,key){if(FLASH[key])return FLASH[key];const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,255,255,.75)';x.fillRect(0,0,c.width,c.height);return FLASH[key]=c}   // 攻撃が当たった時に白く光らせる
@@ -1071,10 +1072,13 @@ function drawQuad(g,e,t,s){const R=QUAD[e.key],I={};for(const p of QP){const im=
  const sx=x0+R.sh[0]*bw,sy=by+R.sh[1]*bh,hx=x0+R.hp[0]*bw,hy=by+R.hp[1]*bh,far=bw*0.07;
  const G=R.gal?[0.7,Math.PI+0.7,0,Math.PI]:[Math.PI,0,0,Math.PI];   // gal=駆け足（後ろ脚2本・前脚2本が続けて着地：タタッ、タタッ）
  leg('bu','bl',hx+far,hy-bh*0.03,G[0],false,true);leg('fu','fl',sx+far,sy-bh*0.03,G[1],true,true);   // 奥の脚（暗く）
+ // heads=首が何本もある竜：[胴の首の位置x,y, 傾き, 大きさ, 奥(暗く)]。首ごとに少しずつずらしてゆらし、構えで首を後ろへ引き、攻撃で順にかみつく
+ const heads=dk=>R.heads.forEach(([nx,ny,a,sc,d],i)=>{if(!!d!==!!dk)return;const ph=e.ph+i*2.1,st=Math.max(0,Math.min(1,lk*1.6-i*0.3));g.save();g.translate(x0+nx*bw,by+ny*bh);g.rotate(a+Math.sin(t*1.8+ph)*0.08+mv*Math.sin(e.wph*2+i)*0.04-(tele?0.3:0)+st*0.55);g.scale(sc,sc);pic(I.head,'head',-R.hd[0]*I.head.width,-R.hd[1]*I.head.height,d);g.restore()});
+ if(R.heads)heads(1);
  g.save();g.translate(x0+R.tl[0]*bw,by+R.tl[1]*bh);g.rotate(Math.sin(t*3+e.ph)*0.12+mv*Math.sin(e.wph)*0.1);pic(I.tail,'tail',-R.tp[0]*I.tail.width,-R.tp[1]*I.tail.height);g.restore();
  pic(I.body,'body',x0,by);
  leg('bu','bl',hx,hy,G[2],false);leg('fu','fl',sx,sy,G[3],true);
- g.save();g.translate(x0+R.nk[0]*bw,by+R.nk[1]*bh);g.rotate(Math.sin(t*2.2+e.ph)*0.03+mv*Math.sin(e.wph*2)*0.04+(tele?0.22:0)-lk*0.35);pic(I.head,'head',-R.hd[0]*I.head.width,-R.hd[1]*I.head.height);g.restore();   // 構えで頭を下げ、突進で突き上げる
+ if(R.heads)heads(0);else{g.save();g.translate(x0+R.nk[0]*bw,by+R.nk[1]*bh);g.rotate(Math.sin(t*2.2+e.ph)*0.03+mv*Math.sin(e.wph*2)*0.04+(tele?0.22:0)-lk*0.35);pic(I.head,'head',-R.hd[0]*I.head.width,-R.hd[1]*I.head.height);g.restore()}   // 構えで頭を下げ、突進で突き上げる
  g.restore();return s*1.2*ENEMY_IMG_K*0.92}
 // 駆け足（参考：狼の走りの連続絵）。脚ごとに、着地→地面をけって後ろへ伸ばす→たたんで前へ運ぶ→前へ伸ばして着地、の角度をなめらかにつなぐ
 // [時間の割合, 上の骨の角度(度,+で前へ), ひざの曲げ(度,+で下の骨が前へ)]。0〜0.4が地面についている間
