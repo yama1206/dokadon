@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.2.76';
+const VERSION='0.2.77';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -927,7 +927,8 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
  let shB;   // 両手持ちのときの左肩（右肩より少し前で、胴の手前から腕が出る）
  const hip=[0,0],neck=go(hip,T,P.torso.L),td=P.torso.d,tb=Math.atan2(td.b[1]-td.a[1],td.b[0]-td.a[0]),sh0=P.torso.t.sh,
   vx=(sh0[0]-td.a[0])/PUP_PX,vy=(sh0[1]-td.a[1])/PUP_PX,ra=T-tb,sh=[vx*Math.cos(ra)-vy*Math.sin(ra),vx*Math.sin(ra)+vy*Math.cos(ra)],
-  head=go(neck,T,P.head.L),_shB=(shB=go(go(sh,T+Math.PI/2,5),T+Math.PI,1.5)),rch=a=>1+PUP_REACH*Math.max(0,Math.cos(a))**4,rF=rch(uaF),rB=rch(uaB),   // 上腕を前へ伸ばすほど腕（上腕・前腕）を少し長く。下げているときはほぼそのまま
+  head=go(neck,T,P.head.L),_shB=(shB=(()=>{const wx=(td.b[0]+33-td.a[0])/PUP_PX,wy=(sh0[1]-td.a[1])/PUP_PX;return[wx*Math.cos(ra)-wy*Math.sin(ra),wx*Math.sin(ra)+wy*Math.cos(ra)]})()),   // 左肩：胴の絵で首の線より少し前（胴の奥から腕が出る）
+  rch=a=>1+PUP_REACH*Math.max(0,Math.cos(a))**4,rF=rch(uaF),rB=rch(uaB),   // 上腕を前へ伸ばすほど腕（上腕・前腕）を少し長く。下げているときはほぼそのまま
   elF=go(sh,uaF,P.uarm.L*rF),haF=go(elF,faF,P.farm.L*rF),[elB,haB]=(()=>{const LU=P.uarm.L*rB,LF=P.farm.L*rB,two=twoH;   // 両手持ち：左手も柄（右手の少し下）を握る
    if(!two){const e=go(sh,uaB,LU);return[e,go(e,faB,LF)]}
    const pa=faF+Math.PI/2,T=go(haF,pa,P.farm.L*0.38),dx0=T[0]-shB[0],dy0=T[1]-shB[1],d=Math.min(Math.hypot(dx0,dy0),(LU+LF)*0.999),a0=Math.atan2(dy0,dx0),
@@ -946,12 +947,11 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
    g.strokeStyle='#7a5a32';g.lineWidth=0.7;g.beginPath();g.moveTo(ex+(d+6)*ux-d*ux,ey+(d+6)*uy-d*uy);g.lineTo(tx,ty);g.stroke();g.fillStyle='#9aa0a8';g.beginPath();g.moveTo(tx+ux*2.4,ty+uy*2.4);g.lineTo(tx-uy*0.9,ty+ux*0.9);g.lineTo(tx+uy*0.9,ty-ux*0.9);g.closePath();g.fill();
    const fx=haB[0]-haF[0],fy=haB[1]-haF[1];g.fillStyle='#e8e2d0';g.beginPath();g.moveTo(fx+ux*3.5,fy+uy*3.5);g.lineTo(fx-uy*1.1,fy+ux*1.1);g.lineTo(fx+uy*1.1,fy-ux*1.1);g.closePath();g.fill()}}
   else{const si=WPN_ART.has(eq.hw)&&getImg(`img/weapon/${eq.hw}.png`)||getImg('img/unit/shield_board.png');if(si){const d=h*0.42;g.drawImage(si,-d*0.3,-d/2,d,d*si.height/si.width)}}g.restore()};
- if(!twoH){put('uarm',sh,elB,1);put('farm',elB,haB,1)}
+ put('uarm',twoH?shB:sh,elB,1);put('farm',elB,haB,1);
  if(o.sh&&role==='hero'&&(ITEMS[o.sh]||{}).wt==='sword'){g.save();g.translate(haB[0]-Math.cos(faB)*P.farm.L*0.16,haB[1]-Math.sin(faB)*P.farm.L*0.16);g.scale(1/sc,1/sc);drawWeapon(g,'hero',o.sh,0,0,faB-Math.PI/2,h);g.restore()}   // 双剣の左手
  else if(o.sh&&role==='hero'){const si=WPN_ART.has(o.sh)&&getImg(`img/weapon/${o.sh}.png`)||getImg('img/unit/shield_board.png');if(si){g.save();g.translate(haB[0],haB[1]);g.scale(1/sc,1/sc);const d=h*0.3;g.drawImage(si,-d*0.3,-d/2,d,d*si.height/si.width);g.restore()}}   // 片手剣の盾（左手）
  put('shin',knB,ftB,1);put('thigh',hip,knB,1);
  put('shin',knF,ftF);put('thigh',hip,knF);put('torso',hip,neck);put('head',neck,head);
- if(twoH){put('uarm',shB,elB,1);put('farm',elB,haB,1)}   // 両手持ち：左腕は胴の手前に描く（肩から柄まで見える）
  if(role!=='shield')wpn();put('uarm',sh,elF);put('farm',elF,haF);if(role==='shield')wpn();
  return true}
 // 紙人形（img/rig/<m|f>_<シリーズ>_<部位>.png）：全身の絵を部位に切ったものを、肩・ひじ・股・ひざで回して動かす
