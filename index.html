@@ -59,7 +59,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.23';
+const VERSION='0.3.24';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -1057,6 +1057,7 @@ function drawQuad(g,e,t,s){const R=QUAD[e.key],I={};for(const p of QP){const im=
  const lk=e.lunge>0?Math.sin(e.lunge/0.35*Math.PI):0,tele=e.tele&&!e.dead;
  const by=-hipH-R.sh[1]*bh-Math.abs(Math.sin(e.wph))*bh*0.03*mv+Math.sin(t*2+e.ph)*bh*0.008,x0=-bw/2;
  const pic=(im,key,x,y,dark)=>{g.drawImage(dark?darkImg(im,'q'+e.key+key):im,x,y);if(e.hitT>0)g.drawImage(flashImg(im,'q'+e.key+key),x,y)};
+ if(R.gal)return drawGallop(g,e,t,s,R,I,k,mv,lk,tele,pic);
  const leg=(u,l,hx,hy,o,front,dark)=>{const U=I[u],W=I[l],a1=U.height*0.53,a2=W.height*0.86,St=(a1+a2)*0.22*(R.cad||1),c=e.wph+o;
   const fx=hx+Math.cos(c)*St*mv,fy=Math.sin(c)>0?-Math.sin(c)*(a1+a2)*0.14*mv:0;   // 足先：地面をけって前へ運ぶ
   const ddx=fx-hx,ddy=fy-hy,d=Math.min(Math.hypot(ddx,ddy),(a1+a2)*0.999),A=Math.acos(Math.max(-1,Math.min(1,(a1*a1+d*d-a2*a2)/(2*a1*d)))),th=Math.atan2(ddy,ddx)+((front!==!!R.ana)?-A:A);
@@ -1072,9 +1073,36 @@ function drawQuad(g,e,t,s){const R=QUAD[e.key],I={};for(const p of QP){const im=
  leg('bu','bl',hx,hy,G[2],false);leg('fu','fl',sx,sy,G[3],true);
  g.save();g.translate(x0+R.nk[0]*bw,by+R.nk[1]*bh);g.rotate(Math.sin(t*2.2+e.ph)*0.03+mv*Math.sin(e.wph*2)*0.04+(tele?0.22:0)-lk*0.35);pic(I.head,'head',-R.hd[0]*I.head.width,-R.hd[1]*I.head.height);g.restore();   // 構えで頭を下げ、突進で突き上げる
  g.restore();return s*1.2*ENEMY_IMG_K*0.92}
+// 駆け足（参考：狼の走りの連続絵）。脚ごとに、着地→地面をけって後ろへ伸ばす→たたんで前へ運ぶ→前へ伸ばして着地、の角度をなめらかにつなぐ
+// [時間の割合, 上の骨の角度(度,+で前へ), ひざの曲げ(度,+で下の骨が前へ)]。0〜0.4が地面についている間
+const GAL={f:[[0,35,0],[0.4,-35,0],[0.55,-40,40],[0.75,-5,95],[0.9,50,20],[1,35,0]],b:[[0,25,-10],[0.4,-40,-5],[0.55,-50,15],[0.75,10,-75],[0.9,40,-40],[1,25,-10]]};
+function galAng(f,p){const K=GAL[f?'f':'b'];p=((p%1)+1)%1;let i=0;while(K[i+1][0]<p)i++;const a=K[i],b=K[i+1],u=(p-a[0])/(b[0]-a[0]),w=i===0?u:(1-Math.cos(u*Math.PI))/2;   // 地面についている間は一定の速さで後ろへ
+ return[(a[1]+(b[1]-a[1])*w)*Math.PI/180,(a[2]+(b[2]-a[2])*w)*Math.PI/180]}
+const LEGPTS=new Map();function legPts(im){let P=LEGPTS.get(im);if(P)return P;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height).data;P=[];
+ for(let yy=Math.floor(c.height*0.5);yy<c.height;yy+=2)for(let xx=0;xx<c.width;xx+=2)if(d[(yy*c.width+xx)*4+3]>100)P.push([xx,yy]);LEGPTS.set(im,P);return P}   // 足の絵の下半分の描かれている点（地面につく所を正しく出すため）
+function drawGallop(g,e,t,s,R,I,k,mv,lk,tele,pic){const bw=I.body.width,bh=I.body.height,x0=-bw/2,far=bw*0.07;
+ const LG=(u,l)=>[I[u].height*0.53,I[l].height*0.86];
+ // 骨の位置：上の骨の角度Uとひざの曲げKから、ひざと足先を出す
+ const bones=(u,l,hx,hy,p,front)=>{const[a1,a2]=LG(u,l);let[U,K]=galAng(front,p);U*=mv;K*=mv;const th=Math.PI/2-U,th2=th-K,kx=hx+Math.cos(th)*a1,ky=hy+Math.sin(th)*a1;const W=I[l],ox=R.leg[l][0]*W.width,oy=0.14*W.height,c=Math.cos(th2-Math.PI/2),sn=Math.sin(th2-Math.PI/2),low=Math.max(...legPts(W).map(([x,y])=>ky+(x-ox)*sn+(y-oy)*c));   // 足の絵の、本当に描かれている所のいちばん低い点
+  return{th,th2,kx,ky,fx:kx+Math.cos(th2)*a2,fy:ky+Math.sin(th2)*a2,low}};
+ // 足先が地面をける距離から、進んだ分だけ足を運ぶ（すべらないように）
+ const D=Math.max(1,bones('bu','bl',0,0,0,false).fx-bones('bu','bl',0,0,0.4,false).fx);
+ const dx=Math.abs(e.rx-(e.qx2??e.rx));e.qx2=e.rx;e.gph=(e.gph||0)+dx*0.4/(D*k);e.wph=e.gph*Math.PI*2;
+ const P=[['bu','bl',R.hp,far,0.08,false,true],['fu','fl',R.sh,far,0.58,true,true],['bu','bl',R.hp,0,0,false,false],['fu','fl',R.sh,0,0.5,true,false]];   // 奥の後ろ脚・奥の前脚・手前の後ろ脚・手前の前脚（後ろ脚2本、前脚2本が少しずれて着地）
+ const B=P.map(([u,l,J,fo,o,front,dark])=>{const hx=x0+J[0]*bw+fo,hy=J[1]*bh-(dark?bh*0.03:0);return{u,l,hx,hy,dark,...bones(u,l,hx,hy,e.gph+o,front)}});
+ const by=-Math.max(...B.map(b=>b.low))+Math.sin(t*2+e.ph)*bh*0.006;   // いちばん低い足先が地面につく高さ
+ const draw=b=>{const U=I[b.u],W=I[b.l];g.save();g.translate(b.hx,by+b.hy);g.rotate(b.th-Math.PI/2);pic(U,b.u,-R.leg[b.u][0]*U.width,-0.35*U.height,b.dark);g.restore();
+  g.save();g.translate(b.kx,by+b.ky);g.rotate(b.th2-Math.PI/2);pic(W,b.l,-R.leg[b.l][0]*W.width,-0.14*W.height,b.dark);g.restore()};
+ g.save();g.scale(-k,k);
+ draw(B[0]);draw(B[1]);
+ g.save();g.translate(x0+R.tl[0]*bw,by+R.tl[1]*bh);g.rotate(Math.sin(t*3+e.ph)*0.12+mv*Math.sin(e.wph)*0.12);pic(I.tail,'tail',-R.tp[0]*I.tail.width,-R.tp[1]*I.tail.height);g.restore();
+ pic(I.body,'body',x0,by);
+ draw(B[2]);draw(B[3]);
+ g.save();g.translate(x0+R.nk[0]*bw,by+R.nk[1]*bh);g.rotate(Math.sin(t*2.2+e.ph)*0.03+mv*Math.sin(e.wph)*0.05+(tele?0.22:0)-lk*0.35);pic(I.head,'head',-R.hd[0]*I.head.width,-R.hd[1]*I.head.height);g.restore();
+ g.restore();return s*1.2*ENEMY_IMG_K*0.92}
 // 虫の切り絵の敵。img/enemy/b/<名前>_<部品>.png（右向き）。脚は1本の絵を付け根で回し、3本ずつ交互に運ぶ
 // nk=胴の首の位置, hd=頭の回る点, ls=脚の大きさ, legs=[部品,胴の付け根x,y], P=脚の絵の付け根pと足先f（割合）
-const BUG={beetle:{nk:[0.93,0.6],hd:[0.15,0.55],ls:0.75,legs:[['lf',0.9,0.74],['lm',0.6,0.82],['lb',0.3,0.8]],P:{lf:{p:[0.642,0.112],f:[0.705,0.984]},lm:{p:[0.504,0.112],f:[0.883,0.984]},lb:{p:[0.543,0.112],f:[0.641,0.987]}}}};
+const BUG={beetle:{nk:[0.93,0.6],hd:[0.15,0.55],ls:0.25,legs:[['lf',0.9,0.74],['lm',0.6,0.82],['lb',0.3,0.8]],P:{lf:{p:[0.642,0.112],f:[0.705,0.984]},lm:{p:[0.504,0.112],f:[0.883,0.984]},lb:{p:[0.543,0.112],f:[0.641,0.987]}}}};
 function drawBug(g,e,t,s){const R=BUG[e.key],I={};for(const p of['head','body','lf','lm','lb']){const im=getImg(`img/enemy/b/${e.key}_${p}.png`);if(!im)return 0;I[p]=im}
  const bw=I.body.width,bh=I.body.height,ls=R.ls,A=0.26,x0=-bw/2;
  const V=n=>{const im=I[n],P=R.P[n];return[(P.f[0]-P.p[0])*im.width*ls,(P.f[1]-P.p[1])*im.height*ls]};
@@ -1092,7 +1120,7 @@ function drawBug(g,e,t,s){const R=BUG[e.key],I={};for(const p of['head','body','
  const leg=L=>{const im=I[L.n],P=R.P[L.n];g.save();g.translate(L.hx+fx,by+L.hy-L.ly);g.rotate(L.th);g.scale(ls,ls);pic(im,L.n,-P.p[0]*im.width,-P.p[1]*im.height,L.far);g.restore()};
  g.save();g.scale(-k,k);
  legs.filter(L=>L.far).forEach(leg);
- g.save();g.translate(x0+R.nk[0]*bw+fx*1.3,by+R.nk[1]*bh);g.rotate(Math.sin(t*2.4+e.ph)*0.04+mv*Math.sin(e.wph*2)*0.03+(tele?0.25:0)-lk*0.45);pic(I.head,'head',-R.hd[0]*I.head.width,-R.hd[1]*I.head.height);g.restore();   // 構えで頭を下げ、突進で大あごを突き上げる
+ g.save();g.translate(x0+R.nk[0]*bw+fx*1.3,by+R.nk[1]*bh);g.rotate(Math.sin(t*2.4+e.ph)*0.04+mv*Math.sin(e.wph*2)*0.03+(tele?0.06:0)-lk*0.45);pic(I.head,'head',-R.hd[0]*I.head.width,-R.hd[1]*I.head.height);g.restore();   // 構えで頭を下げ、突進で大あごを突き上げる
  g.save();g.translate(fx,0);pic(I.body,'body',x0,by+(tele?bh*0.02:0));g.restore();
  legs.filter(L=>!L.far).forEach(leg);
  g.restore();return k*(R.legs[1][2]*bh+drop)}
