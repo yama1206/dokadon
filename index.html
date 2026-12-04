@@ -70,6 +70,11 @@ html,body{margin:0;height:100%;background:#0e0c14;overflow:hidden;color:#f4efe2;
 #panel .gear-list .gear{min-height:48px}
 #panel .gear-list .gear-icon{flex-basis:36px;height:36px}
 #panel .gear-list img{width:36px;height:36px}
+#panel .gear-icon.gear-art{flex-basis:48px;height:48px}
+#panel .gear-inspect .gear-icon.gear-art{flex-basis:76px;height:76px}
+#panel .gear-art img{width:100%;height:100%;min-width:0;min-height:0}
+#panel .gear-art-parts:not(.missing){display:flex;align-items:center;gap:2px}
+#panel .gear-art-parts img{flex:1;width:0}
 #panel .gear-inspect-title{display:flex;align-items:center;gap:8px}
 #panel .gear-data{width:100%;margin-top:8px;border-collapse:collapse;font-variant-numeric:tabular-nums}
 #panel .gear-data caption{text-align:left;color:var(--gold2);font-weight:bold;padding-bottom:3px}
@@ -133,7 +138,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.62';
+const VERSION='0.3.63';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -533,7 +538,12 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 function uiHint(back,action='決定',unavailable=false){const K={pad:['×','○'],key:['Z','X'],mouse:['クリック','Esc'],touch:['','']}[DEV],chip=(c,k)=>k?`<b class="${c}">${k}</b>`:'';
  return`<button data-b="x" class="${DEV==='touch'||action!=='決定'?'big':''}"${unavailable?' disabled':''}>${chip('d',K[0])}${esc(action)}</button>`+(back?`<button data-b="o" class="${DEV==='touch'?'big':''}">${chip('k',K[1])}戻る</button>`:'')}
 /* ---------- メニュー（DOM）：押した方向にカーソル移動、決定してもカーソルは戻らない ---------- */
-function gearIconMarkup(it){return it.icon?`<span class="gear-icon" aria-hidden="true"><img src="img/icon/${esc(it.icon)}.png" alt="" width="48" height="48"></span>`:''}
+function gearIconMarkup(it){
+ if(it.art?.length){const parts=it.art.length>1?' gear-art-parts':'';
+  return `<span class="gear-icon gear-art${parts}" aria-hidden="true">${it.art.map((src,i)=>
+   `<img src="${esc(src)}" alt=""${i?' data-extra-art':it.artFallback?` data-art-fallback="${esc(it.artFallback)}"`:''}>`
+  ).join('')}</span>`}
+ return it.icon?`<span class="gear-icon" aria-hidden="true"><img src="img/icon/${esc(it.icon)}.png" alt="" width="48" height="48"></span>`:''}
 function gearRow(it,compact=false){
  const detail=(cls,value)=>value?`<span class="${cls}">${esc(value)}</span>`:'';
  return gearIconMarkup(it)+`<span class="gear-copy">${detail('gear-context',it.context)}<span class="gear-name">${esc(it.label)}</span>${detail('gear-status',it.status)}${compact?'':detail('sub',it.sub)+detail('gear-detail',it.detail)}</span>`}
@@ -546,7 +556,18 @@ function gearDetails(it,current){if(!it)return '<p>候補がありません</p>'
  const parts=it.parts?`<table class="gear-data"><caption>部位の変更</caption><thead><tr><th scope="col">部位</th><th scope="col">装備後</th><th scope="col">状態</th></tr></thead><tbody>${it.parts.map(([slot,name,status])=>`<tr><th scope="row">${esc(slot)}</th><td>${esc(name)}</td><td>${esc(status)}</td></tr>`).join('')}</tbody></table>`:'';
  return `<div class="gear-inspect-title">${gearIconMarkup(it)}<h3>${esc(it.label)}</h3></div>${it.sub?`<p>${esc(it.sub)}</p>`:''}${current?`<p class="gear-context">装備中：${esc(current)}</p>`:''}${comparison}${materials}${parts}${it.desc?`<p class="gear-set">${esc(it.desc)}</p>`:''}`
 }
-$('panel').addEventListener('error',e=>{if(e.target.matches('.gear-icon img'))e.target.parentElement.classList.add('missing')},true);
+$('panel').addEventListener('error',e=>{
+ const img=e.target;
+ if(!img.matches('.gear-icon img'))return;
+ const fallback=img.dataset.artFallback;
+ if(fallback){
+  delete img.dataset.artFallback;
+  img.parentElement.querySelector('[data-extra-art]')?.remove();
+  img.parentElement.classList.remove('gear-art-parts');
+  img.src=fallback;
+ }else if(img.hasAttribute('data-extra-art')){img.remove()}
+ else img.parentElement.classList.add('missing');
+},true);
 const UI={cur:null,idx:{},
  active(){return!!this.cur},
  show(def){this.cur=def;if(this.idx[def.key]==null)this.idx[def.key]=0;this.render()},
@@ -809,11 +830,17 @@ function showWeaponList(i,off){const M=MEMBERS[i],sl=off?M.o:M.w,list=SAVE.owned
  const items=list.map(it=>gearItem(it,{...equippedGear(equippedId===it.id),comparison:compare(it.id),act(){SAVE.equip[sl]=it.id;saveGame();toast(`${it.name} を装備しました`);showMemberEquip(i)}}));
  if(off)items.unshift({gear:true,label:'左手になにも持たない',...equippedGear(!equippedId),comparison:compare(null),act(){SAVE.equip[sl]=null;saveGame();showMemberEquip(i)}});
  UI.show({key:'wl'+i+(off?'o':''),title:`${memberName(M)}の${off?'左手':'武器'}`,gearAction:'装備する',currentGear:ITEMS[equippedId]?.name||'なし',items,back:()=>showMemberEquip(i)})}
+function armorArtwork(it,i){
+ const {base,fem}=memberAppearance(i),set=puppetArmorSet(it,base||PUP_BASE,fem);
+ const parts=Object.keys(PUP_SLOT).filter(key=>PUP_SLOT[key]===it.slot);
+ const fallback=it.set?`img/armor/${it.id}.png`:'';
+ return set?{art:parts.map(key=>`img/puppet/${set}_${key}.png`),artFallback:fallback}:{art:[fallback].filter(Boolean)};
+}
 function showEquipList(i,sl){
  const M=MEMBERS[i],list=SAVE.owned.map(id=>ITEMS[id]).filter(it=>it&&it.slot===sl).sort((a,b)=>a.v-b.v);
  const current=ITEMS[armorFor(SAVE.equip,M)[sl]]||ITEMS[sl+'0'];
  UI.show({key:'eq_'+i+'_'+sl,title:memberName(M)+'の防具・'+SLOT_NAMES[sl],gearAction:'装備する',currentGear:current.name,
-  items:list.map(it=>gearItem(it,{...equippedGear(current.id===it.id),comparison:[['部位の体力',current.v,it.v]],desc:setText(it),
+  items:list.map(it=>gearItem(it,{...armorArtwork(it,i),...equippedGear(current.id===it.id),comparison:[['部位の体力',current.v,it.v]],desc:setText(it),
    act:()=>current.id===it.id?toast('装備中です'):confirmEquip(it,()=>showEquipList(i,sl),M)})),back:()=>showMemberArmor(i)})}
 function showLetters(back=showBase){const items=SAVE.letters.slice().sort((a,b)=>b.tier-a.tier||b.id-a.id).map(L=>({label:(SAVE.equip.letter===L.id?'【持たせ中】':'')+L.name,sub:letterText(L),desc:Object.keys(L.skills).map(k=>`${SKILLS[k].n}：${SKILLS[k].d}`).join('\n'),act:()=>letterMenu(L,back)}));
  if(!items.length)items.push({label:'手紙はまだありません',dis:true,why:'依頼を達成すると手に入ります'});
@@ -1263,9 +1290,14 @@ const PUP_PX=4,PUP_BASE='tr',PUP_ARM={uarm:[0.64,0.8],farm:[0.88,0.8],thigh:[1,0
 const PUP_SLOT={head:'head',torso:'body',uarm:'arms',farm:'arms',thigh:'waist',shin:'legs'};
 const DARK={};function darkImg(im,key){if(DARK[key])return DARK[key];const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,0,c.width,c.height);return DARK[key]=c}   // 奥の腕と脚は暗く
 const lerpA=(a,b,k)=>a+(b-a)*k;
+function puppetArmorSet(it,base,fem){
+ const set=it?.set||base;
+ if(fem)return PUPPET['f'+set]?'f'+set:null;
+ return PUPPET[set]?set:base;
+}
 function drawPuppet(g,role,o){const fem=o.fem!=null?o.fem:lookG()==='f',eq=o.eq||{},PB=o.base&&PUPPET[o.base]?o.base:PUP_BASE;   // base：防具のない部位の絵（兵士はそれぞれの服 s1〜s3）
  // 女の見た目：セットidの前に f（f2b など）。女の絵がない部位があれば、今まで通りの描き方にする
- const setOf=k=>{const it=ITEMS[eq[PUP_SLOT[k]]],s=(it&&it.set)||PB;if(fem)return s&&PUPPET['f'+s]?'f'+s:null;return s&&PUPPET[s]?s:PB};
+ const setOf=k=>puppetArmorSet(ITEMS[eq[PUP_SLOT[k]]],PB,fem);
  if(fem){for(const k in PUP_SLOT)if(!setOf(k))return false}
  const P={};let miss=false;for(const k in PUP_SLOT){const s=setOf(k),im=getImg(`img/puppet/${s}_${k}.png`);if(!im){miss=true;continue}const d=PUPPET[s].p[k];const ks=(PUP_ARM_SET[s]&&PUP_ARM_SET[s][k])||PUP_ARM[k]||[1,1];   // PUP_ARM_SET：セットごとの腕の大きさ（大顎の女の肩当ては3割細く）
 P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*ks[0],t:PUPPET[s]}}if(miss)return false;   // 全部の絵を読み込み始めてから、そろうまでは前の描き方
