@@ -133,7 +133,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.58';
+const VERSION='0.3.59';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -300,8 +300,9 @@ function letterText(L){return Object.entries(L.skills).map(([k,p])=>`${SKILLS[k]
 // テストモード：メニューの見出しの丸マーク（三つ巴）を素早く5回タップで入る／出る。ふだんのセーブとは別の場所に保存するので、元の進み具合は消えない
 let TEST=false;try{TEST=localStorage.getItem('dokadon_test')==='1'}catch(e){}
 const SAVE_KEY=TEST?'dokadon_save_test':'dokadon_save_v1';
-function newSave(){return{name:'プレイヤー',mats:{},cleared:{},maxStage:1,owned:['hw0','w0_gshield','w0_spear','w0_bow','sw0','head0','body0','arms0','waist0','legs0'],equip:{hw:'hw0',w1:'w0_gshield',w2:'w0_spear',w3:'w0_bow',o0:null,o1:null,o2:null,o3:null,head:'head0',body:'body0',arms:'arms0',waist:'waist0',legs:'legs0',letter:null},letters:[],letterSeq:1,set:{vol:0.9,metro:0.5,bgm:0.6,offset:0}}}
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.mats){const d=newSave();return migrateArmor(Object.assign(d,s,{set:Object.assign(d.set,s.set||{}),equip:Object.assign(d.equip,s.equip||{})}))}}catch(e){}return newSave()}
+const MY_SET_COUNT=5;
+function newSave(){return{mySets:[],name:'プレイヤー',mats:{},cleared:{},maxStage:1,owned:['hw0','w0_gshield','w0_spear','w0_bow','sw0','head0','body0','arms0','waist0','legs0'],equip:{hw:'hw0',w1:'w0_gshield',w2:'w0_spear',w3:'w0_bow',o0:null,o1:null,o2:null,o3:null,head:'head0',body:'body0',arms:'arms0',waist:'waist0',legs:'legs0',letter:null},letters:[],letterSeq:1,set:{vol:0.9,metro:0.5,bgm:0.6,offset:0}}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.mats){const d=newSave();return migrateArmor(Object.assign(d,s,{set:Object.assign(d.set,s.set||{}),equip:Object.assign(d.equip,s.equip||{}),mySets:Array.isArray(s.mySets)?s.mySets.slice(0,MY_SET_COUNT):[]}))}}catch(e){}return newSave()}
 // 前の「防具（1枠）」のセーブを5部位に直す：持っていた鎧は5部位ぶん持っていることにし、着ていた鎧は5部位とも着る
 function migrateArmor(S){const old=/^ha(\d)([ab])$/;
  for(const id of S.owned.slice()){const m=old.exec(id);if(m)for(const sl of ARMOR_SLOTS){const nid=`${sl}${m[1]}${m[2]}`;if(!S.owned.includes(nid))S.owned.push(nid)}}
@@ -639,8 +640,55 @@ function showEquip(){const st=calcStats();const items=MEMBERS.map((M,i)=>{const 
   return gearItem(w,{context:M.n,detail:o?`左手：${o.name}`:'',act:()=>showMemberEquip(i)})})
   .concat(ARMOR_SLOTS.map(sl=>gearItem(ITEMS[SAVE.equip[sl]]||ITEMS[sl+'0'],{context:SLOT_NAMES[sl],act:()=>showEquipList(sl)})));
  items.unshift({label:'防具セット',sub:'同じシリーズの所持部位をまとめて装備',act:showArmorSets});
+ items.splice(1,0,{label:'マイセット',sub:'部隊の装備を最大5枠に登録',act:showMySets});
  const L=SAVE.letters.find(l=>l.id===SAVE.equip.letter);items.push({label:'手紙',sub:L?`${L.name}：${letterText(L)}`:'なし',act:showLetters});
  UI.show({key:'equip',title:'装備',info:st.sets.length?'一式効果：'+st.sets.join('、'):'',items,back:showBase})}
+function resolveMySet(saved){
+ const equip={},owned=new Set(SAVE.owned);
+ for(const {w,o} of MEMBERS){
+  const main=ITEMS[saved[w]],off=ITEMS[saved[o]];
+  equip[w]=main?.slot==='hw'&&main.wt!=='shield'&&owned.has(main.id)?main.id:DEF_EQ[w];
+  equip[o]=ITEMS[equip[w]].wt==='sword'&&off?.slot==='hw'&&['sword','shield'].includes(off.wt)&&owned.has(off.id)?off.id:null;
+ }
+ for(const slot of ARMOR_SLOTS){
+  const armor=ITEMS[saved[slot]];
+  equip[slot]=armor?.slot===slot&&owned.has(armor.id)?armor.id:slot+'0';
+ }
+ equip.letter=SAVE.letters.some(letter=>letter.id===saved.letter)?saved.letter:null;
+ return equip;
+}
+function showMySets(){
+ const items=Array.from({length:MY_SET_COUNT},(_,i)=>{
+  const saved=SAVE.mySets[i],equip=saved&&resolveMySet(saved);
+  return {label:`マイセット ${i+1}`,sub:equip?MEMBERS.map(({w})=>ITEMS[equip[w]].name).join(' ／ '):'未登録',
+   act:()=>showMySet(i)};
+ });
+ UI.show({key:'mySets',title:'マイセット',items,back:showEquip});
+}
+function showMySet(i){
+ const title=`マイセット ${i+1}`,saved=SAVE.mySets[i],items=[];
+ let info='現在の部隊装備を登録できます。';
+ const register=()=>{SAVE.mySets[i]=resolveMySet(SAVE.equip);saveGame();toast(`${title}に登録しました`);showMySets()};
+ if(saved){
+  const equip=resolveMySet(saved),letter=SAVE.letters.find(L=>L.id===equip.letter);
+  const weapons=MEMBERS.map(({w,o,n})=>`${n}：${ITEMS[equip[w]].name}${equip[o]?' ＋ '+ITEMS[equip[o]].name:''}`);
+  const armor=ARMOR_SLOTS.map(slot=>`${SLOT_NAMES[slot]}：${ITEMS[equip[slot]].name}`);
+  const changed=Object.keys(equip).some(slot=>saved[slot]!=null&&saved[slot]!==equip[slot]);
+  info=[...weapons,...armor,`手紙：${letter?.name||'なし'}`,
+   `一式効果：${calcStats(equip).sets.join('、')||'なし'}`].join('\n');
+  if(changed)info+='\n所持状況に合わせ、使えない装備は初期装備または空欄になります。';
+  items.push({label:'このセットを装備',act(){
+   Object.assign(SAVE.equip,resolveMySet(saved));saveGame();toast(`${title}を装備しました`);showMySets()
+  }});
+ }
+ items.push({label:saved?'現在の装備で上書き':'現在の装備を登録',act(){
+  if(!saved){register();return}
+  const back=()=>showMySet(i);
+  UI.show({key:'overwriteMySet'+i,title:`${title}を上書きしますか？`,
+   items:[{label:'やめる',act:back},{label:'上書きする',act:register}],back});
+ }});
+ UI.show({key:'mySet'+i,title,info,items,back:showMySets});
+}
 function showArmorSets(){
  const owned=new Set(SAVE.owned);
  const current=calcStats().sets.join('、')||'なし';
