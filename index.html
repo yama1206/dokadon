@@ -44,6 +44,21 @@ html,body{margin:0;height:100%;background:#0e0c14;overflow:hidden;color:#f4efe2;
 #panel .it.dis.cur{border-color:#8a6a40;background:linear-gradient(180deg,#3a2216,#2a170e)}
 #panel .it.dis.cur::before{filter:grayscale(1);opacity:.6}
 @media (hover:hover){#panel .it:not(.cur):hover{border-color:var(--gold3);background:linear-gradient(180deg,#4a2414,#32170c)}}
+#panel .it.gear{display:flex;align-items:center;gap:10px;min-width:0;min-height:60px;padding:6px 12px 6px 8px;font-size:15px;line-height:1.4}
+#panel .it.gear::before{display:none}
+#panel .it.gear.dis{padding-right:30px}
+#panel .gear-icon{flex:0 0 48px;height:48px;display:grid;place-items:center}
+#panel .gear-icon img{grid-area:1/1;width:48px;height:48px;object-fit:contain}
+#panel .gear-icon::before{content:"";grid-area:1/1;width:8px;height:8px;transform:rotate(45deg);background:var(--gold3)}
+#panel .gear-icon:not(.missing)::before{visibility:hidden}
+#panel .gear-icon.missing img{visibility:hidden}
+#panel .gear-copy{min-width:0;overflow-wrap:anywhere}
+#panel .gear-name{font-weight:bold}
+#panel .gear-context,#panel .gear-detail{display:block;color:var(--mute);font-size:12px}
+#panel .gear-status{display:inline-block;margin-inline-start:.5em;padding:0 .4em;border:1px solid currentColor;border-radius:3px;color:var(--gold2);font-size:11px;white-space:nowrap}
+#panel .gear.equipped:not(.cur){border-inline-start:3px solid var(--gold)}
+#panel .gear.cur .gear-context,#panel .gear.cur .gear-detail{color:#f0d2a0}
+@media (max-width:420px){#panel .it.gear{gap:8px;padding-left:6px}}
 #panel .desc{font-size:12.5px;line-height:1.6;color:#e2cfae;margin:10px 2px 0;padding:6px 10px;white-space:pre-line;background:rgba(0,0,0,.28);border-radius:2px}
 #panel .desc:empty{display:none}
 #panel .hint{position:sticky;bottom:-12px;z-index:2;background:linear-gradient(180deg,rgba(40,16,10,.92),#24100a);margin-bottom:-12px!important;padding-bottom:10px!important;display:flex;gap:14px;justify-content:flex-end;font-size:11.5px;color:var(--mute);margin:10px 2px 0;padding-top:7px;border-top:1px solid rgba(216,165,72,.2)}
@@ -91,7 +106,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.55';
+const VERSION='0.3.56';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -466,6 +481,10 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 function uiHint(back){const K={pad:['×','○'],key:['Z','X'],mouse:['クリック','Esc'],touch:['','']}[DEV],chip=(c,k)=>k?`<b class="${c}">${k}</b>`:'';
  return`<button data-b="x" class="${DEV==='touch'?'big':''}">${chip('d',K[0])}決定</button>`+(back?`<button data-b="o" class="${DEV==='touch'?'big':''}">${chip('k',K[1])}戻る</button>`:'')}
 /* ---------- メニュー（DOM）：押した方向にカーソル移動、決定してもカーソルは戻らない ---------- */
+function gearRow(it){const icon=it.icon?`<span class="gear-icon" aria-hidden="true"><img src="img/icon/${esc(it.icon)}.png" alt="" width="48" height="48"></span>`:'';
+ const detail=(cls,value)=>value?`<span class="${cls}">${esc(value)}</span>`:'';
+ return icon+`<span class="gear-copy">${detail('gear-context',it.context)}<span class="gear-name">${esc(it.label)}</span>${detail('gear-status',it.status)}${detail('sub',it.sub)}${detail('gear-detail',it.detail)}</span>`}
+$('panel').addEventListener('error',e=>{if(e.target.matches('.gear-icon img'))e.target.parentElement.classList.add('missing')},true);
 const UI={cur:null,idx:{},
  active(){return!!this.cur},
  show(def){this.cur=def;if(this.idx[def.key]==null)this.idx[def.key]=0;this.render()},
@@ -476,12 +495,13 @@ const UI={cur:null,idx:{},
   let h=`<h2>${esc(d.title)}</h2>`;if(d.table)h+=`<table class="sq"><tr>${d.table.head.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${d.table.rows.map(r=>`<tr>${r.map((c,j)=>`<td>${j?esc(c):`<b>${esc(r.n||'')}</b>${esc(c)}`}</td>`).join('')}</tr>`).join('')}</table>`;if(d.info)h+=`<div class="info">${esc(d.info)}</div>`;
   if(d.input)h+=`<input id="uiIn" maxlength="${d.input.max||12}" value="${esc(inVal!=null?inVal:d.input.value||'')}" placeholder="${esc(d.input.ph||'')}" autocomplete="off">`;
   h+=`<div class="items" style="grid-template-columns:repeat(${d.cols||1},1fr)">`;
-  its.forEach((it,j)=>{h+=`<button class="it${j===i?' cur':''}${it.dis?' dis':''}" data-i="${j}">${esc(it.label)}${it.sub?`<span class="sub">${esc(it.sub)}</span>`:''}</button>`});
+  its.forEach((it,j)=>{const content=it.gear?gearRow(it):esc(it.label)+(it.sub?`<span class="sub">${esc(it.sub)}</span>`:'');
+   h+=`<button class="it${j===i?' cur':''}${it.dis?' dis':''}${it.gear?' gear':''}${it.equipped?' equipped':''}" data-i="${j}">${content}</button>`});
   h+=`</div><div class="desc">${its[i]&&its[i].desc?esc(its[i].desc):''}</div><div class="hint">${d.hint?esc(d.hint):uiHint(!!d.back)}</div>`;
   const sc=p.dataset.key===d.key?p.scrollTop:0;p.innerHTML=h;p.dataset.key=d.key;p.style.display='block';p.scrollTop=sc;
   p.querySelectorAll('.hint button').forEach(el=>{el.onclick=e=>{e.stopPropagation();audioInit();btn(el.dataset.b)}});   // 右下の決定・戻るは押せる
   p.querySelectorAll('.it').forEach(el=>{el.onclick=()=>{audioInit();this.idx[d.key]=+el.dataset.i;this.activate()}});
-  const ce=p.querySelector('.it.cur');if(ce){const pr=p.getBoundingClientRect(),cr=ce.getBoundingClientRect();if(cr.bottom>pr.bottom)p.scrollTop+=cr.bottom-pr.bottom+8;else if(cr.top<pr.top)p.scrollTop-=pr.top-cr.top+8}},
+  const ce=p.querySelector('.it.cur');if(ce){const pr=p.getBoundingClientRect(),cr=ce.getBoundingClientRect();const bottom=ce.classList.contains('gear')?Math.min(pr.bottom,p.querySelector('.hint').getBoundingClientRect().top):pr.bottom;if(cr.bottom>bottom)p.scrollTop+=cr.bottom-bottom+8;else if(cr.top<pr.top)p.scrollTop-=pr.top-cr.top+8}},
  activate(){const it=this.items()[this.idx[this.cur.key]];if(!it)return;if(it.dis){sfx('ng');if(it.why)toast(it.why);return}sfx('ok');if(it.act)it.act()},
  input(b){const d=this.cur,its=this.items(),it=its[this.idx[d.key]];
   if(b==='x')return this.activate();
@@ -547,31 +567,36 @@ function setText(it){const S=it.set&&ARMOR_SETS[it.set];if(!S)return'';const a=s
 5部位：${b||'なし'}`}
 function costText(c){return Object.entries(c).map(([m,n])=>`${matName(m)} ${SAVE.mats[m]||0}/${n}`).join('、')}
 function canCraft(it){return Object.entries(it.cost).every(([m,n])=>(SAVE.mats[m]||0)>=n)}
-function showSmith(){UI.show({key:'smith',title:'鍛冶屋',info:NET.mode!=='solo'?`部屋の解放範囲（ステージ${roomMax()}まで）の装備が作れます`:'',items:Object.keys(SLOT_NAMES).map(sl=>({label:SLOT_NAMES[sl],act:()=>sl==='hw'?showSmithWeapons():showSmithList(sl)})),back:showBase})}
-function showSmithWeapons(){UI.show({key:'smw',title:'鍛冶屋：武器',items:Object.keys(WT).map(wt=>({label:WT[wt].n+(wt==='shield'?'（片手剣と持つ）':wt==='gshield'?'（両手持ち）':''),act:()=>showSmithList('hw',wt)})),back:showSmith})}
+function gearIcon(slot,wt){if(Object.hasOwn(WT,wt))return wt;if(ARMOR_SLOTS.includes(slot))return slot;return ''}
+function gearItem(it,fields={}){return{gear:true,icon:gearIcon(it.slot,it.wt),label:it.name,sub:statText(it),...fields}}
+function equippedGear(equipped){return{equipped,status:equipped?'装備中':''}}
+function showSmith(){UI.show({key:'smith',title:'鍛冶屋',info:NET.mode!=='solo'?`部屋の解放範囲（ステージ${roomMax()}まで）の装備が作れます`:'',items:Object.keys(SLOT_NAMES).map(sl=>({gear:true,icon:gearIcon(sl,sl==='hw'?ITEMS[DEF_EQ.hw].wt:undefined),label:SLOT_NAMES[sl],act:()=>sl==='hw'?showSmithWeapons():showSmithList(sl)})),back:showBase})}
+function showSmithWeapons(){UI.show({key:'smw',title:'鍛冶屋：武器',items:Object.keys(WT).map(wt=>({gear:true,icon:gearIcon('hw',wt),label:WT[wt].n,sub:wt==='shield'?'片手剣と持つ':wt==='gshield'?'両手持ち':'',act:()=>showSmithList('hw',wt)})),back:showSmith})}
 function showSmithList(sl,wt){const max=roomMax();const list=Object.values(ITEMS).filter(it=>it.slot===sl&&(!wt||it.wt===wt)&&it.stage>=1&&it.stage<=max);
  UI.show({key:'sm_'+sl+(wt||''),title:'鍛冶屋：'+(wt?WT[wt].n:SLOT_NAMES[sl]),items:list.map(it=>{const own=SAVE.owned.includes(it.id);
-  return{label:it.name+(own?'（作成済み）':''),sub:statText(it)+(own?'':'　'+costText(it.cost)),desc:setText(it),dis:own||!canCraft(it),why:own?'もう持っています':'素材が足りません',
-   act(){for(const[m,n]of Object.entries(it.cost))SAVE.mats[m]-=n;SAVE.owned.push(it.id);saveGame();sfx('clear');confirmEquip(it,()=>showSmithList(sl,wt))}}}),back:wt?showSmithWeapons:showSmith})}
-function confirmEquip(it,back){const put=sl=>({act(){SAVE.equip[sl]=it.id;saveGame();toast(`${it.name} を装備しました`);back()}});
+  return gearItem(it,{status:own?'作成済み':'',detail:own?'':'素材 '+costText(it.cost),desc:setText(it),dis:own||!canCraft(it),why:own?'もう持っています':'素材が足りません',
+   act(){for(const[m,n]of Object.entries(it.cost))SAVE.mats[m]-=n;SAVE.owned.push(it.id);saveGame();sfx('clear');confirmEquip(it,()=>showSmithList(sl,wt))}})}),back:wt?showSmithWeapons:showSmith})}
+function confirmEquip(it,back){const put=sl=>({gear:true,icon:gearIcon(it.slot,it.wt),act(){SAVE.equip[sl]=it.id;saveGame();toast(`${it.name} を装備しました`);back()}});
  const isSw=M=>(ITEMS[SAVE.equip[M.w]]||{}).wt==='sword',opt=(M,sl,t)=>Object.assign({label:`${M.n}の${t}に持たせる`,sub:`今：${(ITEMS[SAVE.equip[sl]]||{name:'なし'}).name}`},put(sl));
  const items=it.slot!=='hw'?[Object.assign({label:'装備する'},put(it.slot))]:[];
  if(it.slot==='hw'){for(const M of MEMBERS){if(it.wt!=='shield')items.push(opt(M,M.w,'右手'));if((it.wt==='shield'||it.wt==='sword')&&isSw(M))items.push(opt(M,M.o,'左手'))}}   // 片手剣の人だけ左手に盾か片手剣（双剣）
  if(it.wt==='shield'&&!items.length)items.push({label:'片手剣を持っている人がいません',dis:true,why:'先に片手剣を持たせてください'});
  items.push({label:'やめる',act:back});UI.show({key:'ceq',title:`${it.name} を装備しますか？`,info:statText(it),items,back})}
-function showEquip(){const st0=calcStats();const items=MEMBERS.map((M,i)=>{const m=st0.members[i];return{label:`武器：${M.n}`,sub:ITEMS[m.hw].name+(m.off?'＋'+ITEMS[m.off].name:''),act:()=>showMemberEquip(i)}})
-  .concat(Object.keys(SLOT_NAMES).filter(sl=>sl!=='hw').map(sl=>{const it=ITEMS[SAVE.equip[sl]];return{label:SLOT_NAMES[sl],sub:`${it.name}（${statText(it)}）`,act:()=>showEquipList(sl)}}));
+function showEquip(){const st=calcStats();const items=MEMBERS.map((M,i)=>{const m=st.members[i],w=ITEMS[m.hw],o=ITEMS[m.off];
+  return gearItem(w,{context:M.n,detail:o?`左手：${o.name}`:'',act:()=>showMemberEquip(i)})})
+  .concat(ARMOR_SLOTS.map(sl=>gearItem(ITEMS[SAVE.equip[sl]]||ITEMS[sl+'0'],{context:SLOT_NAMES[sl],act:()=>showEquipList(sl)})));
  const L=SAVE.letters.find(l=>l.id===SAVE.equip.letter);items.push({label:'手紙',sub:L?`${L.name}：${letterText(L)}`:'なし',act:showLetters});
- const st=calcStats();UI.show({key:'equip',title:'装備',info:st.sets.length?'一式効果：'+st.sets.join('、'):'',items,back:showBase})}
+ UI.show({key:'equip',title:'装備',info:st.sets.length?'一式効果：'+st.sets.join('、'):'',items,back:showBase})}
 function showMemberEquip(i){const M=MEMBERS[i],w=ITEMS[SAVE.equip[M.w]]||ITEMS[DEF_EQ[M.w]],o=ITEMS[SAVE.equip[M.o]];
- const items=[{label:'右手（武器）',sub:`${w.name}（${statText(w)}）`,act:()=>showWeaponList(i,false)}];if(w.wt==='sword')items.push({label:'左手（盾か片手剣）',sub:o?`${o.name}（${statText(o)}）`:'なし',act:()=>showWeaponList(i,true)});
+ const items=[gearItem(w,{context:'右手（武器）',act:()=>showWeaponList(i,false)})];
+ if(w.wt==='sword')items.push({...(o?gearItem(o):{gear:true,label:'なし'}),context:'左手（盾か片手剣）',act:()=>showWeaponList(i,true)});
  UI.show({key:'meq'+i,title:`武器：${M.n}`,items,back:showEquip})}
 function showWeaponList(i,off){const M=MEMBERS[i],sl=off?M.o:M.w,list=SAVE.owned.map(id=>ITEMS[id]).filter(it=>it&&it.slot==='hw'&&(off?(it.wt==='shield'||it.wt==='sword'):it.wt!=='shield')).sort((a,b)=>(a.wt>b.wt?1:a.wt<b.wt?-1:a.v-b.v));
- const items=list.map(it=>({label:(SAVE.equip[sl]===it.id?'【装備中】':'')+it.name,sub:statText(it),act(){SAVE.equip[sl]=it.id;saveGame();toast(`${it.name} を装備しました`);showMemberEquip(i)}}));
- if(off)items.unshift({label:(SAVE.equip[sl]?'':'【装備中】')+'左手になにも持たない',act(){SAVE.equip[sl]=null;saveGame();showMemberEquip(i)}});
+ const items=list.map(it=>gearItem(it,{...equippedGear(SAVE.equip[sl]===it.id),act(){SAVE.equip[sl]=it.id;saveGame();toast(`${it.name} を装備しました`);showMemberEquip(i)}}));
+ if(off)items.unshift({gear:true,label:'左手になにも持たない',...equippedGear(!SAVE.equip[sl]),act(){SAVE.equip[sl]=null;saveGame();showMemberEquip(i)}});
  UI.show({key:'wl'+i+(off?'o':''),title:`${M.n}の${off?'左手':'武器'}`,items,back:()=>showMemberEquip(i)})}
 function showEquipList(sl){const list=SAVE.owned.map(id=>ITEMS[id]).filter(it=>it&&it.slot===sl).sort((a,b)=>a.v-b.v);
- UI.show({key:'eq_'+sl,title:SLOT_NAMES[sl],items:list.map(it=>({label:(SAVE.equip[sl]===it.id?'【装備中】':'')+it.name,sub:statText(it),desc:setText(it),act:()=>SAVE.equip[sl]===it.id?toast('装備中です'):confirmEquip(it,()=>showEquipList(sl))})),back:showEquip})}
+ UI.show({key:'eq_'+sl,title:SLOT_NAMES[sl],items:list.map(it=>gearItem(it,{...equippedGear(SAVE.equip[sl]===it.id),desc:setText(it),act:()=>SAVE.equip[sl]===it.id?toast('装備中です'):confirmEquip(it,()=>showEquipList(sl))})),back:showEquip})}
 function showLetters(){const items=SAVE.letters.slice().sort((a,b)=>b.tier-a.tier||b.id-a.id).map(L=>({label:(SAVE.equip.letter===L.id?'【持たせ中】':'')+L.name,sub:letterText(L),desc:Object.keys(L.skills).map(k=>`${SKILLS[k].n}：${SKILLS[k].d}`).join('\n'),act:()=>letterMenu(L)}));
  if(!items.length)items.push({label:'手紙はまだありません',dis:true,why:'依頼を達成すると手に入ります'});
  UI.show({key:'letters',title:'手紙（ヒーローに1通持たせると部隊に効果）',items,back:showBase})}
