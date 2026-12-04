@@ -89,7 +89,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.53';
+const VERSION='0.3.54';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -253,7 +253,9 @@ function createLetter(tier){const L=LETTERS[tier];const k1=wpick(L.pool);const s
 function letterText(L){return Object.entries(L.skills).map(([k,p])=>`${SKILLS[k].n}+${p}`).join('　')}
 
 /* ======================= セーブ ======================= */
-const SAVE_KEY='dokadon_save_v1';
+// テストモード：メニューの見出しの丸マーク（三つ巴）を素早く5回タップで入る／出る。ふだんのセーブとは別の場所に保存するので、元の進み具合は消えない
+let TEST=false;try{TEST=localStorage.getItem('dokadon_test')==='1'}catch(e){}
+const SAVE_KEY=TEST?'dokadon_save_test':'dokadon_save_v1';
 function newSave(){return{name:'プレイヤー',mats:{},cleared:{},maxStage:1,owned:['hw0','w0_gshield','w0_spear','w0_bow','sw0','head0','body0','arms0','waist0','legs0'],equip:{hw:'hw0',w1:'w0_gshield',w2:'w0_spear',w3:'w0_bow',o0:null,o1:null,o2:null,o3:null,head:'head0',body:'body0',arms:'arms0',waist:'waist0',legs:'legs0',letter:null},letters:[],letterSeq:1,set:{vol:0.9,metro:0.5,bgm:0.6,offset:0}}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.mats){const d=newSave();return migrateArmor(Object.assign(d,s,{set:Object.assign(d.set,s.set||{}),equip:Object.assign(d.equip,s.equip||{})}))}}catch(e){}return newSave()}
 // 前の「防具（1枠）」のセーブを5部位に直す：持っていた鎧は5部位ぶん持っていることにし、着ていた鎧は5部位とも着る
@@ -264,6 +266,7 @@ function migrateArmor(S){const old=/^ha(\d)([ab])$/;
  const m=old.exec(S.equip.ha||'');if(m)for(const sl of ARMOR_SLOTS)S.equip[sl]=`${sl}${m[1]}${m[2]}`;
  delete S.equip.ha;S.owned=S.owned.filter(id=>ITEMS[id]);return S}
 let SAVE=loadSave();
+if(TEST){SAVE.maxStage=8;for(const id in ITEMS)if(!SAVE.owned.includes(id))SAVE.owned.push(id);try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}   // 全ステージ解放・装備を全部持つ
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
 function matName(id){const m=/^s(\d)_(\d)$/.exec(id);return m?STAGES[m[1]-1].mats[m[2]]:id}
 function calcStats(){const L=SAVE.letters.find(l=>l.id===SAVE.equip.letter);const sk=Object.assign({},L?L.skills:{});const g=k=>sk[k]||0;
@@ -407,7 +410,11 @@ const TOMOE_D='M0,-34 A34,34 0 0 1 29.4,17 A30,30 0 0 0 12,-20 Z M13,-21 A13,13 
  R.setProperty('--lock',u(`viewBox="0 0 12 14"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="#c4a57a" stroke-width="1.6"/><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#c4a57a"/>`))})();
 const GAME={mode:'boot'};
 function setMode(m){GAME.mode=m;document.body.classList.toggle('battle',m==='battle');$('ver').style.display=(m==='title'||m==='boot')?'flex':'none'}
-$('verText').textContent='ver '+VERSION;
+$('verText').textContent='ver '+VERSION+(TEST?'　テストモード':'');
+{let taps=[];$('panel').addEventListener('pointerdown',ev=>{const h=ev.target.closest&&ev.target.closest('#panel h2');if(!h)return;const r=h.getBoundingClientRect();if(ev.clientX-r.left>34)return;   // 見出し左の丸マーク
+ const now=performance.now();taps=taps.filter(t=>now-t<1500);taps.push(now);if(taps.length<5)return;taps=[];
+ const on=!TEST;try{if(on){const real=localStorage.getItem('dokadon_save_v1');if(!localStorage.getItem('dokadon_save_test')&&real)localStorage.setItem('dokadon_save_test',real);localStorage.setItem('dokadon_test','1')}else localStorage.removeItem('dokadon_test')}catch(e){}
+ toast(on?'テストモードに入ります（全ステージ解放・装備すべて）':'テストモードを終わります（元のセーブに戻ります）');setTimeout(()=>location.reload(),900)})}
 $('updBtn').addEventListener('click',e=>{e.stopPropagation();location.href=location.pathname+'?v='+Date.now()});
 
 // 全入力はここに集まる（b：x=×/ドン/決定、o=○/カッ/戻る、方向、start）
@@ -514,7 +521,7 @@ function showBase(){setMode('base');B=null;const inRoom=NET.mode!=='solo';const 
  items.push(inRoom?{label:NET.isHost?'部屋を閉じてタイトルへ':'部屋を出てタイトルへ',act(){netLeave();showTitle()}}:{label:'タイトルへ',act:showTitle});
  UI.show({key:'base',title:inRoom?'拠点（マルチ）':'拠点',table,info,items,back:null})}
 
-function questAvail(q){const max=roomMax();if(q.stage>max)return false;if(q.type!=='boss')return true;const c=k=>SAVE.cleared[`s${q.stage}${k}`];
+function questAvail(q){if(TEST)return true;const max=roomMax();if(q.stage>max)return false;if(q.type!=='boss')return true;const c=k=>SAVE.cleared[`s${q.stage}${k}`];
  if(q.stage<max)return true;return c('k1')&&c('k2')&&(q.id!==`s${q.stage}u`||(c('x1')&&c('x2')))}   // 強敵2体を倒すと大ボスが出現
 function lockText(q){return q.id===`s${q.stage}u`&&SAVE.cleared[`s${q.stage}k1`]&&SAVE.cleared[`s${q.stage}k2`]?'強敵を2体討伐すると出現':'討伐の依頼を2つ達成すると出現'}
 function rewardText(q){return'報酬：'+Object.entries(q.reward).map(([i,n])=>`${STAGES[q.stage-1].mats[i]}×${n}`).join('、')+`、手紙×${q.letters}`}
