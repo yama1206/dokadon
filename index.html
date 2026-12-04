@@ -46,9 +46,11 @@ html,body{margin:0;height:100%;background:#0e0c14;overflow:hidden;color:#f4efe2;
 @media (hover:hover){#panel .it:not(.cur):hover{border-color:var(--gold3);background:linear-gradient(180deg,#4a2414,#32170c)}}
 #panel .desc{font-size:12.5px;line-height:1.6;color:#e2cfae;margin:10px 2px 0;padding:6px 10px;white-space:pre-line;background:rgba(0,0,0,.28);border-radius:2px}
 #panel .desc:empty{display:none}
-#panel .hint{display:flex;gap:14px;justify-content:flex-end;font-size:11.5px;color:var(--mute);margin:10px 2px 0;padding-top:7px;border-top:1px solid rgba(216,165,72,.2)}
-#panel .hint i{font-style:normal;display:inline-flex;align-items:center;gap:5px}
-#panel .hint b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;color:#fff;font-size:11px;box-shadow:0 0 0 1.5px var(--ink),0 0 0 2.5px var(--gold3)}
+#panel .hint{position:sticky;bottom:-12px;z-index:2;background:linear-gradient(180deg,rgba(40,16,10,.92),#24100a);margin-bottom:-12px!important;padding-bottom:10px!important;display:flex;gap:14px;justify-content:flex-end;font-size:11.5px;color:var(--mute);margin:10px 2px 0;padding-top:7px;border-top:1px solid rgba(216,165,72,.2)}
+#panel .hint i,#panel .hint button{font:inherit;color:inherit;background:none;border:0;padding:2px 4px;font-style:normal;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+#panel .hint button.big{min-width:96px;min-height:40px;justify-content:center;font-size:14px;color:var(--cream);border:1px solid var(--gold);border-radius:6px;background:linear-gradient(180deg,var(--lq2),var(--lq0))}
+#panel .hint button:active{filter:brightness(1.4)}
+#panel .hint b{display:inline-grid;place-items:center;min-width:18px;padding:0 4px;box-sizing:border-box;height:18px;border-radius:50%;color:#fff;font-size:11px;box-shadow:0 0 0 1.5px var(--ink),0 0 0 2.5px var(--gold3)}
 #panel .hint b.d{background:var(--don)}#panel .hint b.k{background:var(--ka)}
 #panel input{width:100%;font-size:18px;padding:9px 10px;border-radius:4px;border:1px solid var(--gold);background:var(--ink);color:var(--cream);margin:0 0 10px;font-family:inherit;user-select:text;-webkit-user-select:text;box-shadow:inset 0 2px 6px rgba(0,0,0,.6);outline:none}
 #panel input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 6px rgba(0,0,0,.6),0 0 0 2px rgba(243,212,135,.25)}
@@ -89,7 +91,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.54';
+const VERSION='0.3.55';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -417,6 +419,10 @@ $('verText').textContent='ver '+VERSION+(TEST?'　テストモード':'');
  toast(on?'テストモードに入ります（全ステージ解放・装備すべて）':'テストモードを終わります（元のセーブに戻ります）');setTimeout(()=>location.reload(),900)})}
 $('updBtn').addEventListener('click',e=>{e.stopPropagation();location.href=location.pathname+'?v='+Date.now()});
 
+// いま使っている操作（pad=コントローラー key=キーボード mouse=マウス touch=スマホ）。変わったら操作方法の表示を切り替える
+let DEV=matchMedia('(pointer:coarse)').matches?'touch':'mouse';
+function setDev(d){if(d===DEV)return;DEV=d;setTimeout(()=>{if(UI.active())UI.render()},350)}   // 押している最中に作り直すと押せなくなるので少し待つ
+const DEV_KEYS={pad:{x:'×',o:'○',p:'OPTIONS'},key:{x:'Z',o:'X',p:'Esc'},mouse:{x:'左クリック',o:'右クリック',p:'Esc'},touch:{x:'左半分',o:'右半分',p:'Ⅱ'}};
 // 全入力はここに集まる（b：x=×/ドン/決定、o=○/カッ/戻る、方向、start）
 function btn(b,lag){audioInit();
  if(GAME.mode==='boot'){boot();return}
@@ -427,7 +433,7 @@ const KEYMAP={KeyZ:'x',KeyJ:'x',Enter:'x',Space:'x',KeyX:'o',KeyK:'o',Backspace:
 document.addEventListener('keydown',e=>{
  if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter'){e.preventDefault();UI.cur&&UI.cur.onEnter&&UI.cur.onEnter()}else if(e.key==='Escape')e.target.blur();return}
  if(GAME.mode==='boot'){audioInit();boot();return}
- const b=KEYMAP[e.code];if(!b)return;e.preventDefault();
+ const b=KEYMAP[e.code];if(!b)return;e.preventDefault();setDev('key');
  if(e.repeat&&!['up','down','left','right'].includes(b))return;
  btn(b==='esc'?(UI.active()?'o':'start'):b,lagOf(e))});
 // コントローラー（PS配置：×=0 ○=1 / 十字キー・左スティック / OPTIONS=9）
@@ -438,9 +444,10 @@ function pollPads(now){if(!navigator.getGamepads)return;const st={};let lag=0;
   st.up=st.up||b(12)||ay<-0.6;st.down=st.down||b(13)||ay>0.6;st.left=st.left||b(14)||ax<-0.6;st.right=st.right||b(15)||ax>0.6;
   if(gp.timestamp){const l=(now-gp.timestamp)/1000;if(l>0&&l<0.05)lag=l}}
  for(const k of['x','o','start','up','down','left','right']){const p=!!st[k],dir=k.length>2&&k!=='start';
-  if(p&&!PAD.prev[k]){btn(k,lag);PAD.rep[k]=now+350}
+  if(p&&!PAD.prev[k]){setDev('pad');btn(k,lag);PAD.rep[k]=now+350}
   else if(p&&dir&&now>PAD.rep[k]&&UI.active()){btn(k);PAD.rep[k]=now+110}
   PAD.prev[k]=p}}
+document.addEventListener('pointerdown',e=>setDev(e.pointerType==='mouse'?'mouse':'touch'),true);
 // タッチ用の大きなボタン
 [['padDon','x'],['padKa','o']].forEach(([id,b])=>{const el=$(id);
  el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('down');btn(b,lagOf(e))});
@@ -456,6 +463,8 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();
   if(b)btn(b,lagOf(e))}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 
+function uiHint(back){const K={pad:['×','○'],key:['Z','X'],mouse:['クリック','Esc'],touch:['','']}[DEV],chip=(c,k)=>k?`<b class="${c}">${k}</b>`:'';
+ return`<button data-b="x" class="${DEV==='touch'?'big':''}">${chip('d',K[0])}決定</button>`+(back?`<button data-b="o" class="${DEV==='touch'?'big':''}">${chip('k',K[1])}戻る</button>`:'')}
 /* ---------- メニュー（DOM）：押した方向にカーソル移動、決定してもカーソルは戻らない ---------- */
 const UI={cur:null,idx:{},
  active(){return!!this.cur},
@@ -468,8 +477,9 @@ const UI={cur:null,idx:{},
   if(d.input)h+=`<input id="uiIn" maxlength="${d.input.max||12}" value="${esc(inVal!=null?inVal:d.input.value||'')}" placeholder="${esc(d.input.ph||'')}" autocomplete="off">`;
   h+=`<div class="items" style="grid-template-columns:repeat(${d.cols||1},1fr)">`;
   its.forEach((it,j)=>{h+=`<button class="it${j===i?' cur':''}${it.dis?' dis':''}" data-i="${j}">${esc(it.label)}${it.sub?`<span class="sub">${esc(it.sub)}</span>`:''}</button>`});
-  h+=`</div><div class="desc">${its[i]&&its[i].desc?esc(its[i].desc):''}</div><div class="hint">${d.hint?esc(d.hint):`<i><b class="d">×</b>Z・クリック 決定</i>${d.back?'<i><b class="k">○</b>X 戻る</i>':''}`}</div>`;
+  h+=`</div><div class="desc">${its[i]&&its[i].desc?esc(its[i].desc):''}</div><div class="hint">${d.hint?esc(d.hint):uiHint(!!d.back)}</div>`;
   const sc=p.dataset.key===d.key?p.scrollTop:0;p.innerHTML=h;p.dataset.key=d.key;p.style.display='block';p.scrollTop=sc;
+  p.querySelectorAll('.hint button').forEach(el=>{el.onclick=e=>{e.stopPropagation();audioInit();btn(el.dataset.b)}});   // 右下の決定・戻るは押せる
   p.querySelectorAll('.it').forEach(el=>{el.onclick=()=>{audioInit();this.idx[d.key]=+el.dataset.i;this.activate()}});
   const ce=p.querySelector('.it.cur');if(ce){const pr=p.getBoundingClientRect(),cr=ce.getBoundingClientRect();if(cr.bottom>pr.bottom)p.scrollTop+=cr.bottom-pr.bottom+8;else if(cr.top<pr.top)p.scrollTop-=pr.top-cr.top+8}},
  activate(){const it=this.items()[this.idx[this.cur.key]];if(!it)return;if(it.dis){sfx('ng');if(it.why)toast(it.why);return}sfx('ok');if(it.act)it.act()},
@@ -1524,6 +1534,7 @@ function drawHUD(g,W,t){const q=B.q,tb=bt(),cx=W/2;
  // 下：命令の早見表（打った音に合う命令だけ明るくなる）
  const pre=B.input.map(h=>h.sym),ph=pre.length&&!B.over,sr=$('stage').getBoundingClientRect(),pd=$('padDon').getBoundingClientRect(),gx=pd.width&&pd.top<sr.bottom-1?(pd.right-sr.left)/VIEW.scale-(VIEW.ox||0)/VIEW.scale+6:8;   // スマホ横向きは左右の太鼓ボタンをよける
  plate(g,gx,H-58,W-gx*2,52,{a:0.82});
+ {const K=DEV_KEYS[DEV];if(DEV!=='touch')ctxt(g,`ドン＝${K.x}　カッ＝${K.o}　ポーズ＝${K.p}`,W-gx-10,H-66,12,UIC.cream,'right')}   // 使っている操作に合わせて表示
  const cw=(W-gx*2-24)/3;CMD_ORDER.forEach((c,j)=>{const syms=c.match(/ドン|カッ/g),ok=!ph||pre.every((s,i)=>syms[i]===s),x=gx+12+(j%3)*cw,y=H-40+Math.floor(j/3)*22;
   syms.forEach((s,i)=>{noteDot(g,x+7+i*15,y-4,5.5,s,!ok);if(ok&&ph&&i<pre.length){g.strokeStyle=UIC.gold2;g.lineWidth=1.5;g.beginPath();g.arc(x+7+i*15,y-4,8,0,Math.PI*2);g.stroke()}});
   g.globalAlpha=ok?1:0.35;ctxt(g,COMMANDS[c],x+70,y+1,14,ok&&ph?'#ffe9a0':UIC.cream);g.globalAlpha=1});
