@@ -133,7 +133,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.59';
+const VERSION='0.3.60';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -464,7 +464,7 @@ $('updBtn').addEventListener('click',e=>{e.stopPropagation();location.href=locat
 
 // いま使っている操作（pad=コントローラー key=キーボード mouse=マウス touch=スマホ）。変わったら操作方法の表示を切り替える
 let DEV=matchMedia('(pointer:coarse)').matches?'touch':'mouse';
-function setDev(d){if(d===DEV)return;DEV=d;setTimeout(()=>{if(UI.active())UI.render()},350)}   // 押している最中に作り直すと押せなくなるので少し待つ
+function setDev(d){if(d===DEV)return;DEV=d;setTimeout(()=>{if(UI.active()&&document.activeElement!==$('uiIn'))UI.render()},350)}   // 押している最中に作り直すと押せなくなるので少し待つ
 const DEV_KEYS={pad:{x:'×',o:'○',p:'OPTIONS'},key:{x:'Z',o:'X',p:'Esc'},mouse:{x:'左クリック',o:'右クリック',p:'Esc'},touch:{x:'左半分',o:'右半分',p:'Ⅱ'}};
 // 全入力はここに集まる（b：x=×/ドン/決定、o=○/カッ/戻る、方向、start）
 function btn(b,lag){audioInit();
@@ -474,7 +474,7 @@ function btn(b,lag){audioInit();
 function lagOf(e){const l=(performance.now()-e.timeStamp)/1000;return l>0&&l<0.08?l:0}
 const KEYMAP={KeyZ:'x',KeyJ:'x',Enter:'x',Space:'x',KeyX:'o',KeyK:'o',Backspace:'o',Escape:'esc',KeyP:'start',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'};
 document.addEventListener('keydown',e=>{
- if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter'){e.preventDefault();UI.cur&&UI.cur.onEnter&&UI.cur.onEnter()}else if(e.key==='Escape')e.target.blur();return}
+ if(e.target&&e.target.tagName==='INPUT'){if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();UI.cur&&UI.cur.onEnter&&UI.cur.onEnter()}else if(e.key==='Escape')e.target.blur();return}
  if(GAME.mode==='boot'){audioInit();boot();return}
  const b=KEYMAP[e.code];if(!b)return;e.preventDefault();setDev('key');
  if(e.repeat&&!['up','down','left','right'].includes(b))return;
@@ -660,15 +660,15 @@ function resolveMySet(saved){
 function showMySets(){
  const items=Array.from({length:MY_SET_COUNT},(_,i)=>{
   const saved=SAVE.mySets[i],equip=saved&&resolveMySet(saved);
-  return {label:`マイセット ${i+1}`,sub:equip?MEMBERS.map(({w})=>ITEMS[equip[w]].name).join(' ／ '):'未登録',
+  return {label:saved?.name||`マイセット ${i+1}`,sub:equip?MEMBERS.map(({w})=>ITEMS[equip[w]].name).join(' ／ '):'未登録',
    act:()=>showMySet(i)};
  });
  UI.show({key:'mySets',title:'マイセット',items,back:showEquip});
 }
 function showMySet(i){
- const title=`マイセット ${i+1}`,saved=SAVE.mySets[i],items=[];
+ const saved=SAVE.mySets[i],title=saved?.name||`マイセット ${i+1}`,items=[];
  let info='現在の部隊装備を登録できます。';
- const register=()=>{SAVE.mySets[i]=resolveMySet(SAVE.equip);saveGame();toast(`${title}に登録しました`);showMySets()};
+ const register=()=>{SAVE.mySets[i]={...resolveMySet(SAVE.equip),...(saved?.name?{name:saved.name}:{})};saveGame();toast(`${title}に登録しました`);showMySets()};
  if(saved){
   const equip=resolveMySet(saved),letter=SAVE.letters.find(L=>L.id===equip.letter);
   const weapons=MEMBERS.map(({w,o,n})=>`${n}：${ITEMS[equip[w]].name}${equip[o]?' ＋ '+ITEMS[equip[o]].name:''}`);
@@ -681,6 +681,7 @@ function showMySet(i){
    Object.assign(SAVE.equip,resolveMySet(saved));saveGame();toast(`${title}を装備しました`);showMySets()
   }});
  }
+ if(saved)items.push({label:'名前を変更',act:()=>showMySetName(i)});
  items.push({label:saved?'現在の装備で上書き':'現在の装備を登録',act(){
   if(!saved){register();return}
   const back=()=>showMySet(i);
@@ -688,6 +689,19 @@ function showMySet(i){
    items:[{label:'やめる',act:back},{label:'上書きする',act:register}],back});
  }});
  UI.show({key:'mySet'+i,title,info,items,back:showMySets});
+}
+function showMySetName(i){
+ const saved=SAVE.mySets[i],back=()=>showMySet(i);
+ const done=()=>{
+  const name=$('uiIn').value.trim();
+  if(name)saved.name=name;
+  else delete saved.name;
+  saveGame();back();
+ };
+ UI.show({key:'mySetName'+i,title:'マイセットの名前',info:'空欄で保存すると枠番号の名前に戻ります。',
+  input:{value:saved.name||'',ph:`マイセット ${i+1}`,max:20},
+  items:[{label:'名前を保存',act:done},{label:'やめる',act:back}],onEnter:done,back});
+ $('uiIn').focus();
 }
 function showArmorSets(){
  const owned=new Set(SAVE.owned);
