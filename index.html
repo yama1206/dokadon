@@ -139,7 +139,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.66';
+const VERSION='0.3.67';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -280,11 +280,11 @@ STAGES.forEach((st,i)=>{const s=i+1,m=k=>`s${s}_${k}`;
 });
 // スキル（手紙で付く効果。モンダンの効果のうち、このゲームで使えるものだけ）
 const SKILLS={
- atk_up:{n:'攻撃',d:'部隊の攻撃力 +1%/pt'},def_up:{n:'防御',d:'受けるダメージ -1%/pt'},hp_up:{n:'体力',d:'部隊の最大体力 +2%/pt'},
+ atk_up:{n:'攻撃',d:'本人の攻撃力 +1%/pt'},def_up:{n:'防御',d:'受けるダメージ -1%/pt'},hp_up:{n:'体力',d:'本人の最大体力 +2%/pt'},
  crit_up:{n:'会心',d:'会心率 +1%/pt'},crit_dmg:{n:'会心威力',d:'会心ダメージ +3%/pt'},evade:{n:'見切り',d:'1.5%/pt の確率で攻撃を完全に避ける'},
  dodge_dist:{n:'身かわし',d:'1%/pt の確率で攻撃を完全に避ける'},boss_hunter:{n:'ボスハンター',d:'ボスへのダメージ +1.5%/pt'},
  minion_hunter:{n:'雑魚狩り',d:'ボス以外へのダメージ +1.5%/pt'},weakness:{n:'弱点特効',d:'ボス相手の会心率 +1%/pt'},
- elem_up:{n:'属性',d:'部隊の攻撃力 +0.5%/pt'},rare_up:{n:'幸運',d:'依頼報酬の素材が 4%/pt の確率で1個増える'},
+ elem_up:{n:'属性',d:'本人の攻撃力 +0.5%/pt'},rare_up:{n:'幸運',d:'依頼報酬の素材が 4%/pt の確率で1個増える'},
  gather_up:{n:'剥ぎ取り',d:'倒した敵の素材が 3%/pt の確率で1個増える'},regen:{n:'自然回復',d:'1小節ごとに体力 +0.3%/pt'},dmg_cut:{n:'ダメージ軽減',d:'受けるダメージ -1%/pt'},
 };
 // 手紙（モンダンと同じレア度・ポイント。使えないスキルは外した）
@@ -307,10 +307,10 @@ function letterText(L){return Object.entries(L.skills).map(([k,p])=>`${SKILLS[k]
 let TEST=false;try{TEST=localStorage.getItem('dokadon_test')==='1'}catch(e){}
 const SAVE_KEY=TEST?'dokadon_save_test':'dokadon_save_v1';
 const MY_SET_COUNT=5;
-function newSave(){return{mySets:[],memberProfiles:{},name:'プレイヤー',mats:{},cleared:{},maxStage:1,owned:['hw0','w0_gshield','w0_spear','w0_bow','sw0','head0','body0','arms0','waist0','legs0'],equip:{hw:'hw0',w1:'w0_gshield',w2:'w0_spear',w3:'w0_bow',o0:null,o1:null,o2:null,o3:null,letter:null},letters:[],letterSeq:1,set:{vol:0.9,metro:0.5,bgm:0.6,offset:0}}}
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.mats){const d=newSave();return migrateArmor(Object.assign(d,s,{set:Object.assign(d.set,s.set||{}),equip:Object.assign(d.equip,s.equip||{}),mySets:Array.isArray(s.mySets)?s.mySets.slice(0,MY_SET_COUNT):[],memberProfiles:s.memberProfiles||{}}))}}catch(e){}return migrateArmor(newSave())}
+function newSave(){return{mySets:[],memberProfiles:{},name:'プレイヤー',mats:{},cleared:{},maxStage:1,owned:['hw0','w0_gshield','w0_spear','w0_bow','sw0','head0','body0','arms0','waist0','legs0'],equip:{hw:'hw0',w1:'w0_gshield',w2:'w0_spear',w3:'w0_bow',o0:null,o1:null,o2:null,o3:null},letters:[],letterSeq:1,set:{vol:0.9,metro:0.5,bgm:0.6,offset:0}}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.mats){const d=newSave();return migrateEquipment(Object.assign(d,s,{set:Object.assign(d.set,s.set||{}),equip:Object.assign(d.equip,s.equip||{}),mySets:Array.isArray(s.mySets)?s.mySets.slice(0,MY_SET_COUNT):[],memberProfiles:s.memberProfiles||{}}))}}catch(e){}return migrateEquipment(newSave())}
 // 前の「防具（1枠）」のセーブを5部位に直す：持っていた鎧は5部位ぶん持っていることにし、着ていた鎧は5部位とも着る
-function migrateArmor(S){const old=/^ha(\d)([ab])$/;
+function migrateEquipment(S){const old=/^ha(\d)([ab])$/;
  for(const id of S.owned.slice()){const m=old.exec(id);if(m)for(const sl of ARMOR_SLOTS){const nid=`${sl}${m[1]}${m[2]}`;if(!S.owned.includes(nid))S.owned.push(nid)}}
  for(const sl of ARMOR_SLOTS)if(!S.owned.includes(sl+'0'))S.owned.push(sl+'0');
  for(const id of Object.values(DEF_EQ))if(!S.owned.includes(id))S.owned.push(id);   // 4人ぶんの最初の武器
@@ -318,17 +318,29 @@ function migrateArmor(S){const old=/^ha(\d)([ab])$/;
  const armor=Object.fromEntries(MEMBERS.map(M=>[M.w,armorFor(S.equip,M)]));
  for(const slot of ARMOR_SLOTS)delete S.equip[slot];
  S.equip.armor=armor;
+ S.equip.letters=resolveEquippedLetters(S.equip,S.letters);
+ delete S.equip.letter;
  delete S.equip.ha;S.owned=S.owned.filter(id=>ITEMS[id]);return S}
 function armorFor(equip,M){
  const armor=equip.armor?.[M.w]||equip;   // 旧セーブ・旧マイセットの共有防具を各兵士へ引き継ぐ
  return Object.fromEntries(ARMOR_SLOTS.map(slot=>[slot,armor[slot]||slot+'0']));
 }
+function equippedLetterId(equip,M){
+ return (equip.letters?equip.letters[M.w]:M===MEMBERS[0]?equip.letter:null)??null;
+}
+function resolveEquippedLetters(equip,letters){
+ const available=new Set(letters.map(L=>L.id));
+ return Object.fromEntries(MEMBERS.map(M=>{
+  const id=equippedLetterId(equip,M);
+  return [M.w,available.delete(id)?id:null];
+ }));
+}
 let SAVE=loadSave();
 if(TEST){SAVE.maxStage=8;for(const id in ITEMS)if(!SAVE.owned.includes(id))SAVE.owned.push(id);try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}   // 全ステージ解放・装備を全部持つ
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
 function matName(id){const m=/^s(\d)_(\d)$/.exec(id);return m?STAGES[m[1]-1].mats[m[2]]:id}
-function armorStats(armor,sharedSkills={}){
- const sk={...sharedSkills},cnt={},sets=[];
+function armorStats(armor,letterSkills={}){
+ const sk={...letterSkills},cnt={},sets=[];
  const add=skills=>{for(const k in skills)sk[k]=(sk[k]||0)+skills[k]};
  let hp=0;
  for(const slot of ARMOR_SLOTS){
@@ -341,9 +353,9 @@ function armorStats(armor,sharedSkills={}){
  return{hp,sk,sets};
 }
 function calcStats(equip=SAVE.equip){
- const sharedSkills=SAVE.letters.find(l=>l.id===equip.letter)?.skills;
  const members=MEMBERS.map(M=>{
-  const armor=armorFor(equip,M),stats=armorStats(armor,sharedSkills),g=k=>stats.sk[k]||0;
+  const letter=SAVE.letters.find(L=>L.id===equippedLetterId(equip,M));
+  const armor=armorFor(equip,M),stats=armorStats(armor,letter?.skills),g=k=>stats.sk[k]||0;
   const am=1+g('atk_up')/100+g('elem_up')/200,hm=1+g('hp_up')*0.02;
   let w=ITEMS[equip[M.w]]||ITEMS[DEF_EQ[M.w]];
   if(!w.wt||WT[w.wt].off)w=ITEMS[DEF_EQ[M.w]];
@@ -653,7 +665,7 @@ function showBase(){setMode('base');B=null;const inRoom=NET.mode!=='solo';const 
  const items=[];
  if(NET.isHost)items.push({label:'出撃する（依頼を選ぶ）',act:showQuestStages});
  else items.push({label:'出撃はホストが選びます',dis:true,why:'ホストが依頼を選ぶと、自動で出撃します'});
- items.push({label:'鍛冶屋',sub:'素材から装備を作る',act:showSmith},{label:'装備',act:showEquip},{label:'手紙',sub:`${SAVE.letters.length}通`,act:showLetters},{label:'素材',act:showMats},{label:'設定',act:()=>showSettings(showBase)});
+ items.push({label:'鍛冶屋',sub:'素材から装備を作る',act:showSmith},{label:'装備',act:showEquip},{label:'素材',act:showMats},{label:'設定',act:()=>showSettings(showBase)});
  items.push(inRoom?{label:NET.isHost?'部屋を閉じてタイトルへ':'部屋を出てタイトルへ',act(){netLeave();showTitle()}}:{label:'タイトルへ',act:showTitle});
  UI.show({key:'base',title:inRoom?'拠点（マルチ）':'拠点',table,info,items,back:null})}
 
@@ -734,7 +746,7 @@ function resolveMySet(saved){
    return [slot,armor?.slot===slot&&owned.has(armor.id)?armor.id:slot+'0'];
   }));
  }
- equip.letter=SAVE.letters.some(letter=>letter.id===saved.letter)?saved.letter:null;
+ equip.letters=resolveEquippedLetters(saved,SAVE.letters);
  return equip;
 }
 function showMySets(){
@@ -750,16 +762,17 @@ function showMySet(i){
  let info='現在の部隊装備を登録できます。';
  const register=()=>{SAVE.mySets[i]={...resolveMySet(SAVE.equip),...(saved?.name?{name:saved.name}:{})};saveGame();toast(`${title}に登録しました`);showMySets()};
  if(saved){
-  const equip=resolveMySet(saved),letter=SAVE.letters.find(L=>L.id===equip.letter);
+  const equip=resolveMySet(saved);
   const stats=calcStats(equip);
   const members=MEMBERS.map((M,i)=>{
    const {hw,off,armor,sets}=stats.members[i];
    const parts=ARMOR_SLOTS.map(slot=>ITEMS[armor[slot]].name).join(' ／ ');
-   return `${memberName(M)}：${ITEMS[hw].name}${off?' ＋ '+ITEMS[off].name:''}\n防具：${parts}\n一式効果：${sets.join('、')||'なし'}`;
+   const letter=SAVE.letters.find(L=>L.id===equip.letters[M.w]);
+   return `${memberName(M)}：${ITEMS[hw].name}${off?' ＋ '+ITEMS[off].name:''}\n防具：${parts}\n一式効果：${sets.join('、')||'なし'}\n手紙：${letter?.name||'なし'}`;
   });
   const changed=Object.keys(equip).some(slot=>slot!=='armor'&&saved[slot]!=null&&saved[slot]!==equip[slot])||
-   MEMBERS.some(M=>{const old=armorFor(saved,M);return ARMOR_SLOTS.some(slot=>old[slot]!==equip.armor[M.w][slot])});
-  info=[...members,`手紙：${letter?.name||'なし'}`].join('\n\n');
+   MEMBERS.some(M=>{const old=armorFor(saved,M);return equippedLetterId(saved,M)!==equip.letters[M.w]||ARMOR_SLOTS.some(slot=>old[slot]!==equip.armor[M.w][slot])});
+  info=members.join('\n\n');
   if(changed)info+='\n所持状況に合わせ、使えない装備は初期装備または空欄になります。';
   items.push({label:'このセットを装備',act(){
    Object.assign(SAVE.equip,resolveMySet(saved));saveGame();toast(`${title}を装備しました`);showMySets()
@@ -820,8 +833,8 @@ function showMemberEquip(i){const M=MEMBERS[i],w=ITEMS[SAVE.equip[M.w]]||ITEMS[D
  if(w.wt==='sword')items.push({...(o?gearItem(o):{gear:true,label:'なし'}),context:'左手（盾か片手剣）',act:()=>showWeaponList(i,true)});
  const back=()=>showMemberEquip(i);
  items.push({label:'防具',act:()=>showMemberArmor(i)});
- if(i===0){const letter=SAVE.letters.find(L=>L.id===SAVE.equip.letter);
-  items.push({label:'手紙',sub:letter?.name||'なし',act:()=>showLetters(back)})}
+ const letter=SAVE.letters.find(L=>L.id===SAVE.equip.letters[M.w]);
+ items.push({label:'手紙',sub:letter?.name||'なし',act:()=>showLetters(i)});
  items.push({label:'名前を変更',act:()=>showMemberName(i)},
   {label:'性別を変更',sub:memberGender(i)==='f'?'女性':'男性',act:()=>showMemberGender(i)});
  UI.show({key:'meq'+i,title:memberName(M)+'の装備',items,back:showEquip})}
@@ -868,13 +881,28 @@ function showEquipList(i,sl){
     }
     showMemberArmor(i);
    }})),back:()=>showMemberArmor(i)})}
-function showLetters(back=showBase){const items=SAVE.letters.slice().sort((a,b)=>b.tier-a.tier||b.id-a.id).map(L=>({label:(SAVE.equip.letter===L.id?'【持たせ中】':'')+L.name,sub:letterText(L),desc:Object.keys(L.skills).map(k=>`${SKILLS[k].n}：${SKILLS[k].d}`).join('\n'),act:()=>letterMenu(L,back)}));
+function letterHolder(id){return MEMBERS.find(M=>SAVE.equip.letters[M.w]===id)}
+function showLetters(i){
+ const M=MEMBERS[i];
+ const items=SAVE.letters.slice().sort((a,b)=>b.tier-a.tier||b.id-a.id).map(L=>{
+  const holder=letterHolder(L.id),status=holder?(holder===M?'装備中':memberName(holder)+'が装備中'):'';
+  return{label:L.name,sub:[status,letterText(L)].filter(Boolean).join(' ／ '),
+   desc:Object.keys(L.skills).map(k=>`${SKILLS[k].n}：${SKILLS[k].d}`).join('\n'),act:()=>letterMenu(i,L)};
+ });
  if(!items.length)items.push({label:'手紙はまだありません',dis:true,why:'依頼を達成すると手に入ります'});
- UI.show({key:'letters',title:'手紙（ヒーローに1通持たせると部隊に効果）',items,back})}
-function letterMenu(L,back=showBase){const list=()=>showLetters(back),eq=SAVE.equip.letter===L.id;UI.show({key:'lm',title:L.name,info:letterText(L),items:[
- {label:eq?'外す':'持たせる',act(){SAVE.equip.letter=eq?null:L.id;saveGame();list()}},
- {label:'手放す',dis:eq,why:'持たせている手紙は手放せません',act(){SAVE.letters=SAVE.letters.filter(x=>x!==L);saveGame();list()}},
- {label:'戻る',act:list}],back:list})}
+ UI.show({key:'letters'+i,title:memberName(M)+'の手紙',items,back:()=>showMemberEquip(i)});
+}
+function letterMenu(i,L){
+ const M=MEMBERS[i],list=()=>showLetters(i),holder=letterHolder(L.id),equipped=holder===M;
+ UI.show({key:'lm'+i,title:L.name,info:letterText(L),items:[
+  {label:equipped?'外す':holder?`${memberName(holder)}から移して持たせる`:'持たせる',act(){
+   if(holder)SAVE.equip.letters[holder.w]=null;
+   if(!equipped)SAVE.equip.letters[M.w]=L.id;
+   saveGame();list()
+  }},
+  {label:'手放す',dis:!!holder,why:'装備中の手紙は外してから手放せます',act(){SAVE.letters=SAVE.letters.filter(x=>x.id!==L.id);saveGame();list()}},
+  {label:'戻る',act:list}],back:list});
+}
 function showMats(){const items=[];STAGES.forEach((st,i)=>st.mats.forEach((n,j)=>{const c=SAVE.mats[`s${i+1}_${j}`]||0;if(c)items.push({label:`${n}　×${c}`,sub:st.name})}));
  if(!items.length)items.push({label:'素材はまだありません',dis:true});UI.show({key:'mats',title:'素材',items,back:showBase})}
 function showSettings(back){const s=SAVE.set,pct=v=>Math.round(v*100)+'%';
