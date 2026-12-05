@@ -48,6 +48,7 @@ html,body{margin:0;height:100%;background:#0e0c14;overflow:hidden;color:#f4efe2;
 #panel .it.gear::before{display:none}
 #panel .it.gear.dis{padding-right:30px}
 #panel .gear-icon{flex:0 0 48px;height:48px;display:grid;place-items:center}
+#panel .gear-icon canvas{width:48px;height:48px}
 #panel .gear-icon img{grid-area:1/1;width:48px;height:48px;object-fit:contain}
 #panel .gear-icon::before{content:"";grid-area:1/1;width:8px;height:8px;transform:rotate(45deg);background:var(--gold3)}
 #panel .gear-icon:not(.missing)::before{visibility:hidden}
@@ -138,7 +139,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.63';
+const VERSION='0.3.64';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -462,7 +463,7 @@ function musicBeat(b,at){if(!AU.ctx||(SAVE.set.bgm??0.6)<=0)return;const M=music
   else if(r===0){mNoise(at,0.5,0.3,'highpass',3000,0.5,bus);mTone('sawtooth',degHz(M,0,-1),at,0.3,0.25,filt('lowpass',900,1,bus),0.003)}}}   // ジャン！
 /* ======================= 画像（あれば差し替え） ======================= */
 const IMG={};
-function getImg(p){let o=IMG[p];if(!o){o=IMG[p]={ok:false,img:new Image()};o.img.onload=()=>{o.ok=true};o.img.src=p}return o.ok?o.img:null}
+function getImg(p){let o=IMG[p];if(!o){o=IMG[p]={ok:false,img:new Image()};o.img.onload=()=>{o.ok=true;if(UI.cur?.key==='equip')queueMemberPortraits()};o.img.src=p}return o.ok?o.img:null}
 
 /* ======================= 画面と入力 ======================= */
 const cv=$('cv'),CTX=cv.getContext('2d');
@@ -539,6 +540,7 @@ function uiHint(back,action='決定',unavailable=false){const K={pad:['×','○'
  return`<button data-b="x" class="${DEV==='touch'||action!=='決定'?'big':''}"${unavailable?' disabled':''}>${chip('d',K[0])}${esc(action)}</button>`+(back?`<button data-b="o" class="${DEV==='touch'?'big':''}">${chip('k',K[1])}戻る</button>`:'')}
 /* ---------- メニュー（DOM）：押した方向にカーソル移動、決定してもカーソルは戻らない ---------- */
 function gearIconMarkup(it){
+ if(it.memberIndex!=null)return `<span class="gear-icon" aria-hidden="true"><canvas data-member="${it.memberIndex}" width="144" height="144"></canvas></span>`;
  if(it.art?.length){const parts=it.art.length>1?' gear-art-parts':'';
   return `<span class="gear-icon gear-art${parts}" aria-hidden="true">${it.art.map((src,i)=>
    `<img src="${esc(src)}" alt=""${i?' data-extra-art':it.artFallback?` data-art-fallback="${esc(it.artFallback)}"`:''}>`
@@ -591,6 +593,7 @@ const UI={cur:null,idx:{},
   h+=`<div class="hint">${d.hint?esc(d.hint):uiHint(!!d.back,d.gearAction,split&&(!selected||selected.dis))}</div>`;
   p.classList.toggle('gear-menu',split);
   const sc=p.dataset.key===d.key?p.scrollTop:0;p.innerHTML=h;p.dataset.key=d.key;p.style.display='block';p.scrollTop=sc;
+  if(d.key==='equip')queueMemberPortraits();
   p.querySelectorAll('.hint button').forEach(el=>{el.onclick=e=>{e.stopPropagation();audioInit();btn(el.dataset.b)}});   // 右下の決定・戻るは押せる
   p.querySelectorAll('.it').forEach(el=>{el.onclick=()=>{audioInit();const next=+el.dataset.i;
    if(split){if(next!==i){this.idx[d.key]=next;this.render();p.querySelector('.it.cur')?.focus({preventScroll:true})}return}
@@ -690,9 +693,24 @@ function confirmEquip(it,back,member=null){const put=(sl,equip=SAVE.equip)=>({ge
 function showEquip(){
  const st=calcStats();
  const items=MEMBERS.map((M,i)=>{const m=st.members[i],w=ITEMS[m.hw],o=ITEMS[m.off];
-  return gearItem(w,{label:memberName(M),sub:w.name+(o?` ＋ ${o.name}`:''),act:()=>showMemberEquip(i)})});
+  return gearItem(w,{memberIndex:i,label:memberName(M),sub:w.name+(o?` ＋ ${o.name}`:''),act:()=>showMemberEquip(i)})});
  items.push({label:'マイセット',sub:'部隊の装備を最大5枠に登録',act:showMySets});
- UI.show({key:'equip',title:'装備する兵士を選ぶ',items,back:showBase});
+ UI.show({key:'equip',title:'変更する兵士を選ぶ',items,back:showBase});
+}
+let memberPortraitFrame=0;
+function queueMemberPortraits(){
+ if(memberPortraitFrame)return;
+ memberPortraitFrame=requestAnimationFrame(()=>{
+  memberPortraitFrame=0;
+  if(UI.cur?.key!=='equip')return;
+  const stats=calcStats().members;
+  const color=COLORS[(NET.members.find(m=>m.pid===NET.pid)?.color||0)%COLORS.length];
+  for(const canvas of $('panel').querySelectorAll('canvas[data-member]')){
+   const i=Number(canvas.dataset.member),m=stats[i],g=canvas.getContext('2d');
+   g.clearRect(0,0,canvas.width,canvas.height);
+   drawUnit(g,64,130,m.pose,color,{...memberAppearance(i),lead:i===0,s:1,sh:m.off,eq:{...m.armor,hw:m.hw}});
+  }
+ });
 }
 function showMemberArmor(i){
  const M=MEMBERS[i],armor=armorFor(SAVE.equip,M);
