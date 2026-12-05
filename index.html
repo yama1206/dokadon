@@ -10,7 +10,8 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#0e0c14;overflow:hidden;color:#f4efe2;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+html,body{overscroll-behavior:none}
+#wrap{position:absolute;left:var(--viewport-x,0px);top:var(--viewport-y,0px);width:var(--viewport-width,100%);height:var(--viewport-height,100%);display:flex;flex-direction:column}
 #stage{position:relative;flex:1;min-height:0}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 /* ===== UI：漆塗りの板に金の縁（太鼓台の意匠）。色はここにまとめる ===== */
@@ -109,17 +110,15 @@ html,body{margin:0;height:100%;background:#0e0c14;overflow:hidden;color:#f4efe2;
 body.battle #pauseBtn{display:block}
 #pads{display:none;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,var(--lq1),var(--lq0));border-top:2px solid var(--gold3)}
 body.touch.battle #pads{display:flex}
-.pad{flex:1;height:22vh;min-height:84px;max-height:160px;border:2px solid var(--gold3);border-radius:14px;font:400 26px/1.15 "Dela Gothic One",sans-serif;color:#fff;touch-action:none;text-shadow:0 2px 0 var(--ink),0 0 6px rgba(0,0,0,.6);box-shadow:inset 0 0 0 3px var(--lq0),0 3px 0 var(--ink)}
+.pad{flex:1;height:calc(var(--viewport-height,100vh)*.22);min-height:84px;max-height:160px;border:2px solid var(--gold3);border-radius:14px;font:400 26px/1.15 "Dela Gothic One",sans-serif;color:#fff;touch-action:none;text-shadow:0 2px 0 var(--ink),0 0 6px rgba(0,0,0,.6);box-shadow:inset 0 0 0 3px var(--lq0),0 3px 0 var(--ink)}
 .pad small{font:bold 14px sans-serif;opacity:.85}
 #padDon{background:radial-gradient(circle at 50% 50%,#f6e8c8 0 12%,var(--don) 13% 45%,#8a2010 46% 60%,var(--lq1) 62%)}
 #padKa{background:radial-gradient(circle at 50% 50%,var(--lq1) 0 12%,#f6e8c8 13% 34%,var(--ka) 35% 52%,#154a80 53% 60%,var(--lq1) 62%)}
-.pad.down{filter:brightness(1.3);transform:scale(.97)}
-@media (orientation:landscape){
- body.touch.battle #pads{position:absolute;left:0;right:0;bottom:0;background:none;border:none;pointer-events:none;justify-content:space-between;padding:0 calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));z-index:2}
- body.touch.battle .pad{pointer-events:auto;flex:0 0 auto;width:30vh;height:30vh;max-height:none;min-height:0;opacity:.7;border-radius:50%;border-width:3px}
- #padDon{background:radial-gradient(circle,#f6e8c8 0 30%,var(--don) 31% 58%,#8a2010 59% 66%,var(--lq0) 67%)}
- #padKa{background:radial-gradient(circle,#f6e8c8 0 44%,var(--ka) 45% 58%,#154a80 59% 66%,var(--lq0) 67%)}
-}
+.pad.down{filter:brightness(1.3)}
+body.touch.battle #wrap.landscape #pads{position:absolute;left:0;right:0;bottom:0;background:none;border:none;pointer-events:none;justify-content:space-between;padding:0 calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));z-index:2}
+body.touch.battle #wrap.landscape .pad{pointer-events:auto;flex:0 0 auto;width:calc(var(--viewport-height,100vh)*.3);height:calc(var(--viewport-height,100vh)*.3);max-height:none;min-height:0;opacity:.7;border-radius:50%;border-width:3px}
+#wrap.landscape #padDon{background:radial-gradient(circle,#f6e8c8 0 30%,var(--don) 31% 58%,#8a2010 59% 66%,var(--lq0) 67%)}
+#wrap.landscape #padKa{background:radial-gradient(circle,#f6e8c8 0 44%,var(--ka) 45% 58%,#154a80 59% 66%,var(--lq0) 67%)}
 </style>
 </head>
 <body>
@@ -139,7 +138,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.69';
+const VERSION='0.3.70';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -480,12 +479,43 @@ function getImg(p){let o=IMG[p];if(!o){o=IMG[p]={ok:false,img:new Image()};o.img
 /* ======================= 画面と入力 ======================= */
 const cv=$('cv'),CTX=cv.getContext('2d');
 let VIEW={W:960,scale:1,oy:0,dpr:1};
-function resize(){const r=$('stage').getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);
- cv.width=Math.max(1,Math.round(r.width*dpr));cv.height=Math.max(1,Math.round(r.height*dpr));
+function resize(){
+ const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+ if(!r.width||!r.height)return;
+ const width=Math.max(1,Math.round(r.width*dpr)),height=Math.max(1,Math.round(r.height*dpr));
+ if(cv.width!==width)cv.width=width;
+ if(cv.height!==height)cv.height=height;
  let scale=r.height/H,W=r.width/scale,oy=0;
  if(W<640){W=640;scale=r.width/W;oy=(r.height-H*scale)/2}
  if(W>1500){W=1500}
  VIEW={W,scale,oy,dpr,ox:(r.width-W*scale)/2}}
+// iOS では画面回転の途中でレイアウトと実際に見える範囲の通知が別々に届く。
+const viewport=window.visualViewport,wrap=$('wrap');
+let viewportFrame=0,rotationTimer=0;
+function syncViewport(){
+ viewportFrame=0;
+ const width=viewport?.width||window.innerWidth,height=viewport?.height||window.innerHeight;
+ const values={x:viewport?.pageLeft??window.scrollX,y:viewport?.pageTop??window.scrollY,width,height};
+ for(const [key,value] of Object.entries(values)){
+  const prop='--viewport-'+key,px=value+'px';
+  if(wrap.style.getPropertyValue(prop)!==px)wrap.style.setProperty(prop,px);
+ }
+ wrap.classList.toggle('landscape',width>height);
+ resize();
+}
+function queueViewportSync(){if(!viewportFrame)viewportFrame=requestAnimationFrame(syncViewport)}
+function onRotation(){
+ $('padDon').classList.remove('down');$('padKa').classList.remove('down');
+ queueViewportSync();
+ clearTimeout(rotationTimer);
+ rotationTimer=setTimeout(queueViewportSync,300);
+}
+window.addEventListener('resize',queueViewportSync);
+window.addEventListener('pageshow',queueViewportSync);
+window.addEventListener('orientationchange',onRotation);
+window.screen.orientation?.addEventListener?.('change',onRotation);
+viewport?.addEventListener('resize',queueViewportSync);
+viewport?.addEventListener('scroll',queueViewportSync);
 new ResizeObserver(resize).observe($('stage'));
 if(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)document.body.classList.add('touch');
 
@@ -1976,7 +2006,7 @@ let lastF=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-lastF)/1000);lastF=now;pollPads(now);
  try{if(GAME.mode==='battle'&&B&&AU.ctx)battleUpdate(dt);draw()}catch(e){console.error(e)}
  requestAnimationFrame(frame)}
-resize();setMode('boot');requestAnimationFrame(frame);
+syncViewport();setMode('boot');requestAnimationFrame(frame);
 </script>
 </body>
 </html>
