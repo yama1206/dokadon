@@ -139,7 +139,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.64';
+const VERSION='0.3.65';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -714,7 +714,10 @@ function queueMemberPortraits(){
 }
 function showMemberArmor(i){
  const M=MEMBERS[i],armor=armorFor(SAVE.equip,M);
- const items=ARMOR_SLOTS.map(sl=>gearItem(ITEMS[armor[sl]]||ITEMS[sl+'0'],{context:SLOT_NAMES[sl],act:()=>showEquipList(i,sl)}));
+ const items=ARMOR_SLOTS.map(sl=>{
+  const it=ITEMS[armor[sl]]||ITEMS[sl+'0'];
+  return gearItem(it,{...armorArtwork(it,i),context:SLOT_NAMES[sl],act:()=>showEquipList(i,sl)});
+ });
  items.unshift({label:'防具セット',sub:'同じシリーズの所持部位をまとめて装備',act:()=>showArmorSets(i)});
  const sets=armorStats(armor).sets;
  UI.show({key:'memberArmor'+i,title:memberName(M)+'の防具',info:sets.length?'一式効果：'+sets.join('、'):'',items,back:()=>showMemberEquip(i)});
