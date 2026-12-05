@@ -139,7 +139,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.68';
+const VERSION='0.3.69';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -1035,7 +1035,7 @@ function buildStage(B){const r=mulberry32(B.seed),q=B.q,st=B.st,s=q.stage,sc=1+0
 const SOLDIER=[null,{base:'s1',fem:false},{base:'s2',fem:true},{base:'s3',fem:false}];   // 兵士の見た目（2〜4番目）：服のセットと男女
 function formation(ms){const base={shield:52,hero:0,spear:-80,archer:-170},used={};const off=ms.map(m=>{const r=m.pose,n=used[r]=(used[r]||0)+1;return base[r]-(n-1)*44});const mx=Math.max(...off);return off.map(o=>o-mx)}   // 隊列：大盾は前、刀などはその後ろ、槍は中ほど、弓は後ろ。同じ武器種は少しずつずらす
 function makeSquad(S){const OFF=formation(S.members);
- return{x:110,tx:110,hop:0,units:S.members.map((m,i)=>({role:m.pose,lead:i===0,off:OFF[i],px:OFF[i],wph:i*1.7,wsp:0,wt:m.wt,type:m.type,hw:m.hw,sh:m.off,armor:m.armor,sk:m.sk,guard:m.guard,stun:m.stun,cut:m.cut,counter:false,hp:Math.round(m.hp),max:Math.round(m.hp),atk:m.atk,
+ return{x:110,tx:110,hop:0,units:S.members.map((m,i)=>({role:m.pose,lead:i===0,off:OFF[i],px:OFF[i],wph:i*1.7,wsp:0,wdir:1,wt:m.wt,type:m.type,hw:m.hw,sh:m.off,armor:m.armor,sk:m.sk,guard:m.guard,stun:m.stun,cut:m.cut,counter:false,hp:Math.round(m.hp),max:Math.round(m.hp),atk:m.atk,
   range:{hero:95,shield:72,spear:250,archer:420}[m.pose],melee:m.pose==='hero'||m.pose==='shield',atkT:0,hurtT:0}))}}
 const squadAlive=()=>B.squad.units.some(u=>u.hp>0);
 const shieldGuarding=()=>!!B.act&&B.act.cmd==='ガード'&&B.squad.units.some(u=>u.guard&&u.hp>0);
@@ -1191,7 +1191,7 @@ function battleUpdate(dt){if(PAUSED)return;syncClock(dt);const t=bt(),ac=AU.ctx.
  const k=Math.floor(t/BEAT);while(B.lastBeat<k){B.lastBeat++;onBeat(B.lastBeat)}
  const S=B.squad;if(S.x<S.tx){S.x=Math.min(S.tx,S.x+Math.min(150,Math.max(40,(S.tx-S.x)*2.2))*dt);if(Math.random()<dt*7)B.fx.push({k:'dust',x:S.x+ri(-120,0),y:GROUND,t:0,life:0.6})}   // ⑤歩くと土煙
  S.hop=Math.max(0,S.hop-dt*1.1);
- for(const u of S.units){u.atkT=Math.max(0,u.atkT-dt*4);u.hurtT=Math.max(0,u.hurtT-dt);const ox=S.x+u.px;u.px+=(u.off-u.px)*Math.min(1,dt*3);const nx=S.x+u.px;u.lx=u.lx??nx;const v=(nx-u.lx)/Math.max(dt,1e-3);u.lx=nx;u.wsp+=(Math.min(1,Math.abs(v)/90)-u.wsp)*Math.min(1,dt*6);u.wph+=Math.abs(v)*dt*0.075}   // 歩き：進んだ距離だけ足を運ぶ（速さに合わせてなめらかに）
+ for(const u of S.units){u.atkT=Math.max(0,u.atkT-dt*4);u.hurtT=Math.max(0,u.hurtT-dt);u.px+=(u.off-u.px)*Math.min(1,dt*3);const nx=S.x+u.px;u.lx=u.lx??nx;const v=(nx-u.lx)/Math.max(dt,1e-3);u.lx=nx;u.wsp+=(Math.min(1,Math.abs(v)/90)-u.wsp)*Math.min(1,dt*6);if(Math.abs(v)>2)u.wdir=Math.sign(v);u.wph+=Math.abs(v)*dt*WALK_RADIANS_PER_PX}   // 歩き：進んだ距離だけ足を運ぶ（速さに合わせてなめらかに）
  for(const e of B.enemies){e.rx+=(e.x-e.rx)*Math.min(1,dt*10);e.hitT=Math.max(0,e.hitT-dt);e.lunge=Math.max(0,e.lunge-dt);if(e.dead)e.deadT+=dt}
  for(const o of Object.values(B.others)){o.rx+=(o.x-o.rx)*Math.min(1,dt*6);o.cmdT+=dt}
  for(const p of B.projs){p.t+=dt;if(p.t>=p.dur&&!p.done){p.done=true;if(p.eid){const e=B.emap[p.eid];if(e&&!e.dead)applyHit(e,p.dmg)}}}
@@ -1355,11 +1355,40 @@ const DARK={};function darkImg(im,key){if(DARK[key])return DARK[key];const c=doc
 const lerpA=(a,b,k)=>a+(b-a)*k;
 function puppetArmorSet(it,base,fem){
  const set=it?.set||base;
- if(fem)return PUPPET['f'+set]?'f'+set:null;
+ if(fem)return PUPPET['f'+set]?'f'+set:PUPPET[set]?set:null;
  return PUPPET[set]?set:base;
 }
+const WALK_RADIANS_PER_PX=0.075,WALK_STANCE=0.62;
+function walkFoot(phase,stride,lift){
+ const cycle=phase%(2*Math.PI)/(2*Math.PI);
+ if(cycle<WALK_STANCE)return {x:stride*(0.5-cycle/WALK_STANCE),lift:0};
+ const swing=(cycle-WALK_STANCE)/(1-WALK_STANCE);
+ const reach=swing*swing*(3-2*swing);
+ return {x:stride*(reach-0.5),lift:lift*Math.sin(Math.PI*swing)**2};
+}
+function walkLegAngles(x,y,thigh,shin){
+ const reach=clamp(Math.hypot(x,y),Math.abs(thigh-shin)+0.001,thigh+shin-0.001);
+ const bend=Math.acos(clamp((thigh*thigh+reach*reach-shin*shin)/(2*thigh*reach),-1,1));
+ const upper=Math.atan2(y,x)-bend;
+ const lower=upper+Math.PI-Math.acos(clamp((thigh*thigh+shin*shin-reach*reach)/(2*thigh*shin),-1,1));
+ return [upper,lower];
+}
+function walkPose(phase,direction,thigh,shin,scale){
+ const length=thigh+shin;
+ const stride=Math.min(length*0.94,2*Math.PI*WALK_STANCE/(WALK_RADIANS_PER_PX*scale));
+ const front=walkFoot(phase,stride,length*0.24),back=walkFoot(phase+Math.PI,stride,length*0.24);
+ // 両脚で支えるときは腰が沈み、支持脚の上を通るときに高くなる。
+ const support=0.5-0.5*Math.cos(2*phase-Math.PI*(WALK_STANCE-0.5)*2);
+ const hipX=length*0.045*Math.sin(2*phase)*direction;
+ const xF=front.x*direction-hipX,xB=back.x*direction-hipX;
+ const hipHeight=Math.min(length*(0.87+0.065*support),
+  Math.sqrt(length*length-xF*xF)+front.lift-0.01,
+  Math.sqrt(length*length-xB*xB)+back.lift-0.01);
+ return {hipX,front:walkLegAngles(xF,hipHeight-front.lift,thigh,shin),
+  back:walkLegAngles(xB,hipHeight-back.lift,thigh,shin)};
+}
 function drawPuppet(g,role,o){const fem=o.fem!=null?o.fem:lookG()==='f',eq=o.eq||{},PB=o.base&&PUPPET[o.base]?o.base:PUP_BASE;   // base：防具のない部位の絵（兵士はそれぞれの服 s1〜s3）
- // 女の見た目：セットidの前に f（f2b など）。女の絵がない部位があれば、今まで通りの描き方にする
+ // 女の見た目は f 付きの部品を優先し、ない場合は同じシリーズの部品で補う
  const setOf=k=>puppetArmorSet(ITEMS[eq[PUP_SLOT[k]]],PB,fem);
  if(fem){for(const k in PUP_SLOT)if(!setOf(k))return false}
  const P={};let miss=false;for(const k in PUP_SLOT){const s=setOf(k),im=getImg(`img/puppet/${s}_${k}.png`);if(!im){miss=true;continue}const d=PUPPET[s].p[k];const ks=(PUP_ARM_SET[s]&&PUP_ARM_SET[s][k])||PUP_ARM[k]||[1,1];   // PUP_ARM_SET：セットごとの腕の大きさ（大顎の女の肩当ては3割細く）
@@ -1367,7 +1396,22 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
  const h=UNIT_IMG_H,pl=Math.min(1,(o.bob||0)/3),st=o.step||0,at=o.atk||0,hu=o.hurtT||0,ak=Math.sin(at*Math.PI),t=performance.now()/1000;
  // 骨の角度（画面の向き、右が0・下が正）。もとはドット絵の動き（pix4 の pose）から
  let T=-1.466,thF=1.107,snF=1.30,thB=1.85,snB=1.85,uaF=1.058,faF=0.197,uaB=1.35,faB=0.165,sw=-0.7,dx=0,wr=null,arw=true,bowP=null,bowN=false,bowB=0;   // arw：弓に矢をつがえているか。wr：手首で決める武器の向き（null なら前腕に直角）
- {const wk=o.wk!=null?Math.min(1,o.wk):(st?1:0);if(wk>0.001){const s=st,m=(a,b)=>a+(b-a)*wk;T=m(T,-1.44);thF=m(thF,Math.atan2(21,2+10*s));snF=m(snF,Math.atan2(22,-2+8*s)-Math.max(0,-s)*0.25);thB=m(thB,Math.atan2(21,-2-10*s));snB=m(snB,Math.atan2(22,-2-8*s)-Math.max(0,s)*0.25)}}   // 止まると足を開いた構えに戻る（歩く速さで混ぜる）
+ const H0=P.thigh.L*0.894+P.shin.L*0.964+P.torso.L+P.head.L*1.9,sc=h*0.98/H0;
+ const wk=o.wk!=null?Math.min(1,o.wk):(st?1:0);
+ const walk=o.walkPhase==null?0:wk*(1-clamp(at*4+hu*2,0,1));
+ let hipShift=0;
+ if(walk>0.001){
+  const pose=walkPose(o.walkPhase,o.walkDirection,P.thigh.L,P.shin.L,sc*(o.lead?1.15:1));
+  const mix=(a,b)=>lerpA(a,b,walk);
+  thF=mix(thF,pose.front[0]);snF=mix(snF,pose.front[1]);
+  thB=mix(thB,pose.back[0]);snB=mix(snB,pose.back[1]);
+  hipShift=pose.hipX*sc*walk;
+  T=mix(T,-1.45+Math.sin(o.walkPhase*2)*0.035);
+ }else if(o.walkPhase==null&&wk>0.001){  // 従来の歩行を使う敵やジャンプ回避
+  const mix=(a,b)=>lerpA(a,b,wk);
+  T=mix(T,-1.44);thF=mix(thF,Math.atan2(21,2+10*st));snF=mix(snF,Math.atan2(22,-2+8*st)-Math.max(0,-st)*0.25);
+  thB=mix(thB,Math.atan2(21,-2-10*st));snB=mix(snB,Math.atan2(22,-2-8*st)-Math.max(0,st)*0.25);
+ }
  T+=Math.sin(t*2)*0.015;
  if(role==='hero'){if(at>0){const p=(1-at)*3,i=Math.min(2,Math.floor(p)),f=p-i;
    const UA=[0.927,-1.515,1.15,2.05],FA=[-0.381,-2.034,1.0,1.9],SW=[-0.7,-2.3,0.3,1.1],LE=[0,-0.06,0.1,0.08];   // 構え→振りかぶり→前へ振る→振り抜き
@@ -1404,8 +1448,8 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
     al=Math.acos(Math.max(-1,Math.min(1,(LU*LU+d*d-LF*LF)/(2*LU*d)))),c1=go(shB,a0+al,LU),c2=go(shB,a0-al,LU),e=c1[1]>c2[1]?c1:c2;   // 肘は下へ曲げる
    faB=Math.atan2(T[1]-e[1],T[0]-e[0]);uaB=Math.atan2(e[1]-shB[1],e[0]-shB[0]);return[e,go(e,faB,LF)]})(),
   knF=go(hip,thF,P.thigh.L),ftF=go(knF,snF,P.shin.L),knB=go(hip,thB,P.thigh.L),ftB=go(knB,snB,P.shin.L);
- const H0=P.thigh.L*0.894+P.shin.L*0.964+P.torso.L+P.head.L*1.9,sc=h*0.98/H0,foot=Math.max(ftF[1],ftB[1]);
- g.translate(dx+hx,-Math.abs(st)*2);g.scale(1+pl*0.03,1-pl*0.05);g.scale(sc,sc);g.translate(0,-foot);
+ const foot=Math.max(ftF[1],ftB[1]),beat=pl*(1-walk);
+ g.translate(dx+hx+hipShift,-Math.abs(st)*2*(1-walk));g.scale(1+beat*0.03,1-beat*0.05);g.scale(sc,sc);g.translate(0,-foot);
  const put=(k,a,b,dark,ws=1)=>{const Q=P[k],d=Q.d,ang=Math.atan2(b[1]-a[1],b[0]-a[0])-Math.atan2(d.b[1]-d.a[1],d.b[0]-d.a[0]);
   g.save();g.translate(a[0],a[1]);g.rotate(ang);g.scale(1/PUP_PX,1/PUP_PX);const kl=Q.kl*Math.hypot(b[0]-a[0],b[1]-a[1])/Q.L;if(kl!==1||Q.kw*ws!==1){const th=Math.atan2(d.b[1]-d.a[1],d.b[0]-d.a[0]);g.rotate(th);g.scale(kl,Q.kw*ws);g.rotate(-th)}const im=dark?darkImg(Q.im,Q.s+k):Q.im;g.drawImage(im,-d.a[0],-d.a[1]);
   if(hu>0){g.globalAlpha*=Math.min(1,hu/0.15)*0.6;g.drawImage(redImg(Q.im,'p'+Q.s+k),-d.a[0],-d.a[1])}g.restore()};
@@ -1420,7 +1464,7 @@ P[k]={s,im,d,kl:ks[0],kw:ks[1],L:Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])/PUP_PX*
  put('uarm',twoH?shB:sh,elB,1);put('farm',elB,haB,1);
  if(o.sh&&role==='hero'&&(ITEMS[o.sh]||{}).wt==='sword'){g.save();g.translate(haB[0]-Math.cos(faB)*P.farm.L*0.16,haB[1]-Math.sin(faB)*P.farm.L*0.16);g.scale(1/sc,1/sc);drawWeapon(g,'hero',o.sh,0,0,faB-Math.PI/2,h);g.restore()}   // 双剣の左手
  else if(o.sh&&role==='hero'){const si=WPN_ART.has(o.sh)&&getImg(`img/weapon/${o.sh}.png`)||getImg('img/unit/shield_board.png');if(si){g.save();g.translate(haB[0],haB[1]);g.scale(1/sc,1/sc);const d=h*0.3;g.drawImage(si,-d*0.3,-d/2,d,d*si.height/si.width);g.restore()}}   // 片手剣の盾（左手）
- {const BL=0.95,sk=q=>[hip[0]+(q[0]-hip[0])*BL,hip[1]+(q[1]-hip[1])*BL],kB=sk(knB),fB=sk(ftB);put('shin',kB,fB,1,BL);put('thigh',hip,kB,1,BL)}   // 奥の脚はほんの少し小さく
+ {const BL=0.95,l=lerpA(BL,1,walk),sk=q=>[hip[0]+(q[0]-hip[0])*l,hip[1]+(q[1]-hip[1])*l],kB=sk(knB),fB=sk(ftB);put('shin',kB,fB,1,BL);put('thigh',hip,kB,1,BL)}   // 奥の脚はほんの少し小さく
  put('shin',knF,ftF);put('thigh',hip,knF);put('torso',hip,neck);put('head',neck,head);
 const arrowDraw=()=>{if(role!=='archer'||!arw)return;g.save();g.translate(haF[0],haF[1]);const ny=-P.farm.L*0.12,nx=bowN?haB[0]-haF[0]:-P.farm.L*0.6,tx=Math.max(nx+P.farm.L*1.2,P.farm.L*0.3);   // 矢は前腕の少し上を通る。引くと矢じりが弓まで下がる   // 矢：つがえた所から水平に前へ（太さ・長さは以前の2倍）
     g.strokeStyle='#7a5a32';g.lineWidth=1.4;g.beginPath();g.moveTo(nx,ny);g.lineTo(tx,ny);g.stroke();g.fillStyle='#9aa0a8';g.beginPath();g.moveTo(tx+4.8,ny);g.lineTo(tx,ny+1.8);g.lineTo(tx,ny-1.8);g.closePath();g.fill();
@@ -1785,7 +1829,7 @@ function drawBattle(g,W,t){const sh=B.shake>0?rnd(-5,5)*B.shake*4:0,cam=B.cam+sh
  const bob=B.beatFlash*3;
  for(const o of Object.values(B.others)){if(o.gone)continue;drawUnit(g,o.rx,GROUND,'hero',o.color,{alpha:0.85,dead:!o.alive,bob});txt(g,o.name,o.rx,GROUND-heroTop(),o.color,13);if(o.cmd&&o.cmdT<1.6)txt(g,o.cmd,o.rx,GROUND-heroTop()-18,'#fff',14)}
  const S=B.squad,moving=S.x<S.tx-1,hop=-Math.sin(S.hop*Math.PI)*42;
- for(let i=S.units.length-1;i>=0;i--){const u=S.units[i];drawUnit(g,S.x+(u.px??u.off)+hop,GROUND-(S.hop>0?Math.sin(S.hop*Math.PI)*16:0),u.role,B.color,{lead:u.lead,sh:u.sh,...memberAppearance(i),dead:u.hp<=0,hurt:u.hurtT>0,hurtT:u.hurtT,atk:u.atkT,bob:u.hp>0?bob:0,step:Math.sin(u.wph||0)*(u.wsp||0),wk:u.wsp||0,eq:{...u.armor,hw:u.hw}})}
+ for(let i=S.units.length-1;i>=0;i--){const u=S.units[i];drawUnit(g,S.x+(u.px??u.off)+hop,GROUND-(S.hop>0?Math.sin(S.hop*Math.PI)*16:0),u.role,B.color,{lead:u.lead,sh:u.sh,...memberAppearance(i),dead:u.hp<=0,hurt:u.hurtT>0,hurtT:u.hurtT,atk:u.atkT,bob:u.hp>0?bob:0,step:Math.sin(u.wph)*u.wsp,wk:u.wsp,walkPhase:S.hop===0?u.wph:null,walkDirection:u.wdir,eq:{...u.armor,hw:u.hw}})}
  if(B.charge){g.strokeStyle=`rgba(255,210,60,${0.5+0.3*Math.sin(t*12)})`;g.lineWidth=3;g.beginPath();g.ellipse(S.x-60,GROUND-30,95,44,0,0,Math.PI*2);g.stroke()}
  if(NET.mode!=='solo')txt(g,SAVE.name,S.x,GROUND-70,B.color,13);
  if(B.act&&B.act.end>=bnow-0.5)txt(g,B.act.cmd,S.x-50,GROUND-96,'#fff',16);
