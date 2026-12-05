@@ -64,6 +64,16 @@
 `snow_fox` `ice_seal` `snow_owl` `ice_ape`（ボス）／
 `skeleton` `hobgoblin` `sniper` `yomi_samurai`（ボス）
 
+## BGM
+
+タイトル・拠点・冒険にオリジナルBGMが流れます。タイトル画面の最初の操作で音が有効になります。冒険の曲は120 BPMで太鼓の拍に同期し、敵の攻撃の合図が鳴るときは音量が下がります。音量は「設定 → BGMの音量」で調整できます。
+
+| 場面 | 曲名 | ファイル |
+|---|---|---|
+| タイトル | 夕映えの陣 | `sound/bgm/title.mp3` |
+| 拠点 | 灯の里 | `sound/bgm/base.mp3` |
+| 冒険 | 風を越えて | `sound/bgm/adventure.mp3` |
+
 ## 太鼓の音の差し替え
 
 `sound/don.wav`（または `.mp3` `.ogg`）と `sound/ka.wav` を置くと、その音が鳴ります。

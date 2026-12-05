@@ -138,7 +138,7 @@ body.touch.battle #wrap.landscape .pad{pointer-events:auto;flex:0 0 auto;width:c
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.70';
+const VERSION='0.3.71';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -425,7 +425,7 @@ function sfx(k){if(!AU.ctx)return;const t=AU.ctx.currentTime,v=0.6*Math.max(0.3,
 }
 
 /* ---- 戦闘のBGM（Web Audio でその場で作るオリジナル曲。拍の時計 B.t0 にぴったり合わせて鳴らす） ----
-   ・全ステージ BPM120。2小節の伴奏＋4小節のメロディをくり返す
+   ・録音済みのBGMが使えない間は、ステージ別の伴奏をその場で作る
    ・敵の攻撃は「小節の頭で予告 → 次の小節の4拍目で命中」に統一。曲の中に合図を入れる
      予告の拍：低い銅鑼（ジャンプ回避でしか避けられない攻撃は高い笛）／命中の小節：1・2・3拍目にカウント音、4拍目にジャン！ */
 const MUSIC=[   // root=主音(Hz) sc=音階 ch=4小節の和音の根音(音階の何番目) ld=メロディの音色 seed=メロディの種
@@ -444,7 +444,49 @@ function musicFor(stage){const M=MUSIC[stage-1]||MUSIC[0];if(M.mel)return M;cons
   d=clamp(d+[-2,-1,-1,1,1,2,0][Math.floor(r()*7)],0,n*2-1);M.mel.push(d)}
  return M}
 const degHz=(M,d,oct)=>M.root*Math.pow(2,(oct||0)+Math.floor(d/M.sc.length)+M.sc[((d%M.sc.length)+M.sc.length)%M.sc.length]/12);
-function musicBus(){if(!AU.mus){AU.mus=AU.ctx.createGain();AU.mus.connect(AU.out)}AU.mus.gain.value=(SAVE.set.bgm??0.6)*0.55;return AU.mus}
+const BGM={loops:{title:24*4*60/88,base:40,adventure:32*4*BEAT},loading:{},buffers:{},playing:null};
+function musicBus(){
+ if(!AU.mus)AU.mus=gnode();
+ AU.mus.gain.setTargetAtTime((SAVE.set.bgm??0.6)*0.55,AU.ctx.currentTime,0.025);
+ return AU.mus;
+}
+function loadBgm(key){
+ return BGM.loading[key]??=(async()=>{
+  try{
+   const response=await fetch(`sound/bgm/${key}.mp3`);
+   if(response.ok)BGM.buffers[key]=await AU.ctx.decodeAudioData(await response.arrayBuffer());
+  }catch(e){}   // 冒険中は既存の伴奏で続けられる
+  return BGM.buffers[key];
+ })();
+}
+function stopBgm(){
+ const bgm=BGM.playing;if(!bgm)return;
+ const now=AU.ctx.currentTime;
+ bgm.fade.gain.cancelScheduledValues(now);
+ bgm.fade.gain.setTargetAtTime(0,now,0.035);
+ bgm.source.stop(now+0.15);
+ BGM.playing=null;
+}
+function startBgm(key,buffer,at,position=0,clock=null){
+ stopBgm();
+ const now=AU.ctx.currentTime,start=Math.max(now,at),end=Math.min(buffer.duration,BGM.loops[key]);
+ const source=AU.ctx.createBufferSource(),duck=gnode(musicBus()),fade=gnode(duck);
+ source.buffer=buffer;source.loop=true;source.loopEnd=end;source.connect(fade);
+ source.onended=()=>{source.disconnect();fade.disconnect();duck.disconnect()};
+ fade.gain.value=0;
+ fade.gain.setValueAtTime(0,start);
+ fade.gain.linearRampToValueAtTime(key==='adventure'?0.8:1,start+0.10);
+ source.start(start,(position+start-at)%end);
+ BGM.playing={key,source,duck,fade,clock};
+}
+async function sceneBgm(mode){
+ if(!AU.ctx||BGM.playing?.key===mode)return;
+ stopBgm();
+ if(mode==='base')loadBgm('adventure');
+ if(mode!=='title'&&mode!=='base')return;
+ const buffer=await loadBgm(mode);
+ if(buffer&&GAME.mode===mode&&BGM.playing?.key!==mode)startBgm(mode,buffer,AU.ctx.currentTime);
+}
 function mTone(type,f,t,dur,vol,dest,att){const g=AU.ctx.createGain();g.connect(dest);env(g,t,vol,att||0.008,dur);const o=AU.ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(g);o.start(t);o.stop(t+(att||0.008)+dur+0.05);return o}
 function mNoise(t,dur,vol,type,f,q,dest){const g=AU.ctx.createGain();g.connect(dest);env(g,t,vol,0.002,dur);noise(t,dur,filt(type,f,q,g))}
 function musicLead(M,f,t,dest){const L=M.ld;
@@ -454,8 +496,21 @@ function musicLead(M,f,t,dest){const L=M.ld;
  else if(L==='bell'){mTone('sine',f*2,t,0.6,0.13,dest,0.002);mTone('sine',f*2*2.76,t,0.25,0.04,dest,0.002)}
  else mTone('triangle',f*2,t,0.2,0.17,dest,0.005)}
 // 1拍ぶん（8分音符2つ）を予約する。b=拍の番号（0が1拍目） at=その拍が鳴る時刻
-function musicBeat(b,at){if(!AU.ctx||(SAVE.set.bgm??0.6)<=0)return;const M=musicFor(B.st?STAGES.indexOf(B.st)+1:1),bus=musicBus(),half=BEAT/2,boss=B.q.type==='boss'||/x[12]$/.test(B.q.id);
- const bar=Math.floor(b/4),bi=b%4,ch=M.ch[bar%4],warn=B.pend.some(p=>p.h-p.h%4===b-bi&&p.h>=b);   // この小節に命中がある＝カウントの小節
+function musicBeat(b,at){
+ const M=musicFor(B.st?STAGES.indexOf(B.st)+1:1),bi=b%4;
+ const warn=B.pend.some(p=>p.h>=b&&p.h<b-bi+4);
+ const buffer=BGM.buffers.adventure;
+ if(buffer&&bi===0&&(!BGM.playing||Math.abs(BGM.playing.clock-B.t0)>0.1)){
+  startBgm('adventure',buffer,at,b*BEAT,B.t0);
+ }
+ if(BGM.playing?.key==='adventure'){
+  const warning=warn||B.pend.some(p=>p.h-b===7);
+  BGM.playing.duck.gain.setTargetAtTime(warning?0.30:1,Math.max(at,AU.ctx.currentTime),0.06);
+ }else if((SAVE.set.bgm??0.6)>0)playFallbackMusic(b,at,M,warn);
+ playEnemyCues(b,at,M);
+}
+function playFallbackMusic(b,at,M,warn){
+ const bus=musicBus(),half=BEAT/2,bi=b%4,ch=M.ch[Math.floor(b/4)%4],boss=B.q.type==='boss'||/x[12]$/.test(B.q.id);
  // 打楽器：1・3拍目に低い太鼓、2・4拍目に軽い手拍子、裏拍に鈴
  if(bi===0||bi===2){const g=AU.ctx.createGain();g.connect(bus);env(g,at,0.5,0.003,0.28);const o=AU.ctx.createOscillator();o.frequency.setValueAtTime(120,at);o.frequency.exponentialRampToValueAtTime(48,at+0.2);o.connect(g);o.start(at);o.stop(at+0.35)}
  if(bi===1||bi===3)mNoise(at,0.09,0.16,'bandpass',1800,0.8,bus);
@@ -466,7 +521,10 @@ function musicBeat(b,at){if(!AU.ctx||(SAVE.set.bgm??0.6)<=0)return;const M=music
  if(bi===3)mTone('triangle',degHz(M,ch+1,-1),at+half,half*0.8,0.18,bus,0.006);
  // メロディ（カウントの小節は合図が聞こえるように休む）
  if(!warn)for(let s=0;s<2;s++){const d=M.mel[(b*2+s)%32];if(d!=null)musicLead(M,degHz(M,d),at+s*half,bus)}
- // 敵の攻撃の合図
+}
+function playEnemyCues(b,at,M){
+ const bus=AU.cues??=gnode();
+ bus.gain.value=SAVE.set.vol*0.55;
  const done={};for(const p of B.pend){const r=p.h-b,key=r+(p.kind==='leap'?'j':'');if(done[key])continue;done[key]=1;   // 同じ拍の攻撃が重なっても合図は1回
   if(r===7){if(p.kind==='leap'){const o=mTone('square',880,at,0.5,0.1,filt('lowpass',3000,1,bus),0.02);o.frequency.exponentialRampToValueAtTime(1760,at+0.45)}   // 予告：高い笛＝跳んで避ける
    else{const lp=filt('lowpass',600,3,bus);mTone('sawtooth',82,at,0.9,0.35,lp,0.01);mTone('sawtooth',87,at,0.9,0.25,lp,0.01);mNoise(at,0.6,0.15,'bandpass',300,2,bus)}}   // 予告：低い銅鑼
@@ -526,7 +584,7 @@ const TOMOE_D='M0,-34 A34,34 0 0 1 29.4,17 A30,30 0 0 0 12,-20 Z M13,-21 A13,13 
  [['TL',0],['TR',90],['BR',180],['BL',270]].forEach(([k,a])=>R.setProperty('--corner'+k,u(`viewBox="0 0 20 20"><g transform="rotate(${a} 10 10)"><path d="M1 19V1h18" fill="none" stroke="#f3d487" stroke-width="2"/><path d="M5 14V5h9" fill="none" stroke="#d8a548" stroke-width="1"/><rect x="3" y="3" width="4" height="4" transform="rotate(45 5 5)" fill="#f3d487"/></g>`)));
  R.setProperty('--lock',u(`viewBox="0 0 12 14"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="#c4a57a" stroke-width="1.6"/><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#c4a57a"/>`))})();
 const GAME={mode:'boot'};
-function setMode(m){GAME.mode=m;document.body.classList.toggle('battle',m==='battle');$('ver').style.display=(m==='title'||m==='boot')?'flex':'none'}
+function setMode(m){GAME.mode=m;sceneBgm(m);document.body.classList.toggle('battle',m==='battle');$('ver').style.display=(m==='title'||m==='boot')?'flex':'none'}
 $('verText').textContent='ver '+VERSION+(TEST?'　テストモード':'');
 {let taps=[];$('panel').addEventListener('pointerdown',ev=>{const h=ev.target.closest&&ev.target.closest('#panel h2');if(!h)return;const r=h.getBoundingClientRect();if(ev.clientX-r.left>34)return;   // 見出し左の丸マーク
  const now=performance.now();taps=taps.filter(t=>now-t<1500);taps.push(now);if(taps.length<5)return;taps=[];
@@ -657,7 +715,7 @@ const UI={cur:null,idx:{},
   i=clamp(i,0,its.length-1);if(i!==this.idx[d.key]){this.idx[d.key]=i;this.render()}}};
 
 /* ======================= 画面の流れ ======================= */
-function boot(){setMode('title');showTitle()}
+function boot(){showTitle()}
 function showTitle(){setMode('title');B=null;
  UI.show({key:'title',title:'メニュー',info:`${SAVE.name} さん　到達：ステージ${SAVE.maxStage}「${STAGES[SAVE.maxStage-1].name}」`,items:[
   {label:'ひとりで遊ぶ',desc:'自分の拠点から出撃します',act(){netSolo();showBase()}},
@@ -940,7 +998,7 @@ function letterMenu(i,L){
 function showMats(){const items=[];STAGES.forEach((st,i)=>st.mats.forEach((n,j)=>{const c=SAVE.mats[`s${i+1}_${j}`]||0;if(c)items.push({label:`${n}　×${c}`,sub:st.name})}));
  if(!items.length)items.push({label:'素材はまだありません',dis:true});UI.show({key:'mats',title:'素材',items,back:showBase})}
 function showSettings(back){const s=SAVE.set,pct=v=>Math.round(v*100)+'%';
- const step=(k,d,mn,mx,wrap)=>()=>{let v=Math.round((s[k]+d)*100)/100;if(wrap&&v>mx)v=mn;s[k]=clamp(v,mn,mx);saveGame();showSettings(back)};
+ const step=(k,d,mn,mx,wrap)=>()=>{let v=Math.round((s[k]+d)*100)/100;if(wrap&&v>mx)v=mn;s[k]=clamp(v,mn,mx);saveGame();if(k==='bgm'&&AU.ctx)musicBus();showSettings(back)};
  UI.show({key:'set',title:'設定',items:[
   {label:'名前',sub:SAVE.name,act:()=>showName(back)},
   {label:'見た目',sub:s.look==='f'?'◀ 女 ▶':'◀ 男 ▶',left(){s.look=s.look==='f'?'m':'f';saveGame();showSettings(back)},right(){s.look=s.look==='f'?'m':'f';saveGame();showSettings(back)},act(){s.look=s.look==='f'?'m':'f';saveGame();showSettings(back)}},
@@ -1046,6 +1104,7 @@ function hostStartQuest(q){const seed=(Math.random()*1e9)|0,lead=NET.mode==='hos
  NET.inBattle=NET.mode==='host';fbSetRoom();
  toAll({t:'start',qid:q.id,seed,at:performance.now()+lead,players:NET.members.map(m=>({pid:m.pid,name:m.name,color:m.color}))})}
 function startBattle(d){audioInit();const q=QUESTS[d.qid];if(!q||!AU.ctx)return;
+ loadBgm('adventure');
  UI.hide();setMode('battle');PAUSED=false;if(AU.ctx.state==='suspended')AU.ctx.resume();
  const localAt=d.at-(NET.isHost?0:NET.offset);measureLat();
  const me=d.players.find(p=>p.pid===NET.pid)||{color:0};
@@ -1192,7 +1251,7 @@ function onKill(d){const e=B.emap[d.id];if(e&&!e.dead){e.dead=true;e.deadT=0;e.h
  for(const[m,n]of Object.entries(d.drops)){const c=n+(Math.random()<gu?1:0);SAVE.mats[m]=(SAVE.mats[m]||0)+c;B.gained[m]=(B.gained[m]||0)+c;
   if(e)B.texts.push({x:e.rx,y:GROUND-(e.D.fly||0)-e.D.size-34-y,txt:`+${matName(m)}${c>1?'×'+c:''}`,col:'#a8ffb0',t:0,life:1.6,small:true});y+=18}
  saveGame()}
-function onEnd(d){if(B.over)return;B.over=true;B.endOk=!!d.ok;B.endT=0;sfx(d.ok?'clear':'fail');B.act=null;B.input=[];if(d.ok)B.result=applyRewards();saveGame()}
+function onEnd(d){if(B.over)return;B.over=true;stopBgm();B.endOk=!!d.ok;B.endT=0;sfx(d.ok?'clear':'fail');B.act=null;B.input=[];if(d.ok)B.result=applyRewards();saveGame()}
 function applyRewards(){const q=B.q,s=q.stage,g=B.stats.rewardSkill,got={},letters=[];
  for(const[i,n]of Object.entries(q.reward)){const m=`s${s}_${i}`,c=n+(Math.random()<g('rare_up')*0.04?1:0);SAVE.mats[m]=(SAVE.mats[m]||0)+c;got[m]=c}
  for(let i=0;i<q.letters;i++){if(SAVE.letters.length>=99)break;const L=createLetter(rollTier(s));SAVE.letters.push(L);letters.push(L)}
