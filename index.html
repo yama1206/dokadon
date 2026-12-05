@@ -139,7 +139,7 @@ body.touch.battle #pads{display:flex}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.67';
+const VERSION='0.3.68';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -691,7 +691,7 @@ function showSmith(){UI.show({key:'smith',title:'鍛冶屋',info:NET.mode!=='sol
 function showSmithWeapons(){UI.show({key:'smw',title:'鍛冶屋：武器',items:Object.keys(WT).map(wt=>({gear:true,icon:gearIcon('hw',wt),label:WT[wt].n,sub:wt==='shield'?'片手剣と持つ':wt==='gshield'?'両手持ち':'',act:()=>showSmithList('hw',wt)})),back:showSmith})}
 function showSmithList(sl,wt){const max=roomMax();const list=Object.values(ITEMS).filter(it=>it.slot===sl&&(!wt||it.wt===wt)&&it.stage>=1&&it.stage<=max);
  UI.show({key:'sm_'+sl+(wt||''),title:'鍛冶屋：'+(wt?WT[wt].n:SLOT_NAMES[sl]),gearAction:'作成する',items:list.map(it=>{const own=SAVE.owned.includes(it.id),craftable=canCraft(it);
-  return gearItem(it,{status:own?'作成済み':craftable?'作成可能':'素材不足',materials:Object.entries(it.cost).map(([m,n])=>[matName(m),SAVE.mats[m]||0,n]),desc:setText(it),dis:own||!craftable,why:own?'もう持っています':'素材が足りません',
+  return gearItem(it,{...(it.slot==='hw'?weaponArtwork(it):armorArtwork(it,0)),status:own?'作成済み':craftable?'作成可能':'素材不足',materials:Object.entries(it.cost).map(([m,n])=>[matName(m),SAVE.mats[m]||0,n]),desc:setText(it),dis:own||!craftable,why:own?'もう持っています':'素材が足りません',
    act(){for(const[m,n]of Object.entries(it.cost))SAVE.mats[m]-=n;SAVE.owned.push(it.id);saveGame();sfx('clear');confirmEquip(it,()=>showSmithList(sl,wt))}})}),back:wt?showSmithWeapons:showSmith})}
 function confirmEquip(it,back){const put=(sl,equip=SAVE.equip)=>({gear:true,icon:gearIcon(it.slot,it.wt),act(){equip[sl]=it.id;saveGame();toast(`${it.name} を装備しました`);back()}});
  const armorOption=M=>{const armor=SAVE.equip.armor[M.w];
@@ -864,6 +864,10 @@ function showWeaponList(i,off){const M=MEMBERS[i],sl=off?M.o:M.w,list=SAVE.owned
  const items=list.map(it=>gearItem(it,{...equippedGear(equippedId===it.id),comparison:compare(it.id),act(){SAVE.equip[sl]=it.id;saveGame();toast(`${it.name} を装備しました`);showMemberEquip(i)}}));
  if(off)items.unshift({gear:true,label:'左手になにも持たない',...equippedGear(!equippedId),comparison:compare(null),act(){SAVE.equip[sl]=null;saveGame();showMemberEquip(i)}});
  UI.show({key:'wl'+i+(off?'o':''),title:`${memberName(M)}の${off?'左手':'武器'}`,gearAction:'装備する',currentGear:ITEMS[equippedId]?.name||'なし',items,back:()=>showMemberEquip(i)})}
+function weaponArtwork(it){
+ const path=weaponArtPath(it.id),fallback=weaponFallbackPath(it.wt);
+ return path?{art:[path],artFallback:fallback}:{art:[fallback]};
+}
 function armorArtwork(it,i){
  const {base,fem}=memberAppearance(i),set=puppetArmorSet(it,base||PUP_BASE,fem);
  const parts=Object.keys(PUP_SLOT).filter(key=>PUP_SLOT[key]===it.slot);
@@ -1249,8 +1253,13 @@ function weaponKind(role,hw){if(role==='spear')return'spear';if(role==='archer')
 const WPN_ART=new Set(['w_hammer_1a','w_hammer_2a','w_hammer_3a','w_hammer_4a','w_hammer_5a','w_hammer_6a','w_hammer_7a','w_hammer_8a','w_hammer_1b','w_hammer_2b','w_hammer_3b','w_hammer_4b','w_hammer_5b','w_hammer_6b','w_hammer_7b','w_hammer_8b','w_hammer_1c','w_hammer_2c','w_hammer_3c','w_hammer_4c','w_hammer_5c','w_hammer_6c','w_hammer_7c','w_hammer_8c','w_bow_1a','w_bow_2a','w_bow_3a','w_bow_4a','w_bow_5a','w_bow_6a','w_bow_7a','w_bow_8a','w_bow_1b','w_bow_2b','w_bow_3b','w_bow_4b','w_bow_5b','w_bow_6b','w_bow_7b','w_bow_8b','w_bow_1c','w_bow_2c','w_bow_3c','w_bow_4c','w_bow_5c','w_bow_6c','w_bow_7c','w_bow_8c','w_spear_1a','w_spear_2a','w_spear_3a','w_spear_4a','w_spear_5a','w_spear_6a','w_spear_7a','w_spear_8a','w_spear_1b','w_spear_2b','w_spear_3b','w_spear_4b','w_spear_5b','w_spear_6b','w_spear_7b','w_spear_8b','w_spear_1c','w_spear_2c','w_spear_3c','w_spear_4c','w_spear_5c','w_spear_6c','w_spear_7c','w_spear_8c','w_gshield_1a','w_gshield_2a','w_gshield_3a','w_gshield_4a','w_gshield_5a','w_gshield_6a','w_gshield_7a','w_gshield_8a','w_gshield_1b','w_gshield_2b','w_gshield_3b','w_gshield_4b','w_gshield_5b','w_gshield_6b','w_gshield_7b','w_gshield_8b','w_gshield_1c','w_gshield_2c','w_gshield_3c','w_gshield_4c','w_gshield_5c','w_gshield_6c','w_gshield_7c','w_gshield_8c','w_shield_1a','w_shield_2a','w_shield_3a','w_shield_4a','w_shield_5a','w_shield_6a','w_shield_7a','w_shield_8a','w_shield_1b','w_shield_2b','w_shield_3b','w_shield_4b','w_shield_5b','w_shield_6b','w_shield_7b','w_shield_8b','w_shield_1c','w_shield_2c','w_shield_3c','w_shield_4c','w_shield_5c','w_shield_6c','w_shield_7c','w_shield_8c','w_sword_1c','w_sword_2c','w_sword_3c','w_sword_4c','w_sword_5c','w_sword_6c','w_sword_7c','w_sword_8c','w_sword_1a','w_sword_2a','w_sword_3a','w_sword_4a','w_sword_5a','w_sword_6a','w_sword_7a','w_sword_8a','w_sword_1b','w_sword_2b','w_sword_3b','w_sword_4b','w_sword_5b','w_sword_6b','w_sword_7b','w_sword_8b','w_great_1c','w_great_2c','w_great_3c','w_great_4c','w_great_5c','w_great_6c','w_great_7c','w_great_8c','w_great_1a','w_great_2a','w_great_3a','w_great_4a','w_great_5a','w_great_6a','w_great_7a','w_great_8a','hw1b','hw2b','hw3b','hw4b','hw5b','hw6b','hw7b','hw8b','w_tachi_1c','w_tachi_2c','w_tachi_3c','w_tachi_4c','w_tachi_5c','w_tachi_6c','w_tachi_7c','w_tachi_8c','w_tachi_1a','w_tachi_2a','w_tachi_3a','w_tachi_4a','w_tachi_5a','w_tachi_6a','w_tachi_7a','w_tachi_8a','w_tachi_1b','w_tachi_2b','w_tachi_3b','w_tachi_4b','w_tachi_5b','w_tachi_6b','w_tachi_7b','w_tachi_8b']);   // 絵のある武器のid（img/weapon/<id>.png）。ない武器は種類ごとの絵
 const bowOff=(t,bend,bh)=>-bend*bh*0.09*t*t;   // しなり：真ん中(t=0)は動かず、先(t=±1)ほど手前へ
 const BOW_STR={"bow":[0.184,0.08,0.177,0.936],"w_bow_1a":[0.175,0.092,0.184,0.863],"w_bow_1b":[0.132,0.062,0.132,0.934],"w_bow_1c":[0.22,0.129,0.22,0.822],"w_bow_2a":[0.115,0.1,0.113,0.887],"w_bow_2b":[0.122,0.064,0.124,0.932],"w_bow_2c":[0.149,0.135,0.149,0.82],"w_bow_3a":[0.168,0.094,0.168,0.885],"w_bow_3b":[0.136,0.062,0.138,0.932],"w_bow_3c":[0.2,0.133,0.2,0.832],"w_bow_4a":[0.168,0.092,0.168,0.875],"w_bow_4b":[0.114,0.066,0.116,0.932],"w_bow_4c":[0.206,0.133,0.204,0.82],"w_bow_5a":[0.172,0.1,0.175,0.879],"w_bow_5b":[0.112,0.066,0.114,0.932],"w_bow_5c":[0.203,0.133,0.2,0.814],"w_bow_6a":[0.175,0.098,0.185,0.879],"w_bow_6b":[0.116,0.064,0.118,0.93],"w_bow_6c":[0.186,0.137,0.186,0.82],"w_bow_7a":[0.144,0.084,0.146,0.879],"w_bow_7b":[0.092,0.061,0.092,0.936],"w_bow_7c":[0.202,0.135,0.202,0.82],"w_bow_8a":[0.148,0.098,0.154,0.881],"w_bow_8b":[0.139,0.064,0.139,0.934],"w_bow_8c":[0.139,0.129,0.139,0.814]};   // 弓の絵の弦の上端・下端 [x,y,x,y]（割合）。弦はゲームが描く（tools/pixel/bow_string.py）
-function drawWeapon(g,role,hw,x,y,rot,h,bend=0){const k=weaponKind(role,hw),W=WEAPON[k];
- const im=WPN_ART.has(hw)&&getImg(`img/weapon/${hw}.png`)||getImg(`img/weapon/${k==='tachi'?'sword':k}.png`);if(!im)return;
+function weaponArtPath(id){return WPN_ART.has(id)?`img/weapon/${id}.png`:''}
+function weaponFallbackPath(kind){
+ if(kind==='shield'||kind==='gshield')return 'img/unit/shield_board.png';
+ return `img/weapon/${kind==='tachi'?'sword':kind}.png`;
+}
+function drawWeapon(g,role,hw,x,y,rot,h,bend=0){const k=weaponKind(role,hw),W=WEAPON[k],path=weaponArtPath(hw);
+ const im=(path&&getImg(path))||getImg(weaponFallbackPath(k));if(!im)return;
  g.save();g.translate(x,y);g.rotate(rot);
  if(k==='bow'){const bh=h*W.len,bw=bh*im.width/im.height;if(!bend)g.drawImage(im,-bw*0.5,-bh/2,bw,bh);else{const n=32,hs=im.height/n;for(let i=0;i<n;i++){const t=(i+0.5)/n*2-1;g.drawImage(im,0,i*hs,im.width,hs+1,-bw*0.5+bowOff(t,bend,bh),-bh/2+i*bh/n,bw,bh/n+0.6)}}}   // 引くと弓がしなる（上下の先が手前へ曲がる）
  else{const L=h*W.len,T=L*im.height/im.width;g.drawImage(im,-L*W.gx,-T/2,L,T)}
