@@ -62,6 +62,10 @@ html,body{overscroll-behavior:none}
 #panel .gear.cur .gear-context,#panel .gear.cur .gear-detail{color:#f0d2a0}
 @media (max-width:420px){#panel .it.gear{gap:8px;padding-left:6px}}
 #panel.gear-menu{width:min(870px,calc(100vw - max(24px,6vw)))}
+#panel .gear-tools{display:flex;gap:6px;margin:0 2px 8px}
+#panel .gear-tools button{flex:1;min-width:0;min-height:42px;padding:4px 8px;text-align:left;line-height:1.25;color:var(--cream);font-family:inherit;background:var(--lq1);border:1px solid var(--gold3);border-radius:4px;cursor:pointer}
+#panel .gear-tools button:hover,#panel .gear-tools button:focus-visible{border-color:var(--gold2)}
+#panel .gear-tools small{display:block;color:var(--gold2);overflow-wrap:anywhere}
 #panel .gear-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start}
 #panel .gear-list,#panel .gear-inspect{max-height:min(65vh,520px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--gold3) transparent}
 #panel .gear-list{padding:2px}
@@ -92,6 +96,7 @@ html,body{overscroll-behavior:none}
  #panel .gear-layout{grid-template-columns:minmax(0,1fr);gap:8px}
  #panel .gear-inspect{grid-row:1;max-height:min(36vh,230px);padding:8px}
  #panel .gear-list{max-height:min(36vh,260px)}
+ #panel .gear-tools+.gear-layout .gear-list,#panel .gear-tools+.gear-layout .gear-inspect{max-height:min(31vh,220px)}
 }
 #panel .desc{font-size:12.5px;line-height:1.6;color:#e2cfae;margin:10px 2px 0;padding:6px 10px;white-space:pre-line;background:rgba(0,0,0,.28);border-radius:2px}
 #panel .desc:empty{display:none}
@@ -138,7 +143,7 @@ body.touch.battle #wrap.landscape .pad{pointer-events:auto;flex:0 0 auto;width:v
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.73';
+const VERSION='0.3.74';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -683,6 +688,10 @@ const UI={cur:null,idx:{},
   const oldList=split&&p.dataset.key===d.key?p.querySelector('.gear-list'):null;
   const listScroll=oldList?.scrollTop||0;
   const detailScroll=oldList&&p.querySelector('.it.cur')?.dataset.i===String(i)?p.querySelector('.gear-inspect').scrollTop:0;
+  if(d.gearTools){
+   const arrows=DEV==='pad'||DEV==='key';
+   h+=`<div class="gear-tools"><button data-gear-tool="filter">${arrows?'← ':''}絞り込み<small>${esc(d.gearTools.filterLabel)}</small></button><button data-gear-tool="sort">${arrows?'→ ':''}並べ替え<small>${esc(d.gearTools.sortLabel)}</small></button></div>`;
+  }
   if(split)h+='<div class="gear-layout"><div class="gear-list" aria-label="装備候補">';
   h+=`<div class="items" style="grid-template-columns:repeat(${d.cols||1},1fr)">`;
   its.forEach((it,j)=>{const content=it.gear?gearRow(it,split):esc(it.label)+(it.sub?`<span class="sub">${esc(it.sub)}</span>`:'');
@@ -694,6 +703,7 @@ const UI={cur:null,idx:{},
   p.classList.toggle('gear-menu',split);
   const sc=p.dataset.key===d.key?p.scrollTop:0;p.innerHTML=h;p.dataset.key=d.key;p.style.display='block';p.scrollTop=sc;
   if(d.key==='equip')queueMemberPortraits();
+  p.querySelectorAll('[data-gear-tool]').forEach(el=>{el.onclick=()=>{audioInit();d.gearTools[el.dataset.gearTool]()}});
   p.querySelectorAll('.hint button').forEach(el=>{el.onclick=e=>{e.stopPropagation();audioInit();btn(el.dataset.b)}});   // 右下の決定・戻るは押せる
   p.querySelectorAll('.it').forEach(el=>{el.onclick=()=>{audioInit();const next=+el.dataset.i;
    if(split){if(next!==i){this.idx[d.key]=next;this.render();p.querySelector('.it.cur')?.focus({preventScroll:true})}return}
@@ -709,6 +719,8 @@ const UI={cur:null,idx:{},
  input(b){const d=this.cur,its=this.items(),it=its[this.idx[d.key]];
   if(b==='x')return this.activate();
   if(b==='o'||b==='start'){if(d.back){sfx('ng');d.back()}return}
+  if(d.gearTools&&(b==='left'||b==='right'))return d.gearTools[b==='left'?'filter':'sort']();
+  if(!its.length)return;
   const cols=d.cols||1;
   if((b==='left'||b==='right')&&cols===1){if(it&&(b==='left'?it.left:it.right))(b==='left'?it.left:it.right)();return}
   let i=this.idx[d.key];if(b==='up')i-=cols;if(b==='down')i+=cols;if(b==='left')i--;if(b==='right')i++;
@@ -961,6 +973,31 @@ function showWeaponTypes(i,off){
  UI.show({key,title:`${memberName(M)}の${off?'左手':'武器'}・種類を選ぶ`,
   info:`装備中：${equipped?.name||'なし'}`,items,back:()=>showMemberEquip(i)});
 }
+const equipmentViewOptions={};
+function showEquipmentOptions(key,title,choices,selected,choose,back){
+ UI.idx[key]=Math.max(0,choices.findIndex(choice=>choice.id===selected));
+ UI.show({key,title,items:choices.map(choice=>({
+  label:choice.label,sub:choice.id===selected?'選択中':'',
+  act:()=>choice.options
+   ?showEquipmentOptions(key+'_'+choice.id,choice.label,choice.options,selected,choose,()=>showEquipmentOptions(key,title,choices,selected,choose,back))
+   :choose(choice.id)
+ })),back});
+}
+function showFilteredEquipment(def,filters,sorts){
+ const {key}=def,prefs=equipmentViewOptions[key]??={filter:'all',sort:'default'};
+ const filterOptions=[{id:'all',label:'すべて'},...filters];
+ const sortOptions=[{id:'default',label:'標準順'},...sorts,{id:'name',label:'名前順',compare:(a,b)=>a.label.localeCompare(b.label,'ja')}];
+ const filter=filterOptions.flatMap(option=>option.options||[option]).find(option=>option.id===prefs.filter)||filterOptions[0];
+ const sort=sortOptions.find(option=>option.id===prefs.sort)||sortOptions[0];
+ const items=filter.match?def.items.filter(filter.match):def.items.slice();
+ if(sort.compare)items.sort(sort.compare);
+ const show=()=>showFilteredEquipment(def,filters,sorts);
+ const options=(field,title,choices)=>showEquipmentOptions(key+'_'+field,title,choices,prefs[field],id=>{
+  prefs[field]=id;UI.idx[key]=0;show()
+ },show);
+ UI.show({...def,items,gearTools:{filterLabel:filter.label,sortLabel:sort.label,
+  filter:()=>options('filter','装備の絞り込み',filterOptions),sort:()=>options('sort','装備の並べ替え',sortOptions)}});
+}
 function showWeaponList(i,off,wt){
  const M=MEMBERS[i],sl=off?M.o:M.w,list=wt?ownedWeapons(wt).sort((a,b)=>a.v-b.v):[];
  const current=calcStats().members[i],equippedId=off?current.off:current.hw;
@@ -968,11 +1005,21 @@ function showWeaponList(i,off,wt){
   const round=n=>Math.round(n*10)/10;
   return [['攻撃',round(current.atk),round(next.atk)],['体力',round(current.hp),round(next.hp)]]};
  const equip=id=>{SAVE.equip[sl]=id;saveGame();if(id)toast(`${ITEMS[id].name} を装備しました`);showMemberEquip(i)};
- const items=list.map(it=>gearItem(it,{...equippedGear(equippedId===it.id),comparison:compare(it.id),act:()=>equip(it.id)}));
+ const items=list.map(it=>gearItem(it,{equipment:it,...equippedGear(equippedId===it.id),comparison:compare(it.id),act:()=>equip(it.id)}));
  if(!wt)items.push({gear:true,label:'左手になにも持たない',...equippedGear(!equippedId),comparison:compare(null),act:()=>equip(null)});
- UI.show({key:'wl'+i+(off?'o':'')+'_'+(wt||'none'),
+ const def={key:'wl'+i+(off?'o':'')+'_'+(wt||'none'),
   title:`${memberName(M)}の${off?'左手':'武器'}・${wt?WT[wt].n:'装備を外す'}`,
-  gearAction:'装備する',currentGear:ITEMS[equippedId]?.name||'なし',items,back:()=>showWeaponTypes(i,off)});
+  gearAction:'装備する',currentGear:ITEMS[equippedId]?.name||'なし',items,back:()=>showWeaponTypes(i,off)};
+ if(!wt){UI.show(def);return}
+ const stages=[...new Set(list.map(it=>it.stage))].sort((a,b)=>a-b);
+ showFilteredEquipment(def,[
+  {id:'attackUp',label:'攻撃が上がる',match:it=>it.comparison[0][2]>it.comparison[0][1]},
+  {id:'hpUp',label:'体力が上がる',match:it=>it.comparison[1][2]>it.comparison[1][1]},
+  {id:'stage',label:'ステージで絞る',options:stages.map(n=>({id:'stage'+n,label:n?`ステージ${n}`:'初期武器',match:it=>it.equipment.stage===n}))}
+ ],[
+  {id:'attack',label:'攻撃が高い順',compare:(a,b)=>b.comparison[0][2]-a.comparison[0][2]},
+  {id:'hp',label:'体力が高い順',compare:(a,b)=>b.comparison[1][2]-a.comparison[1][2]}
+ ]);
 }
 function weaponArtwork(it){
  const path=weaponArtPath(it.id),fallback=weaponFallbackPath(it.wt);
@@ -987,14 +1034,21 @@ function armorArtwork(it,i){
 function showEquipList(i,sl){
  const M=MEMBERS[i],list=SAVE.owned.map(id=>ITEMS[id]).filter(it=>it&&it.slot===sl).sort((a,b)=>a.v-b.v);
  const current=ITEMS[armorFor(SAVE.equip,M)[sl]]||ITEMS[sl+'0'];
- UI.show({key:'eq_'+i+'_'+sl,title:memberName(M)+'の防具・'+SLOT_NAMES[sl],gearAction:'装備する',currentGear:current.name,
-  items:list.map(it=>gearItem(it,{...armorArtwork(it,i),...equippedGear(current.id===it.id),comparison:[['部位の体力',current.v,it.v]],desc:setText(it),
+ const series=[...new Set(list.map(it=>it.set).filter(Boolean))];
+ const skills=[...new Set(list.flatMap(it=>Object.keys(it.sk||{})))];
+ showFilteredEquipment({key:'eq_'+i+'_'+sl,title:memberName(M)+'の防具・'+SLOT_NAMES[sl],gearAction:'装備する',currentGear:current.name,
+  items:list.map(it=>gearItem(it,{equipment:it,...armorArtwork(it,i),...equippedGear(current.id===it.id),comparison:[['部位の体力',current.v,it.v]],desc:setText(it),
    act(){
     if(current.id!==it.id){
      SAVE.equip.armor[M.w][sl]=it.id;saveGame();toast(`${it.name} を装備しました`);
     }
     showMemberArmor(i);
-   }})),back:()=>showMemberArmor(i)})}
+   }})),back:()=>showMemberArmor(i)},[
+  {id:'hpUp',label:'部位の体力が上がる',match:it=>it.equipment.v>current.v},
+  ...(series.length?[{id:'series',label:'シリーズで絞る',options:series.map(id=>({id:'series'+id,label:ARMOR_SETS[id].name,match:it=>it.equipment.set===id}))}]:[]),
+  ...(skills.length?[{id:'skill',label:'スキルで絞る',options:skills.map(id=>({id:'skill'+id,label:SKILLS[id].n,match:it=>!!it.equipment.sk?.[id]}))}]:[])
+ ],[{id:'hp',label:'部位の体力が高い順',compare:(a,b)=>b.equipment.v-a.equipment.v}]);
+}
 function letterHolder(id){return MEMBERS.find(M=>SAVE.equip.letters[M.w]===id)}
 function showLetters(i){
  const M=MEMBERS[i];
