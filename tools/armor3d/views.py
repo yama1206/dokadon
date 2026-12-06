@@ -40,18 +40,55 @@ def smooth_intersection(a, b, radius=4):
     return np.minimum(a, b) - 0.25*np.maximum(radius-np.abs(a-b), 0)**2/radius
 
 
+def section_axis(outline):
+    inside = outline > 0
+    coordinates = np.arange(outline.shape[1])
+    left = np.where(inside, coordinates, outline.shape[1]).min(axis=1)
+    right = np.where(inside, coordinates, -1).max(axis=1)
+    valid = right >= left
+    rows = np.arange(len(left))
+    center = np.interp(rows, rows[valid], (left[valid]+right[valid])/2)
+    radius = np.interp(rows, rows[valid], np.maximum((right[valid]-left[valid]+1)/2, 1))
+    return (coordinates-center[:, None])/radius[:, None], radius
+
+
+def rounded_sections(front, side):
+    # The silhouette intersection alone makes a rectangular cross-section.
+    x, rx = section_axis(front)
+    z, rz = section_axis(side)
+    outline = (np.abs(x[:, :, None])**2.6 + np.abs(z[:, None, :])**2.6)**(1/2.6)
+    return (1.045-outline)*np.minimum(rx, rz)[:, None, None]
+
+
+def plate_relief(image, outline):
+    pixels = np.asarray(image.convert('L').resize((RESOLUTION, RESOLUTION), Image.Resampling.LANCZOS), dtype=float)
+    pixels = np.pad(pixels/255, 3, mode='edge')
+    shading = ndimage.gaussian_filter(pixels, 0.8)-ndimage.gaussian_filter(pixels, 3.1)
+    return np.clip(shading*10, -1.2, 1.2)*np.clip((outline-2)/4, 0, 1)
+
+
 def mesh_from_views(front, side, back, opening=None):
     # Flip the rear view into the front camera's coordinates. Front is +Z.
     front_outline, side_outline, back_outline = map(signed_outline, (front, side, back))
     cross_section = np.maximum(front_outline, back_outline[:, ::-1])
-    field = smooth_intersection(cross_section[:, :, None], side_outline[:, None, ::-1])
+    side_outline = side_outline[:, ::-1]
+    field = smooth_intersection(cross_section[:, :, None], side_outline[:, None, :])
+    field = smooth_intersection(field, rounded_sections(cross_section, side_outline), radius=2.2)
+    x_axis, _ = section_axis(cross_section)
+    z_axis, _ = section_axis(side_outline)
+    front_relief = plate_relief(front, front_outline)
+    back_relief = plate_relief(back, back_outline)[:, ::-1]
+    blend = np.clip(z_axis[:, None, :], -1, 1)
+    face_weight = np.clip(1-np.abs(x_axis[:, :, None])**2, 0, 1)
+    field += face_weight*(front_relief[:, :, None]*np.maximum(blend, 0)**2 +
+                          back_relief[:, :, None]*np.minimum(blend, 0)**2)
     if opening:
         height, horizontal, depth = np.ogrid[-3:RESOLUTION+3, -3:RESOLUTION+3, -3:RESOLUTION+3]
         center_y, radius_x, radius_y, start_z = opening
         aperture = ((horizontal/RESOLUTION-0.5)/radius_x)**2 + ((height/RESOLUTION-center_y)/radius_y)**2
         cut = smooth_intersection((1-np.sqrt(aperture))*radius_x*RESOLUTION, depth-RESOLUTION*start_z)
         field = np.minimum(field, -cut)
-    field = ndimage.gaussian_filter(field, 1.05)
+    field = ndimage.gaussian_filter(field, 0.80)
     vertices, faces, _, _ = marching_cubes(field, level=0, step_size=1, allow_degenerate=False)
     positions = vertices[:, [1, 0, 2]]
     positions[:, 1] *= -1
