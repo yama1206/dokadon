@@ -108,15 +108,15 @@ html,body{overscroll-behavior:none}
 #toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:9px 20px;font-size:14px;font-weight:bold;display:none;z-index:6;max-width:90vw;text-align:center;color:var(--cream);background:linear-gradient(180deg,var(--lq2),var(--lq0));border:1px solid var(--gold);border-radius:4px;box-shadow:inset 0 0 0 2px var(--lq0),inset 0 0 0 3px rgba(216,165,72,.4),0 6px 18px rgba(0,0,0,.55)}
 #pauseBtn{position:absolute;top:8px;left:8px;width:42px;height:42px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 50% 35%,var(--lq2),var(--lq0));color:var(--gold2);font:16px "Dela Gothic One",sans-serif;display:none;z-index:4;box-shadow:0 0 0 1px var(--ink),0 3px 8px rgba(0,0,0,.5)}
 body.battle #pauseBtn{display:block}
-#pads{display:none;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,var(--lq1),var(--lq0));border-top:2px solid var(--gold3)}
+#pads{display:none;justify-content:space-between;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,var(--lq1),var(--lq0));border-top:2px solid var(--gold3)}
 body.touch.battle #pads{display:flex}
-.pad{flex:1;height:calc(var(--viewport-height,100vh)*.22);min-height:84px;max-height:160px;border:2px solid var(--gold3);border-radius:14px;font:400 26px/1.15 "Dela Gothic One",sans-serif;color:#fff;touch-action:none;text-shadow:0 2px 0 var(--ink),0 0 6px rgba(0,0,0,.6);box-shadow:inset 0 0 0 3px var(--lq0),0 3px 0 var(--ink)}
+.pad{flex:0 1 calc(50% * var(--pad-size,1));min-width:0;height:min(calc(clamp(84px,var(--viewport-height,100vh)*.22,160px) * var(--pad-size,1)),calc(var(--viewport-height,100vh)*.45));opacity:var(--pad-opacity,1);border:2px solid var(--gold3);border-radius:14px;font:400 26px/1.15 "Dela Gothic One",sans-serif;color:#fff;touch-action:none;text-shadow:0 2px 0 var(--ink),0 0 6px rgba(0,0,0,.6);box-shadow:inset 0 0 0 3px var(--lq0),0 3px 0 var(--ink)}
 .pad small{font:bold 14px sans-serif;opacity:.85}
 #padDon{background:radial-gradient(circle at 50% 50%,#f6e8c8 0 12%,var(--don) 13% 45%,#8a2010 46% 60%,var(--lq1) 62%)}
 #padKa{background:radial-gradient(circle at 50% 50%,var(--lq1) 0 12%,#f6e8c8 13% 34%,var(--ka) 35% 52%,#154a80 53% 60%,var(--lq1) 62%)}
 .pad.down{filter:brightness(1.3)}
-body.touch.battle #wrap.landscape #pads{position:absolute;left:0;right:0;bottom:0;background:none;border:none;pointer-events:none;justify-content:space-between;padding:0 calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));z-index:2}
-body.touch.battle #wrap.landscape .pad{pointer-events:auto;flex:0 0 auto;width:calc(var(--viewport-height,100vh)*.3);height:calc(var(--viewport-height,100vh)*.3);max-height:none;min-height:0;opacity:.7;border-radius:50%;border-width:3px}
+body.touch.battle #wrap.landscape #pads{--landscape-pad:clamp(44px,calc(var(--viewport-height,100vh)*.3*var(--pad-size,1)),calc(var(--viewport-width,100vw)*.42));position:absolute;left:0;right:0;bottom:0;background:none;border:none;pointer-events:none;justify-content:space-between;padding:0 calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));z-index:2}
+body.touch.battle #wrap.landscape .pad{pointer-events:auto;flex:0 0 auto;width:var(--landscape-pad);height:var(--landscape-pad);opacity:var(--pad-opacity,.7);border-radius:50%;border-width:3px}
 #wrap.landscape #padDon{background:radial-gradient(circle,#f6e8c8 0 30%,var(--don) 31% 58%,#8a2010 59% 66%,var(--lq0) 67%)}
 #wrap.landscape #padKa{background:radial-gradient(circle,#f6e8c8 0 44%,var(--ka) 45% 58%,#154a80 59% 66%,var(--lq0) 67%)}
 </style>
@@ -138,7 +138,7 @@ body.touch.battle #wrap.landscape .pad{pointer-events:auto;flex:0 0 auto;width:c
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.71';
+const VERSION='0.3.72';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -306,7 +306,7 @@ function letterText(L){return Object.entries(L.skills).map(([k,p])=>`${SKILLS[k]
 let TEST=false;try{TEST=localStorage.getItem('dokadon_test')==='1'}catch(e){}
 const SAVE_KEY=TEST?'dokadon_save_test':'dokadon_save_v1';
 const MY_SET_COUNT=5;
-function newSave(){return{mySets:[],memberProfiles:{},name:'プレイヤー',mats:{},cleared:{},maxStage:1,owned:['hw0','w0_gshield','w0_spear','w0_bow','sw0','head0','body0','arms0','waist0','legs0'],equip:{hw:'hw0',w1:'w0_gshield',w2:'w0_spear',w3:'w0_bow',o0:null,o1:null,o2:null,o3:null},letters:[],letterSeq:1,set:{vol:0.9,metro:0.5,bgm:0.6,offset:0}}}
+function newSave(){return{mySets:[],memberProfiles:{},name:'プレイヤー',mats:{},cleared:{},maxStage:1,owned:['hw0','w0_gshield','w0_spear','w0_bow','sw0','head0','body0','arms0','waist0','legs0'],equip:{hw:'hw0',w1:'w0_gshield',w2:'w0_spear',w3:'w0_bow',o0:null,o1:null,o2:null,o3:null},letters:[],letterSeq:1,set:{vol:0.9,metro:0.5,bgm:0.6,offset:0,padSize:100,padOpacity:null}}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.mats){const d=newSave();return migrateEquipment(Object.assign(d,s,{set:Object.assign(d.set,s.set||{}),equip:Object.assign(d.equip,s.equip||{}),mySets:Array.isArray(s.mySets)?s.mySets.slice(0,MY_SET_COUNT):[],memberProfiles:s.memberProfiles||{}}))}}catch(e){}return migrateEquipment(newSave())}
 // 前の「防具（1枠）」のセーブを5部位に直す：持っていた鎧は5部位ぶん持っていることにし、着ていた鎧は5部位とも着る
 function migrateEquipment(S){const old=/^ha(\d)([ab])$/;
@@ -1002,6 +1002,7 @@ function showSettings(back){const s=SAVE.set,pct=v=>Math.round(v*100)+'%';
  UI.show({key:'set',title:'設定',items:[
   {label:'名前',sub:SAVE.name,act:()=>showName(back)},
   {label:'見た目',sub:s.look==='f'?'◀ 女 ▶':'◀ 男 ▶',left(){s.look=s.look==='f'?'m':'f';saveGame();showSettings(back)},right(){s.look=s.look==='f'?'m':'f';saveGame();showSettings(back)},act(){s.look=s.look==='f'?'m':'f';saveGame();showSettings(back)}},
+  {label:'太鼓ボタン',sub:'大きさと透明度を調整',act:()=>showPadSettings(()=>showSettings(back))},
   {label:'太鼓の音量',sub:`◀ ${pct(s.vol)} ▶`,left:step('vol',-0.1,0,1),right:step('vol',0.1,0,1),act:step('vol',0.1,0,1,true)},
   {label:'BGMの音量',sub:`◀ ${pct(s.bgm)} ▶`,left:step('bgm',-0.1,0,1),right:step('bgm',0.1,0,1),act:step('bgm',0.1,0,1,true)},
   {label:'メトロノームの音量',sub:`◀ ${pct(s.metro)} ▶`,left:step('metro',-0.1,0,1),right:step('metro',0.1,0,1),act:step('metro',0.1,0,1,true)},
@@ -1009,6 +1010,24 @@ function showSettings(back){const s=SAVE.set,pct=v=>Math.round(v*100)+'%';
   {label:'判定タイミングを早くする（－10）',act:step('offset',-10,-200,200)},
   {label:'太鼓の音を試す',sub:'ドン → カッ',act(){const t=AU.ctx.currentTime+0.05;playDon(t);playKa(t+0.35)}},
   {label:'戻る',act:back}],back})}
+function applyPadSettings(){
+ const {padSize,padOpacity}=SAVE.set;
+ wrap.style.setProperty('--pad-size',Number.isFinite(padSize)?clamp(padSize,60,140)/100:1);
+ if(Number.isFinite(padOpacity))wrap.style.setProperty('--pad-opacity',clamp(padOpacity,10,100)/100);
+ else wrap.style.removeProperty('--pad-opacity');
+}
+function showPadSettings(back){
+ const s=SAVE.set,size=s.padSize,opacity=s.padOpacity;
+ const set=(key,value)=>{s[key]=value;saveGame();applyPadSettings();showPadSettings(back)};
+ const alpha=opacity??(wrap.classList.contains('landscape')?70:100);
+ UI.show({key:'padSettings',title:'太鼓ボタンの設定',info:'左右キー・十字キー、または項目をタップして調整',items:[
+  {label:'大きさ',sub:`◀ ${size}% ▶`,left:()=>set('padSize',Math.max(60,size-10)),right:()=>set('padSize',Math.min(140,size+10)),
+   act:()=>set('padSize',size>=140?60:size+10)},
+  {label:'透明度',sub:opacity==null?'標準（縦 0%・横 30%）':`◀ ${100-opacity}% ▶`,left:()=>set('padOpacity',Math.min(100,alpha+10)),right:()=>set('padOpacity',Math.max(10,alpha-10)),
+   act:()=>set('padOpacity',alpha<=10?100:alpha-10)},
+  {label:'標準に戻す',act(){s.padSize=100;set('padOpacity',null)}}
+ ],back});
+}
 function showName(back){const done=()=>{const v=($('uiIn').value||'').trim().slice(0,10);if(v){SAVE.name=v;saveGame()}showSettings(back)};
  UI.show({key:'name',title:'名前を入力',input:{value:SAVE.name,max:10},items:[{label:'決定',act:done},{label:'やめる',act:()=>showSettings(back)}],onEnter:done,back:()=>showSettings(back)})}
 function showJoin(){const go=()=>{const c=($('uiIn').value||'').trim().toUpperCase();if(c.length<4){toast('部屋コードを入れてください');return}netJoin(c)};
@@ -1270,7 +1289,7 @@ function showResult(){const ok=B.endOk,r=B.result,gm=Object.entries(B.gained).fi
  UI.show({key:'res',title:ok?'依頼達成！':'依頼失敗…',info,items:[{label:'拠点へ戻る',act(){B=null;showBase()}}],back:null})}
 function openPause(){if(!B||B.over)return;const solo=NET.mode==='solo';if(solo){PAUSED=true;AU.ctx.suspend()}
  const close=()=>{UI.hide();if(PAUSED){PAUSED=false;AU.ctx.resume()}};
- const items=[{label:'続ける',act:close}];
+ const items=[{label:'続ける',act:close},{label:'太鼓ボタンの設定',act:()=>showPadSettings(openPause)}];
  if(NET.isHost)items.push({label:solo?'依頼をあきらめる':'依頼をあきらめる（全員）',act(){close();hostEnd(false)}});
  else items.push({label:'部屋を抜ける',act(){close();netLeave();showTitle()}});
  UI.show({key:'pause',title:'ポーズ',info:solo?'':'マルチプレイ中は止まりません',items,back:close})}
@@ -2065,7 +2084,7 @@ let lastF=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-lastF)/1000);lastF=now;pollPads(now);
  try{if(GAME.mode==='battle'&&B&&AU.ctx)battleUpdate(dt);draw()}catch(e){console.error(e)}
  requestAnimationFrame(frame)}
-syncViewport();setMode('boot');requestAnimationFrame(frame);
+applyPadSettings();syncViewport();setMode('boot');requestAnimationFrame(frame);
 </script>
 </body>
 </html>
