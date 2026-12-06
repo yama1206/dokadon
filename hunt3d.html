@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.3.90',$=id=>document.getElementById(id);
+const T=THREE,VER='0.3.91',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -217,7 +217,9 @@ async function buildSkinnedHunter(sword,bladeMat){
  const o=new T.Group(),pivot=joint('pivot',o,0,0.6,0),body=joint('body',pivot,0,-0.6,0),J={},jp=(nm,p,a,sx=1)=>J[nm]=joint(nm,p,a[0]*sx,a[1],a[2]);
  jp('hips',body,SK.hips);jp('spine',J.hips,SK.spine);jp('chest',J.spine,SK.chest);jp('neck',J.chest,SK.neck);jp('head',J.neck,SK.head);
  for(const [s,x] of [['L',1],['R',-1]]){jp('uArm'+s,J.chest,SK.uArm,x);jp('fArm'+s,J['uArm'+s],SK.fArm);jp('hand'+s,J['fArm'+s],SK.hand);jp('thigh'+s,J.hips,SK.thigh,x);jp('shin'+s,J['thigh'+s],SK.shin);jp('foot'+s,J['shin'+s],SK.foot)}
- for(const nm in SK.bind)J[nm].rotation.set(...SK.bind[nm]);o.updateMatrixWorld(true);
+ for(const nm in SK.bind)J[nm].rotation.set(...SK.bind[nm]);
+ // 腕を下ろしたとき手のひらが体の方を向くよう、腕のねじれも絵の形に含める
+ J.uArmL.quaternion.setFromEuler(new T.Euler(0,Math.PI/2,Math.PI/2,'ZYX'));J.uArmR.quaternion.setFromEuler(new T.Euler(0,-Math.PI/2,-Math.PI/2,'ZYX'));o.updateMatrixWorld(true);
  const W=nm=>J[nm].getWorldPosition(V()),seg={};const up=V(0,1,0);
  seg.hips=[W('hips').add(V(0,-0.15,0)),W('spine')];seg.spine=[W('spine'),W('chest')];seg.chest=[W('chest'),W('neck')];seg.neck=[W('neck'),W('head')];seg.head=[W('head'),W('head').add(V(0,0.3,0))];
  for(const s of['L','R']){seg['uArm'+s]=[W('uArm'+s),W('fArm'+s)];seg['fArm'+s]=[W('fArm'+s),W('hand'+s)];const hd=W('hand'+s).sub(W('fArm'+s)).normalize();seg['hand'+s]=[W('hand'+s),W('hand'+s).addScaledVector(hd,0.2)];
@@ -245,13 +247,13 @@ async function buildSkinnedHunter(sword,bladeMat){
 
 // ---------- ハンター ----------
 const H={};
-function hunterInit(b){Object.assign(H,b);scene.add(H.o);mkHunterClips(H.rig);
+function hunterInit(b){Object.assign(H,b);if(H.skinned){H.J.handR.scale.set(0.95,0.5,0.95);H.J.handL.scale.set(0.95,0.5,0.95)}scene.add(H.o);mkHunterClips(H.rig);
  H.pose=P(H.rig,STAND);H.prev=P(H.rig,STAND);H.tmp=P(H.rig,STAND);
  H.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});hunterReset()}
 function hunterReset(){Object.assign(H,{x:0,z:-22,yaw:0,spd:0,hp:150,hpR:150,st:100,stT:0,drawn:false,act:'loco',t:0,ph:0,blendT:1,blendDur:0.1,charge:0,chargeT:0,kbx:0,kbz:0,inv:0,queued:null,hitDone:false,ev:{},dead:0});
  holdSword(false)}
 const SW_BACK=(()=>{const m=new T.Matrix4(),z=V(0.32,-0.95,0).normalize(),y=V(0,0,-1),x=V().crossVectors(y,z).normalize();y.crossVectors(z,x);m.makeBasis(x,y,z);m.setPosition(-0.2,0.32,-0.2);return m})();
-function holdSword(inHand){const s=H.sword;s.parent?.remove(s);if(inHand){H.J.handR.add(s);s.position.set(0,-0.05,0.01);s.quaternion.identity()}else{H.J.chest.add(s);s.position.set(0,0,0);s.quaternion.identity();s.applyMatrix4(SW_BACK)}H.inHand=inHand}
+function holdSword(inHand){const s=H.sword;s.parent?.remove(s);s.scale.set(1,1,1);if(inHand){H.J.handR.add(s);s.position.set(0,H.skinned?-0.06:-0.05,0.01);s.quaternion.identity();const hs=H.J.handR.scale;s.scale.set(1/hs.x,1/hs.y,1/hs.z)}else{H.J.chest.add(s);s.position.set(0,0,0);s.quaternion.identity();s.applyMatrix4(SW_BACK)}H.inHand=inHand}
 function hLoco(out,dt){const drawn=H.drawn,mx=drawn?2.6:6.4,w=clamp(H.spd/mx,0,1),tm=performance.now()/1000;
  const br=Math.sin(tm*2.2)*0.025,base=drawn?GUARD:STAND;
  H.ph+=H.spd*dt/(drawn?1.35:2.3);const q=H.ph*Math.PI*2,s=Math.sin(q),c=Math.cos(q);
@@ -349,10 +351,10 @@ function bullGait(out,ph,amp,kind){ // kind:'walk'|'gallop'
 let MRig;
 
 // ===== 暴角獣の本物の3D（Hunyuan3Dの形を四つ足の骨組みに付ける） =====
-const BULL3D={glb:'img/3d/src/bull_raw.glb',img:'img/3d/src/bull_front.png',viewYaw:-45,height:3.0};
+const BULL3D={glb:'img/3d/src/bull_raw.glb',img:'img/3d/src/bull_front.png',face:'img/3d/src/bull_face.png',viewYaw:-45,height:3.0};
 async function buildSkinnedBull(){
  const {GLTFLoader}=await import('./lib/jsm/loaders/GLTFLoader.js');
- const [gl,IM]=await Promise.all([new GLTFLoader().loadAsync(BULL3D.glb+QV),loadImg(BULL3D.img+QV)]);
+ const [gl,IM,IFc]=await Promise.all([new GLTFLoader().loadAsync(BULL3D.glb+QV),loadImg(BULL3D.img+QV),loadImg(BULL3D.face+QV)]);
  let src=null;gl.scene.updateMatrixWorld(true);gl.scene.traverse(m=>{if(m.isMesh&&!src){src=m.geometry.clone();src.applyMatrix4(m.matrixWorld)}});
  const geo=new T.BufferGeometry();geo.setAttribute('position',src.attributes.position.clone());if(src.index)geo.setIndex(src.index.clone());geo.computeVertexNormals();
  const pos=geo.attributes.position,nor=geo.attributes.normal,n=pos.count;
@@ -370,7 +372,7 @@ async function buildSkinnedBull(){
  for(let i=0;i<n;i++){let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);const fz=rz(nor.getX(i),nor.getZ(i));
   if(!(vis[i]&&fz>-0.1)&&visM[i])z=-z;else if(!vis[i]&&!visM[i]){x=0;z=0}
   const X=rx(x,z),px=ib.x0+(X-x0)/(x1-x0)*(ib.x1-ib.x0),py=ib.y1-(y-y0)/(y1-y0)*(ib.y1-ib.y0);uvF[i*2]=px/IM.w;uvF[i*2+1]=1-py/IM.h}
- geo.setAttribute('uvF',new T.BufferAttribute(uvF,2));geo.setAttribute('uvB',new T.BufferAttribute(uvF,2));geo.setAttribute('wgt',new T.BufferAttribute(wg,1));
+ geo.setAttribute('uvB',new T.BufferAttribute(uvF,2));
  // 頭を+zへ、足の裏を0、高さをそろえる
  geo.rotateY(-Math.PI/2);geo.computeBoundingBox();let bb=geo.boundingBox;const k=BULL3D.height/(bb.max.y-bb.min.y),cx=(bb.max.x+bb.min.x)/2,cz=(bb.max.z+bb.min.z)/2;
  for(let i=0;i<n;i++)pos.setXYZ(i,(pos.getX(i)-cx)*k,(pos.getY(i)-bb.min.y)*k,(pos.getZ(i)-cz)*k);geo.computeVertexNormals();geo.computeBoundingBox();bb=geo.boundingBox;
@@ -384,6 +386,12 @@ async function buildSkinnedBull(){
  let belly=Hh,top=0;for(let i=0;i<n;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);if(Math.abs(x)<LX*0.4&&z>HZ+0.3&&z<FZ-0.3){if(y<belly)belly=y;if(y>top)top=y}}
  const midY=(belly+top)/2,midZ=(FZ+HZ)/2,legTop=belly+(top-belly)*0.22;
  let hz=0,hy=0,hc=0;const zmax=bb.max.z,zmin=bb.min.z;for(let i=0;i<n;i++){const z=pos.getZ(i),y=pos.getY(i);if(z>zmax-1.0&&y<Hh*0.8&&Math.abs(pos.getX(i))<0.5){hz+=z;hy+=y;hc++}}hz/=hc||1;hy/=hc||1;
+ // 真正面の絵：正面を向いた面（顔・胸・前脚）はこちらを貼る
+ {const fb2=imgBox(IFc),uvf=new Float32Array(n*2),w2=new Float32Array(n),ia=geo.index?geo.index.array:[...Array(n).keys()],PX=new Float32Array(n),PY=new Float32Array(n),PZ=new Float32Array(n);geo.computeVertexNormals();const nr=geo.attributes.normal;
+  for(let i=0;i<n;i++){PX[i]=pos.getX(i);PY[i]=pos.getY(i);PZ[i]=pos.getZ(i)}const vf=visible(n,ia,PX,PY,PZ,400,0.04);
+  for(let i=0;i<n;i++){const px=fb2.x0+(PX[i]-bb.min.x)/(bb.max.x-bb.min.x)*(fb2.x1-fb2.x0),py=fb2.y1-PY[i]/(bb.max.y)*(fb2.y1-fb2.y0);uvf[i*2]=px/IFc.w;uvf[i*2+1]=1-py/IFc.h;
+   w2[i]=vf[i]?clamp((nr.getZ(i)-0.25)/0.35,0,1):0}
+  geo.setAttribute('uvF',new T.BufferAttribute(uvf,2));geo.setAttribute('wgt',new T.BufferAttribute(w2,1))}
  // 骨組み
  const o=new T.Group(),pv=[0,legTop,HZ],pivot=joint('pivot',o,...pv),body=joint('body',pivot,-pv[0],-pv[1],-pv[2]),J={},W={};
  const put=(nm,parent,w)=>{W[nm]=V(...w);const pw=parent===body?V(0,0,0):W[parent.name];J[nm]=joint(nm,parent,w[0]-pw.x,w[1]-pw.y,w[2]-pw.z);return J[nm]};
@@ -403,7 +411,7 @@ async function buildSkinnedBull(){
    let d=dseg(nm);if(nm==='torso')d*=0.55;c.push([j,d])});
   c.sort((x,y)=>x[1]-y[1]);let sum=0;const tp=c.slice(0,3).map(([j,d])=>{const w=1/Math.pow(Math.max(d,0.03),4);sum+=w;return [j,w]});tp.forEach(([j,w],q)=>{bi[i*4+q]=j;bw[i*4+q]=w/sum})}
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(bi,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(bw,4));
- const skel=new T.Skeleton(bones),sm=new T.SkinnedMesh(geo,projMat(await loadTex(BULL3D.img.replace('.png','_fill.jpg')+QV)));sm.castShadow=true;sm.frustumCulled=false;o.add(sm);sm.bind(skel,sm.matrixWorld);
+ const skel=new T.Skeleton(bones),sm=new T.SkinnedMesh(geo,projMat(await loadTex(BULL3D.face.replace('.png','_fill.jpg')+QV),await loadTex(BULL3D.img.replace('.png','_fill.jpg')+QV)));sm.castShadow=true;sm.frustumCulled=false;o.add(sm);sm.bind(skel,sm.matrixWorld);
  const ol=new T.SkinnedMesh(geo,olMat(0.025));ol.frustumCulled=false;o.add(ol);ol.bind(skel,sm.matrixWorld);
  // 目（怒ると赤く光る）
  const eyes=[];for(const x of[-1,1]){const e=new T.Mesh(SPH,new T.MeshBasicMaterial({color:0xffd040,transparent:true,opacity:0}));e.name='eye';e.scale.setScalar(0.06);e.position.set(x*0.42,0.12,0.25);J.head.add(e);eyes.push(e)}
