@@ -138,7 +138,7 @@ body.touch.battle #wrap.landscape .pad{pointer-events:auto;flex:0 0 auto;width:v
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.72';
+const VERSION='0.3.73';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -917,8 +917,8 @@ function showArmorSets(i){
   info:items.length?'同じシリーズの所持部位をまとめて装備できます':'鍛冶屋でシリーズ防具を作ると、ここに表示されます',items,back});
 }
 function showMemberEquip(i){const M=MEMBERS[i],w=ITEMS[SAVE.equip[M.w]]||ITEMS[DEF_EQ[M.w]],o=ITEMS[SAVE.equip[M.o]];
- const items=[gearItem(w,{context:'右手（武器）',act:()=>showWeaponList(i,false)})];
- if(w.wt==='sword')items.push({...(o?gearItem(o):{gear:true,label:'なし'}),context:'左手（盾か片手剣）',act:()=>showWeaponList(i,true)});
+ const items=[gearItem(w,{context:'右手（武器）',act:()=>showWeaponTypes(i,false)})];
+ if(w.wt==='sword')items.push({...(o?gearItem(o):{gear:true,label:'なし'}),context:'左手（盾か片手剣）',act:()=>showWeaponTypes(i,true)});
  const back=()=>showMemberEquip(i);
  items.push({label:'防具',act:()=>showMemberArmor(i)});
  const letter=SAVE.letters.find(L=>L.id===SAVE.equip.letters[M.w]);
@@ -944,14 +944,36 @@ function showMemberGender(i){
  }}));
  UI.show({key:'memberGender'+i,title:memberName(M)+'の性別',items,back});
 }
-function showWeaponList(i,off){const M=MEMBERS[i],sl=off?M.o:M.w,list=SAVE.owned.map(id=>ITEMS[id]).filter(it=>it&&it.slot==='hw'&&(off?(it.wt==='shield'||it.wt==='sword'):it.wt!=='shield')).sort((a,b)=>(a.wt>b.wt?1:a.wt<b.wt?-1:a.v-b.v));
+function ownedWeapons(wt){
+ return SAVE.owned.map(id=>ITEMS[id]).filter(it=>it?.slot==='hw'&&it.wt===wt);
+}
+function showWeaponTypes(i,off){
+ const M=MEMBERS[i],current=calcStats().members[i],equipped=ITEMS[off?current.off:current.hw];
+ const types=Object.keys(WT).filter(wt=>off?(wt==='shield'||wt==='sword'):!WT[wt].off);
+ const items=types.map(wt=>{
+  const count=ownedWeapons(wt).length;
+  return {gear:true,icon:gearIcon('hw',wt),label:WT[wt].n,sub:count?`所持 ${count}点`:'未所持',
+   ...equippedGear(equipped?.wt===wt),dis:!count,why:'この種類の武器は未所持です',act:()=>showWeaponList(i,off,wt)};
+ });
+ if(off)items.push({label:'左手になにも持たない',sub:equipped?'':'選択中',act:()=>showWeaponList(i,true,null)});
+ const key='weaponTypes'+i+(off?'o':'');
+ if(UI.idx[key]==null)UI.idx[key]=equipped?Math.max(0,types.indexOf(equipped.wt)):items.length-1;
+ UI.show({key,title:`${memberName(M)}の${off?'左手':'武器'}・種類を選ぶ`,
+  info:`装備中：${equipped?.name||'なし'}`,items,back:()=>showMemberEquip(i)});
+}
+function showWeaponList(i,off,wt){
+ const M=MEMBERS[i],sl=off?M.o:M.w,list=wt?ownedWeapons(wt).sort((a,b)=>a.v-b.v):[];
  const current=calcStats().members[i],equippedId=off?current.off:current.hw;
  const compare=id=>{const next=calcStats({...SAVE.equip,[sl]:id}).members[i];
   const round=n=>Math.round(n*10)/10;
   return [['攻撃',round(current.atk),round(next.atk)],['体力',round(current.hp),round(next.hp)]]};
- const items=list.map(it=>gearItem(it,{...equippedGear(equippedId===it.id),comparison:compare(it.id),act(){SAVE.equip[sl]=it.id;saveGame();toast(`${it.name} を装備しました`);showMemberEquip(i)}}));
- if(off)items.unshift({gear:true,label:'左手になにも持たない',...equippedGear(!equippedId),comparison:compare(null),act(){SAVE.equip[sl]=null;saveGame();showMemberEquip(i)}});
- UI.show({key:'wl'+i+(off?'o':''),title:`${memberName(M)}の${off?'左手':'武器'}`,gearAction:'装備する',currentGear:ITEMS[equippedId]?.name||'なし',items,back:()=>showMemberEquip(i)})}
+ const equip=id=>{SAVE.equip[sl]=id;saveGame();if(id)toast(`${ITEMS[id].name} を装備しました`);showMemberEquip(i)};
+ const items=list.map(it=>gearItem(it,{...equippedGear(equippedId===it.id),comparison:compare(it.id),act:()=>equip(it.id)}));
+ if(!wt)items.push({gear:true,label:'左手になにも持たない',...equippedGear(!equippedId),comparison:compare(null),act:()=>equip(null)});
+ UI.show({key:'wl'+i+(off?'o':'')+'_'+(wt||'none'),
+  title:`${memberName(M)}の${off?'左手':'武器'}・${wt?WT[wt].n:'装備を外す'}`,
+  gearAction:'装備する',currentGear:ITEMS[equippedId]?.name||'なし',items,back:()=>showWeaponTypes(i,off)});
+}
 function weaponArtwork(it){
  const path=weaponArtPath(it.id),fallback=weaponFallbackPath(it.wt);
  return path?{art:[path],artFallback:fallback}:{art:[fallback]};
