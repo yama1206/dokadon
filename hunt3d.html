@@ -43,7 +43,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.4.1',$=id=>document.getElementById(id);
+const T=THREE,VER='0.4.2',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -210,13 +210,38 @@ function fitHunterPart(geo, key, fit, seg){
   slot==='head'?['head']:slot==='waist'?['hips']:slot==='body'?['chest']:HN;
  const bones=candidates.map(name=>[name,HN.indexOf(name),...(seg[name]||[])]);
  const wrist=arm?seg['hand'+side][0]:null;
+ // Use the lengthwise depth line of the gauntlet to align it with the forearm.
+ let depthSlope=0;
+ if(arm&&fit.straighten){
+  let low=0,high=0,lowCount=0,highCount=0;
+  for(let i=0;i<n;i++){
+   const v=(pos.getY(i)-mid.y)/size.y,z=(pos.getZ(i)-mid.z)/size.z;
+   if(v< -0.24){low+=z;lowCount++}
+   if(v>0.24){high+=z;highCount++}
+  }
+  if(lowCount&&highCount)depthSlope=clamp((high/highCount-low/lowCount)/0.72,-0.55,0.55);
+ }
  for(let i=0;i<n;i++){
   const u=(pos.getX(i)-mid.x)/size.x,v=(pos.getY(i)-mid.y)/size.y,z=(pos.getZ(i)-mid.z)/size.z;
   uvF[i*2]=u+0.5;uvF[i*2+1]=v+0.5;uvB[i*2]=0.5-u;uvB[i*2+1]=v+0.5;
   wg[i]=clamp((normal.getZ(i)+0.45)/0.9,0,1);
-  if(arm)point.set(wrist.x+sign*(0.056-v*height),wrist.y+z*depth,wrist.z-sign*u*width);
+  if(arm)point.set(wrist.x+sign*((fit.wristOffset??0.056)-v*height),wrist.y+(z-v*depthSlope)*depth,wrist.z-sign*u*width);
   else if(leg)point.set(sign*(0.142+(0.5-v)*0.068)+u*width,cy+v*height,cz+z*depth);
   else point.set(cx+u*width,cy+v*height,cz+z*depth);
+  if(slot==='base'){
+   // Round the sleeve root so the shoulder does not protrude through the plates.
+   const shoulder=Math.abs(point.x),height=seg.uArmL[0].y;
+   const sleeve=clamp((shoulder-0.16)/0.08,0,1)*clamp((0.425-shoulder)/0.13,0,1)*
+    clamp((point.y-1.28)/0.14,0,1);
+   point.y=height+(point.y-height)*(1-0.40*sleeve);
+   point.z*=1-0.40*sleeve;
+  }
+  if(slot==='body'&&fit.shoulderLift){
+   // Raise the metal caps, keeping the collar and lower chest aligned.
+   const outer=clamp((Math.abs(u)-0.18)/0.23,0,1);
+   const upper=clamp((v+0.20)/0.48,0,1);
+   point.y+=fit.shoulderLift*outer*upper;
+  }
   pos.setXYZ(i,point.x,point.y,point.z);
   if(slot==='waist'||slot==='body'){
    const s=point.x<0?'R':'L';
