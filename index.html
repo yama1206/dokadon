@@ -155,7 +155,7 @@ body.depth.dtouch #dctl{display:block}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.77';
+const VERSION='0.3.78';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -790,7 +790,7 @@ function showBase(){setMode('base');B=null;const inRoom=NET.mode!=='solo';const 
  else items.push({label:'出撃はホストが選びます',dis:true,why:'ホストが依頼を選ぶと、自動で出撃します'});
  items.push({label:'鍛冶屋',sub:'素材から装備を作る',act:showSmith},{label:'装備',act:showEquip},{label:'素材',act:showMats},{label:'設定',act:()=>showSettings(showBase)});
  items.push(inRoom?{label:NET.isHost?'部屋を閉じてタイトルへ':'部屋を出てタイトルへ',act(){netLeave();showTitle()}}:{label:'タイトルへ',act:showTitle});
- UI.show({key:'base',title:inRoom?'拠点（マルチ）':'拠点',table,info,items,back:null})}
+ UI.show({key:'base',title:inRoom?'拠点（マルチ）':'拠点',table,info,items,back:inRoom?null:showTitle})}   // ひとりの時は戻るボタンでタイトルへ（マルチは部屋を抜けてしまうので項目から）
 
 function questAvail(q){if(TEST)return true;const max=roomMax();if(q.stage>max)return false;if(q.type!=='boss')return true;const c=k=>SAVE.cleared[`s${q.stage}${k}`];
  if(q.stage<max)return true;return c('k1')&&c('k2')&&(q.id!==`s${q.stage}u`||(c('x1')&&c('x2')))}   // 強敵2体を倒すと大ボスが出現
