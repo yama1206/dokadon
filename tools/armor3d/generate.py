@@ -133,7 +133,10 @@ def main():
     CACHE.mkdir(exist_ok=True)
     manifest = json.loads(args.manifest.read_text(encoding='utf-8'))
     entries = dict(models(manifest))
-    for name in args.names or entries:
+    names = args.names or [name for name, spec in entries.items() if 'side' not in spec]
+    for name in names:
+        if 'side' in entries[name]:
+            parser.error(f'{name} uses three-view reconstruction. Run pack.py for this asset.')
         path = comfy.generate(*generation(name, entries[name]))
         print(f'{name}: {path.name}', flush=True)
 

@@ -23,7 +23,7 @@ def main():
         page.evaluate("""async ()=>{
             const {H,applyEquip,step,K,holdSword,R,render}=HUNT;
             const slots=['head','body','arm','waist','leg'];
-            for(const [i,set] of ['wolf','none','bull','mixed'].entries()){
+            for(const set of ['none',...Object.keys(H.sets),'mixed']){
                 await Promise.all(slots.map((slot,j)=>applyEquip(slot,set==='mixed'?(j%2?'bull':'wolf'):set)));
                 for(const [j,slot] of slots.entries()){
                     const expected=set==='mixed'?(j%2?'bull':'wolf'):set;
@@ -34,7 +34,7 @@ def main():
                         throw Error('Invisible part: '+slot);
                 }
                 if(!H.base.meshes[0].visible)throw Error('Base hidden');
-                if(i===1 && H.base.meshes[0].geometry.drawRange.count!==H.base.meshes[0].geometry.index.count)
+                if(set==='none' && H.base.meshes[0].geometry.drawRange.count!==H.base.meshes[0].geometry.index.count)
                     throw Error('Unequipped base has hidden triangles');
             }
             const original=H.z;
@@ -56,11 +56,15 @@ def main():
         page.locator('#pz').wait_for(state='hidden')
         page.get_by_text('メニュー', exact=True).tap()
         page.locator('#eq').wait_for(state='visible')
+        next_head = page.evaluate("""()=>{
+            const sets=[...Object.keys(HUNT.H.sets),'none'];
+            return sets[(sets.indexOf(HUNT.H.equip.head)+1)%sets.length];
+        }""")
         page.locator('#eq button').first.tap()
-        page.wait_for_function("HUNT.H.equip.head==='none'")
+        page.wait_for_function("head => HUNT.H.equip.head===head", arg=next_head)
         assert not errors, errors
         browser.close()
-    print('PASS: base, bull, wolf, mixed, locomotion, weapon, saved loadout and touch equip')
+    print('PASS: base, all registered sets, mixed, locomotion, weapon, saved loadout and touch equip')
 
 
 if __name__ == '__main__':

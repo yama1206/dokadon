@@ -43,7 +43,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.4.2',$=id=>document.getElementById(id);
+const T=THREE,VER='0.5.0',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -192,6 +192,23 @@ function visible(n,idx,X,Y,Z,res=320,eps=0.02){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9
    const z=w1*Z[a]+w2*Z[b]+w3*Z[c],k=y*res+x;if(z>zb[k])zb[k]=z}}
  const out=new Uint8Array(n);for(let i=0;i<n;i++){const x=Math.round(sx(i)),y=Math.round(sy(i));let m=-1e9;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=clamp(x+dx,0,res-1),yy=clamp(y+dy,0,res-1);m=Math.max(m,zb[yy*res+xx])}out[i]=Z[i]>=m-eps?1:0}return out}
 function loadTex(src){return new Promise((ok,ng)=>new T.TextureLoader().load(src,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;ok(t)},undefined,ng))}
+function threeViewArmorMaterial(front,back,side){
+ const material=new T.MeshToonMaterial({gradientMap:gtex});
+ material.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,{armorFront:{value:front},armorBack:{value:back},armorSide:{value:side}});
+  const vary='varying vec2 vFront,vBack,vSide; varying vec2 vWeights;\n';
+  shader.vertexShader='attribute vec2 uvF,uvB,uvSide,viewWeights;\n'+vary+
+   shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\nvFront=uvF;vBack=uvB;vSide=uvSide;vWeights=viewWeights;');
+  shader.fragmentShader='uniform sampler2D armorFront,armorBack,armorSide;\n'+vary+
+   shader.fragmentShader.replace('#include <map_fragment>',
+    'vec3 mainView=mix(texture2D(armorBack,vBack).rgb,texture2D(armorFront,vFront).rgb,vWeights.x);'+
+    'diffuseColor.rgb*=mix(mainView,texture2D(armorSide,vSide).rgb,vWeights.y);');
+ };
+ material.customProgramCacheKey=()=>'armorThreeViews';
+ return material;
+}
+
 function fitHunterPart(geo, key, fit, seg){
  const slot=key.replace(/[LR]$/,''),side=key.slice(-1),sign=side==='L'?1:-1;
  geo.rotateY(fit.turn??0);
@@ -200,6 +217,8 @@ function fitHunterPart(geo, key, fit, seg){
  const n=pos.count,uvF=new Float32Array(n*2),uvB=new Float32Array(n*2),wg=new Float32Array(n);
  geo.computeVertexNormals();
  const normal=geo.attributes.normal;
+ const uvSide=fit.sideTexture?new Float32Array(n*2):null;
+ const viewWeights=fit.sideTexture?new Float32Array(n*2):null;
  const placements={base:[1.9,1.94,0.355,0,0.97,0],head:[0.42,0.43,0.32,0,1.82,-0.025],
   body:[0.69,0.54,0.47,0,1.32,-0.018],waist:[0.53,0.52,0.53,0,0.83,-0.027],
   arm:[0.215,0.445,0.192,0,0,0],leg:[0.245,0.90,0.385,0,0.46,0.030]};
@@ -225,6 +244,11 @@ function fitHunterPart(geo, key, fit, seg){
   const u=(pos.getX(i)-mid.x)/size.x,v=(pos.getY(i)-mid.y)/size.y,z=(pos.getZ(i)-mid.z)/size.z;
   uvF[i*2]=u+0.5;uvF[i*2+1]=v+0.5;uvB[i*2]=0.5-u;uvB[i*2+1]=v+0.5;
   wg[i]=clamp((normal.getZ(i)+0.45)/0.9,0,1);
+  if(uvSide){
+   uvSide[i*2]=0.5-z;uvSide[i*2+1]=v+0.5;
+   viewWeights[i*2]=wg[i];
+   viewWeights[i*2+1]=clamp((Math.abs(normal.getX(i))-0.30)/0.58,0,1);
+  }
   if(arm)point.set(wrist.x+sign*((fit.wristOffset??0.056)-v*height),wrist.y+(z-v*depthSlope)*depth,wrist.z-sign*u*width);
   else if(leg)point.set(sign*(0.142+(0.5-v)*0.068)+u*width,cy+v*height,cz+z*depth);
   else point.set(cx+u*width,cy+v*height,cz+z*depth);
@@ -269,13 +293,16 @@ function fitHunterPart(geo, key, fit, seg){
  }
  geo.computeVertexNormals();
  geo.setAttribute('uvF',new T.BufferAttribute(uvF,2));geo.setAttribute('uvB',new T.BufferAttribute(uvB,2));geo.setAttribute('wgt',new T.BufferAttribute(wg,1));
+ if(uvSide){geo.setAttribute('uvSide',new T.BufferAttribute(uvSide,2));geo.setAttribute('viewWeights',new T.BufferAttribute(viewWeights,2))}
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(bi,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(bw,4));
 }
 
 async function loadHunterPart(loader,path,key,fit,seg,skel,root){
  const stem='img/3d/hunter/'+path;
- const results=await Promise.allSettled([loader.loadAsync(stem+'.glb'+QV),loadTex(stem+'_front.webp'+QV),loadTex(stem+'_back.webp'+QV)]);
- const [gl,front,back]=results.map(result=>result.value);
+ const files=[loader.loadAsync(stem+'.glb'+QV),loadTex(stem+'_front.webp'+QV),loadTex(stem+'_back.webp'+QV)];
+ if(fit.sideTexture)files.push(loadTex(stem+'_side.webp'+QV));
+ const results=await Promise.allSettled(files);
+ const [gl,front,back,side]=results.map(result=>result.value);
  const disposeSource=()=>gl?.scene.traverse(mesh=>{if(mesh.isMesh){mesh.geometry.dispose();mesh.material.dispose()}});
  try{
   const failed=results.find(result=>result.status==='rejected');
@@ -285,11 +312,12 @@ async function loadHunterPart(loader,path,key,fit,seg,skel,root){
   gl.scene.traverse(mesh=>{if(mesh.isMesh&&!geo){geo=mesh.geometry.clone();geo.applyMatrix4(mesh.matrixWorld)}});
   if(!geo)throw new Error('形状がありません: '+path);
   fitHunterPart(geo,key,fit,seg);
-  const mat=projMat(front,back),mesh=new T.SkinnedMesh(geo,mat),outline=new T.SkinnedMesh(geo,olMat(0.007));
+  const mat=side?threeViewArmorMaterial(front,back,side):projMat(front,back);
+  const mesh=new T.SkinnedMesh(geo,mat),outline=new T.SkinnedMesh(geo,olMat(0.007));
   mesh.castShadow=true;
   for(const item of [mesh,outline]){item.visible=false;item.frustumCulled=false;root.add(item);item.bind(skel,new T.Matrix4())}
-  return {meshes:[mesh,outline],dispose(){mesh.removeFromParent();outline.removeFromParent();geo.dispose();mat.dispose();front.dispose();back.dispose()}};
- }catch(error){front?.dispose();back?.dispose();throw error}finally{disposeSource()}
+  return {meshes:[mesh,outline],dispose(){mesh.removeFromParent();outline.removeFromParent();geo.dispose();mat.dispose();front.dispose();back.dispose();side?.dispose()}};
+ }catch(error){front?.dispose();back?.dispose();side?.dispose();throw error}finally{disposeSource()}
 }
 
 // The inner layer stays visible at cuffs, the neck and between equipped pieces.

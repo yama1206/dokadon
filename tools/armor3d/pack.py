@@ -13,8 +13,10 @@ from generate import SOURCE, generation, models, reference
 OUTPUT = SOURCE / 'hunter'
 
 
-def project_texture(path, box, target, size):
-    image = reference(path, box)
+def project_texture(path, box, target, size, mirror=False, read_reference=reference):
+    image = read_reference(path, box)
+    if mirror:
+        image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     image.thumbnail((size, size), Image.Resampling.LANCZOS)
     pixels = np.asarray(image)
     backdrop = pixels[..., 3] < 128
@@ -23,6 +25,9 @@ def project_texture(path, box, target, size):
 
 
 def source_model(name, spec, legacy):
+    if 'side' in spec:
+        from views import prepare_view_mesh
+        return prepare_view_mesh(name, spec)
     _, _, cached = generation(name, spec)
     if cached.is_file():
         return cached
@@ -91,8 +96,15 @@ def pack(name, spec, raw):
     if lining is not None:
         mesh = trimesh.util.concatenate((mesh, lining))
     mesh.export(OUTPUT / f'{name}.glb')
-    for view in ('front', 'back'):
-        project_texture(SOURCE / spec[view], spec.get(f'{view}Box'), OUTPUT / f'{name}_{view}.webp', 512 if name == 'base' else 256)
+    read_reference = reference
+    if 'side' in spec:
+        from views import isolated_reference
+        read_reference = isolated_reference
+    for view in ('front', 'back', 'side'):
+        if view not in spec:
+            continue
+        project_texture(SOURCE / spec[view], spec.get(f'{view}Box'), OUTPUT / f'{name}_{view}.webp',
+                        512 if name == 'base' else 256, spec.get('mirror', False) and view != 'side', read_reference)
     print(f'{name}: {len(mesh.faces):,} triangles', flush=True)
 
 
