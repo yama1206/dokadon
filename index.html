@@ -124,6 +124,17 @@ body.touch.battle #wrap.landscape #pads{--landscape-pad:clamp(44px,calc(var(--vi
 body.touch.battle #wrap.landscape .pad{pointer-events:auto;flex:0 0 auto;width:var(--landscape-pad);height:var(--landscape-pad);opacity:var(--pad-opacity,.7);border-radius:50%;border-width:3px}
 #wrap.landscape #padDon{background:radial-gradient(circle,#f6e8c8 0 30%,var(--don) 31% 58%,#8a2010 59% 66%,var(--lq0) 67%)}
 #wrap.landscape #padKa{background:radial-gradient(circle,#f6e8c8 0 44%,var(--ka) 45% 58%,#154a80 59% 66%,var(--lq0) 67%)}
+body.depth #pauseBtn{display:block}
+#dctl{display:none;position:absolute;inset:0;pointer-events:none;z-index:3}
+body.depth.dtouch #dctl{display:block}
+#dstick{position:absolute;left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;pointer-events:auto;touch-action:none;background:radial-gradient(circle,rgba(246,232,200,.12) 0 55%,rgba(10,5,4,.35) 56%);border:2px solid rgba(216,165,72,.6)}
+#dstick i{position:absolute;left:37px;top:37px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 50% 35%,var(--lq2),var(--lq0));border:2px solid var(--gold);box-shadow:0 3px 8px rgba(0,0,0,.5)}
+#dbtns{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:200px;height:170px}
+#dbtns button{position:absolute;width:76px;height:76px;border-radius:50%;pointer-events:auto;touch-action:none;border:2px solid var(--gold);color:#fff;font:400 14px "Dela Gothic One",sans-serif;text-shadow:0 2px 0 var(--ink);opacity:.8;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+#dbtns button.down{filter:brightness(1.4)}
+#dbtns [data-d=atk]{right:0;bottom:30px;width:92px;height:92px;font-size:17px;background:radial-gradient(circle,var(--don) 0 60%,#8a2010 61%)}
+#dbtns [data-d=jump]{right:96px;bottom:0;background:radial-gradient(circle,var(--ka) 0 60%,#154a80 61%)}
+#dbtns [data-d=dodge]{right:70px;bottom:94px;background:radial-gradient(circle,#7a5a2a 0 60%,#4a3010 61%)}
 </style>
 </head>
 <body>
@@ -133,6 +144,7 @@ body.touch.battle #wrap.landscape .pad{pointer-events:auto;flex:0 0 auto;width:v
   <div id="panel"></div>
   <div id="ver"><span id="verText"></span><button id="updBtn">更新</button></div>
   <button id="pauseBtn">Ⅱ</button>
+  <div id="dctl"><div id="dstick"><i></i></div><div id="dbtns"><button data-d="dodge">回避</button><button data-d="jump">ジャンプ</button><button data-d="atk">攻撃</button></div></div>
   <div id="toast"></div>
  </div>
  <div id="pads"><button class="pad" id="padDon">ドン<br><small>×</small></button><button class="pad" id="padKa">カッ<br><small>○</small></button></div>
@@ -143,7 +155,7 @@ body.touch.battle #wrap.landscape .pad{pointer-events:auto;flex:0 0 auto;width:v
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.74';
+const VERSION='0.3.75';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -589,7 +601,7 @@ const TOMOE_D='M0,-34 A34,34 0 0 1 29.4,17 A30,30 0 0 0 12,-20 Z M13,-21 A13,13 
  [['TL',0],['TR',90],['BR',180],['BL',270]].forEach(([k,a])=>R.setProperty('--corner'+k,u(`viewBox="0 0 20 20"><g transform="rotate(${a} 10 10)"><path d="M1 19V1h18" fill="none" stroke="#f3d487" stroke-width="2"/><path d="M5 14V5h9" fill="none" stroke="#d8a548" stroke-width="1"/><rect x="3" y="3" width="4" height="4" transform="rotate(45 5 5)" fill="#f3d487"/></g>`)));
  R.setProperty('--lock',u(`viewBox="0 0 12 14"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="#c4a57a" stroke-width="1.6"/><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#c4a57a"/>`))})();
 const GAME={mode:'boot'};
-function setMode(m){GAME.mode=m;sceneBgm(m);document.body.classList.toggle('battle',m==='battle');$('ver').style.display=(m==='title'||m==='boot')?'flex':'none'}
+function setMode(m){GAME.mode=m;sceneBgm(m);document.body.classList.toggle('battle',m==='battle');document.body.classList.toggle('depth',m==='depth');$('ver').style.display=(m==='title'||m==='boot')?'flex':'none'}
 $('verText').textContent='ver '+VERSION+(TEST?'　テストモード':'');
 {let taps=[];$('panel').addEventListener('pointerdown',ev=>{const h=ev.target.closest&&ev.target.closest('#panel h2');if(!h)return;const r=h.getBoundingClientRect();if(ev.clientX-r.left>34)return;   // 見出し左の丸マーク
  const now=performance.now();taps=taps.filter(t=>now-t<1500);taps.push(now);if(taps.length<5)return;taps=[];
@@ -605,12 +617,14 @@ const DEV_KEYS={pad:{x:'×',o:'○',p:'OPTIONS'},key:{x:'Z',o:'X',p:'Esc'},mouse
 function btn(b,lag){audioInit();
  if(GAME.mode==='boot'){boot();return}
  if(UI.active())return UI.input(b);
+ if(GAME.mode==='depth'){if(b==='start')depthPause();return}
  if(GAME.mode==='battle'&&B){if(b==='x')onDrum('ドン',lag||0);else if(b==='o')onDrum('カッ',lag||0);else if(b==='start')openPause()}}
 function lagOf(e){const l=(performance.now()-e.timeStamp)/1000;return l>0&&l<0.08?l:0}
 const KEYMAP={KeyZ:'x',KeyJ:'x',Enter:'x',Space:'x',KeyX:'o',KeyK:'o',Backspace:'o',Escape:'esc',KeyP:'start',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'};
 document.addEventListener('keydown',e=>{
  if(e.target&&e.target.tagName==='INPUT'){if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();UI.cur&&UI.cur.onEnter&&UI.cur.onEnter()}else if(e.key==='Escape')e.target.blur();return}
  if(GAME.mode==='boot'){audioInit();boot();return}
+ if(GAME.mode==='depth'&&!UI.active()&&depthKey(e,true)){e.preventDefault();setDev('key');return}
  const b=KEYMAP[e.code];if(!b)return;e.preventDefault();setDev('key');
  if(e.repeat&&!['up','down','left','right'].includes(b))return;
  btn(b==='esc'?(UI.active()?'o':'start'):b,lagOf(e))});
@@ -734,6 +748,7 @@ function showTitle(){setMode('title');B=null;
   {label:'部屋を作る',desc:'部屋コードを作って友だちを呼びます（最大5人）',act:netHost},
   {label:'部屋コードで入る',act:showJoin},
   {label:'部屋一覧から入る',act:showRoomList},
+  {label:'奥行きアクション（試作）',desc:'ペーパーマリオのように、奥と手前にも歩ける試作です（ステージ1）',act:startDepth},
   {label:'あそびかた',act:showHelp},
   {label:'設定',act:()=>showSettings(showTitle)}],back:null})}
 function showHelp(){UI.show({key:'help',title:'あそびかた',info:
@@ -1394,6 +1409,198 @@ function battleUpdate(dt){if(PAUSED)return;syncClock(dt);const t=bt(),ac=AU.ctx.
  if(!squadAlive()){const al=Object.values(B.others).filter(o=>o.alive&&!o.gone);if(al.length)target=Math.max(...al.map(o=>o.rx))-VIEW.W*0.32}
  B.cam+=(clamp(target,0,Math.max(0,B.L+260-VIEW.W))-B.cam)*Math.min(1,dt*4);
  if(B.over){B.endT+=dt;if(B.endT>2.2&&!B.shown){B.shown=true;showResult()}}}
+
+/* ======================= 奥行きアクション（試作） ======================= */
+// ペーパーマリオのように、紙の人形が奥行きのある舞台を自由に歩く試作モード。今の戦闘とは別に動く。
+// 座標：x=横、z=奥行き（0=手前〜DZ=奥）、h=地面からの高さ。奥ほど上に小さく描く
+const DZ=240,DFRONT=512,DBACK=372,DHIT=30;   // DHIT：この奥行きの差までなら攻撃が当たる
+const dY=z=>DFRONT-(DFRONT-DBACK)*z/DZ,dS=z=>1.18-0.4*z/DZ;
+const D_RANGE={hero:100,shield:84,spear:150,archer:0};
+const D_KEYS={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',KeyZ:'atk',KeyJ:'atk',Enter:'atk',KeyX:'jump',KeyK:'jump',Space:'jump',KeyC:'dodge',KeyL:'dodge',ShiftLeft:'dodge',ShiftRight:'dodge'};
+let DP=null;const DHELD={},DSTICK={x:0,y:0};
+function depthKey(e,down){const k=D_KEYS[e.code];if(!k)return false;
+ if(k.length===1)DHELD[k]=down;else if(down&&!e.repeat&&DP)DP.press.add(k);return true}
+window.addEventListener('blur',()=>{for(const k in DHELD)DHELD[k]=false});
+document.addEventListener('keyup',e=>{if(GAME.mode==='depth')depthKey(e,false)});
+function startDepth(){audioInit();UI.hide();setMode('depth');B=null;PAUSED=false;if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();
+ if(AU.ctx)loadBgm('adventure').then(b=>{if(b&&GAME.mode==='depth'&&BGM.playing?.key!=='adventure')startBgm('adventure',b,AU.ctx.currentTime)});
+ const S=calcStats(),r=mulberry32(Date.now()&0xffff),st=STAGES[0],L=3500;
+ const units=S.members.map((m,i)=>({i,role:m.pose,lead:i===0,x:220-i*60,z:[120,190,50,120][i]??120,h:0,vh:0,face:1,fs:1,hp:Math.round(m.hp),max:Math.round(m.hp),atk:m.atk,hw:m.hw,sh:m.off,armor:m.armor,
+  atkT:0,lock:0,cd:i*0.3,combo:0,comboT:0,hurtT:0,inv:0,dodge:0,dvx:0,dvz:0,wph:i*1.7,wsp:0,kb:0}));
+ const enemies=[],waves=[];let id=1;
+ const add=(key,x,z,w)=>{const D=ENEMIES[key],boss=D.kind==='boss',hp=Math.round(D.hp*(boss?0.7:1));
+  enemies.push({id:id++,key,D,x,rx:x,z,hp,max:hp,atk:D.atk,def:D.def,boss,wave:w,w:D.size*(D.body==='quad'?1.25:0.6),face:-1,fs:-1,state:null,cd:1+r()*1.5,hitT:0,lunge:0,kb:0,mv:0,dead:false,deadT:0,ph:r()*6,aggro:false})};
+ [[900,['goblin','goblin','slime']],[1550,['goblin','goblin_archer','wild_boar']],[2200,['slime','goblin','goblin_archer','goblin']],[3050,['meadow_bull','goblin','goblin_archer']]].forEach(([x,keys],w)=>{
+  waves.push({x,lock:x+300,done:false});keys.forEach((k,j)=>add(k,x+j*70+r()*60,20+r()*(DZ-40),w))});
+ const props=[];for(let x=-200;x<L+400;x+=26+r()*40){const z=r()*DZ,k=r();props.push({x,z,k:k<0.62?'tuft':k<0.82?'flower':k<0.95?'rock':'bush',s:0.7+r()*0.6,c:Math.floor(r()*3)})}
+ for(let x=0;x<L+600;x+=260+r()*240)props.push({x,z:DZ+14,k:r()<0.5?'bush':'rock',s:1.2+r()*0.5,c:Math.floor(r()*3)});   // 奥のふちに大きめの茂み
+ DP={st,L,units,enemies,waves,props,projs:[],fx:[],texts:[],press:new Set(),padPrev:{},t:0,cam:0,shake:0,stop:0,wave:0,lockR:waves[0].lock,minX:0,msg:{txt:'奥行きアクション（試作）',t:0},over:null,overT:0}}
+function depthPause(){if(!DP||DP.over)return;PAUSED=true;
+ const close=()=>{UI.hide();PAUSED=false};
+ UI.show({key:'dpause',title:'ポーズ',info:'奥行きアクションの試作です',items:[{label:'続ける',act:close},{label:'はじめから',act:startDepth},{label:'タイトルへ',act(){DP=null;showTitle()}}],back:close})}
+function depthInput(){let mx=(DHELD.r?1:0)-(DHELD.l?1:0),mz=(DHELD.u?1:0)-(DHELD.d?1:0);
+ if(navigator.getGamepads)for(const gp of navigator.getGamepads()){if(!gp)continue;const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
+  let ax=gp.axes[0]||0,ay=gp.axes[1]||0;if(Math.hypot(ax,ay)<0.25){ax=0;ay=0}
+  ax+=(b(15)?1:0)-(b(14)?1:0);ay+=(b(13)?1:0)-(b(12)?1:0);if(ax||ay){mx=ax;mz=-ay;setDev('pad')}
+  for(const[k,ids]of[['jump',[0]],['atk',[2,3]],['dodge',[1,5,7]]]){const p=ids.some(b);if(p&&!DP.padPrev[k]){DP.press.add(k);setDev('pad')}DP.padPrev[k]=p}}
+ if(DSTICK.x||DSTICK.y){mx=DSTICK.x;mz=-DSTICK.y}
+ const n=Math.hypot(mx,mz);if(n>1){mx/=n;mz/=n}
+ const p=DP.press;DP.press=new Set();return{mx,mz,atk:p.has('atk'),jump:p.has('jump'),dodge:p.has('dodge')}}
+// 攻撃：近接は前の範囲（奥行きがそろっている敵だけ）、弓は矢を飛ばす。3段目は強い
+function depthAttack(u){u.combo=u.comboT>0?(u.combo%3)+1:1;u.comboT=0.55;u.atkT=1;u.lock=u.role==='archer'?0.42:0.3;sfx('swing');
+ const mul=u.combo===3?1.6:1;
+ if(u.role==='archer'){DP.projs.push({k:'arrow',x:u.x+u.face*30,z:u.z,h:u.h+58,vx:u.face*760,life:0.9,dmg:u.atk*0.9*mul,from:'p',big:u.combo===3});return}
+ const R=D_RANGE[u.role];let hit=false;
+ for(const e of DP.enemies){if(e.dead)continue;const dx=(e.x-u.x)*u.face;if(dx<-20||dx>R+e.w*0.5||Math.abs(e.z-u.z)>DHIT+(e.boss?16:0))continue;
+  depthHit(e,u.atk*mul*(u.role==='spear'?0.95:u.role==='shield'?0.85:1),u.face*(u.combo===3?260:110));hit=true}
+ if(hit){DP.stop=u.lead?0.055:0;if(u.lead&&u.combo===3)DP.shake=0.18}}
+function depthHit(e,a,kb){let v=a*(0.9+Math.random()*0.2),crit=Math.random()<0.1;if(crit)v*=1.5;v=Math.max(1,Math.round(v-e.def*0.5));
+ e.hp-=v;e.hitT=0.18;e.kb=e.boss?kb*0.15:kb;e.aggro=true;sfx('hit');
+ const s=dS(e.z),y=dY(e.z)-e.D.size*0.6*s;
+ DP.fx.push({k:'ink',x:e.x,y,t:0,life:0.45,r:Math.random()*6,big:crit,z:e.z});
+ DP.texts.push({x:e.x+ri(-12,12),y:y-e.D.size*0.5*s,txt:String(v),col:crit?'#ffdf4a':'#fff',t:0,big:crit});
+ if(e.hp<=0&&!e.dead){e.dead=true;e.deadT=0;e.state=null;if(e.boss)DP.shake=0.5}}
+function depthHurt(u,dmg,dir){if(u.inv>0||u.hp<=0)return false;u.hp=Math.max(0,u.hp-Math.round(dmg*(0.9+Math.random()*0.2)));u.hurtT=0.3;u.inv=u.lead?0.8:0.5;u.kb=dir*180;u.atkT=0;u.lock=0.2;sfx('hurt');
+ DP.texts.push({x:u.x,y:dY(u.z)-110*dS(u.z)-u.h,txt:String(dmg|0),col:'#ff6a6a',t:0});if(u.lead)DP.shake=0.2;return true}
+function depthTarget(e){let best=null,bd=1e9;for(const u of DP.units){if(u.hp<=0)continue;const d=Math.abs(u.x-e.x)+Math.abs(u.z-e.z)*1.5-(u.lead?40:0);if(d<bd){bd=d;best=u}}return best}
+function depthUpdate(dt){if(PAUSED||!DP)return;document.body.classList.toggle('dtouch',DEV==='touch');
+ const I=depthInput();if(DP.stop>0){DP.stop-=dt;return}
+ DP.t+=dt;DP.shake=Math.max(0,DP.shake-dt);DP.msg.t+=dt;
+ const U=DP.units,hero=U[0],W=VIEW.W;
+ const move=(u,mx,mz,sp)=>{const ox=u.x,oz=u.z;
+  if(u.dodge>0){u.dodge-=dt;u.x+=u.dvx*dt;u.z+=u.dvz*dt}
+  else if(u.lock>0||u.hp<=0){u.lock-=dt}
+  else{u.x+=mx*250*sp*dt;u.z+=mz*175*sp*dt;if(Math.abs(mx)>0.2)u.face=Math.sign(mx)}
+  u.x+=u.kb*dt;u.kb*=Math.exp(-9*dt);
+  u.x=clamp(u.x,Math.max(30,DP.minX,DP.cam+24),Math.min(DP.L,DP.lockR)-20);u.z=clamp(u.z,0,DZ);
+  if(u.h>0||u.vh>0){u.vh-=1700*dt;u.h=Math.max(0,u.h+u.vh*dt);if(u.h===0){u.vh=0;DP.fx.push({k:'dust',x:u.x,z:u.z,t:0,life:0.4})}}
+  const d=Math.hypot(u.x-ox,(u.z-oz)*1.3)/Math.max(dt,1e-3);
+  u.wsp+=(Math.min(1,d/90)*(u.dodge>0||u.h>0?0:1)-u.wsp)*Math.min(1,dt*8);u.wph+=d*dt*WALK_RADIANS_PER_PX;
+  u.fs+=clamp(u.face-u.fs,-dt*13,dt*13);   // 向きを変えると紙がくるっと裏返る
+  u.atkT=Math.max(0,u.atkT-dt*4);u.hurtT=Math.max(0,u.hurtT-dt);u.inv=Math.max(0,u.inv-dt);u.comboT-=dt;u.cd-=dt};
+ // 主人公（自分で動かす）
+ if(hero.hp>0&&!DP.over){
+  if(I.dodge&&hero.dodge<=0&&hero.h===0){let dx=I.mx,dz=I.mz;if(Math.hypot(dx,dz)<0.2){dx=hero.face;dz=0}const n=Math.hypot(dx,dz);hero.dodge=0.34;hero.dvx=dx/n*600;hero.dvz=dz/n*420;hero.inv=Math.max(hero.inv,0.38);hero.lock=0;sfx('swing')}
+  if(I.jump&&hero.h===0&&hero.dodge<=0){hero.vh=600;hero.h=0.01}
+  if(I.atk&&hero.dodge<=0&&hero.lock<=0.1)depthAttack(hero);
+  move(hero,I.mx,I.mz,1)}else move(hero,0,0,0);
+ // 兵士：近くの敵に向かい、いなければ主人公の後ろについて歩く
+ let k=0;for(const u of U){if(u.lead)continue;k++;if(u.hp<=0){move(u,0,0,0);continue}
+  let tgt=null,bd=460;for(const e of DP.enemies){if(e.dead||!e.aggro)continue;const d=Math.abs(e.x-u.x)+Math.abs(e.z-u.z);if(d<bd){bd=d;tgt=e}}
+  let tx,tz;if(tgt){const side=u.x<tgt.x?-1:1,R=u.role==='archer'?300:D_RANGE[u.role]*0.6+tgt.w*0.4;tx=tgt.x+side*R;tz=clamp(tgt.z+[0,-16,16,0][k],0,DZ)}
+  else{tx=hero.x-hero.face*(70+k*45);tz=clamp(hero.z+[0,70,-70,0][k],0,DZ)}
+  let mx=tx-u.x,mz=tz-u.z;const dist=Math.hypot(mx,mz*1.4);
+  if(dist<12){mx=0;mz=0}else{mx/=Math.max(dist,40);mz/=Math.max(dist,40)/1.2}
+  move(u,mx,mz,0.9);if(tgt&&dist<30)u.face=u.x<tgt.x?1:-1;
+  if(tgt&&u.cd<=0&&u.lock<=0&&Math.abs(tgt.z-u.z)<DHIT*0.8){const dx=(tgt.x-u.x)*u.face,R=u.role==='archer'?520:D_RANGE[u.role]+tgt.w*0.4;if(dx>0&&dx<R){depthAttack(u);u.cd=u.role==='archer'?1.3:0.75+Math.random()*0.4}}}
+ // 敵
+ for(const e of DP.enemies){const ox=e.x,oz=e.z;e.hitT=Math.max(0,e.hitT-dt);e.lunge=Math.max(0,e.lunge-dt);
+  if(e.dead){e.deadT+=dt;e.mv=0;continue}
+  if(!e.aggro&&Math.abs(e.x-hero.x)<W*0.62)e.aggro=true;
+  const u=depthTarget(e);
+  if(e.aggro&&u){const D=e.D,quad=D.body==='quad',ranged=D.kind==='ranged',sp=(D.spd||50)*1.5;
+   if(e.state==='tele'){e.st-=dt;if(e.st<=0)depthEnemyAct(e)}
+   else if(e.state==='charge'){e.x+=e.cdir*(e.boss?560:500)*dt;e.st-=dt;e.lunge=0.2;
+    for(const m of U){if(m.h<40&&Math.abs(m.z-e.z)<DHIT+(e.boss?10:0)&&Math.abs(m.x-e.x)<e.w*0.5+14)depthHurt(m,e.atk*1.3,e.cdir)}
+    if(Math.random()<dt*20)DP.fx.push({k:'dust',x:e.x-e.cdir*e.w*0.4,z:e.z,t:0,life:0.5});
+    const lo=DP.cam+e.w*0.7,hi=DP.cam+W-e.w*0.7;if(e.st<=0||(e.cdir<0&&e.x<lo)||(e.cdir>0&&e.x>hi)){e.state=null;e.cd=1.4+Math.random();e.x=clamp(e.x,lo,hi)}}
+   else{e.cd-=dt;const side=e.x<u.x?-1:1,want=ranged?330:quad?260:e.w*0.5+34;
+    const tx=u.x+side*want,tz=u.z;let mx=tx-e.x,mz=tz-e.z;const d=Math.hypot(mx,mz);
+    if(d>10){e.x+=mx/d*sp*dt;e.z+=mz/d*sp*0.7*dt}
+    e.face=u.x>e.x?1:-1;
+    const lined=Math.abs(u.z-e.z)<(quad?24:16),near=Math.abs(Math.abs(u.x-e.x)-want)<(quad?140:ranged?120:20);
+    if(e.cd<=0&&lined&&near){e.state='tele';e.st=quad?0.75:ranged?0.6:0.5;e.tdir=e.face}}}
+  e.x+=e.kb*dt;e.kb*=Math.exp(-8*dt);e.z=clamp(e.z,0,DZ);
+  e.fs+=clamp(e.face-e.fs,-dt*10,dt*10);e.mv=Math.hypot(e.x-ox,(e.z-oz)*1.3)}
+ // 飛び道具（同じ奥行きの線の上を飛ぶ。奥か手前へよければ当たらない）
+ for(const p of DP.projs){p.x+=p.vx*dt;p.life-=dt;
+  if(p.from==='p'){for(const e of DP.enemies){if(e.dead||p.life<=0)continue;if(Math.abs(e.z-p.z)<DHIT&&Math.abs(e.x-p.x)<e.w*0.5+10){depthHit(e,p.dmg,Math.sign(p.vx)*(p.big?200:60));p.life=0}}}
+  else for(const m of U){if(p.life<=0||m.hp<=0)continue;if(Math.abs(m.z-p.z)<DHIT*0.8&&Math.abs(m.x-p.x)<18&&m.h<p.h+10&&m.h+90>p.h){if(depthHurt(m,p.dmg,Math.sign(p.vx)))p.life=0}}}
+ DP.projs=DP.projs.filter(p=>p.life>0);
+ for(const f of DP.fx)f.t+=dt;DP.fx=DP.fx.filter(f=>f.t<f.life);
+ for(const x of DP.texts)x.t+=dt;DP.texts=DP.texts.filter(x=>x.t<0.9);
+ // 波：近づくと画面が止まり、倒しきると先へ進める
+ const wv=DP.waves[DP.wave];
+ if(wv&&!DP.enemies.some(e=>e.wave===DP.wave&&!e.dead)){wv.done=true;DP.wave++;const nx=DP.waves[DP.wave];DP.minX=wv.x-250;if(nx){DP.lockR=nx.lock;DP.msg={txt:'GO →',t:0,go:true}}else{DP.lockR=DP.L;if(!DP.over){DP.over='clear';DP.overT=0;DP.msg={txt:'ステージクリア！',t:0,big:true};sfx('clear')}}}
+ if(hero.hp<=0&&!DP.over){DP.over='fail';DP.overT=0;DP.msg={txt:'やられてしまった…',t:0,big:true};sfx('fail')}
+ if(DP.over){DP.overT+=dt;if(DP.overT>2.4&&!DP.shown){DP.shown=true;UI.show({key:'dres',title:DP.over==='clear'?'ステージクリア！':'やられてしまった…',info:'奥行きアクションの試作です。報酬はありません。',items:[{label:'もう一度',act:startDepth},{label:'タイトルへ',act(){DP=null;showTitle()}}],back:null})}}
+ const tgt=clamp(hero.x-W*0.4,0,Math.max(0,Math.min(DP.L+200,DP.lockR+60)-W));DP.cam+=(tgt-DP.cam)*Math.min(1,dt*5)}
+function depthEnemyAct(e){const D=e.D;e.state=null;e.cd=1.6+Math.random()*1.2;
+ if(D.body==='quad'){e.state='charge';e.cdir=e.tdir;e.st=e.boss?1.5:1.1;return}
+ if(D.kind==='ranged'){e.lunge=0.35;DP.projs.push({k:e.key==='mushroom'?'spore':'earrow',x:e.x+e.tdir*20,z:e.z,h:D.size*0.7,vx:e.tdir*430,life:1.6,dmg:e.atk,from:'e'});return}
+ e.lunge=0.35;for(const m of DP.units){if(m.hp<=0||m.h>45)continue;const dx=(m.x-e.x)*e.tdir;if(dx>-10&&dx<e.w*0.5+54&&Math.abs(m.z-e.z)<DHIT)depthHurt(m,e.atk,e.tdir)}}
+// ---- 描画 ----
+function drawDepthFloor(g,cam,W){const far=getImg('img/bg/stage1_far.png'),mid=getImg('img/bg/stage1_mid.png');
+ if(far){const w=far.width*H/far.height;let x=-((cam*0.08)%w);for(;x<W;x+=w)g.drawImage(far,x,-40,w,H)}else{g.fillStyle='#8cc8f0';g.fillRect(0,0,W,H)}
+ if(mid){const hh=H*0.6,w=mid.width*hh/mid.height;let x=-((cam*0.3)%w);for(;x<W;x+=w)g.drawImage(mid,x,DBACK-hh+34,w,hh)}
+ const top=DBACK-26,gr=g.createLinearGradient(0,top,0,H);gr.addColorStop(0,'#5f8f36');gr.addColorStop(0.25,'#74a840');gr.addColorStop(1,'#5a9236');g.fillStyle=gr;g.fillRect(0,top,W,H-top);
+ // 土の道（奥行きの中ほど）。紙の縁のように少し濃い線でふち取る
+ const p0=dY(DZ*0.68),p1=dY(DZ*0.3);g.fillStyle='#c89a62';g.beginPath();g.moveTo(0,p0);for(let x=0;x<=W+20;x+=20)g.lineTo(x,p0+Math.sin((x+cam)*0.013)*3);for(let x=W+20;x>=0;x-=20)g.lineTo(x,p1+Math.sin((x+cam)*0.011+2)*4);g.closePath();g.fill();
+ g.strokeStyle='rgba(90,60,30,.35)';g.lineWidth=2;g.stroke();
+ g.fillStyle='rgba(255,240,210,.18)';for(let i=0;i<40;i++){const z=DZ*0.32+((i*53)%100)/100*DZ*0.34,x=((i*173-cam)%(W+80)+W+80)%(W+80)-40;g.fillRect(x,dY(z),14*dS(z),2)}
+ g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,top,W,6)}
+const D_GREEN=['#3f7a2a','#4e8c30','#5d9a34'],D_FLOW=['#f4f0e0','#f2c94c','#b07ad8'];
+function drawDepthProp(g,p,t){const s=dS(p.z)*p.s,y=dY(p.z);g.save();g.translate(p.x,y);g.scale(s,s);g.lineJoin='round';
+ if(p.k==='tuft'){g.scale(1.5,1.5);g.strokeStyle=D_GREEN[p.c];g.lineWidth=3;g.lineCap='round';const sw=Math.sin(t*2+p.x*0.05)*2;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*3,0);g.quadraticCurveTo(i*5,-8,i*6+sw,-14-Math.abs(i)*-1)}g.stroke()}
+ else if(p.k==='flower'){g.strokeStyle='#3f7a2a';g.lineWidth=2;line(g,0,0,0,-14);g.fillStyle=D_FLOW[p.c];for(let i=0;i<5;i++){const a=i*1.257;circ(g,Math.cos(a)*4,-16+Math.sin(a)*4,3)}g.fillStyle='#e8a020';circ(g,0,-16,2)}
+ else if(p.k==='rock'){g.fillStyle='#fff';g.beginPath();g.ellipse(0,-9,22,14,0,Math.PI,0);g.lineTo(22,0);g.lineTo(-22,0);g.fill();g.fillStyle='#9a958a';g.beginPath();g.ellipse(0,-8,19,11.5,0,Math.PI,0);g.lineTo(19,-1);g.lineTo(-19,-1);g.fill();g.fillStyle='#bdb8aa';g.beginPath();g.ellipse(-5,-12,9,5,-0.3,0,Math.PI*2);g.fill()}
+ else{g.fillStyle='#fff';for(const[cx,cy,r]of[[-16,-14,15],[0,-24,19],[16,-14,15]])circ(g,cx,cy,r+3);g.fillRect(-31,-14,62,14);g.fillStyle=D_GREEN[p.c];for(const[cx,cy,r]of[[-16,-14,15],[0,-24,19],[16,-14,15]])circ(g,cx,cy,r);g.fillRect(-28,-14,56,13);g.fillStyle='rgba(255,255,255,.18)';circ(g,-4,-30,7)}
+ g.restore()}
+function drawDepthShadow(g,x,z,w,h){const s=dS(z),k=Math.max(0.35,1-h/260);g.fillStyle=`rgba(20,30,10,${0.32*k})`;g.beginPath();g.ellipse(x,dY(z)+1,w*s*k,w*0.28*s*k,0,0,Math.PI*2);g.fill()}
+function drawDepthUnit(g,u,t){const s=dS(u.z),y=dY(u.z)-u.h*s;let fx=u.fs;
+ if(u.dodge>0){const k=1-u.dodge/0.34;fx=u.face*Math.cos(k*Math.PI*2)}   // 回避：紙の人形がくるっと一回転
+ if(Math.abs(fx)<0.06)fx=0.06*Math.sign(fx||1);
+ g.save();g.translate(u.x,y);g.scale(s*fx,s);if(u.inv>0&&u.hurtT<=0&&u.dodge<=0&&Math.floor(t*20)%2)g.globalAlpha=0.55;
+ const air=u.h>0;
+ drawUnit(g,0,0,u.role,'#fff',{lead:u.lead,sh:u.sh,...memberAppearance(u.i),dead:u.hp<=0,hurt:u.hurtT>0,hurtT:u.hurtT,atk:u.atkT,walkPhase:air?null:u.wph,wk:air?0.8:u.wsp,step:air?0.6:0,walkDirection:1,eq:{...u.armor,hw:u.hw}});
+ g.restore()}
+function drawDepthEnemy(g,e,t){const s=dS(e.z),y=dY(e.z);
+ if(e.state==='tele'||e.state==='charge'){const quad=e.D.body==='quad',a=e.state==='tele'?0.25+0.2*Math.sin(t*18):0.18;g.fillStyle=`rgba(255,40,40,${a})`;
+  if(quad){const x0=e.tdir>0?e.x:e.x-900;g.fillRect(x0,y-DHIT*0.5*(DFRONT-DBACK)/DZ,900,DHIT*(DFRONT-DBACK)/DZ)}   // 突進の線：この奥行きから外れればよけられる
+  else if(e.D.kind!=='ranged'){g.beginPath();g.ellipse(e.x+e.tdir*(e.w*0.5+26),y,34*s,10*s,0,0,Math.PI*2);g.fill()}}
+ g.save();g.translate(e.x,y);g.scale(s*-(Math.abs(e.fs)<0.06?0.06*Math.sign(e.fs||1):e.fs),s);g.translate(-e.x,-GROUND);
+ e.rx=e.x;e.qx=e.x-(e.mv||0);const hp=e.hp;e.hp=e.max;const tele=e.tele;e.tele=null;
+ if(e.state==='tele'){g.translate(Math.sin(t*55)*2,0)}
+ drawEnemy(g,e,t);e.hp=hp;e.tele=tele;g.restore();
+ const top=y-(e.D.size*(QUAD[e.key]?1.15:1.3)+10)*s;
+ if(e.state==='tele'){g.globalAlpha=0.6+0.4*Math.sin(t*14);txt(g,'！',e.x,top-8,'#ff3a3a',e.boss?40:28);g.globalAlpha=1}
+ if(!e.boss&&!e.dead&&e.hp<e.max)bar(g,e.x-20*s,top+8,40*s,5,e.hp/e.max,'#ff5a5a')}
+function drawDepth(g,W,t){const sh=DP.shake>0?rnd(-5,5)*DP.shake*4:0,cam=DP.cam+sh;
+ drawDepthFloor(g,cam,W);
+ g.save();g.translate(-cam,0);
+ const vis=x=>x>cam-160&&x<cam+W+160;
+ for(const u of DP.units)drawDepthShadow(g,u.x,u.z,28,u.h);
+ for(const e of DP.enemies)if(vis(e.x)&&!(e.dead&&e.deadT>0.7))drawDepthShadow(g,e.x,e.z,e.w*0.5+8,e.D.fly||0);
+ for(const p of DP.projs)drawDepthShadow(g,p.x,p.z,9,p.h);
+ const list=[];for(const p of DP.props)if(vis(p.x))list.push({z:p.z,d:()=>drawDepthProp(g,p,t)});
+ for(const u of DP.units)list.push({z:u.z-0.01,d:()=>drawDepthUnit(g,u,t)});
+ for(const e of DP.enemies)if(vis(e.x)&&!(e.dead&&e.deadT>0.7))list.push({z:e.z,d:()=>drawDepthEnemy(g,e,t)});
+ for(const p of DP.projs)list.push({z:p.z,d:()=>{const s=dS(p.z),x=p.x,y=dY(p.z)-p.h*s;g.save();g.translate(x,y);g.scale(s*Math.sign(p.vx),s);
+  if(p.k==='spore'){g.fillStyle='#d8c8f0';circ(g,0,0,9);g.fillStyle='rgba(255,255,255,.6)';circ(g,-3,-3,3)}
+  else{const big=p.big?1.5:1;g.strokeStyle=p.k==='earrow'?'#6a4a2a':'#e8dcc0';g.lineWidth=3*big;line(g,-20*big,0,8*big,0);g.fillStyle='#dfe4ec';g.beginPath();g.moveTo(8*big,-4*big);g.lineTo(16*big,0);g.lineTo(8*big,4*big);g.fill()}
+  g.restore()}});
+ for(const f of DP.fx)if(f.k==='dust')list.push({z:f.z,d:()=>{const k=f.t/f.life,s=dS(f.z);g.globalAlpha=0.45*(1-k);g.fillStyle='#d8c8a8';circ(g,f.x-12*s,dY(f.z)-4-k*8,(5+k*10)*s);circ(g,f.x+12*s,dY(f.z)-4-k*8,(5+k*10)*s);g.globalAlpha=1}});
+ list.sort((a,b)=>b.z-a.z);for(const o of list)o.d();   // 奥から順に描く
+ for(const f of DP.fx){if(f.k!=='ink')continue;const k=f.t/f.life,n=f.big?11:8,R=(f.big?46:32)*(0.4+k*0.8)*dS(f.z);g.globalAlpha=1-k;g.fillStyle='#1a1410';for(let i=0;i<n;i++){const a=f.r+i*2.399,rr=R*(0.55+0.45*Math.sin(i*7.1+f.r));circ(g,f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr*0.8,Math.max(0.5,(f.big?6:4.5)*(1-k)))}g.globalAlpha=1}
+ for(const x of DP.texts){const k=x.t/0.9;g.globalAlpha=1-k*k;txt(g,x.txt,x.x,x.y-k*30,x.col,x.big?24:18);g.globalAlpha=1}
+ g.restore();
+ drawDepthHUD(g,W,t)}
+function drawDepthHUD(g,W,t){const U=DP.units;
+ U.forEach((u,i)=>{const x=i?84+194+(i-1)*118:84,w=i?100:170,y=14;
+  plate(g,x-8,y-4,w+16,i?30:38);gtxt(g,i?memberName(MEMBERS[i]).slice(0,4):SAVE.name||'主人公',x,y+(i?9:12),i?11:13,'left');hpBar(g,x,y+(i?16:22),w,i?6:9,u.hp/u.max,0,u.hp/u.max<0.3)});
+ const boss=DP.enemies.find(e=>e.boss&&e.aggro&&!e.dead);if(boss){const w=Math.min(420,W*0.5);plate(g,W/2-w/2-10,H-58,w+20,40);gtxt(g,boss.D.name,W/2,H-46,14);hpBar(g,W/2-w/2,H-34,w,10,boss.hp/boss.max)}
+ const m=DP.msg;if(m&&m.t<(m.big?99:2.2)){const a=Math.min(1,m.t*4,(m.big?9:2.2)-m.t);g.globalAlpha=Math.max(0,a);
+  if(m.go){gtxt(g,m.txt,W-120+Math.sin(t*8)*8,H*0.42,40)}else gtxt(g,m.txt,W/2,H*0.36,m.big?44:26);g.globalAlpha=1}
+ if(DEV!=='touch'&&DP.t<12){const K=DEV==='pad'?'移動：左スティック　攻撃：□　ジャンプ：×　回避：○':'移動：矢印/WASD　攻撃：Z　ジャンプ：X/Space　回避：C/Shift';g.globalAlpha=Math.min(1,(12-DP.t)/2);txt(g,K,W/2,H-12,'#fff',14);g.globalAlpha=1}}
+// タッチ操作：左下のスティックと右下の3つのボタン
+{const st=$('dstick'),knob=st.querySelector('i');let pid=null,cx=0,cy=0;
+ const setK=(x,y)=>{DSTICK.x=x;DSTICK.y=y;knob.style.transform=`translate(${x*42}px,${y*42}px)`};
+ st.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;st.setPointerCapture(pid);const r=st.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;setDev('touch');mv(e)});
+ const mv=e=>{if(e.pointerId!==pid)return;let x=(e.clientX-cx)/50,y=(e.clientY-cy)/50;const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}setK(x,y)};
+ st.addEventListener('pointermove',mv);
+ const up=e=>{if(e.pointerId!==pid)return;pid=null;setK(0,0)};['pointerup','pointercancel'].forEach(k=>st.addEventListener(k,up));
+ document.querySelectorAll('#dbtns button').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();setDev('touch');b.classList.add('down');if(DP)DP.press.add(b.dataset.d)});
+  ['pointerup','pointercancel','pointerleave'].forEach(k=>b.addEventListener(k,()=>b.classList.remove('down')));b.addEventListener('contextmenu',e=>e.preventDefault())})}
 
 /* ======================= 描画 ======================= */
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -2154,11 +2361,11 @@ function drawTitle(g,W,t){const im=getImg('img/bg/title.jpg'),bp=(t%BEAT)/BEAT,h
 function draw(){const g=CTX,V=VIEW;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0e0c14';g.fillRect(0,0,cv.width,cv.height);
  g.setTransform(V.dpr*V.scale,0,0,V.dpr*V.scale,V.dpr*(V.ox||0),V.dpr*V.oy);g.save();g.beginPath();g.rect(0,0,V.W,H);g.clip();
  const t=performance.now()/1000;
- if(GAME.mode==='battle'&&B)drawBattle(g,V.W,t);else if(GAME.mode==='base')drawBase(g,V.W,t);else drawTitle(g,V.W,t);
+ if(GAME.mode==='battle'&&B)drawBattle(g,V.W,t);else if(GAME.mode==='depth'&&DP)drawDepth(g,V.W,t);else if(GAME.mode==='base')drawBase(g,V.W,t);else drawTitle(g,V.W,t);
  g.restore()}
 let lastF=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-lastF)/1000);lastF=now;pollPads(now);
- try{if(GAME.mode==='battle'&&B&&AU.ctx)battleUpdate(dt);draw()}catch(e){console.error(e)}
+ try{if(GAME.mode==='battle'&&B&&AU.ctx)battleUpdate(dt);if(GAME.mode==='depth'&&DP)depthUpdate(dt);draw()}catch(e){console.error(e)}
  requestAnimationFrame(frame)}
 applyPadSettings();syncViewport();setMode('boot');requestAnimationFrame(frame);
 </script>
