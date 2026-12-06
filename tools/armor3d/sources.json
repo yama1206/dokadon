@@ -1,0 +1,216 @@
+{
+  "base": {
+    "front": "src/hunter_base_front.png",
+    "back": "src/hunter_base_back.png"
+  },
+  "sets": {
+    "bull": {
+      "label": "暴角",
+      "parts": {
+        "head": {
+          "front": "parts/bull_reference_front.jpg",
+          "back": "parts/bull_reference_back.jpg",
+          "inherited": "parts/bull_head.glb",
+          "frontBox": [
+            0.0,
+            0.0,
+            0.325781,
+            0.403283
+          ],
+          "backBox": [
+            0.0,
+            0.0,
+            0.324219,
+            0.416178
+          ],
+          "lining": "hood"
+        },
+        "body": {
+          "front": "parts/bull_reference_front.jpg",
+          "back": "parts/bull_reference_back.jpg",
+          "inherited": "parts/bull_body.glb",
+          "frontBox": [
+            0.326562,
+            0.0,
+            0.690625,
+            0.410317
+          ],
+          "backBox": [
+            0.325781,
+            0.0,
+            0.689063,
+            0.4068
+          ]
+        },
+        "waist": {
+          "front": "parts/bull_reference_front.jpg",
+          "back": "parts/bull_reference_back.jpg",
+          "inherited": "parts/bull_waist.glb",
+          "frontBox": [
+            0.09375,
+            0.410317,
+            0.480469,
+            1.0
+          ],
+          "backBox": [
+            0.09375,
+            0.4068,
+            0.484375,
+            1.0
+          ],
+          "lining": "skirt"
+        },
+        "armL": {
+          "front": "parts/bull_arm_front.png",
+          "back": "parts/bull_arm_back.png",
+          "frontBox": [
+            0.5,
+            0,
+            1,
+            1
+          ],
+          "backBox": [
+            0,
+            0,
+            0.5,
+            1
+          ]
+        },
+        "armR": {
+          "front": "parts/bull_arm_front.png",
+          "back": "parts/bull_arm_back.png",
+          "frontBox": [
+            0,
+            0,
+            0.5,
+            1
+          ],
+          "backBox": [
+            0.5,
+            0,
+            1,
+            1
+          ]
+        },
+        "legL": {
+          "front": "parts/bull_leg_front.png",
+          "back": "parts/bull_leg_back.png",
+          "frontBox": [
+            0.5,
+            0,
+            1,
+            1
+          ],
+          "backBox": [
+            0,
+            0,
+            0.5,
+            1
+          ]
+        },
+        "legR": {
+          "front": "parts/bull_leg_front.png",
+          "back": "parts/bull_leg_back.png",
+          "frontBox": [
+            0,
+            0,
+            0.5,
+            1
+          ],
+          "backBox": [
+            0.5,
+            0,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "wolf": {
+      "label": "灰狼",
+      "parts": {
+        "head": {
+          "front": "parts/wolf_head_front.png",
+          "back": "parts/wolf_head_back.png",
+          "inherited": "parts/wolf_head.glb",
+          "lining": "hood"
+        },
+        "body": {
+          "front": "parts/wolf_body_front.png",
+          "back": "parts/wolf_body_back.png",
+          "inherited": "parts/wolf_body.glb"
+        },
+        "waist": {
+          "front": "parts/wolf_waist_front.png",
+          "back": "parts/wolf_waist_back.png",
+          "inherited": "parts/wolf_waist.glb",
+          "lining": "skirt"
+        },
+        "armL": {
+          "front": "parts/wolf_arm_front.png",
+          "back": "parts/wolf_arm_back.png",
+          "frontBox": [
+            0.5,
+            0,
+            1,
+            1
+          ],
+          "backBox": [
+            0,
+            0,
+            0.5,
+            1
+          ]
+        },
+        "armR": {
+          "front": "parts/wolf_arm_front.png",
+          "back": "parts/wolf_arm_back.png",
+          "frontBox": [
+            0,
+            0,
+            0.5,
+            1
+          ],
+          "backBox": [
+            0.5,
+            0,
+            1,
+            1
+          ]
+        },
+        "legL": {
+          "front": "parts/wolf_leg_front.png",
+          "back": "parts/wolf_leg_back.png",
+          "frontBox": [
+            0.5,
+            0,
+            1,
+            1
+          ],
+          "backBox": [
+            0,
+            0,
+            0.5,
+            1
+          ]
+        },
+        "legR": {
+          "front": "parts/wolf_leg_front.png",
+          "back": "parts/wolf_leg_back.png",
+          "frontBox": [
+            0,
+            0,
+            0.5,
+            1
+          ],
+          "backBox": [
+            0.5,
+            0,
+            1,
+            1
+          ]
+        }
+      }
+    }
+  }
+}

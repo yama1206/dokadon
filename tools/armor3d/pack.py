@@ -1,0 +1,114 @@
+"""Prepare compact, registered hunter assets from cached or imported GLBs."""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import trimesh
+from PIL import Image
+from scipy.ndimage import distance_transform_edt
+
+from generate import SOURCE, generation, models, reference
+
+OUTPUT = SOURCE / 'hunter'
+
+
+def project_texture(path, box, target, size):
+    image = reference(path, box)
+    image.thumbnail((size, size), Image.Resampling.LANCZOS)
+    pixels = np.asarray(image)
+    backdrop = pixels[..., 3] < 128
+    nearest = distance_transform_edt(backdrop, return_distances=False, return_indices=True)
+    Image.fromarray(pixels[nearest[0], nearest[1], :3]).save(target, 'WEBP', quality=86)
+
+
+def source_model(name, spec, legacy):
+    _, _, cached = generation(name, spec)
+    if cached.is_file():
+        return cached
+    if name == 'base' and legacy:
+        return legacy / 'hunter_base_raw_00001_.glb'
+    inherited = spec.get('inherited')
+    return SOURCE / inherited if inherited else cached
+
+
+def curved_lining(mesh, levels, start, stop, hem_size):
+    sections = 40
+    angle = np.linspace(start, stop, sections+1)
+    vertices = []
+    for height, width, depth, offset in levels:
+        hem = hem_size*np.cos(11*angle) if height == levels[0][0] else 0
+        vertices.extend(zip(width*np.sin(angle), np.broadcast_to(height+hem, angle.shape), depth*np.cos(angle)+offset))
+    faces = []
+    for row in range(len(levels)-1):
+        for column in range(sections):
+            a = row*(sections+1)+column
+            b = a+sections+1
+            faces.extend(((a,a+1,b), (a+1,b+1,b)))
+    vertices = np.asarray(vertices)*mesh.extents + mesh.bounds.mean(axis=0)
+    return trimesh.Trimesh(vertices=vertices, faces=faces, process=True)
+
+
+def armor_lining(mesh, style):
+    if style == 'hood':
+        # Wrap the rear and temples behind the front relief, leaving the face open.
+        levels = [(-0.47, 0.23, 0.30, -0.04), (-0.34, 0.32, 0.40, -0.04),
+                  (-0.14, 0.34, 0.45, -0.04), (0.07, 0.33, 0.44, -0.04),
+                  (0.22, 0.25, 0.33, -0.04), (0.32, 0.13, 0.19, -0.04),
+                  (0.35, 0.01, 0.01, -0.04)]
+        return curved_lining(mesh, levels, 0.83, 2*np.pi-0.83, 0.013)
+    if style == 'skirt':
+        # Cloth under the segmented plates. The open lower rim clears the legs.
+        levels = [(-0.43, 0.37, 0.35, -0.045), (-0.25, 0.38, 0.40, -0.045),
+                  (0.03, 0.36, 0.40, -0.04), (0.26, 0.33, 0.36, -0.034),
+                  (0.44, 0.30, 0.30, -0.03)]
+        return curved_lining(mesh, levels, 0, 2*np.pi, 0.035)
+    raise ValueError(f'Unknown lining style: {style}')
+
+
+def pack(name, spec, raw):
+    mesh = trimesh.load(raw, force='mesh', process=False)
+    mesh.merge_vertices()
+    mesh.update_faces(mesh.nondegenerate_faces())
+    mesh.remove_unreferenced_vertices()
+    components = mesh.split(only_watertight=False, repair=False)
+    if components:
+        # Discard isolated fragments while retaining independent horns and plates.
+        threshold = max(piece.area for piece in components) * 0.003
+        mesh = trimesh.util.concatenate([piece for piece in components if piece.area >= threshold])
+    lining = armor_lining(mesh, spec['lining']) if 'lining' in spec else None
+    budget = 15000 if name == 'base' else 3500 - (len(lining.faces) if lining is not None else 0)
+    if len(mesh.faces) > budget:
+        mesh = mesh.simplify_quadric_decimation(face_count=budget)
+    if not len(mesh.faces) or min(mesh.extents) <= 0:
+        raise ValueError(f'{raw}: invalid mesh')
+    if lining is not None:
+        mesh = trimesh.util.concatenate((mesh, lining))
+    mesh.export(OUTPUT / f'{name}.glb')
+    for view in ('front', 'back'):
+        project_texture(SOURCE / spec[view], spec.get(f'{view}Box'), OUTPUT / f'{name}_{view}.webp', 512 if name == 'base' else 256)
+    print(f'{name}: {len(mesh.faces):,} triangles', flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--legacy', type=Path, help='ComfyUI output directory with the inherited base mesh')
+    parser.add_argument('--manifest', type=Path, default=Path(__file__).with_name('sources.json'))
+    parser.add_argument('--available', action='store_true', help='Pack available meshes without publishing a partial catalog')
+    args = parser.parse_args()
+    data = json.loads(args.manifest.read_text(encoding='utf-8'))
+    entries = [(name, spec, source_model(name, spec, args.legacy)) for name, spec in models(data)]
+    missing = [name for name, _, path in entries if not path.is_file()]
+    if missing and not args.available:
+        parser.error('Generate meshes first: ' + ', '.join(missing))
+    OUTPUT.mkdir(exist_ok=True)
+    for name, spec, path in entries:
+        if path.is_file():
+            pack(name, spec, path)
+    if not missing:
+        catalog = {'sets': {name: {'label': item['label'], 'parts': {part: spec.get('fit', {}) for part, spec in item['parts'].items()}} for name, item in data['sets'].items()}}
+        (OUTPUT / 'catalog.json').write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+
+if __name__ == '__main__':
+    main()

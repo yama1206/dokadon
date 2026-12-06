@@ -1,0 +1,28 @@
+{
+  "sets": {
+    "bull": {
+      "label": "暴角",
+      "parts": {
+        "head": {},
+        "body": {},
+        "waist": {},
+        "armL": {},
+        "armR": {},
+        "legL": {},
+        "legR": {}
+      }
+    },
+    "wolf": {
+      "label": "灰狼",
+      "parts": {
+        "head": {},
+        "body": {},
+        "waist": {},
+        "armL": {},
+        "armR": {},
+        "legL": {},
+        "legR": {}
+      }
+    }
+  }
+}
