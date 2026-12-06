@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.3.86',$=id=>document.getElementById(id);
+const T=THREE,VER='0.3.87',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -167,7 +167,7 @@ function mkHunterClips(rig){const G=GUARD;
 
 // ===== 本物の3Dモデル（ComfyUI Hunyuan3D 2.1 で作った形）を骨組みに付ける =====
 // 全セット共通の型：絵は1199×1312のTポーズ。1px＝PXM m。関節の位置はこの型から一度だけ決めたもの
-const PXM=0.001527,ARMOR={name:'bull',glb:'img/3d/src/hunter_bull_raw.glb',front:'img/3d/src/hunter_bull_front.png',back:'img/3d/src/hunter_bull_back.png',rotY:0};
+const QV='?v='+VER,PXM=0.001527,ARMOR={name:'bull',glb:'img/3d/src/hunter_bull_raw.glb',front:'img/3d/src/hunter_bull_front.png',back:'img/3d/src/hunter_bull_back.png',rotY:0};
 // 関節（腕を下ろした休めの形での位置）と、絵に合わせるための曲げ（Tポーズ）
 const SK={hips:[0,0.92,0],spine:[0,0.10,0],chest:[0,0.20,0],neck:[0,0.36,0],head:[0,0.07,0],uArm:[0.183,0.267,0],fArm:[0,-0.229,0],hand:[0,-0.275,0],thigh:[0.122,0,0],shin:[0,-0.388,0],foot:[0,-0.413,0],
  bind:{uArmL:[0,0,Math.PI/2],uArmR:[0,0,-Math.PI/2],thighL:[0,0,0.197],thighR:[0,0,-0.197],shinL:[0,0,-0.144],shinR:[0,0,0.144]}};
@@ -179,7 +179,7 @@ function pix(I,px,py,dirx){px=Math.round(px);py=Math.round(py);const ok=(x,y)=>{
  let c=ok(px,py);if(c)return c;for(let r=2;r<=48;r+=2)for(let a=0;a<16;a++){const q=a/16*Math.PI*2;c=ok(px+Math.round(Math.cos(q)*r),py+Math.round(Math.sin(q)*r));if(c)return c}return [120,60,40]}
 async function buildSkinnedHunter(sword,bladeMat){
  const {GLTFLoader}=await import('./lib/jsm/loaders/GLTFLoader.js');
- const [gl,IF,IB]=await Promise.all([new GLTFLoader().loadAsync(ARMOR.glb),loadImg(ARMOR.front),loadImg(ARMOR.back)]);
+ const [gl,IF,IB]=await Promise.all([new GLTFLoader().loadAsync(ARMOR.glb+QV),loadImg(ARMOR.front+QV),loadImg(ARMOR.back+QV)]);
  let src=null;gl.scene.updateMatrixWorld(true);gl.scene.traverse(m=>{if(m.isMesh&&!src){src=m.geometry.clone();src.applyMatrix4(m.matrixWorld)}});
  const geo=new T.BufferGeometry();geo.setAttribute('position',src.attributes.position.clone());if(src.index)geo.setIndex(src.index.clone());
  if(ARMOR.rotY)geo.rotateY(ARMOR.rotY);geo.computeBoundingBox();
