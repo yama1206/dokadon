@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.3.91',$=id=>document.getElementById(id);
+const T=THREE,VER='0.3.92',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -167,9 +167,10 @@ function mkHunterClips(rig){const G=GUARD;
 
 // ===== 本物の3Dモデル（ComfyUI Hunyuan3D 2.1 で作った形）を骨組みに付ける =====
 // 全セット共通の型：絵は1199×1312のTポーズ。1px＝PXM m。関節の位置はこの型から一度だけ決めたもの
-const QV='?v='+VER,PXM=0.001527,ARMOR={name:'bull',glb:'img/3d/src/hunter_bull_raw.glb',front:'img/3d/src/hunter_bull_front.png',back:'img/3d/src/hunter_bull_back.png',rotY:0};
+const QV='?v='+VER,PXM=0.001527,ARMORS=[{name:'bull',label:'暴角',glb:'img/3d/src/hunter_bull_raw.glb',front:'img/3d/src/hunter_bull_front.png',back:'img/3d/src/hunter_bull_back.png',rotY:0}];
+const SLOTS=[['head','頭'],['body','胴'],['arm','腕'],['waist','腰'],['leg','脚']];
 // 関節（腕を下ろした休めの形での位置）と、絵に合わせるための曲げ（Tポーズ）
-const SK={hips:[0,0.92,0],spine:[0,0.10,0],chest:[0,0.20,0],neck:[0,0.36,0],head:[0,0.07,0],uArm:[0.183,0.267,0],fArm:[0,-0.229,0],hand:[0,-0.275,0],thigh:[0.122,0,0],shin:[0,-0.388,0],foot:[0,-0.413,0],
+const SK={hips:[0,0.92,0],spine:[0,0.10,0],chest:[0,0.20,0],neck:[0,0.36,0],head:[0,0.07,0],uArm:[0.183,0.267,0],fArm:[0,-0.229,0],hand:[0,-0.343,0],thigh:[0.122,0,0],shin:[0,-0.388,0],foot:[0,-0.413,0],
  bind:{uArmL:[0,0,Math.PI/2],uArmR:[0,0,-Math.PI/2],thighL:[0,0,0.197],thighR:[0,0,-0.197],shinL:[0,0,-0.144],shinR:[0,0,0.144]}};
 // 部位を切る線（全セット共通）
 function partOf(x,y){const ax=Math.abs(x);if(ax>0.24&&y>1.2)return 'arm';if(y>1.56)return 'head';if(y>=1.17)return 'body';if(y>=0.64)return 'waist';return 'leg'}
@@ -195,10 +196,23 @@ function visible(n,idx,X,Y,Z,res=320,eps=0.02){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9
 function loadTex(src){return new Promise((ok,ng)=>new T.TextureLoader().load(src,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;ok(t)},undefined,ng))}
 async function buildSkinnedHunter(sword,bladeMat){
  const {GLTFLoader}=await import('./lib/jsm/loaders/GLTFLoader.js');
- const [gl,IF,IB]=await Promise.all([new GLTFLoader().loadAsync(ARMOR.glb+QV),loadImg(ARMOR.front+QV),loadImg(ARMOR.back+QV)]);
+ // 骨組み
+ const o=new T.Group(),pivot=joint('pivot',o,0,0.6,0),body=joint('body',pivot,0,-0.6,0),J={},jp=(nm,p,a,sx=1)=>J[nm]=joint(nm,p,a[0]*sx,a[1],a[2]);
+ jp('hips',body,SK.hips);jp('spine',J.hips,SK.spine);jp('chest',J.spine,SK.chest);jp('neck',J.chest,SK.neck);jp('head',J.neck,SK.head);
+ for(const [s,x] of [['L',1],['R',-1]]){jp('uArm'+s,J.chest,SK.uArm,x);jp('fArm'+s,J['uArm'+s],SK.fArm);jp('hand'+s,J['fArm'+s],SK.hand);jp('thigh'+s,J.hips,SK.thigh,x);jp('shin'+s,J['thigh'+s],SK.shin);jp('foot'+s,J['shin'+s],SK.foot)}
+ for(const nm in SK.bind)J[nm].rotation.set(...SK.bind[nm]);
+ // 腕を下ろしたとき手のひらが体の方を向くよう、腕のねじれも絵の形に含める
+ J.uArmL.quaternion.setFromEuler(new T.Euler(0,Math.PI/2,Math.PI/2,'ZYX'));J.uArmR.quaternion.setFromEuler(new T.Euler(0,-Math.PI/2,-Math.PI/2,'ZYX'));o.updateMatrixWorld(true);
+ const W=nm=>J[nm].getWorldPosition(V()),seg={};const up=V(0,1,0);
+ seg.hips=[W('hips').add(V(0,-0.15,0)),W('spine')];seg.spine=[W('spine'),W('chest')];seg.chest=[W('chest'),W('neck')];seg.neck=[W('neck'),W('head')];seg.head=[W('head'),W('head').add(V(0,0.3,0))];
+ for(const s of['L','R']){seg['uArm'+s]=[W('uArm'+s),W('fArm'+s)];seg['fArm'+s]=[W('fArm'+s),W('hand'+s)];const hd=W('hand'+s).sub(W('fArm'+s)).normalize();seg['hand'+s]=[W('hand'+s),W('hand'+s).addScaledVector(hd,0.2)];
+  seg['thigh'+s]=[W('thigh'+s),W('shin'+s)];seg['shin'+s]=[W('shin'+s),W('foot'+s)];seg['foot'+s]=[W('foot'+s),W('foot'+s).add(V(0,-0.1,0.15))]}
+ const bones=HN.map(nm=>J[nm]),skel=new T.Skeleton(bones),sets={};
+ for(const D of ARMORS){try{
+ const [gl,IF,IB]=await Promise.all([new GLTFLoader().loadAsync(D.glb+QV),loadImg(D.front+QV),loadImg(D.back+QV)]);
  let src=null;gl.scene.updateMatrixWorld(true);gl.scene.traverse(m=>{if(m.isMesh&&!src){src=m.geometry.clone();src.applyMatrix4(m.matrixWorld)}});
  const geo=new T.BufferGeometry();geo.setAttribute('position',src.attributes.position.clone());if(src.index)geo.setIndex(src.index.clone());
- if(ARMOR.rotY)geo.rotateY(ARMOR.rotY);geo.computeBoundingBox();
+ if(D.rotY)geo.rotateY(D.rotY);geo.computeBoundingBox();
  const bb=geo.boundingBox,fb=imgBox(IF),hpx=fb.y1-fb.y0,k=hpx*PXM/(bb.max.y-bb.min.y),cx=(bb.max.x+bb.min.x)/2,icx=(fb.x0+fb.x1)/2;
  const pos=geo.attributes.position,n=pos.count;
  // 胴の奥行きの中心を0に
@@ -213,18 +227,7 @@ async function buildSkinnedHunter(sword,bladeMat){
  for(let i=0;i<n;i++){const x=pos.getX(i),y=pos.getY(i),nz=nor.getZ(i);
   uvF[i*2]=(599.5+x/PXM)/IF.w;uvF[i*2+1]=1-(fb.y1-y/PXM)/IF.h;uvB[i*2]=((bx.x0+bx.x1)/2-x/PXM)/IB.w;uvB[i*2+1]=1-(bx.y1-y/PXM)/IB.h;wg[i]=vF[i]&&!vB[i]?1:vB[i]&&!vF[i]?0:clamp((nz+0.25)/0.5,0,1)}
  geo.setAttribute('uvF',new T.BufferAttribute(uvF,2));geo.setAttribute('uvB',new T.BufferAttribute(uvB,2));geo.setAttribute('wgt',new T.BufferAttribute(wg,1));
- // 骨組み
- const o=new T.Group(),pivot=joint('pivot',o,0,0.6,0),body=joint('body',pivot,0,-0.6,0),J={},jp=(nm,p,a,sx=1)=>J[nm]=joint(nm,p,a[0]*sx,a[1],a[2]);
- jp('hips',body,SK.hips);jp('spine',J.hips,SK.spine);jp('chest',J.spine,SK.chest);jp('neck',J.chest,SK.neck);jp('head',J.neck,SK.head);
- for(const [s,x] of [['L',1],['R',-1]]){jp('uArm'+s,J.chest,SK.uArm,x);jp('fArm'+s,J['uArm'+s],SK.fArm);jp('hand'+s,J['fArm'+s],SK.hand);jp('thigh'+s,J.hips,SK.thigh,x);jp('shin'+s,J['thigh'+s],SK.shin);jp('foot'+s,J['shin'+s],SK.foot)}
- for(const nm in SK.bind)J[nm].rotation.set(...SK.bind[nm]);
- // 腕を下ろしたとき手のひらが体の方を向くよう、腕のねじれも絵の形に含める
- J.uArmL.quaternion.setFromEuler(new T.Euler(0,Math.PI/2,Math.PI/2,'ZYX'));J.uArmR.quaternion.setFromEuler(new T.Euler(0,-Math.PI/2,-Math.PI/2,'ZYX'));o.updateMatrixWorld(true);
- const W=nm=>J[nm].getWorldPosition(V()),seg={};const up=V(0,1,0);
- seg.hips=[W('hips').add(V(0,-0.15,0)),W('spine')];seg.spine=[W('spine'),W('chest')];seg.chest=[W('chest'),W('neck')];seg.neck=[W('neck'),W('head')];seg.head=[W('head'),W('head').add(V(0,0.3,0))];
- for(const s of['L','R']){seg['uArm'+s]=[W('uArm'+s),W('fArm'+s)];seg['fArm'+s]=[W('fArm'+s),W('hand'+s)];const hd=W('hand'+s).sub(W('fArm'+s)).normalize();seg['hand'+s]=[W('hand'+s),W('hand'+s).addScaledVector(hd,0.2)];
-  seg['thigh'+s]=[W('thigh'+s),W('shin'+s)];seg['shin'+s]=[W('shin'+s),W('foot'+s)];seg['foot'+s]=[W('foot'+s),W('foot'+s).add(V(0,-0.1,0.15))]}
- const bones=HN.map(nm=>J[nm]),bi=new Uint16Array(n*4),bw=new Float32Array(n*4),p=V(),ab=V(),ap=V();
+ const bi=new Uint16Array(n*4),bw=new Float32Array(n*4),p=V(),ab=V(),ap=V();
  const dseg=(nm)=>{const [a,b]=seg[nm];ab.subVectors(b,a);ap.subVectors(p,a);const t=clamp(ap.dot(ab)/ab.lengthSq(),0,1);return ap.addScaledVector(ab,-t).length()};
  for(let i=0;i<n;i++){p.fromBufferAttribute(pos,i);const x=p.x,y=p.y,c=[];
   HN.forEach((nm,j)=>{const side=nm.endsWith('L')?1:nm.endsWith('R')?-1:0,arm=/Arm|hand/.test(nm),leg=/thigh|shin|foot/.test(nm);
@@ -233,17 +236,18 @@ async function buildSkinnedHunter(sword,bladeMat){
   c.sort((a,b)=>a[1]-b[1]);let sum=0;const top=c.slice(0,3).map(([j,d])=>{const w=1/Math.pow(Math.max(d,0.015),5);sum+=w;return[j,w]});
   top.forEach(([j,w],q)=>{bi[i*4+q]=j;bw[i*4+q]=w/sum})}
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(bi,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(bw,4));
- const skel=new T.Skeleton(bones);
  // 部位ごとに切る（三角形の重心で、決まった線に従う）
  const idx=geo.index?geo.index.array:[...Array(n).keys()],groups={head:[],body:[],arm:[],waist:[],leg:[]};
  for(let t=0;t<idx.length;t+=3){const a=idx[t],b=idx[t+1],c=idx[t+2];const x=(pos.getX(a)+pos.getX(b)+pos.getX(c))/3,y=(pos.getY(a)+pos.getY(b)+pos.getY(c))/3;groups[partOf(x,y)].push(a,b,c)}
- const [tF,tB]=await Promise.all([loadTex(ARMOR.front.replace('.png','_fill.jpg')+QV),loadTex(ARMOR.back.replace('.png','_fill.jpg')+QV)]),mat=projMat(tF,tB),olm=olMat(0.012),parts={};
+ const [tF,tB]=await Promise.all([loadTex(D.front.replace('.png','_fill.jpg')+QV),loadTex(D.back.replace('.png','_fill.jpg')+QV)]),mat=projMat(tF,tB),olm=olMat(0.012),parts=sets[D.name]={};
  for(const k2 in groups){const g=new T.BufferGeometry();for(const an of['position','normal','uvF','uvB','wgt','skinIndex','skinWeight'])g.setAttribute(an,geo.attributes[an]);g.setIndex(groups[k2]);
   const sm=new T.SkinnedMesh(g,mat);sm.castShadow=true;sm.frustumCulled=false;o.add(sm);sm.bind(skel,sm.matrixWorld);
   const ol=new T.SkinnedMesh(g,olm);ol.frustumCulled=false;o.add(ol);ol.bind(skel,sm.matrixWorld);parts[k2]=[sm,ol]}
+ }catch(e){console.warn('防具セットの読み込みに失敗',D.name,e)}}
+ if(!Object.keys(sets).length)throw new Error('no armor');
  // 休めの形へ（骨の回転を0に＝腕は下）
  for(const nm in SK.bind)J[nm].rotation.set(0,0,0);
- return {o,pivot,body,J,sword,bladeMat,parts,rig:{J,names:HN,n:HN.length},bx:0,by:-0.6,bz:0,la:SK.fArm[1]*-1,lf:SK.hand[1]*-1,skinned:true}}
+ return {o,pivot,body,J,sword,bladeMat,sets,rig:{J,names:HN,n:HN.length},bx:0,by:-0.6,bz:0,la:SK.fArm[1]*-1,lf:SK.hand[1]*-1,skinned:true}}
 
 // ---------- ハンター ----------
 const H={};
