@@ -26,7 +26,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 #stk i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:#fff8}
 .tb{position:absolute;pointer-events:auto;border-radius:50%;background:#2a1a10b0;border:2px solid #d8b060;color:#f6e4b8;font:bold 15px serif;display:flex;align-items:center;justify-content:center}
 #ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#f0d8a0;font-size:20px;background:#1a120c}
-#pz{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+#pz{position:fixed;inset:0;background:linear-gradient(90deg,#000a,#0004 55%,#0000);display:none;align-items:flex-start;padding-left:8%;justify-content:center;flex-direction:column;gap:14px}
+#eq{display:none;flex-direction:column;gap:6px;align-items:center;color:#f0d8a0;margin-bottom:10px}#eq button{min-width:200px!important;font-size:16px!important;padding:6px 20px!important}
 #pz button{font:18px serif;padding:10px 30px;background:#2a1a10;color:#f0d8a0;border:2px solid #b08840;border-radius:8px;min-width:200px}
 </style></head><body>
 <canvas id="c"></canvas>
@@ -37,12 +38,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
  <button id="back">メニュー</button>
 </div>
 <div id="tc"><div id="stk"><i></i></div></div>
-<div id="pz"><button id="pzc">続ける</button><button id="pzr">はじめから</button><button id="pzt">タイトルへ</button></div>
+<div id="pz"><div id="eq"></div><button id="pzc">続ける</button><button id="pzr">はじめから</button><button id="pzt">タイトルへ</button></div>
 <div id="ld">3Dの準備中…</div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.3.92',$=id=>document.getElementById(id);
+const T=THREE,VER='0.3.93',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -167,7 +168,8 @@ function mkHunterClips(rig){const G=GUARD;
 
 // ===== 本物の3Dモデル（ComfyUI Hunyuan3D 2.1 で作った形）を骨組みに付ける =====
 // 全セット共通の型：絵は1199×1312のTポーズ。1px＝PXM m。関節の位置はこの型から一度だけ決めたもの
-const QV='?v='+VER,PXM=0.001527,ARMORS=[{name:'bull',label:'暴角',glb:'img/3d/src/hunter_bull_raw.glb',front:'img/3d/src/hunter_bull_front.png',back:'img/3d/src/hunter_bull_back.png',rotY:0}];
+const QV='?v='+VER,PXM=0.001527,ARMORS=[{name:'bull',label:'暴角',glb:'img/3d/src/hunter_bull_raw.glb',front:'img/3d/src/hunter_bull_front.png',back:'img/3d/src/hunter_bull_back.png',rotY:0},
+ {name:'wolf',label:'灰狼',glb:'img/3d/src/hunter_wolf_raw.glb',front:'img/3d/src/hunter_wolf_front.png',back:'img/3d/src/hunter_wolf_back.png',rotY:0}];
 const SLOTS=[['head','頭'],['body','胴'],['arm','腕'],['waist','腰'],['leg','脚']];
 // 関節（腕を下ろした休めの形での位置）と、絵に合わせるための曲げ（Tポーズ）
 const SK={hips:[0,0.92,0],spine:[0,0.10,0],chest:[0,0.20,0],neck:[0,0.36,0],head:[0,0.07,0],uArm:[0.183,0.267,0],fArm:[0,-0.229,0],hand:[0,-0.343,0],thigh:[0.122,0,0],shin:[0,-0.388,0],foot:[0,-0.413,0],
@@ -209,7 +211,7 @@ async function buildSkinnedHunter(sword,bladeMat){
   seg['thigh'+s]=[W('thigh'+s),W('shin'+s)];seg['shin'+s]=[W('shin'+s),W('foot'+s)];seg['foot'+s]=[W('foot'+s),W('foot'+s).add(V(0,-0.1,0.15))]}
  const bones=HN.map(nm=>J[nm]),skel=new T.Skeleton(bones),sets={};
  for(const D of ARMORS){try{
- const [gl,IF,IB]=await Promise.all([new GLTFLoader().loadAsync(D.glb+QV),loadImg(D.front+QV),loadImg(D.back+QV)]);
+ const DB=D.back||D.front,[gl,IF,IB]=await Promise.all([new GLTFLoader().loadAsync(D.glb+QV),loadImg(D.front+QV),loadImg(DB+QV)]);
  let src=null;gl.scene.updateMatrixWorld(true);gl.scene.traverse(m=>{if(m.isMesh&&!src){src=m.geometry.clone();src.applyMatrix4(m.matrixWorld)}});
  const geo=new T.BufferGeometry();geo.setAttribute('position',src.attributes.position.clone());if(src.index)geo.setIndex(src.index.clone());
  if(D.rotY)geo.rotateY(D.rotY);geo.computeBoundingBox();
@@ -238,8 +240,8 @@ async function buildSkinnedHunter(sword,bladeMat){
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(bi,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(bw,4));
  // 部位ごとに切る（三角形の重心で、決まった線に従う）
  const idx=geo.index?geo.index.array:[...Array(n).keys()],groups={head:[],body:[],arm:[],waist:[],leg:[]};
- for(let t=0;t<idx.length;t+=3){const a=idx[t],b=idx[t+1],c=idx[t+2];const x=(pos.getX(a)+pos.getX(b)+pos.getX(c))/3,y=(pos.getY(a)+pos.getY(b)+pos.getY(c))/3;groups[partOf(x,y)].push(a,b,c)}
- const [tF,tB]=await Promise.all([loadTex(D.front.replace('.png','_fill.jpg')+QV),loadTex(D.back.replace('.png','_fill.jpg')+QV)]),mat=projMat(tF,tB),olm=olMat(0.012),parts=sets[D.name]={};
+ for(let t=0;t<idx.length;t+=3){const a=idx[t],b=idx[t+1],c=idx[t+2];if(Math.max(Math.abs(pos.getZ(a)),Math.abs(pos.getZ(b)),Math.abs(pos.getZ(c)))>0.42)continue;const x=(pos.getX(a)+pos.getX(b)+pos.getX(c))/3,y=(pos.getY(a)+pos.getY(b)+pos.getY(c))/3;groups[partOf(x,y)].push(a,b,c)}
+ const [tF,tB]=await Promise.all([loadTex(D.front.replace('.png','_fill.jpg')+QV),loadTex(DB.replace('.png','_fill.jpg')+QV)]),mat=projMat(tF,tB),olm=olMat(0.012),parts=sets[D.name]={};
  for(const k2 in groups){const g=new T.BufferGeometry();for(const an of['position','normal','uvF','uvB','wgt','skinIndex','skinWeight'])g.setAttribute(an,geo.attributes[an]);g.setIndex(groups[k2]);
   const sm=new T.SkinnedMesh(g,mat);sm.castShadow=true;sm.frustumCulled=false;o.add(sm);sm.bind(skel,sm.matrixWorld);
   const ol=new T.SkinnedMesh(g,olm);ol.frustumCulled=false;o.add(ol);ol.bind(skel,sm.matrixWorld);parts[k2]=[sm,ol]}
@@ -251,11 +253,14 @@ async function buildSkinnedHunter(sword,bladeMat){
 
 // ---------- ハンター ----------
 const H={};
-function hunterInit(b){Object.assign(H,b);if(H.skinned){H.J.handR.scale.set(0.95,0.5,0.95);H.J.handL.scale.set(0.95,0.5,0.95)}scene.add(H.o);mkHunterClips(H.rig);
+function hunterInit(b){Object.assign(H,b);if(H.sets){H.equip={};const saved=JSON.parse(localStorage.getItem('dokadon3d_equip')||'{}');for(const [k] of SLOTS)H.equip[k]=H.sets[saved[k]]?saved[k]:Object.keys(H.sets)[0];applyEquip()}if(H.skinned){H.J.handR.scale.set(0.95,0.5,0.95);H.J.handL.scale.set(0.95,0.5,0.95)}scene.add(H.o);mkHunterClips(H.rig);
  H.pose=P(H.rig,STAND);H.prev=P(H.rig,STAND);H.tmp=P(H.rig,STAND);
  H.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});hunterReset()}
 function hunterReset(){Object.assign(H,{x:0,z:-22,yaw:0,spd:0,hp:150,hpR:150,st:100,stT:0,drawn:false,act:'loco',t:0,ph:0,blendT:1,blendDur:0.1,charge:0,chargeT:0,kbx:0,kbz:0,inv:0,queued:null,hitDone:false,ev:{},dead:0});
  holdSword(false)}
+function applyEquip(){for(const st in H.sets)for(const [k] of SLOTS){const pr=H.sets[st][k];if(pr)pr.forEach(m=>m.visible=H.equip[k]===st)}localStorage.setItem('dokadon3d_equip',JSON.stringify(H.equip));drawEq()}
+function drawEq(){const el=$('eq');if(!el||!H.sets)return;const names=Object.keys(H.sets);el.style.display=names.length>1?'flex':'none';el.innerHTML='<b>防具の組み合わせ</b>';
+ for(const [k,lb] of SLOTS){const bt=document.createElement('button');const st=ARMORS.find(a=>a.name===H.equip[k]);bt.textContent=lb+'：'+(st?st.label:H.equip[k]);bt.onclick=()=>{H.equip[k]=names[(names.indexOf(H.equip[k])+1)%names.length];applyEquip()};el.appendChild(bt)}}
 const SW_BACK=(()=>{const m=new T.Matrix4(),z=V(0.32,-0.95,0).normalize(),y=V(0,0,-1),x=V().crossVectors(y,z).normalize();y.crossVectors(z,x);m.makeBasis(x,y,z);m.setPosition(-0.2,0.32,-0.2);return m})();
 function holdSword(inHand){const s=H.sword;s.parent?.remove(s);s.scale.set(1,1,1);if(inHand){H.J.handR.add(s);s.position.set(0,H.skinned?-0.06:-0.05,0.01);s.quaternion.identity();const hs=H.J.handR.scale;s.scale.set(1/hs.x,1/hs.y,1/hs.z)}else{H.J.chest.add(s);s.position.set(0,0,0);s.quaternion.identity();s.applyMatrix4(SW_BACK)}H.inHand=inHand}
 function hLoco(out,dt){const drawn=H.drawn,mx=drawn?2.6:6.4,w=clamp(H.spd/mx,0,1),tm=performance.now()/1000;
@@ -636,13 +641,14 @@ function step(dt){readInput();
  const hv=V(H.x,2.1,H.z).project(cam);$('chg').style.left=(hv.x*0.5+0.5)*innerWidth+'px';$('chg').style.top=(-hv.y*0.5+0.5)*innerHeight+'px';
  $('help').textContent=HELP[DEV]||HELP.key}
 let last=performance.now(),acc=0;
-function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!window.HUNT_MANUAL)step(dt);R.render(scene,cam);requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!window.HUNT_MANUAL)step(dt);
+ if(paused&&H.sets&&Object.keys(H.sets).length>1){const fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),side=innerWidth>innerHeight?1.1:0;cam.position.set(H.x+fx*3.4-fz*side,1.3,H.z+fz*3.4+fx*side);cam.lookAt(H.x-fz*side,1.0,H.z+fx*side)}R.render(scene,cam);requestAnimationFrame(loop)}
 buildWorld();
 let hb=buildHunter();
 if(!/[?&]puppet/.test(location.search))try{hb=await buildSkinnedHunter(hb.sword,hb.bladeMat)}catch(e){console.error('3Dモデルの読み込みに失敗',e)}
 let bb3=null;if(!/[?&]puppet/.test(location.search))try{bb3=await buildSkinnedBull()}catch(e){console.error('暴角獣の3Dの読み込みに失敗',e)}
 hunterInit(hb);bullInit(bb3||buildBull());initTrail();$('ver').textContent='本物の3D（試作）ver '+VER;$('ld').style.display='none';
 setAct(H,'loco',0.01);
-window.HUNT={H,M,HC,MCL,step,holdSword,setAct,restart,I,K,cam,R,scene,render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
+window.HUNT={H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
 requestAnimationFrame(loop);
 </script></body></html>
