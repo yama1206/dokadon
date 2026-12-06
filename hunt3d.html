@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.3.85',$=id=>document.getElementById(id);
+const T=THREE,VER='0.3.86',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -285,8 +285,6 @@ function buildBull(){const o=new T.Group(),pivot=joint('pivot',o,0,1.55,-1.6),bo
  part(tor,SPH,C.fur,[0,0,0],[1.2,1.1,2.25],null,0.05);part(tor,SPH,C.fur,[0,0.55,0.9],[1.05,0.95,1.3],null,0.05);part(tor,SPH,C.furL,[0,-0.45,0.2],[0.95,0.6,1.8],null,0.03);
  // 首のたてがみ・革の飾り
  part(tor,SPH,C.furL,[0,0.7,1.5],[0.9,0.75,0.9],null,0.05);
- const band=new T.Mesh(new T.TorusGeometry(1.08,0.09,8,28),toon(C.leaD));band.position.set(0,0.1,0.95);band.scale.set(1,1.05,1);band.castShadow=true;tor.add(band);band.add(new T.Mesh(band.geometry,olMat(0.03)));
- for(let i=0;i<10;i++){const a=i/10*Math.PI*2;part(tor,SPHL,C.iron,[Math.cos(a)*1.12,0.1+Math.sin(a)*1.15,0.95],[0.08,0.08,0.08],null,0.02)}
  J.neck=joint('neck',tor,0,0.35,1.85);part(J.neck,SPH,C.fur,[0,0.05,0.45],[0.72,0.78,0.75],null,0.04);
  J.head=joint('head',J.neck,0,-0.15,0.85);
  part(J.head,SPH,C.fur,[0,0.05,0.35],[0.62,0.58,0.7],null,0.04);part(J.head,SPH,C.furL,[0,-0.15,0.95],[0.42,0.38,0.45],null,0.035);
