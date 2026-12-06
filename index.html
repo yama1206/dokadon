@@ -125,6 +125,8 @@ body.touch.battle #wrap.landscape .pad{pointer-events:auto;flex:0 0 auto;width:v
 #wrap.landscape #padDon{background:radial-gradient(circle,#f6e8c8 0 30%,var(--don) 31% 58%,#8a2010 59% 66%,var(--lq0) 67%)}
 #wrap.landscape #padKa{background:radial-gradient(circle,#f6e8c8 0 44%,var(--ka) 45% 58%,#154a80 59% 66%,var(--lq0) 67%)}
 body.depth #pauseBtn{display:block}
+#cv3{position:absolute;display:none;pointer-events:none}
+body.depth #cv3{display:block}
 #dctl{display:none;position:absolute;inset:0;pointer-events:none;z-index:3}
 body.depth.dtouch #dctl{display:block}
 #dstick{position:absolute;left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;pointer-events:auto;touch-action:none;background:radial-gradient(circle,rgba(246,232,200,.12) 0 55%,rgba(10,5,4,.35) 56%);border:2px solid rgba(216,165,72,.6)}
@@ -156,7 +158,7 @@ body.depth.dtouch #dctl{display:block}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.81';
+const VERSION='0.3.82';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -757,7 +759,7 @@ function showTitle(){setMode('title');B=null;
   {label:'部屋を作る',desc:'部屋コードを作って友だちを呼びます（最大5人）',act:netHost},
   {label:'部屋コードで入る',act:showJoin},
   {label:'部屋一覧から入る',act:showRoomList},
-  {label:'奥行きアクション（試作）',desc:'広い草原を自由に歩いて暴角獣を狩る試作です（ステージ1）',act:startDepth},
+  {label:'奥行きアクション（試作）',desc:'3Dの草原を三人称視点で歩いて、暴角獣を狩る試作です（ステージ1）',act:startDepth},
   {label:'あそびかた',act:showHelp},
   {label:'設定',act:()=>showSettings(showTitle)}],back:null})}
 function showHelp(){UI.show({key:'help',title:'あそびかた',info:
@@ -1419,250 +1421,284 @@ function battleUpdate(dt){if(PAUSED)return;syncClock(dt);const t=bt(),ac=AU.ctx.
  B.cam+=(clamp(target,0,Math.max(0,B.L+260-VIEW.W))-B.cam)*Math.min(1,dt*4);
  if(B.over){B.endT+=dt;if(B.endT>2.2&&!B.shown){B.shown=true;showResult()}}}
 
-/* ======================= 奥行きアクション（試作） ======================= */
-// 最近のモンハンのように、広い草原を上下左右に自由に歩いて狩りをする試作モード。今の戦闘とは別に動く。
-// 座標：x=横（0〜FW）、z=奥行き（0=手前〜FZ=奥）、h=高さ。カメラは主人公について横にも奥にも動く
+/* ======================= 奥行きアクション（試作・三人称3D） ======================= */
+// 3Dの草原に、切り絵の人形を紙の板として立たせる。カメラは主人公の後ろから追う三人称（モンダンのように自由に歩いて狩る）。
+// 世界は three.js（lib/three.module.min.js）。座標：x・z＝地面の上の位置（0〜FW）、h＝高さ。人形は今の drawUnit / drawEnemy で板に描く
 // モンダンから：スタミナ（回避で1つ減る）、ジャスト回避の見切り、回復薬（飲む間は遅い・被弾で中断）、倒れた仲間の蘇生、
 // 大型が徘徊→見つけて戦う→怒り→弱ると巣へ逃げて眠る、のボスの流れ
-const FW=5200,FZ=1300,DFRONT=520,DHIT=30,DKZ=0.55;   // DKZ：奥行き1あたり画面で上がる量
-const dY=z=>DFRONT-(z-(DP?DP.camZ:0))*DKZ,dS=z=>clamp(1.2-(z-(DP?DP.camZ:0))*0.0016,0.5,1.5);
+const FW=4000,FZ=4000,D_STA=4,D_POTS=3,D_NEST=[3450,3550],D_START=[2000,320];
 const D_RANGE={hero:100,shield:84,spear:150,archer:0};
-const D_KEYS={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',KeyZ:'atk',KeyJ:'atk',Enter:'atk',KeyX:'jump',KeyK:'jump',Space:'jump',KeyC:'dodge',KeyL:'dodge',ShiftLeft:'dodge',ShiftRight:'dodge',KeyV:'pot',KeyQ:'pot'};
-const D_STA=4,D_POTS=3,D_NEST=[4750,1170];
-let DP=null;const DHELD={},DSTICK={x:0,y:0};
+const D_KEYS={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',KeyQ:'q',KeyE:'e',KeyZ:'atk',KeyJ:'atk',Enter:'atk',KeyX:'jump',KeyK:'jump',Space:'jump',KeyC:'dodge',KeyL:'dodge',ShiftLeft:'dodge',ShiftRight:'dodge',KeyV:'pot',KeyR:'cam'};
+let DP=null;const DHELD={},DSTICK={x:0,y:0},D3={};
 function depthKey(e,down){const k=D_KEYS[e.code];if(!k)return false;
  if(k.length===1)DHELD[k]=down;else if(down&&!e.repeat&&DP)DP.press.add(k);return true}
 window.addEventListener('blur',()=>{for(const k in DHELD)DHELD[k]=false});
 document.addEventListener('keyup',e=>{if(GAME.mode==='depth')depthKey(e,false)});
+const dNorm=(x,z)=>{const d=Math.hypot(x,z)||1;return[x/d,z/d]};
 function depthMkEnemy(key,x,z,r,o){const D=ENEMIES[key],boss=D.kind==='boss',hp=Math.round(D.hp*(boss?1:1));
- return Object.assign({key,D,x,rx:x,z,hx:x,hz:z,hp,max:hp,atk:D.atk,def:D.def,boss,w:D.size*(D.body==='quad'?1.25:0.6),face:-1,fs:-1,state:null,cd:1+r()*1.5,hitT:0,lunge:0,kb:0,mv:0,dead:false,deadT:0,ph:r()*6,aggro:false,wt:r()*3},o||{})}
-function startDepth(){audioInit();UI.hide();setMode('depth');B=null;PAUSED=false;if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();
+ return Object.assign({key,D,x,rx:x,z,hx:x,hz:z,hp,max:hp,atk:D.atk,def:D.def,boss,w:D.size*(D.body==='quad'?1.25:0.6),dx:-1,dz:0,side:-1,fs:-1,state:null,cd:1+r()*1.5,hitT:0,lunge:0,kbx:0,kbz:0,mv:0,dead:false,deadT:0,ph:r()*6,aggro:false,wt:r()*3},o||{})}
+// three.js は最初に入るときに読み込む（ほかのモードには影響しない）
+function startDepth(){audioInit();UI.hide();
+ if(window.THREE)return depthBegin();
+ toast('3Dの準備中…');import('./lib/three.module.min.js').then(m=>{window.THREE=m;depthBegin()}).catch(e=>{console.error(e);toast('3Dの読み込みに失敗しました');showTitle()})}
+function depthBegin(){setMode('depth');B=null;PAUSED=false;if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();
  if(AU.ctx)loadBgm('adventure').then(b=>{if(b&&GAME.mode==='depth'&&BGM.playing?.key!=='adventure')startBgm('adventure',b,AU.ctx.currentTime)});
  const S=calcStats(),r=mulberry32(Date.now()&0xffff);
- const units=S.members.map((m,i)=>({i,role:m.pose,lead:i===0,x:260-i*60,z:[160,230,90,160][i]??160,h:0,vh:0,face:1,fs:1,hp:Math.round(m.hp),max:Math.round(m.hp),atk:m.atk,hw:m.hw,sh:m.off,armor:m.armor,
-  atkT:0,lock:0,cd:i*0.3,combo:0,comboT:0,hurtT:0,inv:0,dodge:0,dvx:0,dvz:0,wph:i*1.7,wsp:0,kb:0,drink:0,rev:0}));
- // 小型の群れ（はじめの辺りは少なめ、奥と右へ行くほど多い）
- const enemies=[],packs=[[900,300,['goblin','goblin']],[1300,900,['slime','slime','goblin']],[1900,500,['goblin','goblin_archer','goblin']],[2400,1050,['wild_boar']],[2700,250,['goblin_archer','goblin','slime']],
-  [3300,800,['wild_boar','goblin']],[3800,350,['goblin','goblin','goblin_archer']],[4200,1000,['slime','goblin_archer','slime']],[1700,1200,['wild_boar']]];
- for(const[x,z,keys]of packs)keys.forEach((k,j)=>enemies.push(depthMkEnemy(k,x+(j-1)*80+r()*40,clamp(z+(r()-0.5)*160,20,FZ-20),r)));
- const boss=depthMkEnemy('meadow_bull',3600,700,r,{wander:true,state:'wander',wx:3600,wz:700,rage:false,fled:false,found:false});enemies.push(boss);
- // 草原の飾り：土の地面、草、花、岩、茂み。奥のふちと左右のふちは茂みで囲む
- const patches=[],props=[];for(let i=0;i<70;i++)patches.push({x:r()*FW,z:r()*FZ,r:90+r()*200,a:r()*0.5+0.5});
- for(let i=0;i<1700;i++){const k=r();props.push({x:r()*FW,z:r()*FZ,k:k<0.6?'tuft':k<0.82?'flower':k<0.94?'rock':'bush',s:0.7+r()*0.6,c:Math.floor(r()*3)})}
- for(let x=-100;x<FW+200;x+=90+r()*70)props.push({x,z:FZ+30+r()*30,k:r()<0.75?'bush':'rock',s:1.6+r()*0.6,c:Math.floor(r()*3)});
- for(let z=0;z<FZ+60;z+=60+r()*40){props.push({x:-40-r()*30,z,k:'bush',s:1.8+r()*0.5,c:Math.floor(r()*3)});props.push({x:FW+40+r()*30,z,k:'bush',s:1.8+r()*0.5,c:Math.floor(r()*3)})}
- props.push({x:D_NEST[0],z:D_NEST[1],k:'nest',s:1.6,c:0});
- DP={units,enemies,boss,props,patches,projs:[],fx:[],texts:[],press:new Set(),padPrev:{},t:0,cam:0,camZ:0,shake:0,stop:0,sta:D_STA,staT:0,pots:D_POTS,mikiri:0,msg:{txt:'狩猟依頼：草原の暴角獣',t:0},over:null,overT:0}}
+ const units=S.members.map((m,i)=>({i,role:m.pose,lead:i===0,x:D_START[0]+[0,110,-110,0][i],z:D_START[1]+[0,20,20,110][i],h:0,vh:0,dx:0,dz:1,side:1,fs:1,hp:Math.round(m.hp),max:Math.round(m.hp),atk:m.atk,hw:m.hw,sh:m.off,armor:m.armor,
+  atkT:0,lock:0,cd:i*0.3,combo:0,comboT:0,hurtT:0,inv:0,dodge:0,dvx:0,dvz:0,wph:i*1.7,wsp:0,kbx:0,kbz:0,drink:0,rev:0}));
+ // 小型の群れ：スタートから離れた所にちらばる。奥ほど多い
+ const enemies=[],kinds=[['goblin','goblin'],['slime','slime','goblin'],['goblin','goblin_archer','goblin'],['wild_boar'],['goblin_archer','goblin','slime'],['wild_boar','goblin'],['goblin','goblin','goblin_archer'],['slime','goblin_archer','slime'],['wild_boar'],['goblin','slime']];
+ for(const keys of kinds){let x,z;do{x=300+r()*(FW-600);z=500+r()*(FZ-800)}while(Math.hypot(x-D_START[0],z-D_START[1])<800||Math.hypot(x-D_NEST[0],z-D_NEST[1])<500);
+  keys.forEach((k,j)=>{const a=j*2.1+r();enemies.push(depthMkEnemy(k,x+Math.cos(a)*70,z+Math.sin(a)*70,r))})}
+ const boss=depthMkEnemy('meadow_bull',2500,2500,r,{state:'wander',wx:2500,wz:2500,rage:false,fled:false,found:false});enemies.push(boss);
+ DP={units,enemies,boss,r,projs:[],fx:[],texts:[],press:new Set(),padPrev:{},t:0,shake:0,stop:0,sta:D_STA,staT:0,pots:D_POTS,mikiri:0,yaw:0,yawV:0,msg:{txt:'狩猟依頼：草原の暴角獣',t:0},over:null,overT:0};
+ depthScene()}
 function depthPause(){if(!DP||DP.over)return;PAUSED=true;
  const close=()=>{UI.hide();PAUSED=false};
- UI.show({key:'dpause',title:'ポーズ',info:'奥行きアクションの試作です\n暴角獣はフィールドのどこかを歩いています。右上の地図を見て探しましょう',items:[{label:'続ける',act:close},{label:'はじめから',act:startDepth},{label:'タイトルへ',act(){DP=null;showTitle()}}],back:close})}
-function depthInput(){let mx=(DHELD.r?1:0)-(DHELD.l?1:0),mz=(DHELD.u?1:0)-(DHELD.d?1:0);
+ UI.show({key:'dpause',title:'ポーズ',info:'三人称の狩りの試作です\n暴角獣はフィールドのどこかを歩いています。右上の地図を見て探しましょう',items:[{label:'続ける',act:close},{label:'はじめから',act:startDepth},{label:'タイトルへ',act(){DP=null;showTitle()}}],back:close})}
+// 入力：移動はカメラの向きが基準（上＝カメラの前）
+function depthInput(){let mx=(DHELD.r?1:0)-(DHELD.l?1:0),mz=(DHELD.u?1:0)-(DHELD.d?1:0),cam=(DHELD.e?1:0)-(DHELD.q?1:0);
  if(navigator.getGamepads)for(const gp of navigator.getGamepads()){if(!gp)continue;const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
   let ax=gp.axes[0]||0,ay=gp.axes[1]||0;if(Math.hypot(ax,ay)<0.25){ax=0;ay=0}
   ax+=(b(15)?1:0)-(b(14)?1:0);ay+=(b(13)?1:0)-(b(12)?1:0);if(ax||ay){mx=ax;mz=-ay;setDev('pad')}
-  for(const[k,ids]of[['jump',[0]],['atk',[2]],['dodge',[1,5,7]],['pot',[3]]]){const p=ids.some(b);if(p&&!DP.padPrev[k]){DP.press.add(k);setDev('pad')}DP.padPrev[k]=p}}
+  const rx=gp.axes[2]||0;if(Math.abs(rx)>0.2){cam=rx;setDev('pad')}
+  for(const[k,ids]of[['jump',[0]],['atk',[2]],['dodge',[1,7]],['pot',[3]],['cam',[4,10,11]]]){const p=ids.some(b);if(p&&!DP.padPrev[k]){DP.press.add(k);setDev('pad')}DP.padPrev[k]=p}}
  if(DSTICK.x||DSTICK.y){mx=DSTICK.x;mz=-DSTICK.y}
  const n=Math.hypot(mx,mz);if(n>1){mx/=n;mz/=n}
- const p=DP.press;DP.press=new Set();return{mx,mz,atk:p.has('atk'),jump:p.has('jump'),dodge:p.has('dodge'),pot:p.has('pot')}}
-// 攻撃：近接は前の範囲（奥行きがそろっている敵だけ）、弓は矢を飛ばす。3段目は強い。見切りの間は攻撃力アップ
-function depthAttack(u){u.combo=u.comboT>0?(u.combo%3)+1:1;u.comboT=0.55;u.atkT=1;u.lock=u.role==='archer'?0.42:0.3;sfx('swing');
+ const F=[Math.sin(DP.yaw),Math.cos(DP.yaw)],R=[-F[1],F[0]];
+ const p=DP.press;DP.press=new Set();return{wx:mx*R[0]+mz*F[0],wz:mx*R[1]+mz*F[1],cam,atk:p.has('atk'),jump:p.has('jump'),dodge:p.has('dodge'),pot:p.has('pot'),camReset:p.has('cam')}}
+// 攻撃：近接は前の扇の中の敵、弓は矢を飛ばす。3段目は強い。見切りの間は攻撃力アップ
+function depthInFront(u,e,R){const ex=e.x-u.x,ez=e.z-u.z,d=Math.hypot(ex,ez);if(d>R+e.w*0.5)return false;if(d<e.w*0.5+12)return true;return(ex*u.dx+ez*u.dz)/d>0.4}
+function depthAttack(u){
+ if(u.lead){let best=null,bd=1e9;for(const e of DP.enemies){if(e.dead)continue;const ex=e.x-u.x,ez=e.z-u.z,d=Math.hypot(ex,ez)-e.w*0.5;const R=u.role==='archer'?500:D_RANGE[u.role]+70;if(d<R&&(ex*u.dx+ez*u.dz)>-0.2*d&&d<bd){bd=d;best=e}}if(best)[u.dx,u.dz]=dNorm(best.x-u.x,best.z-u.z)}   // 近くの敵へ少し向き直す
+ u.combo=u.comboT>0?(u.combo%3)+1:1;u.comboT=0.55;u.atkT=1;u.lock=u.role==='archer'?0.42:0.3;sfx('swing');
  const mul=(u.combo===3?1.6:1)*(u.lead&&DP.mikiri>0?1.25:1);
- if(u.role==='archer'){DP.projs.push({k:'arrow',x:u.x+u.face*30,z:u.z,h:u.h+58,vx:u.face*760,life:0.9,dmg:u.atk*0.9*mul,from:'p',big:u.combo===3,lead:u.lead});return}
+ if(u.role==='archer'){depthShot({k:'arrow',x:u.x+u.dx*30,z:u.z+u.dz*30,h:u.h+58,vx:u.dx*760,vz:u.dz*760,life:0.9,dmg:u.atk*0.9*mul,from:'p',big:u.combo===3});return}
  const R=D_RANGE[u.role];let hit=false;
- for(const e of DP.enemies){if(e.dead)continue;const dx=(e.x-u.x)*u.face;if(dx<-20||dx>R+e.w*0.5||Math.abs(e.z-u.z)>DHIT+(e.boss?18:0))continue;
-  depthHit(e,u.atk*mul*(u.role==='spear'?0.95:u.role==='shield'?0.85:1),u.face*(u.combo===3?260:110));hit=true}
+ for(const e of DP.enemies){if(e.dead||!depthInFront(u,e,R))continue;const k=u.combo===3?260:110;depthHit(e,u.atk*mul*(u.role==='spear'?0.95:u.role==='shield'?0.85:1),u.dx*k,u.dz*k);hit=true}
  if(hit){DP.stop=u.lead?0.055:0;if(u.lead&&u.combo===3)DP.shake=0.18}}
-function depthHit(e,a,kb){let v=a*(0.9+Math.random()*0.2),crit=Math.random()<0.1;if(crit)v*=1.5;
+function depthHit(e,a,kx,kz){let v=a*(0.9+Math.random()*0.2),crit=Math.random()<0.1;if(crit)v*=1.5;
  if(e.state==='sleep'){v*=2;crit=true;e.state=null;e.cd=0.8;DP.msg={txt:'暴角獣が目を覚ました！',t:0}}   // 眠っている所への一撃は2倍
  v=Math.max(1,Math.round(v-e.def*0.5));
- e.hp-=v;e.hitT=0.18;e.kb=e.boss?kb*0.12:kb;if(!e.aggro)depthAggro(e);sfx('hit');
- const s=dS(e.z),y=dY(e.z)-e.D.size*0.6*s;
- DP.fx.push({k:'ink',x:e.x,y,t:0,life:0.45,r:Math.random()*6,big:crit,z:e.z});
- DP.texts.push({x:e.x+ri(-12,12),y:y-e.D.size*0.5*s,txt:String(v),col:crit?'#ffdf4a':'#fff',t:0,big:crit});
+ e.hp-=v;e.hitT=0.18;const kb=e.boss?0.12:1;e.kbx=kx*kb;e.kbz=kz*kb;if(!e.aggro)depthAggro(e);sfx('hit');
+ const y=e.D.size*0.6;DP.fx.push({k:'ink',x:e.x,y,z:e.z,t:0,life:0.45,r:Math.random()*6,big:crit});
+ DP.texts.push({x:e.x,y:y+e.D.size*0.5,z:e.z,txt:String(v),col:crit?'#ffdf4a':'#fff',t:0,big:crit});
  if(e.hp<=0&&!e.dead){e.dead=true;e.deadT=0;e.state=null;if(e.boss)DP.shake=0.5}}
 function depthAggro(e){e.aggro=true;if(e.boss&&!e.found){e.found=true;DP.msg={txt:'暴角獣を発見！',t:0}}if(e.boss&&e.state==='wander')e.state=null}
-function depthHurt(u,dmg,dir){if(u.hp<=0)return false;
+function depthHurt(u,dmg,kx,kz){if(u.hp<=0)return false;
  if(u.lead&&u.dodge>0.2&&!u.just){u.just=true;DP.sta=Math.min(D_STA,DP.sta+0.5);DP.mikiri=8;DP.msg={txt:'見切り！',t:0,small:true};sfx('ok');return false}   // ジャスト回避
- if(u.inv>0)return false;if(!u.lead)dmg*=0.6;   // 兵士は受けるダメージ6割（すぐ倒れないように）
- u.hp=Math.max(0,u.hp-Math.round(dmg*(0.9+Math.random()*0.2)));u.hurtT=0.3;u.inv=u.lead?0.8:0.5;u.kb=dir*180;u.atkT=0;u.lock=0.2;sfx('hurt');
- if(u.drink>0){u.drink=0;DP.texts.push({x:u.x,y:dY(u.z)-130*dS(u.z),txt:'回復が止まった',col:'#ffb0a0',t:0})}
- DP.texts.push({x:u.x,y:dY(u.z)-110*dS(u.z)-u.h,txt:String(dmg|0),col:'#ff6a6a',t:0});if(u.lead)DP.shake=0.2;return true}
-function depthTarget(e){let best=null,bd=1e9;for(const u of DP.units){if(u.hp<=0)continue;const d=Math.abs(u.x-e.x)+Math.abs(u.z-e.z)*1.5-(u.lead?40:0);if(d<bd){bd=d;best=u}}return best}
-function depthUpdate(dt){if(PAUSED||!DP)return;document.body.classList.toggle('dtouch',DEV==='touch');
- const I=depthInput();if(DP.stop>0){DP.stop-=dt;return}
+ if(u.inv>0)return false;if(!u.lead)dmg*=0.6;   // 兵士は受けるダメージ6割
+ u.hp=Math.max(0,u.hp-Math.round(dmg*(0.9+Math.random()*0.2)));u.hurtT=0.3;u.inv=u.lead?0.8:0.5;u.kbx=kx*180;u.kbz=kz*180;u.atkT=0;u.lock=0.2;sfx('hurt');
+ if(u.drink>0){u.drink=0;DP.texts.push({x:u.x,y:140,z:u.z,txt:'回復が止まった',col:'#ffb0a0',t:0})}
+ DP.texts.push({x:u.x,y:110+u.h,z:u.z,txt:String(dmg|0),col:'#ff6a6a',t:0});if(u.lead)DP.shake=0.2;return true}
+function depthTarget(e){let best=null,bd=1e9;for(const u of DP.units){if(u.hp<=0)continue;const d=Math.hypot(u.x-e.x,u.z-e.z)-(u.lead?40:0);if(d<bd){bd=d;best=u}}return best}
+function depthShot(p){DP.projs.push(p);if(D3.scene){const T=THREE;let m;if(p.k==='spore')m=new T.Mesh(D3.geo.ball,D3.mat.spore);else{m=new T.Mesh(D3.geo.arrow,p.k==='earrow'?D3.mat.earrow:D3.mat.arrow);m.rotation.y=Math.atan2(-p.vz,p.vx);if(p.big)m.scale.set(1.5,1.5,1.5)}p.mesh=m;D3.scene.add(m)}}
+function depthUpdate(dt){if(PAUSED||!DP||!D3.scene)return;document.body.classList.toggle('dtouch',DEV==='touch');
+ const I=depthInput();
+ DP.yaw+=I.cam*dt*2.2+DP.yawV;DP.yawV=0;   // カメラを回す（Q/E・右スティック・画面をなぞる）
+ if(I.camReset){const h=DP.units[0];DP.yaw=Math.atan2(h.dx,h.dz)}   // カメラを主人公の後ろへ
+ if(DP.stop>0){DP.stop-=dt;return}
  DP.t+=dt;DP.shake=Math.max(0,DP.shake-dt);DP.msg.t+=dt;DP.mikiri=Math.max(0,DP.mikiri-dt);
- const U=DP.units,hero=U[0],W=VIEW.W;
+ const U=DP.units,hero=U[0];
  const move=(u,mx,mz,sp)=>{const ox=u.x,oz=u.z;
   if(u.dodge>0){u.dodge-=dt;u.x+=u.dvx*dt;u.z+=u.dvz*dt}
   else if(u.lock>0||u.hp<=0){u.lock-=dt}
-  else{const k=u.drink>0?0.35:1;u.x+=mx*250*sp*k*dt;u.z+=mz*175*sp*k*dt;if(Math.abs(mx)>0.2)u.face=Math.sign(mx)}
-  u.x+=u.kb*dt;u.kb*=Math.exp(-9*dt);
-  u.x=clamp(u.x,30,FW-30);u.z=clamp(u.z,0,FZ);
+  else{const k=u.drink>0?0.35:1,n=Math.hypot(mx,mz);u.x+=mx*260*sp*k*dt;u.z+=mz*260*sp*k*dt;if(n>0.2){u.dx=mx/n;u.dz=mz/n}}
+  u.x+=u.kbx*dt;u.z+=u.kbz*dt;const f=Math.exp(-9*dt);u.kbx*=f;u.kbz*=f;
+  u.x=clamp(u.x,40,FW-40);u.z=clamp(u.z,40,FZ-40);
   if(u.h>0||u.vh>0){u.vh-=1700*dt;u.h=Math.max(0,u.h+u.vh*dt);if(u.h===0){u.vh=0;DP.fx.push({k:'dust',x:u.x,z:u.z,t:0,life:0.4})}}
-  const d=Math.hypot(u.x-ox,(u.z-oz)*1.3)/Math.max(dt,1e-3);
+  const d=Math.hypot(u.x-ox,u.z-oz)/Math.max(dt,1e-3);
   u.wsp+=(Math.min(1,d/90)*(u.dodge>0||u.h>0?0:1)-u.wsp)*Math.min(1,dt*8);u.wph+=d*dt*WALK_RADIANS_PER_PX;
-  u.fs+=clamp(u.face-u.fs,-dt*13,dt*13);   // 向きを変えると紙がくるっと裏返る
   u.atkT=Math.max(0,u.atkT-dt*4);u.hurtT=Math.max(0,u.hurtT-dt);u.inv=Math.max(0,u.inv-dt);u.comboT-=dt;u.cd-=dt;
-  if(u.drink>0){u.drink-=dt;if(u.drink<=0){const v=Math.round(u.max*0.45);u.hp=Math.min(u.max,u.hp+v);DP.texts.push({x:u.x,y:dY(u.z)-120*dS(u.z),txt:'+'+v,col:'#8aff8a',t:0});DP.fx.push({k:'heal',x:u.x,z:u.z,t:0,life:0.8})}}};
+  if(u.drink>0){u.drink-=dt;if(u.drink<=0){const v=Math.round(u.max*0.45);u.hp=Math.min(u.max,u.hp+v);DP.texts.push({x:u.x,y:120,z:u.z,txt:'+'+v,col:'#8aff8a',t:0});DP.fx.push({k:'heal',x:u.x,z:u.z,t:0,life:0.8})}}};
  // 主人公（自分で動かす）
  DP.staT-=dt;if(DP.staT<=0)DP.sta=Math.min(D_STA,DP.sta+dt*0.5);   // スタミナ：1つ回復するのに2秒
  if(hero.hp>0&&!DP.over){
-  if(I.dodge&&hero.dodge<=0&&hero.h===0&&DP.sta>=1){let dx=I.mx,dz=I.mz;if(Math.hypot(dx,dz)<0.2){dx=hero.face;dz=0}const n=Math.hypot(dx,dz);hero.dodge=0.34;hero.just=false;hero.dvx=dx/n*600;hero.dvz=dz/n*420;hero.inv=Math.max(hero.inv,0.38);hero.lock=0;hero.drink=0;DP.sta-=1;DP.staT=0.6;sfx('swing')}
-  else if(I.dodge&&DP.sta<1)DP.texts.push({x:hero.x,y:dY(hero.z)-140*dS(hero.z),txt:'スタミナ切れ',col:'#ffd27a',t:0});
+  if(I.dodge&&hero.dodge<=0&&hero.h===0&&DP.sta>=1){let[dx,dz]=Math.hypot(I.wx,I.wz)<0.2?[hero.dx,hero.dz]:dNorm(I.wx,I.wz);hero.dodge=0.34;hero.just=false;hero.dvx=dx*600;hero.dvz=dz*600;hero.inv=Math.max(hero.inv,0.38);hero.lock=0;hero.drink=0;DP.sta-=1;DP.staT=0.6;sfx('swing')}
+  else if(I.dodge&&DP.sta<1)DP.texts.push({x:hero.x,y:150,z:hero.z,txt:'スタミナ切れ',col:'#ffd27a',t:0});
   if(I.jump&&hero.h===0&&hero.dodge<=0&&hero.drink<=0){hero.vh=600;hero.h=0.01}
   if(I.pot&&hero.drink<=0&&hero.dodge<=0&&hero.h===0){if(DP.pots>0&&hero.hp<hero.max){DP.pots--;hero.drink=1.1;hero.lock=0}else sfx('ng')}
   if(I.atk&&hero.dodge<=0&&hero.lock<=0.1&&hero.drink<=0)depthAttack(hero);
-  move(hero,I.mx,I.mz,1)}else move(hero,0,0,0);
- // 兵士：近くの敵に向かい、いなければ主人公の後ろについて歩く。倒れた兵士は主人公がそばにいると起き上がる
+  move(hero,I.wx,I.wz,1)}else move(hero,0,0,0);
+ // 兵士：近くの敵を囲み、いなければ主人公の後ろについて歩く。倒れた兵士は主人公がそばにいると起き上がる
  let k=0;for(const u of U){if(u.lead)continue;k++;
-  if(u.hp<=0){move(u,0,0,0);const near=hero.hp>0&&Math.abs(hero.x-u.x)<70&&Math.abs(hero.z-u.z)<50;u.rev=near?u.rev+dt:Math.max(0,u.rev-dt*0.5);if(u.rev>=2.5){u.rev=0;u.hp=Math.round(u.max*0.4);u.inv=1.5;DP.texts.push({x:u.x,y:dY(u.z)-110*dS(u.z),txt:'復活！',col:'#8aff8a',t:0})}continue}
-  let tgt=null,bd=460;for(const e of DP.enemies){if(e.dead||!e.aggro||e.state==='sleep'||e.state==='flee')continue;const d=Math.abs(e.x-u.x)+Math.abs(e.z-u.z);if(d<bd){bd=d;tgt=e}}
-  let tx,tz;if(tgt){const side=u.x<tgt.x?-1:1,R=u.role==='archer'?300:D_RANGE[u.role]*0.6+tgt.w*0.4;tx=tgt.x+side*R;tz=clamp(tgt.z+[0,-16,16,0][k],0,FZ)}
-  else{tx=hero.x-hero.face*(70+k*45);tz=clamp(hero.z+[0,70,-70,0][k],0,FZ)}
-  let mx=tx-u.x,mz=tz-u.z;const dist=Math.hypot(mx,mz*1.4);
-  if(dist<12){mx=0;mz=0}else{mx/=Math.max(dist,40);mz/=Math.max(dist,40)/1.2}
-  const far=Math.hypot(hero.x-u.x,hero.z-u.z)>500;move(u,mx,mz,far?1.3:0.9);if(tgt&&dist<30)u.face=u.x<tgt.x?1:-1;
-  if(tgt&&u.cd<=0&&u.lock<=0&&Math.abs(tgt.z-u.z)<DHIT*0.8){const dx=(tgt.x-u.x)*u.face,R=u.role==='archer'?520:D_RANGE[u.role]+tgt.w*0.4;if(dx>0&&dx<R){depthAttack(u);u.cd=u.role==='archer'?1.3:0.75+Math.random()*0.4}}}
+  if(u.hp<=0){move(u,0,0,0);const near=hero.hp>0&&Math.hypot(hero.x-u.x,hero.z-u.z)<70;u.rev=near?u.rev+dt:Math.max(0,u.rev-dt*0.5);if(u.rev>=2.5){u.rev=0;u.hp=Math.round(u.max*0.4);u.inv=1.5;DP.texts.push({x:u.x,y:110,z:u.z,txt:'復活！',col:'#8aff8a',t:0})}continue}
+  let tgt=null,bd=600;for(const e of DP.enemies){if(e.dead||!e.aggro||e.state==='sleep'||e.state==='flee')continue;const d=Math.hypot(e.x-u.x,e.z-u.z);if(d<bd){bd=d;tgt=e}}
+  let tx,tz;if(tgt){const R=u.role==='archer'?300:D_RANGE[u.role]*0.6+tgt.w*0.4,a=Math.atan2(u.z-tgt.z,u.x-tgt.x)+(k-2)*0.15;tx=tgt.x+Math.cos(a)*R;tz=tgt.z+Math.sin(a)*R}
+  else{const F=[Math.sin(DP.yaw),Math.cos(DP.yaw)],Rv=[-F[1],F[0]],a=[0,-120,120,0][k],b=[0,10,10,110][k];tx=hero.x+Rv[0]*a+F[0]*b;tz=hero.z+Rv[1]*a+F[1]*b}   // 主人公の左右と少し前を歩く（カメラと主人公の間に入らない）
+  let mx=tx-u.x,mz=tz-u.z;const dist=Math.hypot(mx,mz);
+  if(dist<14){mx=0;mz=0}else{mx/=Math.max(dist,40);mz/=Math.max(dist,40)}
+  const far=Math.hypot(hero.x-u.x,hero.z-u.z)>500;move(u,mx,mz,far?1.3:0.9);if(tgt&&dist<30)[u.dx,u.dz]=dNorm(tgt.x-u.x,tgt.z-u.z);
+  if(tgt&&u.cd<=0&&u.lock<=0){const R=u.role==='archer'?520:D_RANGE[u.role];if(Math.hypot(tgt.x-u.x,tgt.z-u.z)<R+tgt.w*0.5){[u.dx,u.dz]=dNorm(tgt.x-u.x,tgt.z-u.z);depthAttack(u);u.cd=u.role==='archer'?1.3:0.75+Math.random()*0.4}}}
  // 敵
  for(const e of DP.enemies){const ox=e.x,oz=e.z;e.hitT=Math.max(0,e.hitT-dt);e.lunge=Math.max(0,e.lunge-dt);
   if(e.dead){e.deadT+=dt;e.mv=0;continue}
-  const dh=Math.hypot(e.x-hero.x,(e.z-hero.z)*1.6);
-  if(!e.aggro&&hero.hp>0&&dh<(e.boss?560:420)&&e.state!=='sleep')depthAggro(e);
+  const dh=Math.hypot(e.x-hero.x,e.z-hero.z);
+  if(!e.aggro&&hero.hp>0&&dh<(e.boss?620:460)&&e.state!=='sleep')depthAggro(e);
   if(e.boss)depthBossTick(e,dt,dh);
-  else if(e.aggro&&dh>1100&&!e.boss){e.aggro=false;e.state=null}   // 離れると縄張りへ戻る
+  else if(e.aggro&&dh>1100){e.aggro=false;e.state=null}   // 離れると縄張りへ戻る
   const u=depthTarget(e),busy=e.state==='wander'||e.state==='flee'||e.state==='sleep';
   if(!e.aggro&&!busy){const mx=e.hx-e.x,mz=e.hz-e.z,d=Math.hypot(mx,mz);e.wt-=dt;
-   if(d>30){e.x+=mx/d*40*dt;e.z+=mz/d*30*dt;e.face=mx>0?1:-1}else if(e.wt<=0){e.wt=2+Math.random()*3;e.hx+=(Math.random()-0.5)*160;e.hz=clamp(e.hz+(Math.random()-0.5)*100,0,FZ)}}
+   if(d>30){e.x+=mx/d*40*dt;e.z+=mz/d*40*dt;[e.dx,e.dz]=[mx/d,mz/d]}else if(e.wt<=0){e.wt=2+Math.random()*3;e.hx=clamp(e.hx+(Math.random()-0.5)*160,60,FW-60);e.hz=clamp(e.hz+(Math.random()-0.5)*160,60,FZ-60)}}
   else if(e.aggro&&u&&!busy){const D=e.D,quad=D.body==='quad',ranged=D.kind==='ranged',sp=(D.spd||50)*1.5*(e.rage?1.3:1);
    if(e.state==='tele'){e.st-=dt;if(e.st<=0)depthEnemyAct(e)}
-   else if(e.state==='charge'){e.x+=e.cdir*(e.boss?(e.rage?650:560):500)*dt;e.st-=dt;e.lunge=0.2;
-    for(const m of U){if(m.h<40&&Math.abs(m.z-e.z)<DHIT+(e.boss?12:0)&&Math.abs(m.x-e.x)<e.w*0.5+14)depthHurt(m,e.atk*1.3,e.cdir)}
-    if(Math.random()<dt*20)DP.fx.push({k:'dust',x:e.x-e.cdir*e.w*0.4,z:e.z,t:0,life:0.5});
-    if(e.st<=0||e.x<60||e.x>FW-60){e.x=clamp(e.x,60,FW-60);if(e.chain>0){e.chain--;e.state='tele';e.st=0.45;e.tdir=u.x>e.x?1:-1;e.face=e.tdir;e.z+=clamp(u.z-e.z,-60,60)}else{e.state='tired';e.st=e.boss?1.6:0.8}}}
-   else if(e.state==='tired'){e.st-=dt;if(e.st<=0){e.state=null;e.cd=(1.2+Math.random())*(e.rage?0.7:1)}}
+   else if(e.state==='charge'){const v=e.boss?(e.rage?650:560):500;e.x+=e.tdx*v*dt;e.z+=e.tdz*v*dt;e.st-=dt;e.lunge=0.2;
+    for(const m of U){if(m.h<40&&Math.hypot(m.x-e.x,m.z-e.z)<e.w*0.5+16)depthHurt(m,e.atk*1.3,e.tdx,e.tdz)}
+    if(Math.random()<dt*20)DP.fx.push({k:'dust',x:e.x-e.tdx*e.w*0.4,z:e.z-e.tdz*e.w*0.4,t:0,life:0.5});
+    const out=e.x<60||e.x>FW-60||e.z<60||e.z>FZ-60;
+    if(e.st<=0||out){e.x=clamp(e.x,60,FW-60);e.z=clamp(e.z,60,FZ-60);if(e.chain>0){e.chain--;e.state='tele';e.st=0.45;[e.tdx,e.tdz]=dNorm(u.x-e.x,u.z-e.z);[e.dx,e.dz]=[e.tdx,e.tdz]}else{e.state='tired';e.st=e.boss?1.6:0.8}}}
+   else if(e.state==='tired'){e.st-=dt;if(e.st<=0){e.state=null;e.cd=(1.2+Math.random())*(e.rage?0.7:1)}}   // 突進のあとは息を整える（攻めどき）
    else if(e.state==='stomp'){e.st-=dt;if(e.st<=0){e.state=null;e.cd=1.5*(e.rage?0.6:1);DP.shake=0.35;DP.fx.push({k:'ring',x:e.x,z:e.z,t:0,life:0.5,r:170});
-     for(const m of U)if(m.h<25&&Math.hypot(m.x-e.x,(m.z-e.z)*1.5)<170)depthHurt(m,e.atk*1.1,m.x>e.x?1:-1)}}   // 足踏み：まわりに衝撃。跳べばよけられる
-   else{e.cd-=dt;const side=e.x<u.x?-1:1,want=ranged?330:quad?260:e.w*0.5+34;
-    const tx=u.x+side*want,tz=u.z;let mx=tx-e.x,mz=tz-e.z;const d=Math.hypot(mx,mz);
-    if(d>10){e.x+=mx/d*sp*dt;e.z+=mz/d*sp*0.7*dt}
-    e.face=u.x>e.x?1:-1;
-    const lined=Math.abs(u.z-e.z)<(quad?24:16),near=Math.abs(Math.abs(u.x-e.x)-want)<(quad?140:ranged?120:20);
-    if(e.cd<=0&&e.boss&&Math.hypot(u.x-e.x,(u.z-e.z)*1.5)<150){e.state='stomp';e.st=0.8}
-    else if(e.cd<=0&&lined&&near){e.state='tele';e.st=(quad?0.75:ranged?0.6:0.5)*(e.rage?0.75:1);e.tdir=e.face;e.chain=e.rage?1:0}}}
-  e.x+=e.kb*dt;e.kb*=Math.exp(-8*dt);e.z=clamp(e.z,0,FZ);e.x=clamp(e.x,20,FW-20);
-  e.fs+=clamp(e.face-e.fs,-dt*10,dt*10);e.mv=Math.hypot(e.x-ox,(e.z-oz)*1.3)}
- // 飛び道具（同じ奥行きの線の上を飛ぶ。奥か手前へよければ当たらない）
- for(const p of DP.projs){p.x+=p.vx*dt;p.life-=dt;
-  if(p.from==='p'){for(const e of DP.enemies){if(e.dead||p.life<=0)continue;if(Math.abs(e.z-p.z)<DHIT+(e.boss?18:0)&&Math.abs(e.x-p.x)<e.w*0.5+10){depthHit(e,p.dmg,Math.sign(p.vx)*(p.big?200:60));p.life=0}}}
-  else for(const m of U){if(p.life<=0||m.hp<=0)continue;if(Math.abs(m.z-p.z)<DHIT*0.8&&Math.abs(m.x-p.x)<18&&m.h<p.h+10&&m.h+90>p.h){if(depthHurt(m,p.dmg,Math.sign(p.vx))||m.just)p.life=0}}}
+     for(const m of U)if(m.h<25&&Math.hypot(m.x-e.x,m.z-e.z)<170)depthHurt(m,e.atk*1.1,...dNorm(m.x-e.x,m.z-e.z))}}   // 足踏み：まわりに衝撃。跳べばよけられる
+   else{e.cd-=dt;const want=ranged?330:quad?280:e.w*0.5+34,d=Math.hypot(u.x-e.x,u.z-e.z),[nx,nz]=dNorm(u.x-e.x,u.z-e.z);
+    const gap=d-want;if(Math.abs(gap)>12){const s=Math.sign(gap)*Math.min(1,Math.abs(gap)/40);e.x+=nx*s*sp*dt;e.z+=nz*s*sp*dt}
+    e.dx=nx;e.dz=nz;
+    if(e.cd<=0&&e.boss&&d<160){e.state='stomp';e.st=0.8}
+    else if(e.cd<=0&&Math.abs(gap)<(quad?220:ranged?140:24)){e.state='tele';e.st=(quad?0.75:ranged?0.6:0.5)*(e.rage?0.75:1);e.tdx=nx;e.tdz=nz;e.chain=e.rage?1:0}}}
+  e.x+=e.kbx*dt;e.z+=e.kbz*dt;const f=Math.exp(-8*dt);e.kbx*=f;e.kbz*=f;e.x=clamp(e.x,20,FW-20);e.z=clamp(e.z,20,FZ-20);e.mv=Math.hypot(e.x-ox,e.z-oz)}
+ // 飛び道具（まっすぐ飛ぶ。横へよければ当たらない）
+ for(const p of DP.projs){p.x+=p.vx*dt;p.z+=p.vz*dt;p.life-=dt;
+  if(p.from==='p'){for(const e of DP.enemies){if(e.dead||p.life<=0)continue;if(Math.hypot(e.x-p.x,e.z-p.z)<e.w*0.5+14){const[nx,nz]=dNorm(p.vx,p.vz),k=p.big?200:60;depthHit(e,p.dmg,nx*k,nz*k);p.life=0}}}
+  else for(const m of U){if(p.life<=0||m.hp<=0)continue;if(Math.hypot(m.x-p.x,m.z-p.z)<22&&m.h<p.h+10&&m.h+90>p.h){if(depthHurt(m,p.dmg,...dNorm(p.vx,p.vz))||m.just)p.life=0}}
+  if(p.life<=0&&p.mesh){D3.scene.remove(p.mesh);p.mesh=null}}
  DP.projs=DP.projs.filter(p=>p.life>0);
  for(const f of DP.fx)f.t+=dt;DP.fx=DP.fx.filter(f=>f.t<f.life);
  for(const x of DP.texts)x.t+=dt;DP.texts=DP.texts.filter(x=>x.t<0.9);
  if(DP.boss.dead&&!DP.over){DP.over='clear';DP.overT=0;DP.msg={txt:'狩猟完了！',t:0,big:true};sfx('clear')}
  if(hero.hp<=0&&!DP.over){DP.over='fail';DP.overT=0;DP.msg={txt:'力尽きました…',t:0,big:true};sfx('fail')}
- if(DP.over){DP.overT+=dt;if(DP.overT>2.6&&!DP.shown){DP.shown=true;UI.show({key:'dres',title:DP.over==='clear'?'狩猟完了！':'クエスト失敗…',info:'奥行きアクションの試作です。報酬はありません。',items:[{label:'もう一度',act:startDepth},{label:'タイトルへ',act(){DP=null;showTitle()}}],back:null})}}
- const tx=clamp(hero.x-W*0.42,0,FW-W),tz=clamp(hero.z-110,-40,FZ-230);DP.cam+=(tx-DP.cam)*Math.min(1,dt*5);DP.camZ+=(tz-DP.camZ)*Math.min(1,dt*4)}
+ if(DP.over){DP.overT+=dt;if(DP.overT>2.6&&!DP.shown){DP.shown=true;UI.show({key:'dres',title:DP.over==='clear'?'狩猟完了！':'クエスト失敗…',info:'三人称の狩りの試作です。報酬はありません。',items:[{label:'もう一度',act:startDepth},{label:'タイトルへ',act(){DP=null;showTitle()}}],back:null})}}}
 // 大型：徘徊→見つかると戦う→体力6割で怒り→2割5分で巣へ逃げて眠る（少し回復）。眠っている所を叩くと2倍
 function depthBossTick(e,dt,dh){
- if(e.state==='wander'){const mx=e.wx-e.x,mz=e.wz-e.z,d=Math.hypot(mx,mz);if(d<20){e.wx=clamp(2600+Math.random()*2300,100,FW-200);e.wz=150+Math.random()*(FZ-300)}else{e.x+=mx/d*45*dt;e.z+=mz/d*35*dt;e.face=mx>0?1:-1}return}
- if(e.state==='sleep'){e.hp=Math.min(e.max*0.4,e.hp+e.max*0.006*dt);if(Math.random()<dt*0.8)DP.fx.push({k:'zzz',x:e.x-e.face*e.w*0.3,z:e.z,t:0,life:1.6});if(e.hp>=e.max*0.4){e.state=null;e.aggro=false;e.cd=1}return}
- if(e.state==='flee'){const mx=D_NEST[0]-e.x,mz=D_NEST[1]-e.z,d=Math.hypot(mx,mz);if(d<30){e.state='sleep';DP.msg={txt:'暴角獣は巣で眠っている…',t:0}}else{e.x+=mx/d*95*dt;e.z+=mz/d*70*dt;e.face=mx>0?1:-1;if(Math.random()<dt*6)DP.fx.push({k:'dust',x:e.x,z:e.z,t:0,life:0.5})}return}
+ if(e.state==='wander'){const mx=e.wx-e.x,mz=e.wz-e.z,d=Math.hypot(mx,mz);if(d<20){e.wx=600+Math.random()*(FW-1200);e.wz=1400+Math.random()*(FZ-1800)}else{e.x+=mx/d*45*dt;e.z+=mz/d*45*dt;[e.dx,e.dz]=[mx/d,mz/d]}return}
+ if(e.state==='sleep'){e.hp=Math.min(e.max*0.4,e.hp+e.max*0.006*dt);if(Math.random()<dt*0.8)DP.fx.push({k:'zzz',x:e.x,z:e.z,t:0,life:1.6});if(e.hp>=e.max*0.4){e.state=null;e.aggro=false;e.cd=1}return}
+ if(e.state==='flee'){const mx=D_NEST[0]-e.x,mz=D_NEST[1]-e.z,d=Math.hypot(mx,mz);if(d<30){e.state='sleep';DP.msg={txt:'暴角獣は巣で眠っている…',t:0}}else{e.x+=mx/d*95*dt;e.z+=mz/d*95*dt;[e.dx,e.dz]=[mx/d,mz/d];if(Math.random()<dt*6)DP.fx.push({k:'dust',x:e.x,z:e.z,t:0,life:0.5})}return}
  if(!e.rage&&e.hp<e.max*0.6){e.rage=true;DP.msg={txt:'暴角獣が怒り状態になった！',t:0};DP.shake=0.3}
  if(!e.fled&&e.hp<e.max*0.25&&e.state!=='charge'){e.fled=true;e.state='flee';e.rage=false;DP.msg={txt:'暴角獣が逃げ出した！ 巣を目指している',t:0}}
- if(e.aggro&&dh>1300&&e.state!=='flee'){e.aggro=false;e.state='wander'}}
+ if(e.aggro&&dh>1400&&e.state!=='flee'){e.aggro=false;e.state='wander'}}
 function depthEnemyAct(e){const D=e.D;e.state=null;e.cd=1.6+Math.random()*1.2;
- if(D.body==='quad'){e.state='charge';e.cdir=e.tdir;e.st=e.boss?1.3:1.1;return}
- if(D.kind==='ranged'){e.lunge=0.35;DP.projs.push({k:e.key==='mushroom'?'spore':'earrow',x:e.x+e.tdir*20,z:e.z,h:D.size*0.7,vx:e.tdir*430,life:1.6,dmg:e.atk,from:'e'});return}
- e.lunge=0.35;for(const m of DP.units){if(m.hp<=0||m.h>45)continue;const dx=(m.x-e.x)*e.tdir;if(dx>-10&&dx<e.w*0.5+54&&Math.abs(m.z-e.z)<DHIT)depthHurt(m,e.atk,e.tdir)}}
-// ---- 描画 ----
-const D_HOR=338;   // 地平線の高さ（これより奥は描かない）
-const dVis=z=>{const y=dY(z);return y>D_HOR-10&&y<H+90};
-function drawDepthFloor(g,cam,W){const far=getImg('img/bg/stage1_far.png'),mid=getImg('img/bg/stage1_mid.png'),oz=clamp(DP.camZ*0.04,0,40);
- if(far){const w=far.width*H/far.height;let x=-((cam*0.06)%w);for(;x<W;x+=w)g.drawImage(far,x,-40+oz,w,H)}else{g.fillStyle='#8cc8f0';g.fillRect(0,0,W,H)}
- if(mid){const hh=H*0.6,w=mid.width*hh/mid.height;let x=-((cam*0.25)%w);for(;x<W;x+=w)g.drawImage(mid,x,D_HOR-hh+44+oz,w,hh)}
- const top=D_HOR+oz,gr=g.createLinearGradient(0,top,0,H);gr.addColorStop(0,'#5f8f36');gr.addColorStop(0.25,'#74a840');gr.addColorStop(1,'#5a9236');g.fillStyle=gr;g.fillRect(0,top,W,H-top);
- g.save();g.translate(-cam,0);
- for(const p of DP.patches){if(p.x<cam-p.r*1.6||p.x>cam+W+p.r*1.6||!dVis(p.z))continue;const s=dS(p.z),y=dY(p.z);g.globalAlpha=p.a;g.fillStyle='#c89a62';g.beginPath();g.ellipse(p.x,y,p.r*s,p.r*s*0.32,0,0,Math.PI*2);g.fill();g.fillStyle='#d8ae78';g.beginPath();g.ellipse(p.x-p.r*0.15*s,y-p.r*0.04*s,p.r*0.55*s,p.r*s*0.15,0,0,Math.PI*2);g.fill()}
- g.globalAlpha=1;g.restore();
- const hz=g.createLinearGradient(0,top,0,top+26);hz.addColorStop(0,'rgba(200,225,190,.55)');hz.addColorStop(1,'rgba(200,225,190,0)');g.fillStyle=hz;g.fillRect(0,top,W,26)}   // 地平線のかすみ
-const D_GREEN=['#3f7a2a','#4e8c30','#5d9a34'],D_FLOW=['#f4f0e0','#f2c94c','#b07ad8'];
-function drawDepthProp(g,p,t){const s=dS(p.z)*p.s,y=dY(p.z);g.save();g.translate(p.x,y);g.scale(s,s);g.lineJoin='round';
- if(p.k==='tuft'){g.scale(1.5,1.5);g.strokeStyle=D_GREEN[p.c];g.lineWidth=3;g.lineCap='round';const sw=Math.sin(t*2+p.x*0.05)*2;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*3,0);g.quadraticCurveTo(i*5,-8,i*6+sw,-14+Math.abs(i))}g.stroke()}
- else if(p.k==='flower'){g.strokeStyle='#3f7a2a';g.lineWidth=2;line(g,0,0,0,-14);g.fillStyle=D_FLOW[p.c];for(let i=0;i<5;i++){const a=i*1.257;circ(g,Math.cos(a)*4,-16+Math.sin(a)*4,3)}g.fillStyle='#e8a020';circ(g,0,-16,2)}
- else if(p.k==='rock'){g.fillStyle='#fff';g.beginPath();g.ellipse(0,-9,22,14,0,Math.PI,0);g.lineTo(22,0);g.lineTo(-22,0);g.fill();g.fillStyle='#9a958a';g.beginPath();g.ellipse(0,-8,19,11.5,0,Math.PI,0);g.lineTo(19,-1);g.lineTo(-19,-1);g.fill();g.fillStyle='#bdb8aa';g.beginPath();g.ellipse(-5,-12,9,5,-0.3,0,Math.PI*2);g.fill()}
- else if(p.k==='nest'){g.fillStyle='rgba(60,40,20,.35)';g.beginPath();g.ellipse(0,0,110,32,0,0,Math.PI*2);g.fill();g.strokeStyle='#7a5530';g.lineWidth=5;g.lineCap='round';for(let i=0;i<26;i++){const a=i*0.483,r=90+(i%3)*10;line(g,Math.cos(a)*r,Math.sin(a)*r*0.3-6,Math.cos(a+0.7)*r,Math.sin(a+0.7)*r*0.3-14)}
-  g.fillStyle='#e8dcc0';for(const[x,y]of[[-60,-4],[50,-8],[10,8]]){g.save();g.translate(x,y);g.rotate(x*0.01);g.fillRect(-14,-2,28,4);circ(g,-14,0,4);circ(g,14,0,4);g.restore()}}   // 巣：小枝と骨
- else{g.fillStyle='#fff';for(const[cx,cy,r]of[[-16,-14,15],[0,-24,19],[16,-14,15]])circ(g,cx,cy,r+3);g.fillRect(-31,-14,62,14);g.fillStyle=D_GREEN[p.c];for(const[cx,cy,r]of[[-16,-14,15],[0,-24,19],[16,-14,15]])circ(g,cx,cy,r);g.fillRect(-28,-14,56,13);g.fillStyle='rgba(255,255,255,.18)';circ(g,-4,-30,7)}
- g.restore()}
-function drawDepthShadow(g,x,z,w,h){const s=dS(z),k=Math.max(0.35,1-h/260);g.fillStyle=`rgba(20,30,10,${0.32*k})`;g.beginPath();g.ellipse(x,dY(z)+1,w*s*k,w*0.28*s*k,0,0,Math.PI*2);g.fill()}
-function drawDepthUnit(g,u,t){const s=dS(u.z),y=dY(u.z)-u.h*s;let fx=u.fs;
- if(u.dodge>0){const k=1-u.dodge/0.34;fx=u.face*Math.cos(k*Math.PI*2)}   // 回避：紙の人形がくるっと一回転
- if(Math.abs(fx)<0.06)fx=0.06*Math.sign(fx||1);
- g.save();g.translate(u.x,y);g.scale(s*fx,s);if(u.inv>0&&u.hurtT<=0&&u.dodge<=0&&Math.floor(t*20)%2)g.globalAlpha=0.55;
- const air=u.h>0;
- drawUnit(g,0,0,u.role,'#fff',{lead:u.lead,sh:u.sh,...memberAppearance(u.i),dead:u.hp<=0,hurt:u.hurtT>0,hurtT:u.hurtT,atk:u.atkT,walkPhase:air?null:u.wph,wk:air?0.8:u.wsp,step:air?0.6:0,walkDirection:1,eq:{...u.armor,hw:u.hw}});
- g.restore();
- if(u.drink>0){g.fillStyle='#7ae07a';g.strokeStyle='#123';g.lineWidth=2;const bx=u.x+u.face*14*s,by=y-122*s;g.beginPath();g.arc(bx,by,7*s,0,Math.PI*2);g.fill();g.stroke();g.fillRect(bx-2*s,by-13*s,4*s,6*s)}   // 回復薬を飲んでいる
- if(u.hp<=0&&u.rev>0){g.strokeStyle='#8aff8a';g.lineWidth=4;g.beginPath();g.arc(u.x,y-60*s,16*s,-Math.PI/2,-Math.PI/2+Math.PI*2*u.rev/2.5);g.stroke()}
- else if(u.hp<=0&&!u.lead)txt(g,'倒れた',u.x,y-60*s,'#ffb0a0',12)}
-function drawDepthEnemy(g,e,t){const s=dS(e.z),y=dY(e.z);
- if(e.state==='tele'||e.state==='charge'){const quad=e.D.body==='quad',a=e.state==='tele'?0.25+0.2*Math.sin(t*18):0.18;g.fillStyle=`rgba(255,40,40,${a})`;
-  if(quad){const x0=e.tdir>0?e.x:e.x-900,hh=DHIT*DKZ*s;g.fillRect(x0,y-hh,900,hh*2)}   // 突進の線：この奥行きから外れればよけられる
-  else if(e.D.kind!=='ranged'){g.beginPath();g.ellipse(e.x+e.tdir*(e.w*0.5+26),y,34*s,10*s,0,0,Math.PI*2);g.fill()}}
- if(e.state==='stomp'){const k=1-e.st/0.8;g.fillStyle=`rgba(255,40,40,${0.15+0.2*Math.sin(t*18)})`;g.beginPath();g.ellipse(e.x,y,170*s,170*s*DKZ/1.5,0,0,Math.PI*2);g.fill();g.strokeStyle='rgba(255,80,80,.8)';g.lineWidth=2;g.stroke()}
- g.save();g.translate(e.x,y);g.scale(s*-(Math.abs(e.fs)<0.06?0.06*Math.sign(e.fs||1):e.fs),s);
- if(e.state==='sleep'){g.translate(0,6);g.scale(1,0.92)}
- if(e.state==='stomp'){const k=1-e.st/0.8;g.translate(0,-Math.sin(k*Math.PI)*14)}
- g.translate(-e.x,-GROUND);
- e.rx=e.x;e.qx=e.x-(e.state==='sleep'?0:e.mv||0);const hp=e.hp;e.hp=e.max;const tele=e.tele;e.tele=null;
- if(e.state==='tele'){g.translate(Math.sin(t*55)*2,0)}
- drawEnemy(g,e,t);e.hp=hp;e.tele=tele;g.restore();
- const top=y-(e.D.size*(QUAD[e.key]?1.15:1.3)+10)*s;
- if(e.rage&&!e.dead&&Math.random()<0.3)DP.fx.push({k:'steam',x:e.x+e.face*e.w*0.45,z:e.z,y:top+40*s,t:0,life:0.6});   // 怒り：鼻息
- if(e.state==='tele'||e.state==='stomp'){g.globalAlpha=0.6+0.4*Math.sin(t*14);txt(g,'！',e.x,top-8,'#ff3a3a',e.boss?40:28);g.globalAlpha=1}
- if(!e.boss&&!e.dead&&e.hp<e.max)bar(g,e.x-20*s,top+8,40*s,5,e.hp/e.max,'#ff5a5a')}
-function drawDepth(g,W,t){const sh=DP.shake>0?rnd(-5,5)*DP.shake*4:0,cam=DP.cam+sh;
- drawDepthFloor(g,cam,W);
- g.save();g.translate(-cam,0);
- const vis=(x,z)=>x>cam-200&&x<cam+W+200&&dVis(z);
- const list=[];
- for(const u of DP.units)if(vis(u.x,u.z)){drawDepthShadow(g,u.x,u.z,28,u.h);list.push({z:u.z-0.01,d:()=>drawDepthUnit(g,u,t)})}
- for(const e of DP.enemies)if(vis(e.x,e.z)&&!(e.dead&&e.deadT>0.7)){drawDepthShadow(g,e.x,e.z,e.w*0.5+8,e.D.fly||0);list.push({z:e.z,d:()=>drawDepthEnemy(g,e,t)})}
- for(const p of DP.props)if(p.k==='nest'&&vis(p.x,p.z))drawDepthProp(g,p,t);   // 巣は地面に敷く
- for(const p of DP.props)if(p.k!=='nest'&&vis(p.x,p.z))list.push({z:p.z,d:()=>drawDepthProp(g,p,t)});
- for(const p of DP.projs){if(!vis(p.x,p.z))continue;drawDepthShadow(g,p.x,p.z,9,p.h);list.push({z:p.z,d:()=>{const s=dS(p.z),x=p.x,y=dY(p.z)-p.h*s;g.save();g.translate(x,y);g.scale(s*Math.sign(p.vx),s);
-  if(p.k==='spore'){g.fillStyle='#d8c8f0';circ(g,0,0,9);g.fillStyle='rgba(255,255,255,.6)';circ(g,-3,-3,3)}
-  else{const big=p.big?1.5:1;g.strokeStyle=p.k==='earrow'?'#6a4a2a':'#e8dcc0';g.lineWidth=3*big;line(g,-20*big,0,8*big,0);g.fillStyle='#dfe4ec';g.beginPath();g.moveTo(8*big,-4*big);g.lineTo(16*big,0);g.lineTo(8*big,4*big);g.fill()}
-  g.restore()}})}
- for(const f of DP.fx){if(!vis(f.x,f.z))continue;const k=f.t/f.life,s=dS(f.z);
-  if(f.k==='dust')list.push({z:f.z,d:()=>{g.globalAlpha=0.45*(1-k);g.fillStyle='#d8c8a8';circ(g,f.x-12*s,dY(f.z)-4-k*8,(5+k*10)*s);circ(g,f.x+12*s,dY(f.z)-4-k*8,(5+k*10)*s);g.globalAlpha=1}});
-  else if(f.k==='ring')list.push({z:f.z+1,d:()=>{g.globalAlpha=1-k;g.strokeStyle='#ffe0a0';g.lineWidth=6*(1-k)+1;g.beginPath();g.ellipse(f.x,dY(f.z),f.r*s*(0.4+k*0.7),f.r*s*(0.4+k*0.7)*DKZ/1.5,0,0,Math.PI*2);g.stroke();g.globalAlpha=1}});
-  else if(f.k==='heal')list.push({z:f.z-0.02,d:()=>{g.globalAlpha=1-k;g.fillStyle='#9aff9a';for(let i=0;i<6;i++)circ(g,f.x+Math.cos(i*1.05)*22*s,dY(f.z)-30*s-k*60*s-i*6*s,3*s);g.globalAlpha=1}});
-  else if(f.k==='steam')list.push({z:f.z-0.02,d:()=>{g.globalAlpha=0.5*(1-k);g.fillStyle='#fff';circ(g,f.x,f.y-k*20,(4+k*8)*s);g.globalAlpha=1}});
-  else if(f.k==='zzz')list.push({z:f.z-0.02,d:()=>{g.globalAlpha=1-k;txt(g,'Z',f.x+k*20,dY(f.z)-120*s-k*40,'#fff',(14+k*10)*s);g.globalAlpha=1}})}
- list.sort((a,b)=>b.z-a.z);for(const o of list)o.d();   // 奥から順に描く
- for(const f of DP.fx){if(f.k!=='ink')continue;const k=f.t/f.life,n=f.big?11:8,R=(f.big?46:32)*(0.4+k*0.8)*dS(f.z);g.globalAlpha=1-k;g.fillStyle='#1a1410';for(let i=0;i<n;i++){const a=f.r+i*2.399,rr=R*(0.55+0.45*Math.sin(i*7.1+f.r));circ(g,f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr*0.8,Math.max(0.5,(f.big?6:4.5)*(1-k)))}g.globalAlpha=1}
- for(const x of DP.texts){const k=x.t/0.9;g.globalAlpha=1-k*k;txt(g,x.txt,x.x,x.y-k*30,x.col,x.big?24:18);g.globalAlpha=1}
- g.restore();
+ if(D.body==='quad'){e.state='charge';e.st=e.boss?1.3:1.1;return}
+ if(D.kind==='ranged'){e.lunge=0.35;depthShot({k:e.key==='mushroom'?'spore':'earrow',x:e.x+e.tdx*20,z:e.z+e.tdz*20,h:D.size*0.7,vx:e.tdx*430,vz:e.tdz*430,life:1.6,dmg:e.atk,from:'e'});return}
+ e.lunge=0.35;const fake={x:e.x,z:e.z,dx:e.tdx,dz:e.tdz};for(const m of DP.units){if(m.hp<=0||m.h>45)continue;if(depthInFront(fake,{x:m.x,z:m.z,w:0},e.w*0.5+54))depthHurt(m,e.atk,e.tdx,e.tdz)}}
+
+// ---------------- 3Dの世界 ----------------
+function dCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function dTex(c){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+// 紙の飾り（白いふち取り）：木・茂み・草・花
+function dPropTex(kind,c){const W=kind==='tree'?256:128,Hh=kind==='tree'?320:128,cv=dCanvas(W,Hh),g=cv.getContext('2d');g.translate(W/2,Hh-4);g.lineJoin='round';
+ const G=['#3f7a2a','#4e8c30','#5d9a34'][c],blob=(pts,col,edge)=>{g.fillStyle=edge;for(const[x,y,r]of pts)circ(g,x,y,r+5);g.fillStyle=col;for(const[x,y,r]of pts)circ(g,x,y,r)};
+ if(kind==='tree'){g.fillStyle='#fff';g.fillRect(-15,-130,30,130);g.fillStyle='#7a5530';g.fillRect(-11,-130,22,128);blob([[-55,-150,50],[50,-160,52],[0,-215,62],[-30,-250,40],[35,-245,42]],G,'#fff');g.fillStyle='rgba(255,255,255,.15)';circ(g,-20,-235,22)}
+ else if(kind==='bush'){blob([[-30,-30,30],[0,-48,36],[32,-30,30]],G,'#fff');g.fillStyle='#fff';g.fillRect(-62,-30,124,30);g.fillStyle=G;g.fillRect(-58,-30,116,27);g.fillStyle='rgba(255,255,255,.18)';circ(g,-8,-60,12)}
+ else if(kind==='tuft'){g.strokeStyle=G;g.lineWidth=6;g.lineCap='round';for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(i*6,0);g.quadraticCurveTo(i*10,-25,i*13,-55+Math.abs(i)*6);g.stroke()}}
+ else{g.strokeStyle='#3f7a2a';g.lineWidth=4;line(g,0,0,0,-60);g.fillStyle=['#f4f0e0','#f2c94c','#b07ad8'][c];for(let i=0;i<5;i++){const a=i*1.257;circ(g,Math.cos(a)*12,-66+Math.sin(a)*12,9)}g.fillStyle='#e8a020';circ(g,0,-66,6)}
+ return{tex:dTex(cv),w:W,h:Hh}}
+function dGroundTex(){const S=2048,c=dCanvas(S,S),g=c.getContext('2d'),r=mulberry32(7),M=6000/S,P=(x,z)=>[(x+1000)/M,(z+1000)/M];
+ g.fillStyle='#4f8a32';g.fillRect(0,0,S,S);const[a0,b0]=P(0,0);g.fillStyle='#6fa83e';g.fillRect(a0,b0,FW/M,FZ/M);
+ for(let i=0;i<900;i++){g.fillStyle=r()<0.5?'rgba(255,255,200,.06)':'rgba(0,40,0,.07)';const[x,y]=P(r()*FW,r()*FZ);g.beginPath();g.ellipse(x,y,6+r()*30,4+r()*20,r()*3,0,Math.PI*2);g.fill()}
+ g.strokeStyle='#c89a62';g.lineCap='round';g.lineWidth=95/M;g.beginPath();let[x,y]=P(...D_START);g.moveTo(x,y);for(let i=1;i<=12;i++){const t=i/12;[x,y]=P(D_START[0]+(D_NEST[0]-D_START[0])*t+Math.sin(t*9)*300,D_START[1]+(D_NEST[1]-D_START[1])*t);g.lineTo(x,y)}g.stroke();   // 巣へ続く道
+ for(let i=0;i<60;i++){const[x,y]=P(r()*FW,r()*FZ),rr=(60+r()*160)/M;g.fillStyle='#c89a62';g.beginPath();g.ellipse(x,y,rr,rr*(0.6+r()*0.4),r()*3,0,Math.PI*2);g.fill();g.fillStyle='rgba(255,230,190,.25)';g.beginPath();g.ellipse(x-rr*0.2,y-rr*0.1,rr*0.5,rr*0.3,0,0,Math.PI*2);g.fill()}
+ {const[x,y]=P(...D_NEST);g.fillStyle='rgba(90,60,30,.55)';g.beginPath();g.ellipse(x,y,120/M,120/M,0,0,Math.PI*2);g.fill();g.strokeStyle='#7a5530';g.lineWidth=2;for(let i=0;i<40;i++){const a=i*0.4,rr=(80+(i%4)*12)/M;line(g,x+Math.cos(a)*rr,y+Math.sin(a)*rr,x+Math.cos(a+0.6)*rr,y+Math.sin(a+0.6)*rr)}}   // 巣：小枝
+ const t=dTex(c);t.anisotropy=4;return t}
+function depthScene(){const T=THREE;
+ if(!D3.renderer){const cv3=document.createElement('canvas');cv3.id='cv3';cv.parentNode.insertBefore(cv3,cv);
+  D3.renderer=new T.WebGLRenderer({canvas:cv3,antialias:true});D3.renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));
+  D3.camera=new T.PerspectiveCamera(50,16/9,10,12000);D3.v=new T.Vector3();
+  D3.geo={ball:new T.SphereGeometry(9,8,6),arrow:new T.BoxGeometry(36,4,4),shadow:new T.CircleGeometry(1,20).rotateX(-Math.PI/2),strip:new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),disc:new T.CircleGeometry(1,40).rotateX(-Math.PI/2)};
+  D3.mat={spore:new T.MeshBasicMaterial({color:0xd8c8f0}),arrow:new T.MeshBasicMaterial({color:0xe8dcc0}),earrow:new T.MeshBasicMaterial({color:0x6a4a2a}),
+   shadow:new T.MeshBasicMaterial({color:0x142008,transparent:true,opacity:0.32,depthWrite:false}),warn:new T.MeshBasicMaterial({color:0xff2828,transparent:true,opacity:0.3,depthWrite:false})};
+  {const vw=$('cv3');let drag=null;   // 画面をなぞってカメラを回す（ボタンの上以外）
+   cv.addEventListener('pointerdown',e=>{if(GAME.mode==='depth'&&!UI.active())drag={id:e.pointerId,x:e.clientX}});
+   cv.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id&&DP){DP.yawV+=(e.clientX-drag.x)*0.006;drag.x=e.clientX}});
+   ['pointerup','pointercancel'].forEach(k=>cv.addEventListener(k,e=>{if(drag&&e.pointerId===drag.id)drag=null}))}}
+ if(D3.scene)D3.scene.traverse(o=>{if(o.isMesh||o.isSprite){if(o.userData.own){o.geometry?.dispose?.();o.material?.map?.dispose?.();o.material?.dispose?.()}}});
+ const sc=D3.scene=new T.Scene();sc.background=new T.Color('#9fd2f2');sc.fog=new T.Fog('#c8e4f0',1800,5200);
+ sc.add(new T.HemisphereLight(0xffffff,0x6a8a40,2.2));const sun=new T.DirectionalLight(0xfff2dd,1.6);sun.position.set(-1,2,-0.6);sc.add(sun);
+ const own=o=>{o.userData.own=true;return o};
+ const far=own(new T.Mesh(new T.PlaneGeometry(30000,30000).rotateX(-Math.PI/2),new T.MeshLambertMaterial({color:0x4f8a32})));far.position.set(FW/2,-2,FZ/2);sc.add(far);
+ const gnd=own(new T.Mesh(new T.PlaneGeometry(6000,6000).rotateX(-Math.PI/2),new T.MeshLambertMaterial({map:dGroundTex()})));gnd.position.set(FW/2,0,FZ/2);sc.add(gnd);
+ // 遠景：今のステージ1の空と山の絵を、まわりをぐるっと囲む筒に貼る（霧はかけない）
+ const pano=(file,R,hgt,rep,y0)=>{const im=getImg(file),tex=new T.Texture();tex.colorSpace=T.SRGBColorSpace;tex.wrapS=T.RepeatWrapping;tex.repeat.set(rep,1);const set=i=>{tex.image=i;tex.needsUpdate=true};if(im)set(im);else{const i=new Image();i.onload=()=>set(i);i.src=file}
+  const m=own(new T.Mesh(new T.CylinderGeometry(R,R,hgt,48,1,true),new T.MeshBasicMaterial({map:tex,side:T.BackSide,transparent:true,fog:false,depthWrite:false})));m.position.set(FW/2,y0+hgt/2,FZ/2);m.renderOrder=-2;sc.add(m)};
+ pano('img/bg/stage1_far.png',9000,4200,4,-700);pano('img/bg/stage1_mid.png',7000,1900,6,-420);
+ // 飾り：まわりは木と茂みで囲み、中にも木・茂み・岩・草・花
+ const r=mulberry32(11),PT={};const ptex=(k,c)=>PT[k+c]||(PT[k+c]=dPropTex(k,c));
+ D3.props=[];const stand=(k,x,z,s)=>{const P=ptex(k,Math.floor(r()*3)),m=own(new T.Sprite(new T.SpriteMaterial({map:P.tex,alphaTest:0.5})));m.center.set(0.5,0.02);m.scale.set(P.w*s,P.h*s,1);m.position.set(x,0,z);sc.add(m);if(k==='tree'||k==='bush')D3.props.push(m)};
+ for(let i=0;i<FW;i+=120){stand('tree',i+r()*60,-60-r()*80,1.6+r()*0.6);stand('tree',i+r()*60,FZ+60+r()*80,1.6+r()*0.6)}
+ for(let i=0;i<FZ;i+=120){stand('tree',-60-r()*80,i+r()*60,1.6+r()*0.6);stand('tree',FW+60+r()*80,i+r()*60,1.6+r()*0.6)}
+ for(let i=0;i<25;i++)stand('tree',200+r()*(FW-400),200+r()*(FZ-400),1.2+r()*0.6);
+ for(let i=0;i<70;i++)stand('bush',r()*FW,r()*FZ,0.9+r()*0.6);
+ for(let i=0;i<320;i++)stand(r()<0.6?'tuft':'flower',r()*FW,r()*FZ,0.45+r()*0.3);
+ const rockG=new T.IcosahedronGeometry(1,0),rockM=new T.MeshLambertMaterial({color:0x9a958a,flatShading:true}); for(let i=0;i<45;i++){const m=new T.Mesh(rockG,rockM),s=18+r()*32;m.scale.set(s*(1+r()*0.5),s*(0.6+r()*0.3),s);m.rotation.y=r()*6;m.position.set(r()*FW,s*0.25,r()*FZ);sc.add(m)}
+ // 人形の板：主人公・兵士・敵それぞれに自分の絵（毎フレーム描き直す）
+ const board=(o,cw,ch,res)=>{const c=dCanvas(Math.round(cw*res),Math.round(ch*res)),tex=dTex(c),sp=own(new T.Sprite(new T.SpriteMaterial({map:tex,alphaTest:0.3})));sp.center.set(0.5,16/ch);sp.scale.set(cw,ch,1);sc.add(sp);
+  const sh=new T.Mesh(D3.geo.shadow,D3.mat.shadow);sh.renderOrder=-1;sc.add(sh);o.v3={c,g:c.getContext('2d'),tex,sp,sh,cw,ch,res}};
+ for(const u of DP.units)board(u,240,230,1.6);
+ for(const e of DP.enemies){const s=e.D.size;board(e,Math.max(200,s*(e.D.body==='quad'?4.4:4)),Math.max(190,s*3.6),e.boss?0.9:1.3);
+  const w=new T.Mesh(D3.geo.strip,D3.mat.warn),d=new T.Mesh(D3.geo.disc,D3.mat.warn);w.visible=d.visible=false;w.renderOrder=d.renderOrder=-1;sc.add(w);sc.add(d);e.v3.warn=w;e.v3.disc=d}
+ const h=DP.units[0];DP.yaw=0;D3.cp=null}
+// 毎フレーム：カメラを主人公の後ろへ、人形の絵を描き直して3Dを描く
+function depthRender(){const T=THREE,V=VIEW,R=D3.renderer,cam=D3.camera,cv3=R.domElement,t=performance.now()/1000;
+ const w=Math.round(V.W*V.scale),h=Math.round(H*V.scale);if(D3.w!==w||D3.h!==h||D3.ox!==V.ox||D3.oy!==V.oy){D3.w=w;D3.h=h;D3.ox=V.ox;D3.oy=V.oy;R.setSize(w,h,false);Object.assign(cv3.style,{left:(V.ox||0)+'px',top:V.oy+'px',width:w+'px',height:h+'px'});cam.aspect=V.W/H;cam.updateProjectionMatrix()}
+ const hero=DP.units[0],F=[Math.sin(DP.yaw),Math.cos(DP.yaw)],Rv=[-F[1],F[0]],sh=DP.shake>0?rnd(-5,5)*DP.shake*3:0;
+ const want=[hero.x-F[0]*540,320+hero.h*0.4,hero.z-F[1]*540];D3.cp=D3.cp?D3.cp.map((v,i)=>v+(want[i]-v)*0.18):want;
+ cam.position.set(D3.cp[0]+sh,D3.cp[1],D3.cp[2]);cam.lookAt(hero.x+F[0]*60,60+hero.h*0.5,hero.z+F[1]*60);
+ const px=cam.position.x,pz=cam.position.z;
+ for(const m of D3.props)m.visible=(m.position.x-px)**2+(m.position.z-pz)**2>480*480;   // カメラのすぐ前の木や茂みは消す（主人公が隠れないように）
+ // 向き：人形が画面の右と左のどちらを向いているか（カメラの右向きとの内積）。変わると紙がくるっと裏返る
+ const face=o=>{const d=o.dx*Rv[0]+o.dz*Rv[1];if(Math.abs(d)>0.15)o.side=Math.sign(d);o.fs+=clamp(o.side-o.fs,-0.22,0.22);let f=o.fs;if(Math.abs(f)<0.06)f=0.06*Math.sign(f||1);return f};
+ for(const u of DP.units){const v=u.v3,dist=Math.hypot(u.x-px,u.z-pz);let fx=face(u);if(u.dodge>0){const k=1-u.dodge/0.34;fx=u.side*Math.cos(k*Math.PI*2)}   // 回避：紙の人形がくるっと一回転
+  v.sp.position.set(u.x,u.h,u.z);v.sh.position.set(u.x,1,u.z);const k=Math.max(0.35,1-u.h/260);v.sh.scale.set(30*k,1,30*k*0.7);
+  const g=v.g;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,v.c.width,v.c.height);g.setTransform(v.res,0,0,v.res,0,0);g.translate(v.cw/2,v.ch-16);g.scale(fx,1);
+  if(u.inv>0&&u.hurtT<=0&&u.dodge<=0&&Math.floor(t*20)%2)g.globalAlpha=0.55;const air=u.h>0;
+  drawUnit(g,0,0,u.role,'#fff',{lead:u.lead,sh:u.sh,...memberAppearance(u.i),dead:u.hp<=0,hurt:u.hurtT>0,hurtT:u.hurtT,atk:u.atkT,walkPhase:air?null:u.wph,wk:air?0.8:u.wsp,step:air?0.6:0,walkDirection:1,eq:{...u.armor,hw:u.hw}});
+  g.globalAlpha=1;v.tex.needsUpdate=true}
+ for(const e of DP.enemies){const v=e.v3,gone=e.dead&&e.deadT>0.7,dist=Math.hypot(e.x-px,e.z-pz);v.sp.visible=v.sh.visible=!gone;
+  const st=e.state,warn=(st==='tele'||st==='charge')&&e.D.body==='quad',disc=st==='stomp'||(st==='tele'&&e.D.body!=='quad'&&e.D.kind!=='ranged');v.warn.visible=warn;v.disc.visible=disc;
+  if(warn){const L=900;v.warn.position.set(e.x+e.tdx*L/2,1.5,e.z+e.tdz*L/2);v.warn.rotation.y=Math.atan2(-e.tdz,e.tdx);v.warn.scale.set(L,1,e.w+30);v.warn.material.opacity=0.22+0.15*Math.sin(t*18)}   // 突進の線：横へよければ当たらない
+  if(disc){const rr=st==='stomp'?170:34;v.disc.position.set(st==='stomp'?e.x:e.x+e.tdx*(e.w*0.5+26),1.5,st==='stomp'?e.z:e.z+e.tdz*(e.w*0.5+26));v.disc.scale.set(rr,1,rr)}
+  if(gone)continue;let fx=-face(e);v.sp.position.set(e.x,st==='stomp'?Math.sin((1-e.st/0.8)*Math.PI)*14:0,e.z);v.sh.position.set(e.x,1,e.z);v.sh.scale.set(e.w*0.5+8,1,(e.w*0.5+8)*0.6);
+  if(dist>3200||(dist>1600&&(DP.fr&1))||(e.x-px)*F[0]+(e.z-pz)*F[1]<-100)continue;   // 遠い敵・カメラの後ろの敵は描き直しを間引く   // 遠い敵は描き直しを間引く
+  const g=v.g;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,v.c.width,v.c.height);g.setTransform(v.res,0,0,v.res,0,0);g.translate(v.cw/2,v.ch-16);g.scale(fx,1);
+  if(st==='sleep'){g.translate(0,6);g.scale(1,0.92)}if(st==='tele')g.translate(Math.sin(t*55)*2,0);
+  g.translate(0,-GROUND);e.rx=0;e.qx=-(st==='sleep'?0:e.mv||0);const hp=e.hp;e.hp=e.max;const tele=e.tele;e.tele=null;drawEnemy(g,e,t);e.hp=hp;e.tele=tele;v.tex.needsUpdate=true}
+ for(const p of DP.projs)if(p.mesh)p.mesh.position.set(p.x,p.h,p.z);
+ DP.fr=(DP.fr||0)+1;R.render(D3.scene,cam)}
+// 3Dの位置→HUDの画面の位置（と、その距離での1あたりの大きさ）
+function dProj(x,y,z){const v=D3.v.set(x,y,z).project(D3.camera);if(v.z>1||v.z<-1)return null;const d=D3.camera.position.distanceTo(D3.v.set(x,y,z));return[(v.x+1)/2*VIEW.W,(1-v.y)/2*H,H/2/Math.tan(25*Math.PI/180)/d]}
+function drawDepth(g,W,t){depthRender();
+ for(const f of DP.fx){const k=f.t/f.life;
+  if(f.k==='ink'){const p=dProj(f.x,f.y,f.z);if(!p)continue;const n=f.big?11:8,R=(f.big?46:32)*(0.4+k*0.8)*p[2];g.globalAlpha=1-k;g.fillStyle='#1a1410';for(let i=0;i<n;i++){const a=f.r+i*2.399,rr=R*(0.55+0.45*Math.sin(i*7.1+f.r));circ(g,p[0]+Math.cos(a)*rr,p[1]+Math.sin(a)*rr*0.8,Math.max(0.5,(f.big?6:4.5)*(1-k)*p[2]))}}
+  else if(f.k==='dust'){const p=dProj(f.x,6+k*8,f.z);if(!p)continue;g.globalAlpha=0.45*(1-k);g.fillStyle='#d8c8a8';circ(g,p[0],p[1],(6+k*12)*p[2])}
+  else if(f.k==='ring'){g.globalAlpha=1-k;g.strokeStyle='#ffe0a0';g.lineWidth=6*(1-k)+1;g.beginPath();const rr=f.r*(0.4+k*0.7);for(let i=0;i<=32;i++){const p=dProj(f.x+Math.cos(i/32*Math.PI*2)*rr,2,f.z+Math.sin(i/32*Math.PI*2)*rr);if(p)g.lineTo(p[0],p[1])}g.stroke()}
+  else if(f.k==='heal'){g.globalAlpha=1-k;g.fillStyle='#9aff9a';for(let i=0;i<6;i++){const p=dProj(f.x+Math.cos(i*1.05)*22,30+k*60+i*6,f.z+Math.sin(i*1.05)*22);if(p)circ(g,p[0],p[1],3*p[2])}}
+  else if(f.k==='zzz'){const p=dProj(f.x,130+k*40,f.z);if(!p)continue;g.globalAlpha=1-k;txt(g,'Z',p[0]+k*20*p[2],p[1],'#fff',Math.max(10,(14+k*10)*p[2]))}}
+ g.globalAlpha=1;
+ for(const e of DP.enemies){if(e.dead)continue;const top=e.D.size*(QUAD[e.key]?1.15:1.3)+10,p=dProj(e.x,top,e.z);if(!p)continue;
+  if(e.rage&&Math.random()<0.3)DP.fx.push({k:'dust',x:e.x+e.dx*e.w*0.45,z:e.z+e.dz*e.w*0.45,t:0,life:0.4});   // 怒り：鼻息
+  if(e.state==='tele'||e.state==='stomp'){g.globalAlpha=0.6+0.4*Math.sin(t*14);txt(g,'！',p[0],p[1]-8,'#ff3a3a',(e.boss?40:28)*Math.min(1.4,p[2]));g.globalAlpha=1}
+  if(!e.boss&&e.hp<e.max)bar(g,p[0]-20*p[2],p[1]+8,40*p[2],5,e.hp/e.max,'#ff5a5a')}
+ for(const u of DP.units){const p=dProj(u.x,u.h+125,u.z);if(!p)continue;
+  if(u.drink>0){g.fillStyle='#7ae07a';g.strokeStyle='#123';g.lineWidth=2;g.beginPath();g.arc(p[0],p[1],7*p[2],0,Math.PI*2);g.fill();g.stroke()}
+  if(u.hp<=0&&u.rev>0){g.strokeStyle='#8aff8a';g.lineWidth=4;g.beginPath();g.arc(p[0],p[1]+60*p[2],16*p[2],-Math.PI/2,-Math.PI/2+Math.PI*2*u.rev/2.5);g.stroke()}
+  else if(u.hp<=0&&!u.lead)txt(g,'倒れた',p[0],p[1]+60*p[2],'#ffb0a0',12)}
+ for(const x of DP.texts){const p=dProj(x.x,x.y,x.z);if(!p)continue;const k=x.t/0.9;g.globalAlpha=1-k*k;txt(g,x.txt,p[0],p[1]-k*30,x.col,x.big?24:18);g.globalAlpha=1}
  drawDepthHUD(g,W,t)}
-function drawDepthHUD(g,W,t){const U=DP.units,hero=U[0];
+function drawDepthHUD(g,W,t){const U=DP.units;
  U.forEach((u,i)=>{const x=i?84+194+(i-1)*118:84,w=i?100:170,y=14;
   plate(g,x-8,y-4,w+16,i?30:54);gtxt(g,i?memberName(MEMBERS[i]).slice(0,4):SAVE.name||'主人公',x,y+(i?9:12),i?11:13,'left');hpBar(g,x,y+(i?16:22),w,i?6:9,u.hp/u.max,0,u.hp/u.max<0.3)});
- // スタミナ（4つ）と回復薬の数
  for(let i=0;i<D_STA;i++){const v=clamp(DP.sta-i,0,1),x=84+i*30,y=50;g.fillStyle=UIC.ink;g.fillRect(x-1,y-1,28,8);g.fillStyle=v>=1?'#f2d24a':'#8a7a3a';g.fillRect(x,y,26*v,6)}
  ctxt(g,`回復薬 ×${DP.pots}`,84+124,57,11,DP.pots?UIC.cream:'#a08070');
- if(DP.mikiri>0){gtxt(g,'見切り 攻撃力アップ',84,84,12,'left');}
- // 地図（右上）：自分たち、見つけた暴角獣、巣
- const mw=Math.min(220,W*0.24),mh=mw*FZ/FW,mx=W-mw-14,my=12;plate(g,mx-6,my-6,mw+12,mh+12,{a:0.75});
+ if(DP.mikiri>0)gtxt(g,'見切り 攻撃力アップ',84,84,12,'left');
+ // 地図（右上）：自分たち（矢印はカメラの向き）、見つけた暴角獣、巣
+ const mw=Math.min(150,W*0.17),mh=mw,mx=W-mw-14,my=12;plate(g,mx-6,my-6,mw+12,mh+12,{a:0.75});
  const P=(x,z)=>[mx+x/FW*mw,my+mh-z/FZ*mh];g.fillStyle='#7aa85a';g.fillRect(mx,my,mw,mh);
- g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1;const v0=P(DP.cam,DP.camZ),v1=P(DP.cam+W,DP.camZ+300);g.strokeRect(v0[0],v1[1],v1[0]-v0[0],v0[1]-v1[1]);
  {const[a,b]=P(...D_NEST);g.fillStyle='#7a5530';circ(g,a,b,4)}
- const bo=DP.boss;if(!bo.dead&&(bo.found||bo.state==='sleep'&&bo.fled)){const[a,b]=P(bo.x,bo.z);g.fillStyle=bo.rage?'#ff4a2a':'#c88a4a';circ(g,a,b,5.5+Math.sin(t*6));g.strokeStyle=UIC.ink;g.stroke()}
- for(const u of U){if(u.hp<=0)continue;const[a,b]=P(u.x,u.z);g.fillStyle=u.lead?'#fff':'#9ad0ff';circ(g,a,b,u.lead?4:2.5)}
+ const bo=DP.boss;if(!bo.dead&&bo.found){const[a,b]=P(bo.x,bo.z);g.fillStyle=bo.rage?'#ff4a2a':'#c88a4a';circ(g,a,b,5.5+Math.sin(t*6));g.strokeStyle=UIC.ink;g.lineWidth=1;g.stroke()}
+ for(const u of U){if(u.hp<=0)continue;const[a,b]=P(u.x,u.z);g.fillStyle=u.lead?'#fff':'#9ad0ff';circ(g,a,b,u.lead?3.5:2.5)}
+ {const h=U[0],[a,b]=P(h.x,h.z),F=[Math.sin(DP.yaw),-Math.cos(DP.yaw)];g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1.5;g.beginPath();g.moveTo(a+F[0]*16-F[1]*8,b+F[1]*16+F[0]*8);g.lineTo(a,b);g.lineTo(a+F[0]*16+F[1]*8,b+F[1]*16-F[0]*8);g.stroke()}
  if(bo.found&&!bo.dead&&(bo.aggro||bo.state==='flee'||bo.state==='sleep')){const w=Math.min(420,W*0.5);plate(g,W/2-w/2-10,H-58,w+20,40);gtxt(g,bo.D.name+(bo.rage?'（怒り）':bo.state==='sleep'?'（睡眠）':''),W/2,H-46,14);hpBar(g,W/2-w/2,H-34,w,10,bo.hp/bo.max)}
  const m=DP.msg;if(m&&m.t<(m.big?99:2.4)){const a=Math.min(1,m.t*4,(m.big?9:2.4)-m.t);g.globalAlpha=Math.max(0,a);gtxt(g,m.txt,W/2,H*(m.small?0.3:0.36),m.big?44:m.small?22:26);g.globalAlpha=1}
- if(DEV!=='touch'&&DP.t<14){const K=DEV==='pad'?'移動：左スティック　攻撃：□　ジャンプ：×　回避：○　回復薬：△':'移動：矢印/WASD　攻撃：Z　ジャンプ：X/Space　回避：C/Shift　回復薬：V';g.globalAlpha=Math.min(1,(14-DP.t)/2);txt(g,K,W/2,H-12,'#fff',14);g.globalAlpha=1}}
-// タッチ操作：左下のスティックと右下のボタン
+ if(DEV!=='touch'&&DP.t<16){const K=DEV==='pad'?'移動：左スティック　カメラ：右スティック（L1で後ろへ）　攻撃：□　ジャンプ：×　回避：○　回復薬：△':'移動：WASD/矢印　カメラ：Q/E（Rで後ろへ）・ドラッグ　攻撃：Z　ジャンプ：X/Space　回避：C/Shift　回復薬：V';g.globalAlpha=Math.min(1,(16-DP.t)/2);txt(g,K,W/2,H-12,'#fff',13);g.globalAlpha=1}}
+// タッチ操作：左下のスティックと右下のボタン（画面のほかの所をなぞるとカメラが回る）
 {const st=$('dstick'),knob=st.querySelector('i');let pid=null,cx=0,cy=0;
  const setK=(x,y)=>{DSTICK.x=x;DSTICK.y=y;knob.style.transform=`translate(${x*42}px,${y*42}px)`};
  st.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;st.setPointerCapture(pid);const r=st.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;setDev('touch');mv(e)});
@@ -2428,7 +2464,7 @@ function drawTitle(g,W,t){const im=getImg('img/bg/title.jpg'),bp=(t%BEAT)/BEAT,h
  // 左側を暗くしてメニューを読みやすく
  if(!boot){const gr=g.createLinearGradient(0,0,W*0.5,0);gr.addColorStop(0,'rgba(8,4,14,.55)');gr.addColorStop(1,'rgba(8,4,14,0)');g.fillStyle=gr;g.fillRect(0,0,W*0.5,H)}
  if(boot&&Math.sin(t*4)>-0.3)txt(g,'タップ・クリック・ボタンでスタート',W*0.3,480,'#fff',20)}
-function draw(){const g=CTX,V=VIEW;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0e0c14';g.fillRect(0,0,cv.width,cv.height);
+function draw(){const g=CTX,V=VIEW;g.setTransform(1,0,0,1,0,0);if(GAME.mode==='depth'&&DP)g.clearRect(0,0,cv.width,cv.height);else{g.fillStyle='#0e0c14';g.fillRect(0,0,cv.width,cv.height)}
  g.setTransform(V.dpr*V.scale,0,0,V.dpr*V.scale,V.dpr*(V.ox||0),V.dpr*V.oy);g.save();g.beginPath();g.rect(0,0,V.W,H);g.clip();
  const t=performance.now()/1000;
  if(GAME.mode==='battle'&&B)drawBattle(g,V.W,t);else if(GAME.mode==='depth'&&DP)drawDepth(g,V.W,t);else if(GAME.mode==='base')drawBase(g,V.W,t);else drawTitle(g,V.W,t);
