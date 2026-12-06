@@ -155,7 +155,7 @@ body.depth.dtouch #dctl{display:block}
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.3.76';
+const VERSION='0.3.77';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -630,11 +630,17 @@ document.addEventListener('keydown',e=>{
  btn(b==='esc'?(UI.active()?'o':'start'):b,lagOf(e))});
 // コントローラー（PS配置：×=0 ○=1 / 十字キー・左スティック / OPTIONS=9）
 const PAD={prev:{},rep:{}};
+// 右スティック：いま見えているスクロールできる所を上下に動かす（倒すほど速い）
+function padScroll(ry,now){const dt=Math.min(0.05,(now-(PAD.st||now))/1000);PAD.st=now;if(Math.abs(ry)<0.2)return;
+ const p=$('panel');if(!p||p.style.display!=='block')return;
+ const el=[p.querySelector('.gear-inspect'),p].find(e=>e&&e.scrollHeight>e.clientHeight+1);if(el)el.scrollTop+=Math.sign(ry)*(Math.abs(ry)-0.2)/0.8*900*dt}
 function pollPads(now){if(!navigator.getGamepads)return;const st={};let lag=0;
  for(const gp of navigator.getGamepads()){if(!gp)continue;const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
   st.x=st.x||b(0);st.o=st.o||b(1);st.start=st.start||b(9);const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
   st.up=st.up||b(12)||ay<-0.6;st.down=st.down||b(13)||ay>0.6;st.left=st.left||b(14)||ax<-0.6;st.right=st.right||b(15)||ax>0.6;
+  const ry=gp.axes[3]||0;if(Math.abs(ry)>Math.abs(st.ry||0))st.ry=ry;
   if(gp.timestamp){const l=(now-gp.timestamp)/1000;if(l>0&&l<0.05)lag=l}}
+ padScroll(st.ry||0,now);
  for(const k of['x','o','start','up','down','left','right']){const p=!!st[k],dir=k.length>2&&k!=='start';
   if(p&&!PAD.prev[k]){setDev('pad');btn(k,lag);PAD.rep[k]=now+350}
   else if(p&&dir&&now>PAD.rep[k]&&UI.active()){btn(k);PAD.rep[k]=now+110}
@@ -728,7 +734,9 @@ const UI={cur:null,idx:{},
     if(cr.bottom>lr.bottom)list.scrollTop+=cr.bottom-lr.bottom+2;
     else if(cr.top<lr.top)list.scrollTop-=lr.top-cr.top+2}
    return}
-  if(ce){const pr=p.getBoundingClientRect(),cr=ce.getBoundingClientRect();const bottom=ce.classList.contains('gear')?Math.min(pr.bottom,p.querySelector('.hint').getBoundingClientRect().top):pr.bottom;if(cr.bottom>bottom)p.scrollTop+=cr.bottom-bottom+8;else if(cr.top<pr.top)p.scrollTop-=pr.top-cr.top+8}},
+  if(ce){if(i===its.length-1){p.scrollTop=p.scrollHeight;return}   // いちばん下を選んだら、下の説明とボタンまで全部見せる
+   const pr=p.getBoundingClientRect(),cr=ce.getBoundingClientRect(),hn=p.querySelector('.hint'),bottom=hn?Math.min(pr.bottom,hn.getBoundingClientRect().top):pr.bottom;   // 下に貼りついた操作ヒントの裏に隠れないように
+   if(cr.bottom>bottom)p.scrollTop+=cr.bottom-bottom+8;else if(cr.top<pr.top)p.scrollTop-=pr.top-cr.top+8}},
  activate(){const it=this.items()[this.idx[this.cur.key]];if(!it)return;if(it.dis){sfx('ng');if(it.why)toast(it.why);return}sfx('ok');if(it.act)it.act()},
  input(b){const d=this.cur,its=this.items(),it=its[this.idx[d.key]];
   if(b==='x')return this.activate();
