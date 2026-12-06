@@ -68,6 +68,12 @@ def armor_lining(mesh, style):
 
 def pack(name, spec, raw):
     mesh = trimesh.load(raw, force='mesh', process=False)
+    inherited_cut = spec.get('inheritedMinY')
+    if inherited_cut is not None and raw == SOURCE / spec.get('inherited', ''):
+        vertices, faces = trimesh.intersections.slice_faces_plane(
+            mesh.vertices, mesh.faces, [0, 1, 0], [0, inherited_cut, 0]
+        )[:2]
+        mesh = trimesh.Trimesh(vertices=vertices, faces=faces, process=False)
     mesh.merge_vertices()
     mesh.update_faces(mesh.nondegenerate_faces())
     mesh.remove_unreferenced_vertices()

@@ -130,10 +130,33 @@
       "label": "灰狼",
       "parts": {
         "head": {
-          "front": "parts/wolf_head_front.png",
-          "back": "parts/wolf_head_back.png",
-          "inherited": "parts/wolf_head.glb",
-          "lining": "hood"
+          "front": "src/hunter_wolf_front.png",
+          "back": "src/hunter_wolf_back.png",
+          "inherited": "src/hunter_wolf_raw.glb",
+          "inheritedMinY": 0.661,
+          "fit": {
+            "bounds": [
+              0.37,
+              0.355,
+              0.39,
+              0,
+              1.78,
+              0.037
+            ],
+            "coversFace": true
+          },
+          "frontBox": [
+            0.362,
+            0.0038,
+            0.639,
+            0.172
+          ],
+          "backBox": [
+            0.362,
+            0.0053,
+            0.638,
+            0.173
+          ]
         },
         "body": {
           "front": "parts/wolf_body_front.png",

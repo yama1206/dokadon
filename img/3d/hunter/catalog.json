@@ -15,7 +15,17 @@
     "wolf": {
       "label": "灰狼",
       "parts": {
-        "head": {},
+        "head": {
+          "bounds": [
+            0.37,
+            0.355,
+            0.39,
+            0,
+            1.78,
+            0.037
+          ],
+          "coversFace": true
+        },
         "body": {},
         "waist": {},
         "armL": {},

@@ -43,7 +43,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.4.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.4.1',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -200,9 +200,9 @@ function fitHunterPart(geo, key, fit, seg){
  const n=pos.count,uvF=new Float32Array(n*2),uvB=new Float32Array(n*2),wg=new Float32Array(n);
  geo.computeVertexNormals();
  const normal=geo.attributes.normal;
- const placements={base:[1.9,1.94,0.30,0,0.97,0],head:[0.42,0.43,0.32,0,1.82,-0.025],
-  body:[0.69,0.54,0.39,0,1.32,-0.018],waist:[0.53,0.52,0.53,0,0.83,-0.027],
-  arm:[0.175,0.445,0.175,0,0,0],leg:[0.245,0.90,0.32,0,0.46,0.030]};
+ const placements={base:[1.9,1.94,0.355,0,0.97,0],head:[0.42,0.43,0.32,0,1.82,-0.025],
+  body:[0.69,0.54,0.47,0,1.32,-0.018],waist:[0.53,0.52,0.53,0,0.83,-0.027],
+  arm:[0.215,0.445,0.192,0,0,0],leg:[0.245,0.90,0.385,0,0.46,0.030]};
  const [width,height,depth,cx,cy,cz]=fit.bounds??placements[slot];
  const arm=slot==='arm',leg=slot==='leg';
  const bi=new Uint16Array(n*4),bw=new Float32Array(n*4),point=V(),delta=V(),along=V();
@@ -268,16 +268,16 @@ async function loadHunterPart(loader,path,key,fit,seg,skel,root){
 }
 
 // The inner layer stays visible at cuffs, the neck and between equipped pieces.
-function hunterLining(base){
+function hunterLining(base,sets){
  const geo=base.meshes[0].geometry,positions=geo.attributes.position;
  const source=geo.index.array.slice(),regions=new Uint8Array(positions.count);
  for(let i=0;i<positions.count;i++){
   const x=Math.abs(positions.getX(i)),y=positions.getY(i);
-  regions[i]=y<0.78?1:x>0.60&&y>1.28?2:y>1.81?4:0;
+  regions[i]=y<0.78?1:x>0.60&&y>1.28?2:y>1.81?12:y>1.655?8:0;
  }
  const index=geo.index;
  return equip=>{
-  const covered=(equip.leg!=='none'?1:0)|(equip.arm!=='none'?2:0)|(equip.head!=='none'?4:0);
+  const covered=(equip.leg!=='none'?1:0)|(equip.arm!=='none'?2:0)|(equip.head!=='none'?4:0)|(sets[equip.head]?.parts.head.coversFace?8:0);
   let end=0;
   for(let t=0;t<source.length;t+=3){
    const a=source[t],b=source[t+1],c=source[t+2];
@@ -315,7 +315,7 @@ async function buildSkinnedHunter(sword,bladeMat){
  if(!response.ok)throw new Error('防具一覧を読み込めません');
  const {sets}=await response.json(),loader=new GLTFLoader(),active={},revision={},equip=readHunterEquip(sets);
  const base=await loadHunterPart(loader,'base','base',{},seg,skel,o);
- const updateLining=hunterLining(base);
+ const updateLining=hunterLining(base,sets);
  base.meshes.forEach(mesh=>mesh.visible=true);
  async function equipSlot(key,name){
   const current=revision[key]=(revision[key]||0)+1;
