@@ -14,8 +14,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 #name{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:20px;letter-spacing:.25em;opacity:0;transition:opacity .8s}
 #msg{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);font-size:46px;font-weight:bold;letter-spacing:.15em;color:#ffe9a8;opacity:0;transition:opacity .6s;white-space:nowrap;text-shadow:0 2px 8px #000,0 0 20px #a04010}
 #sub{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);font-size:18px;opacity:0;transition:opacity .6s;white-space:nowrap}
-#help{position:absolute;left:16px;bottom:12px;font-size:13px;opacity:.85;line-height:1.55}
-#ver{position:absolute;right:10px;bottom:6px;font-size:11px;opacity:.6}
+#help{position:absolute;left:calc(env(safe-area-inset-left,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);font-size:13px;opacity:.85;line-height:1.55}
+#ver{position:absolute;right:calc(env(safe-area-inset-right,0px) + 44px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);font-size:11px;opacity:.6}
 #chg{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:4px solid #fff;opacity:0;box-shadow:0 0 12px #fff}
 .dmg{position:absolute;font:bold 22px sans-serif;color:#fff;-webkit-text-stroke:1px #000;transform:translate(-50%,-50%);white-space:nowrap}
 .dmg.w{color:#ffd23a;font-size:26px}
@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.3.87',$=id=>document.getElementById(id);
+const T=THREE,VER='0.3.88',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
