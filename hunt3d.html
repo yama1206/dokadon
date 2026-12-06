@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.3.88',$=id=>document.getElementById(id);
+const T=THREE,VER='0.3.89',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -331,14 +331,68 @@ function bullGait(out,ph,amp,kind){ // kind:'walk'|'gallop'
  o._r=g?[0.1*Math.sin(q1+1)-0.05,0,0.07*Math.sin(q1)*amp]:[0.05*amp*Math.cos(q2),0,0];return P(MRig,o)}
 let MRig;
 
+// ===== 暴角獣の本物の3D（Hunyuan3Dの形を四つ足の骨組みに付ける） =====
+const BULL3D={glb:'img/3d/src/bull_raw.glb',img:'img/3d/src/bull_front.png',viewYaw:-45,height:3.0};
+async function buildSkinnedBull(){
+ const {GLTFLoader}=await import('./lib/jsm/loaders/GLTFLoader.js');
+ const [gl,IM]=await Promise.all([new GLTFLoader().loadAsync(BULL3D.glb+QV),loadImg(BULL3D.img+QV)]);
+ let src=null;gl.scene.updateMatrixWorld(true);gl.scene.traverse(m=>{if(m.isMesh&&!src){src=m.geometry.clone();src.applyMatrix4(m.matrixWorld)}});
+ const geo=new T.BufferGeometry();geo.setAttribute('position',src.attributes.position.clone());if(src.index)geo.setIndex(src.index.clone());geo.computeVertexNormals();
+ const pos=geo.attributes.position,nor=geo.attributes.normal,n=pos.count;
+ // 色：絵を描いたときの向き（斜め45度）から投影。裏側は反対側の同じ場所の色（左右同じ毛並み）
+ const a=BULL3D.viewYaw*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),rx=(x,z)=>ca*x+sa*z,rz=(x,z)=>-sa*x+ca*z;
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<n;i++){const X=rx(pos.getX(i),pos.getZ(i)),Y=pos.getY(i);if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
+ const ib=imgBox(IM),col=new Float32Array(n*3),cc=new T.Color();
+ for(let i=0;i<n;i++){let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);if(rz(nor.getX(i),nor.getZ(i))<0)z=-z;
+  const X=rx(x,z),px=ib.x0+(X-x0)/(x1-x0)*(ib.x1-ib.x0),py=ib.y1-(y-y0)/(y1-y0)*(ib.y1-ib.y0),c=pix(IM,px,py,0);
+  cc.setRGB(c[0]/255,c[1]/255,c[2]/255,T.SRGBColorSpace);col[i*3]=cc.r;col[i*3+1]=cc.g;col[i*3+2]=cc.b}
+ geo.setAttribute('color',new T.BufferAttribute(col,3));
+ // 頭を+zへ、足の裏を0、高さをそろえる
+ geo.rotateY(-Math.PI/2);geo.computeBoundingBox();let bb=geo.boundingBox;const k=BULL3D.height/(bb.max.y-bb.min.y),cx=(bb.max.x+bb.min.x)/2,cz=(bb.max.z+bb.min.z)/2;
+ for(let i=0;i<n;i++)pos.setXYZ(i,(pos.getX(i)-cx)*k,(pos.getY(i)-bb.min.y)*k,(pos.getZ(i)-cz)*k);geo.computeVertexNormals();geo.computeBoundingBox();bb=geo.boundingBox;
+ // 目印を形から測る：4本の足・腹・背・頭・尻尾
+ const Hh=bb.max.y,feet={fL:[],fR:[],bL:[],bR:[]};let zMid=0;
+ for(let i=0;i<n;i++)if(pos.getY(i)<Hh*0.12)zMid+=pos.getZ(i);
+ let cnt=0;for(let i=0;i<n;i++)if(pos.getY(i)<Hh*0.12)cnt++;zMid/=cnt||1;
+ for(let i=0;i<n;i++){const y=pos.getY(i);if(y>=Hh*0.12)continue;const x=pos.getX(i),z=pos.getZ(i);feet[(z>zMid?'f':'b')+(x>0?'L':'R')].push([x,z])}
+ const avg=a2=>{let x=0,z=0;for(const p of a2){x+=p[0];z+=p[1]}return [x/(a2.length||1),z/(a2.length||1)]},F={};for(const kk in feet)F[kk]=avg(feet[kk]);
+ const FZ=(F.fL[1]+F.fR[1])/2,HZ=(F.bL[1]+F.bR[1])/2,LX=(Math.abs(F.fL[0])+Math.abs(F.fR[0])+Math.abs(F.bL[0])+Math.abs(F.bR[0]))/4;
+ let belly=Hh,top=0;for(let i=0;i<n;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);if(Math.abs(x)<LX*0.4&&z>HZ+0.3&&z<FZ-0.3){if(y<belly)belly=y;if(y>top)top=y}}
+ const midY=(belly+top)/2,midZ=(FZ+HZ)/2,legTop=belly+(top-belly)*0.22;
+ let hz=0,hy=0,hc=0;const zmax=bb.max.z,zmin=bb.min.z;for(let i=0;i<n;i++){const z=pos.getZ(i),y=pos.getY(i);if(z>zmax-1.0&&y<Hh*0.8&&Math.abs(pos.getX(i))<0.5){hz+=z;hy+=y;hc++}}hz/=hc||1;hy/=hc||1;
+ // 骨組み
+ const o=new T.Group(),pv=[0,legTop,HZ],pivot=joint('pivot',o,...pv),body=joint('body',pivot,-pv[0],-pv[1],-pv[2]),J={},W={};
+ const put=(nm,parent,w)=>{W[nm]=V(...w);const pw=parent===body?V(0,0,0):W[parent.name];J[nm]=joint(nm,parent,w[0]-pw.x,w[1]-pw.y,w[2]-pw.z);return J[nm]};
+ put('torso',body,[0,midY,midZ]);
+ const neckW=[0,Math.max(midY,hy)+0.1,FZ-0.15];put('neck',J.torso,neckW);put('head',J.neck,[0,hy+0.05,hz-0.25]);put('jaw',J.head,[0,hy-0.35,hz]);
+ for(const [u,l,f] of [['fUL','fLL','fL'],['fUR','fLR','fR'],['bUL','bLL','bL'],['bUR','bLR','bR']]){put(u,J.torso,[F[f][0],legTop,F[f][1]]);put(l,J[u],[F[f][0],legTop*0.48,F[f][1]])}
+ put('tail1',J.torso,[0,top-(top-belly)*0.25,zmin+0.45]);put('tail2',J.tail1,[0,top-(top-belly)*0.6,zmin+0.15]);
+ o.updateMatrixWorld(true);
+ const seg={torso:[V(0,midY,HZ-0.2),V(0,midY,FZ+0.1)],neck:[W.neck.clone(),W.head.clone()],head:[W.head.clone(),V(0,hy,zmax)],jaw:[W.jaw.clone(),W.jaw.clone()],tail1:[W.tail1.clone(),W.tail2.clone()],tail2:[W.tail2.clone(),V(0,belly,zmin)]};
+ for(const [u,l] of [['fUL','fLL'],['fUR','fLR'],['bUL','bLL'],['bUR','bLR']]){seg[u]=[W[u].clone(),W[l].clone()];seg[l]=[W[l].clone(),V(W[l].x,0,W[l].z)]}
+ const BN=['torso',...MN],bones=BN.map(nm=>J[nm]),bi=new Uint16Array(n*4),bw=new Float32Array(n*4),p=V(),ab=V(),ap=V();
+ const dseg=nm=>{const [s0,s1]=seg[nm];ab.subVectors(s1,s0);ap.subVectors(p,s0);const L=ab.lengthSq(),t=L?clamp(ap.dot(ab)/L,0,1):0;return ap.addScaledVector(ab,-t).length()};
+ for(let i=0;i<n;i++){p.fromBufferAttribute(pos,i);const c=[];
+  BN.forEach((nm,j)=>{if(nm==='jaw')return;const leg=/^[fb][UL][LR]$/.test(nm);
+   if(leg){const front=nm[0]==='f',left=nm[2]==='L';if(p.y>legTop+0.15||(front?p.z<midZ:p.z>midZ)||(left?p.x<-0.05:p.x>0.05))return}
+   if((nm==='neck'||nm==='head')&&p.z<FZ-0.3)return;if(nm.startsWith('tail')&&p.z>HZ-0.15)return;
+   let d=dseg(nm);if(nm==='torso')d*=0.55;c.push([j,d])});
+  c.sort((x,y)=>x[1]-y[1]);let sum=0;const tp=c.slice(0,3).map(([j,d])=>{const w=1/Math.pow(Math.max(d,0.03),4);sum+=w;return [j,w]});tp.forEach(([j,w],q)=>{bi[i*4+q]=j;bw[i*4+q]=w/sum})}
+ geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(bi,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(bw,4));
+ const skel=new T.Skeleton(bones),sm=new T.SkinnedMesh(geo,new T.MeshToonMaterial({vertexColors:true,gradientMap:gtex}));sm.castShadow=true;sm.frustumCulled=false;o.add(sm);sm.bind(skel,sm.matrixWorld);
+ const ol=new T.SkinnedMesh(geo,olMat(0.025));ol.frustumCulled=false;o.add(ol);ol.bind(skel,sm.matrixWorld);
+ // 目（怒ると赤く光る）
+ const eyes=[];for(const x of[-1,1]){const e=new T.Mesh(SPH,new T.MeshBasicMaterial({color:0xffd040,transparent:true,opacity:0}));e.name='eye';e.scale.setScalar(0.06);e.position.set(x*0.42,0.12,0.25);J.head.add(e);eyes.push(e)}
+ return {o,pivot,body,J,rig:{J,names:MN,n:MN.length},bx:-pv[0],by:-pv[1],bz:-pv[2],skinned:true,FZ,HZ,LX,midY,midZ,bodyR:(top-belly)*0.62,headZ:hz-W.head.z}}
+
 // ---------- 暴角獣のAI ----------
 const M={};
-function bullInit(){const b=buildBull();Object.assign(M,b);MRig=M.rig;scene.add(M.o);M.o.scale.setScalar(1.25);mkBullClips(M.rig);M.pose=P(M.rig,MB);M.prev=P(M.rig,MB);M.tmp=P(M.rig,MB);M.eyes=[];M.o.traverse(m=>{if(m.name==='eye')M.eyes.push(m)});bullReset()}
-function bullReset(){Object.assign(M,{x:0,z:12,yaw:Math.PI,hp:2600,maxHp:2600,act:'wander',t:0,ph:0,spd:0,wait:0,aggro:false,rage:false,headDmg:0,anyDmg:0,blendT:1,blendDur:0.1,wx:rnd(-20,20),wz:rnd(0,25),hitDone:false,ev:{},seen:false,dead:false,deadT:0});M.eyes?.forEach(e=>e.material.color.set(0xffd040))}
+function bullInit(b){Object.assign(M,{FZ:1.45,HZ:-1.55,LX:0.72,midY:2.0,midZ:0,bodyR:1.35,headZ:0.55},b);if(b.skinned){MB.neck=[0,0,0];MB.head=[0,0,0];MB.tail1=[0,0,0];MB.tail2=[0,0,0]}MRig=M.rig;scene.add(M.o);M.o.scale.setScalar(1.25);mkBullClips(M.rig);M.pose=P(M.rig,MB);M.prev=P(M.rig,MB);M.tmp=P(M.rig,MB);M.eyes=[];M.o.traverse(m=>{if(m.name==='eye')M.eyes.push(m)});bullReset()}
+function bullReset(){Object.assign(M,{x:0,z:12,yaw:Math.PI,hp:2600,maxHp:2600,act:'wander',t:0,ph:0,spd:0,wait:0,aggro:false,rage:false,headDmg:0,anyDmg:0,blendT:1,blendDur:0.1,wx:rnd(-20,20),wz:rnd(0,25),hitDone:false,ev:{},seen:false,dead:false,deadT:0});M.ragedRoar=false;M.eyes?.forEach(e=>{e.material.color.set(0xffd040);e.material.opacity=M.skinned?0:1})}
 function mStart(a,blend=0.25){setAct(M,a,blend);M.hitDone=false}
 function mDecide(){const dx=H.x-M.x,dz=H.z-M.z,d=Math.hypot(dx,dz),ang=wrapA(Math.atan2(dx,dz)-M.yaw),r=Math.random();
  if(H.dead){M.act='wander';return}
- if(M.rage&&!M.ragedRoar){M.ragedRoar=true;M.eyes.forEach(e=>e.material.color.set(0xff3020));mStart('roar');return}
+ if(M.rage&&!M.ragedRoar){M.ragedRoar=true;M.eyes.forEach(e=>{e.material.color.set(0xff3020);e.material.opacity=1});mStart('roar');return}
  if(Math.abs(ang)>0.55){mStart('turn',0.3);return}
  if(d<8){if(r<0.45)mStart('butt');else if(r<0.8)mStart('stomp');else mStart('cprep')}
  else if(d<26){if(r<0.5)mStart('cprep');else if(r<0.8||d>12)mStart('walk',0.3);else mStart('stomp')}
@@ -353,19 +407,19 @@ function mUpdate(dt){const s=M.rage?1.2:1,dx=H.x-M.x,dz=H.z-M.z,d=Math.hypot(dx,
  case 'idle':{M.spd*=Math.exp(-dt*6);fwd(M.spd);M.ph+=M.spd*dt/3.6;const tm=performance.now()/1000;const o=bullGait(null,M.ph,Math.min(1,M.spd/2),'walk');const n=MRig.n*3;o[n]+=Math.sin(tm*1.8)*0.03;o[1*3+1]=Math.sin(tm*0.9)*0.15;M.tmp.set(o);if(M.t>M.wait)mDecide();break}
  case 'turn':{const st=turnTo(toP,(M.rage?2.4:1.8));M.ph+=Math.abs(st)*0.9;M.tmp.set(bullGait(null,M.ph,0.7,'walk'));if(Math.abs(wrapA(toP-M.yaw))<0.2||M.t>2.5)mDecide();break}
  case 'walk':{turnTo(toP,1.3);M.spd+=(3.6*s-M.spd)*dt*3;fwd(M.spd);M.ph+=M.spd*dt/3.6;M.tmp.set(bullGait(null,M.ph,1,'walk'));if(d<7.5||M.t>3.2)mDecide();break}
- case 'cprep':{turnTo(toP,2.2);sample(c,M.t,M.tmp);for(const k of c.scrape)if(M.t>=k&&!M.ev[k]){M.ev[k]=1;dust(M.o.localToWorld(V(-0.72,0,1.6)),4,0.7);sfx('scrape')}
+ case 'cprep':{turnTo(toP,2.2);sample(c,M.t,M.tmp);for(const k of c.scrape)if(M.t>=k&&!M.ev[k]){M.ev[k]=1;dust(M.o.localToWorld(V(-M.LX,0,M.FZ)),4,0.7);sfx('scrape')}
   if(M.t>=c.dur){M.dashLeft=d+10;M.dashT=0;setAct(M,'dash',0.15);M.spd=4;sfx('roarS')}break}
  case 'dash':{M.dashT+=dt;if(M.dashT<0.45)turnTo(toP,1.6);M.spd=Math.min(14*s,M.spd+dt*30);fwd(M.spd);M.dashLeft-=M.spd*dt;M.ph+=M.spd*dt/7.5;M.tmp.set(bullGait(null,M.ph,1,'gallop'));
   if(Math.random()<dt*14)dust(M.o.localToWorld(V(rnd(-0.7,0.7),0,rnd(-1.5,1.5))),1,0.6);
   if(Math.random()<dt*6)sfx('step');
-  if(!M.hitDone&&M.dashT>0.1&&hitHunter([[V(0,2.1,3.1),2.0],[V(0,2,1),2.1],[V(0,2,-1),2.0]])){M.hitDone=true;hDamage(42,'down',Math.sin(M.yaw)+Math.cos(M.yaw)*0.4*Math.sign(ang||1),Math.cos(M.yaw)-Math.sin(M.yaw)*0.4*Math.sign(ang||1))}
+  if(!M.hitDone&&M.dashT>0.1&&hitHunter([[V(0,M.midY,M.FZ+1.3),2.0],[V(0,M.midY,M.FZ*0.6),2.1],[V(0,M.midY,M.HZ*0.6),2.0]])){M.hitDone=true;hDamage(42,'down',Math.sin(M.yaw)+Math.cos(M.yaw)*0.4*Math.sign(ang||1),Math.cos(M.yaw)-Math.sin(M.yaw)*0.4*Math.sign(ang||1))}
   if(M.dashLeft<=0||M.dashT>3.2||Math.hypot(M.x,M.z)>46){mStart('brake',0.15)}break}
- case 'brake':{M.spd*=Math.exp(-dt*4);fwd(M.spd);if(Math.random()<dt*25)dust(M.o.localToWorld(V(rnd(-0.8,0.8),0,1.6)),1,0.9);sample(c,M.t,M.tmp);if(M.t>=c.dur)mIdle(0.6);break}
+ case 'brake':{M.spd*=Math.exp(-dt*4);fwd(M.spd);if(Math.random()<dt*25)dust(M.o.localToWorld(V(rnd(-0.8,0.8),0,M.FZ)),1,0.9);sample(c,M.t,M.tmp);if(M.t>=c.dur)mIdle(0.6);break}
  case 'roar':{sample(c,M.t,M.tmp);if(M.t>=c.shout&&M.t<c.shoutEnd){const n=MRig.n*3;M.tmp[1*3+1]+=Math.sin(M.t*55)*0.06;M.tmp[0]+=Math.sin(M.t*41)*0.04;if(!M.ev.s){M.ev.s=1;sfx('roar');shake(0.25);
    if(d<24&&!hIframe()&&!H.dead&&H.act!=='down'){setAct(H,'cover',0.08);H.released=false;H.queued=null}}
   if(Math.floor(M.t*3)!==M.ev.r){M.ev.r=Math.floor(M.t*3);ring(M.J.head.localToWorld(V(0,0,1)),'roar')}shake(0.06)}
   if(M.t>=c.dur){M.seen=true;mIdle(0.3)}break}
- case 'stomp':{if(M.t<0.5)turnTo(toP,1.5);sample(c,M.t,M.tmp);if(M.t>=c.slam&&!M.ev.slam){M.ev.slam=1;const p=M.o.localToWorld(V(0,0,1.6));sfx('stomp');shake(0.5);ring(p,'wave');dust(p,14,1.6);
+ case 'stomp':{if(M.t<0.5)turnTo(toP,1.5);sample(c,M.t,M.tmp);if(M.t>=c.slam&&!M.ev.slam){M.ev.slam=1;const p=M.o.localToWorld(V(0,0,M.FZ+0.3));sfx('stomp');shake(0.5);ring(p,'wave');dust(p,14,1.6);
    const hd=Math.hypot(H.x-p.x,H.z-p.z);if(hd<6.2)hDamage(hd<2.8?40:28,'down',H.x-p.x,H.z-p.z)}
   if(M.t>=c.dur)mIdle(0.7);break}
  case 'butt':{if(M.t<0.4)turnTo(toP,2.0);sample(c,M.t,M.tmp);moveClip(M,c,dt*s);if(!M.ev.w&&M.t>0.5){M.ev.w=1;sfx('swing1')}
@@ -386,8 +440,8 @@ function mDamage(dmg,part){if(M.dead)return;M.hp-=dmg;M.aggro=true;if(M.act==='w
  if(M.hp<=0){M.dead=true;mStart('die',0.2);sfx('roar');setTimeout(()=>showMsg('狩猟完了！','攻撃ボタンでもう一度'),2200);return}
  if((M.headDmg>380||M.anyDmg>700)&&!['roar','flinch'].includes(M.act)){M.headDmg=0;M.anyDmg=0;mStart('flinch',0.08);sfx('roarS')}}
 // 暴角獣の当たり判定（体の球）
-const MHB=[['head',null,V(0,0,0.55),1.0],['neck',null,V(0,0,0.4),0.95],['body',null,V(0,0.2,1.2),1.35],['body',null,V(0,0,-0.2),1.4],['body',null,V(0,0,-1.5),1.3],['leg','fLL',V(0,-0.3,0),0.5],['leg','fLR',V(0,-0.3,0),0.5],['leg','bLL',V(0,-0.3,0),0.5],['leg','bLR',V(0,-0.3,0),0.5]];
-function mSpheres(){const out=[];for(const [nm,j,lp,r] of MHB){const jo=j?M.J[j]:nm==='head'?M.J.head:nm==='neck'?M.J.neck:M.J.torso;out.push([nm,jo.localToWorld(lp.clone()),r*1.25])}return out}
+function MHBf(){return [['head',null,V(0,0,M.headZ),M.bodyR*0.75],['neck',null,V(0,0,0.4),M.bodyR*0.7],['body',null,V(0,0.2,M.FZ-M.midZ),M.bodyR],['body',null,V(0,0,0),M.bodyR*1.05],['body',null,V(0,0,M.HZ-M.midZ),M.bodyR],['leg','fLL',V(0,-0.3,0),0.5],['leg','fLR',V(0,-0.3,0),0.5],['leg','bLL',V(0,-0.3,0),0.5],['leg','bLR',V(0,-0.3,0),0.5]]}
+function mSpheres(){const out=[];for(const [nm,j,lp,r] of MHBf()){const jo=j?M.J[j]:nm==='head'?M.J.head:nm==='neck'?M.J.neck:M.J.torso;out.push([nm,jo.localToWorld(lp.clone()),r*1.25])}return out}
 
 // ===== 当たった瞬間：ヒットストップ・火花・ダメージ数字 =====
 let hitStop=0,shakeA=0;
@@ -531,7 +585,7 @@ function step(dt){readInput();
  if(H.act!=='atk1'||H.t>HC.atk1.hit[1])if(H.charge&&!(H.act==='atk1')){H.charge=0;H.bladeMat.emissive.set(0)}
  if(H.act!=='atk1'&&H.bladeMat.emissive.r>0&&!H.charge)H.bladeMat.emissive.set(0);
  // ハンターと暴角獣の体を重ねない
- for(const lz of[1.6,-0.2,-1.6]){const p=M.o.localToWorld(V(0,0,lz)),dx=H.x-p.x,dz=H.z-p.z,d=Math.hypot(dx,dz),r=1.5*1.25+0.35;if(d<r&&!M.dead){H.x=p.x+dx/(d||1)*r;H.z=p.z+dz/(d||1)*r}}
+ for(const lz of[M.FZ,(M.FZ+M.HZ)/2,M.HZ]){const p=M.o.localToWorld(V(0,0,lz)),dx=H.x-p.x,dz=H.z-p.z,d=Math.hypot(dx,dz),r=M.bodyR*1.1*1.25+0.35;if(d<r&&!M.dead){H.x=p.x+dx/(d||1)*r;H.z=p.z+dz/(d||1)*r}}
  const hr=Math.hypot(H.x,H.z);if(hr>48){H.x*=48/hr;H.z*=48/hr}
  H.o.position.set(H.x,0,H.z);H.o.rotation.y=H.yaw;applyPose(H,H.pose);
  M.o.position.set(M.x,0,M.z);M.o.rotation.y=M.yaw;applyPose(M,M.pose);
@@ -550,7 +604,8 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!window.H
 buildWorld();
 let hb=buildHunter();
 if(!/[?&]puppet/.test(location.search))try{hb=await buildSkinnedHunter(hb.sword,hb.bladeMat)}catch(e){console.error('3Dモデルの読み込みに失敗',e)}
-hunterInit(hb);bullInit();initTrail();$('ver').textContent='本物の3D（試作）ver '+VER;$('ld').style.display='none';
+let bb3=null;if(!/[?&]puppet/.test(location.search))try{bb3=await buildSkinnedBull()}catch(e){console.error('暴角獣の3Dの読み込みに失敗',e)}
+hunterInit(hb);bullInit(bb3||buildBull());initTrail();$('ver').textContent='本物の3D（試作）ver '+VER;$('ld').style.display='none';
 setAct(H,'loco',0.01);
 window.HUNT={H,M,HC,MCL,step,holdSword,setAct,restart,I,K,cam,R,scene,render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
 requestAnimationFrame(loop);
