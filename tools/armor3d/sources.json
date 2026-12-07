@@ -553,71 +553,80 @@
         "head": {
           "fit": {
             "bounds": [
-              0.432,
-              0.405,
-              0.3948,
+              0.445,
+              0.425,
+              0.373,
               0,
-              1.784,
-              0.018
+              1.804,
+              -0.003
             ],
             "coversFace": true,
-            "sideTexture": true
+            "sideTexture": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/stag_beetle_triview.jpg",
           "frontBox": [
-            0.1109375,
-            0.42672919109026963,
-            0.175,
-            0.5803048065650644
+            0.010937,
+            0.003517,
+            0.210938,
+            0.320047
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/stag_beetle_triview.jpg",
           "sideBox": [
-            0.175,
-            0.4349355216881594,
-            0.2328125,
-            0.5803048065650644
+            0.025781,
+            0.329426,
+            0.201563,
+            0.627198
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/stag_beetle_triview.jpg",
           "backBox": [
-            0.2328125,
-            0.42672919109026963,
-            0.29140625,
-            0.5803048065650644
-          ]
+            0.011719,
+            0.637749,
+            0.2125,
+            0.974209
+          ],
+          "preserveTips": "profile"
         },
         "body": {
           "fit": {
             "bounds": [
               0.6815,
               0.52,
-              0.3807,
+              0.405,
               0,
               1.32,
-              -0.009
+              -0.02
             ],
             "shoulderLift": 0.054,
-            "sideTexture": true
+            "sideTexture": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/stag_beetle_triview.jpg",
           "frontBox": [
-            0.29453125,
-            0.42672919109026963,
-            0.38125,
-            0.5803048065650644
+            0.217188,
+            0.003517,
+            0.447656,
+            0.320047
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/stag_beetle_triview.jpg",
           "sideBox": [
-            0.38125,
-            0.42672919109026963,
-            0.4234375,
-            0.5803048065650644
+            0.251563,
+            0.329426,
+            0.424219,
+            0.627198
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/stag_beetle_triview.jpg",
           "backBox": [
-            0.4234375,
-            0.42672919109026963,
-            0.49296875,
-            0.5803048065650644
+            0.215625,
+            0.637749,
+            0.448437,
+            0.974209
           ]
         },
         "armL": {
@@ -632,28 +641,32 @@
             ],
             "wristOffset": 0.021,
             "straighten": true,
-            "sideTexture": true
+            "sideTexture": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/stag_beetle_triview.jpg",
           "frontBox": [
-            0.49609375,
-            0.42672919109026963,
-            0.54296875,
-            0.5803048065650644
+            0.535937,
+            0.003517,
+            0.619531,
+            0.320047
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/stag_beetle_triview.jpg",
           "sideBox": [
-            0.54296875,
-            0.42672919109026963,
-            0.584375,
-            0.5803048065650644
+            0.464062,
+            0.329426,
+            0.577344,
+            0.627198
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/stag_beetle_triview.jpg",
           "backBox": [
-            0.584375,
-            0.42672919109026963,
-            0.63125,
-            0.5803048065650644
+            0.447656,
+            0.637749,
+            0.528125,
+            0.974209
           ]
         },
         "armR": {
@@ -668,30 +681,33 @@
             ],
             "wristOffset": 0.021,
             "straighten": true,
-            "sideTexture": true
+            "sideTexture": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/stag_beetle_triview.jpg",
           "frontBox": [
-            0.49609375,
-            0.42672919109026963,
-            0.54296875,
-            0.5803048065650644
+            0.449219,
+            0.003517,
+            0.533594,
+            0.320047
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/stag_beetle_triview.jpg",
           "sideBox": [
-            0.54296875,
-            0.42672919109026963,
-            0.584375,
-            0.5803048065650644
+            0.464062,
+            0.329426,
+            0.577344,
+            0.627198
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/stag_beetle_triview.jpg",
           "backBox": [
-            0.584375,
-            0.42672919109026963,
-            0.63125,
-            0.5803048065650644
-          ],
-          "mirror": true
+            0.533594,
+            0.637749,
+            0.614844,
+            0.974209
+          ]
         },
         "waist": {
           "fit": {
@@ -703,100 +719,113 @@
               0.85,
               -0.024
             ],
-            "sideTexture": true
+            "sideTexture": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/stag_beetle_triview.jpg",
           "frontBox": [
-            0.634375,
-            0.42672919109026963,
-            0.71640625,
-            0.5803048065650644
+            0.624219,
+            0.003517,
+            0.824219,
+            0.320047
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/stag_beetle_triview.jpg",
           "sideBox": [
-            0.71640625,
-            0.42672919109026963,
-            0.7640625,
-            0.5803048065650644
+            0.628125,
+            0.329426,
+            0.796094,
+            0.627198
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/stag_beetle_triview.jpg",
           "backBox": [
-            0.7640625,
-            0.42672919109026963,
-            0.83671875,
-            0.5803048065650644
+            0.617969,
+            0.637749,
+            0.823438,
+            0.974209
           ]
         },
         "legL": {
           "fit": {
             "bounds": [
-              0.2173,
-              0.765,
-              0.3071,
+              0.224,
+              0.613,
+              0.3,
               0,
-              0.386,
-              0.024
+              0.307,
+              -0.031
             ],
             "sideTexture": true,
-            "legSpread": 0.018
+            "legSpread": 0.018,
+            "liningHeight": 0.542,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/stag_beetle_triview.jpg",
           "frontBox": [
-            0.84140625,
-            0.42672919109026963,
-            0.88984375,
-            0.5803048065650644
+            0.90625,
+            0.003517,
+            0.996094,
+            0.320047
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/stag_beetle_triview.jpg",
           "sideBox": [
-            0.88984375,
-            0.42672919109026963,
-            0.940625,
-            0.5803048065650644
+            0.832031,
+            0.329426,
+            0.958594,
+            0.627198
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/stag_beetle_triview.jpg",
           "backBox": [
-            0.940625,
-            0.42672919109026963,
-            0.99453125,
-            0.5803048065650644
+            0.825781,
+            0.637749,
+            0.90625,
+            0.974209
           ]
         },
         "legR": {
           "fit": {
             "bounds": [
-              0.2173,
-              0.765,
-              0.3071,
+              0.224,
+              0.613,
+              0.3,
               0,
-              0.386,
-              0.024
+              0.307,
+              -0.031
             ],
             "sideTexture": true,
-            "legSpread": 0.018
+            "legSpread": 0.018,
+            "liningHeight": 0.542,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/stag_beetle_triview.jpg",
           "frontBox": [
-            0.84140625,
-            0.42672919109026963,
-            0.88984375,
-            0.5803048065650644
+            0.83125,
+            0.003517,
+            0.905469,
+            0.320047
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/stag_beetle_triview.jpg",
           "sideBox": [
-            0.88984375,
-            0.42672919109026963,
-            0.940625,
-            0.5803048065650644
+            0.832031,
+            0.329426,
+            0.958594,
+            0.627198
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/stag_beetle_triview.jpg",
           "backBox": [
-            0.940625,
-            0.42672919109026963,
-            0.99453125,
-            0.5803048065650644
-          ],
-          "mirror": true
+            0.907813,
+            0.637749,
+            0.992969,
+            0.974209
+          ]
         }
       }
     },
@@ -806,41 +835,40 @@
         "head": {
           "fit": {
             "bounds": [
-              0.4224,
+              0.432,
               0.325,
-              0.3666,
+              0.362,
               0,
-              1.764,
-              0.035
+              1.75,
+              0.005
             ],
-            "sideTexture": true
+            "sideTexture": true,
+            "coversFace": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/swamp_frog_triview.jpg",
           "frontBox": [
-            0.1109375,
-            0.7420867526377491,
-            0.175,
-            0.8980070339976554
+            0.009375,
+            0.003517,
+            0.21875,
+            0.320047
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/swamp_frog_triview.jpg",
           "sideBox": [
-            0.175,
-            0.7420867526377491,
-            0.2328125,
-            0.8980070339976554
+            0.017969,
+            0.329426,
+            0.217969,
+            0.627198
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/swamp_frog_triview.jpg",
           "backBox": [
-            0.2328125,
-            0.7420867526377491,
-            0.29140625,
-            0.8980070339976554
-          ],
-          "faceOpening": [
-            0.68,
-            0.255,
-            0.29,
-            0.46
+            0.010937,
+            0.637749,
+            0.214844,
+            0.974209
           ]
         },
         "body": {
@@ -848,34 +876,38 @@
             "bounds": [
               0.6815,
               0.52,
-              0.3807,
+              0.414,
               0,
               1.32,
-              -0.009
+              -0.02
             ],
             "shoulderLift": 0.054,
-            "sideTexture": true
+            "sideTexture": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/swamp_frog_triview.jpg",
           "frontBox": [
-            0.29453125,
-            0.7420867526377491,
-            0.38125,
-            0.8980070339976554
+            0.21875,
+            0.003517,
+            0.448437,
+            0.320047
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/swamp_frog_triview.jpg",
           "sideBox": [
-            0.38125,
-            0.7420867526377491,
-            0.4234375,
-            0.8980070339976554
+            0.232813,
+            0.329426,
+            0.413281,
+            0.627198
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/swamp_frog_triview.jpg",
           "backBox": [
-            0.4234375,
-            0.7420867526377491,
-            0.49296875,
-            0.8980070339976554
+            0.216406,
+            0.637749,
+            0.450781,
+            0.974209
           ]
         },
         "armL": {
@@ -890,28 +922,32 @@
             ],
             "wristOffset": 0.021,
             "straighten": true,
-            "sideTexture": true
+            "sideTexture": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/swamp_frog_triview.jpg",
           "frontBox": [
-            0.49609375,
-            0.7420867526377491,
-            0.54296875,
-            0.8980070339976554
+            0.5375,
+            0.003517,
+            0.624219,
+            0.320047
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/swamp_frog_triview.jpg",
           "sideBox": [
-            0.54296875,
-            0.7420867526377491,
-            0.584375,
-            0.8980070339976554
+            0.451562,
+            0.329426,
+            0.578906,
+            0.627198
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/swamp_frog_triview.jpg",
           "backBox": [
-            0.584375,
-            0.7420867526377491,
-            0.63125,
-            0.8980070339976554
+            0.442969,
+            0.637749,
+            0.532813,
+            0.974209
           ]
         },
         "armR": {
@@ -926,30 +962,33 @@
             ],
             "wristOffset": 0.021,
             "straighten": true,
-            "sideTexture": true
+            "sideTexture": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/swamp_frog_triview.jpg",
           "frontBox": [
-            0.49609375,
-            0.7420867526377491,
-            0.54296875,
-            0.8980070339976554
+            0.449219,
+            0.003517,
+            0.535937,
+            0.320047
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/swamp_frog_triview.jpg",
           "sideBox": [
-            0.54296875,
-            0.7420867526377491,
-            0.584375,
-            0.8980070339976554
+            0.451562,
+            0.329426,
+            0.578906,
+            0.627198
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/swamp_frog_triview.jpg",
           "backBox": [
-            0.584375,
-            0.7420867526377491,
-            0.63125,
-            0.8980070339976554
-          ],
-          "mirror": true
+            0.532813,
+            0.637749,
+            0.619531,
+            0.974209
+          ]
         },
         "waist": {
           "fit": {
@@ -961,100 +1000,113 @@
               0.85,
               -0.024
             ],
-            "sideTexture": true
+            "sideTexture": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/swamp_frog_triview.jpg",
           "frontBox": [
-            0.634375,
-            0.7420867526377491,
-            0.71640625,
-            0.8980070339976554
+            0.628906,
+            0.003517,
+            0.807031,
+            0.320047
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/swamp_frog_triview.jpg",
           "sideBox": [
-            0.71640625,
-            0.7420867526377491,
-            0.7640625,
-            0.8980070339976554
+            0.625781,
+            0.329426,
+            0.794531,
+            0.627198
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/swamp_frog_triview.jpg",
           "backBox": [
-            0.7640625,
-            0.7420867526377491,
-            0.83671875,
-            0.8980070339976554
+            0.621094,
+            0.637749,
+            0.802344,
+            0.974209
           ]
         },
         "legL": {
           "fit": {
             "bounds": [
-              0.2173,
-              0.765,
-              0.3071,
+              0.233,
+              0.613,
+              0.321,
               0,
-              0.386,
-              0.024
+              0.307,
+              -0.024
             ],
             "sideTexture": true,
-            "legSpread": 0.018
+            "legSpread": 0.018,
+            "liningHeight": 0.542,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/swamp_frog_triview.jpg",
           "frontBox": [
-            0.84140625,
-            0.7420867526377491,
-            0.88984375,
-            0.8980070339976554
+            0.899219,
+            0.003517,
+            0.996094,
+            0.320047
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/swamp_frog_triview.jpg",
           "sideBox": [
-            0.88984375,
-            0.7420867526377491,
-            0.940625,
-            0.8980070339976554
+            0.825781,
+            0.329426,
+            0.959375,
+            0.627198
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/swamp_frog_triview.jpg",
           "backBox": [
-            0.940625,
-            0.7420867526377491,
-            0.99453125,
-            0.8980070339976554
+            0.810156,
+            0.637749,
+            0.899219,
+            0.974209
           ]
         },
         "legR": {
           "fit": {
             "bounds": [
-              0.2173,
-              0.765,
-              0.3071,
+              0.233,
+              0.613,
+              0.321,
               0,
-              0.386,
-              0.024
+              0.307,
+              -0.024
             ],
             "sideTexture": true,
-            "legSpread": 0.018
+            "legSpread": 0.018,
+            "liningHeight": 0.542,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/swamp_frog_triview.jpg",
           "frontBox": [
-            0.84140625,
-            0.7420867526377491,
-            0.88984375,
-            0.8980070339976554
+            0.810937,
+            0.003517,
+            0.899219,
+            0.320047
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/swamp_frog_triview.jpg",
           "sideBox": [
-            0.88984375,
-            0.7420867526377491,
-            0.940625,
-            0.8980070339976554
+            0.825781,
+            0.329426,
+            0.959375,
+            0.627198
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/swamp_frog_triview.jpg",
           "backBox": [
-            0.940625,
-            0.7420867526377491,
-            0.99453125,
-            0.8980070339976554
-          ],
-          "mirror": true
+            0.9,
+            0.637749,
+            0.992969,
+            0.974209
+          ]
         }
       }
     }

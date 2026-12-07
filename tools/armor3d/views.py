@@ -88,9 +88,12 @@ def mesh_from_views(front, side, back, opening=None, preserve_tips=False):
         # The two raised tusks sit off-axis in the front view but overlap in profile.
         off_axis = np.abs(horizontal-RESOLUTION*0.5)-RESOLUTION*0.18
         upper = RESOLUTION*0.50-height
-        center = RESOLUTION*0.72 + RESOLUTION*0.12*(0.5-height/RESOLUTION)
-        thickness = RESOLUTION*(0.036 + 0.082*np.clip(height/RESOLUTION, 0, 0.5))
-        projection = np.minimum(front_outline[:, :, None], thickness-np.abs(depth-center))
+        if preserve_tips == 'profile':
+            projection = smooth_intersection(front_outline[:, :, None], side_outline[:, None, :], radius=2)
+        else:
+            center = RESOLUTION*0.72 + RESOLUTION*0.12*(0.5-height/RESOLUTION)
+            thickness = RESOLUTION*(0.036 + 0.082*np.clip(height/RESOLUTION, 0, 0.5))
+            projection = np.minimum(front_outline[:, :, None], thickness-np.abs(depth-center))
         field = np.maximum(field, np.minimum(projection, np.minimum(off_axis, upper)))
     if opening:
         center_y, radius_x, radius_y, start_z = opening
