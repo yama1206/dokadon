@@ -103,7 +103,34 @@ def mesh_from_views(front, side, back, opening=None, preserve_tips=False):
                           back_relief[:, :, None]*np.minimum(blend, 0)**2)
     if opening or preserve_tips:
         height, horizontal, depth = np.ogrid[-3:RESOLUTION+3, -3:RESOLUTION+3, -3:RESOLUTION+3]
-    if preserve_tips:
+    if preserve_tips == 'rhino':
+        # A single pointed horn curves forward from the brow in the side drawing.
+        y = height/RESOLUTION
+        t = np.clip(y/0.61, 0, 1)
+        x = horizontal/RESOLUTION-0.5
+        z = depth/RESOLUTION
+        width = 0.009+0.149*t
+        depth_radius = 0.021+0.128*t
+        curve = 0.965-0.295*t+0.035*t*t
+        horn = (1-np.sqrt((x/width)**2+((z-curve)/depth_radius)**2))*width*RESOLUTION
+        horn = np.minimum(horn, np.minimum(height-0.6, RESOLUTION*(0.61-y)))
+        # Keep the pointed outline of each rear plate and the outer cheek spikes.
+        sharp = smooth_intersection(cross_section[:, :, None], side_outline[:, None, :], radius=1.25)
+        rear = np.minimum(RESOLUTION*(0.41-z), height-RESOLUTION*0.27)
+        outer = np.minimum(RESOLUTION*(np.abs(x)-0.26), RESOLUTION*(0.79-y))
+        ridge = np.minimum(sharp, np.maximum(rear, outer))
+        field = np.maximum(np.maximum(field, horn), ridge)
+        # Separate the rear plate ends instead of rounding them into one shell.
+        for tip_y, tip_z in ((0.37, 0.053), (0.52, 0.022), (0.68, 0.06)):
+            length = 0.205
+            f = np.clip((z-tip_z)/length, 0, 1)
+            plate_width = 0.024+0.255*f
+            plate_height = 0.012+0.052*f
+            center_y = tip_y-0.075*f
+            point = (1-np.sqrt((x/plate_width)**2+((y-center_y)/plate_height)**2))*plate_height*RESOLUTION
+            point = np.minimum(point, np.minimum(z-tip_z, tip_z+length-z)*RESOLUTION)
+            field = np.maximum(field, point)
+    elif preserve_tips:
         # The two raised tusks sit off-axis in the front view but overlap in profile.
         off_axis = np.abs(horizontal-RESOLUTION*0.5)-RESOLUTION*0.18
         upper = RESOLUTION*0.50-height
@@ -141,7 +168,7 @@ def mesh_from_views(front, side, back, opening=None, preserve_tips=False):
         aperture = ((horizontal/RESOLUTION-0.5)/radius_x)**2 + ((height/RESOLUTION-center_y)/radius_y)**2
         cut = smooth_intersection((1-np.sqrt(aperture))*radius_x*RESOLUTION, depth-RESOLUTION*start_z)
         field = np.minimum(field, -cut)
-    field = ndimage.gaussian_filter(field, 0.80)
+    field = ndimage.gaussian_filter(field, 0.48 if preserve_tips == 'rhino' else 0.80)
     vertices, faces, _, _ = marching_cubes(field, level=0, step_size=1, allow_degenerate=False)
     positions = vertices[:, [1, 0, 2]]
     positions[:, 1] *= -1
