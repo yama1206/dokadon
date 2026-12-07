@@ -18,14 +18,7 @@ WORKFLOW = SOURCE / 'src/hy3d_workflow_api.json'
 
 
 def foreground(image):
-    has_alpha = 'A' in image.getbands() or 'transparency' in image.info
     image = image.convert('RGBA')
-    native_alpha = image.getchannel('A')
-    if has_alpha and native_alpha.getextrema()[0] == 0:
-        box = native_alpha.point(lambda value: 255 if value >= 128 else 0).getbbox()
-        if box is None:
-            raise ValueError('No foreground found in alpha channel')
-        return image.crop(box)
     white = Image.new('RGB', image.size, 'white')
     rgb = Image.alpha_composite(Image.new('RGBA', image.size, 'white'), image).convert('RGB')
     mask = ImageChops.difference(rgb, white).convert('L').point(lambda value: 255 if value > 36 else 0)
