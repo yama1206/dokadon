@@ -102,7 +102,7 @@ def boot_side_outline(outline):
     return ankle_side*(1-weight)+boot*weight
 
 
-def mesh_from_views(front, side, back, opening=None, preserve_tips=False, collar=None, boot_toe=False):
+def mesh_from_views(front, side, back, opening=None, preserve_tips=False, collar=None, boot_toe=False, face_plate=False):
     # Flip the rear view into the front camera's coordinates. Front is +Z.
     front_outline, side_outline, back_outline = map(signed_outline, (front, side, back))
     cross_section = np.maximum(front_outline, back_outline[:, ::-1])
@@ -176,6 +176,15 @@ def mesh_from_views(front, side, back, opening=None, preserve_tips=False, collar
         field = np.maximum(field, np.minimum(projection, np.minimum(off_axis, upper)))
     if opening:
         center_y, radius_x, radius_y, start_z = opening
+        if face_plate:
+            # Bring the lower visor across the mouth while leaving the eye aperture open.
+            plate_y = height/RESOLUTION
+            taper = np.clip((0.98-plate_y)/0.22, 0, 1)
+            plate_x = (horizontal/RESOLUTION-0.5)/(0.115+0.115*taper)
+            plate_z = (depth/RESOLUTION-0.75)/0.162
+            plate = 1-(np.abs(plate_x)**2.8 + np.abs(plate_z)**2.8)**(1/2.8)
+            edge = np.minimum(plate_y-0.57, 0.973-plate_y)
+            field = np.maximum(field, np.minimum(plate*0.13, edge)*RESOLUTION)
         if preserve_tips == 'drape':
             # The side view has a plate below the ear root, behind the face opening.
             plate_x = np.abs(horizontal/RESOLUTION-0.5)/0.31
@@ -220,5 +229,5 @@ def prepare_view_mesh(name, spec):
                 images[view] = images[view].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         mesh_from_views(images['front'], images['side'], images['back'], spec.get('faceOpening'),
                         spec.get('preserveTips', False), spec.get('collarOpening'),
-                        spec.get('bootToe', False)).export(target)
+                        spec.get('bootToe', False), spec.get('facePlate', False)).export(target)
     return target
