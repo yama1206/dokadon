@@ -3158,102 +3158,128 @@
       "parts": {
         "head": {
           "bounds": [
-            0.388,
-            0.359,
-            0.394,
+            0.433,
+            0.403,
+            0.459,
             0,
             1.744,
-            -0.017
+            -0.016
+          ],
+          "sideTexture": true,
+          "sideBlend": [
+            0.25,
+            0.74
           ],
           "outlineSize": 0,
-          "sculpted": true
+          "frontMask": true
         },
         "body": {
           "bounds": [
-            0.599,
-            0.548,
-            0.458,
+            0.554,
+            0.514,
+            0.433,
             0,
-            1.319,
+            1.322,
             -0.014
           ],
-          "sculpted": true,
-          "outlineSize": 0
+          "sideTexture": true,
+          "sideBlend": [
+            0.25,
+            0.74
+          ],
+          "shoulderLift": 0.025
         },
         "upperArmL": {
           "bounds": [
-            0.201,
-            0.228,
-            0.233,
+            0.213,
+            0.232,
+            0.244,
             0,
             0,
             0
           ],
           "upperOffset": 0.106,
+          "sideTexture": true,
+          "sideBlend": [
+            0.25,
+            0.74
+          ],
           "frontOffset": 0.016,
-          "outerOffset": 0.016,
-          "sculpted": true,
-          "outlineSize": 0
+          "outerOffset": 0.016
         },
         "upperArmR": {
           "bounds": [
-            0.201,
-            0.228,
-            0.233,
+            0.213,
+            0.232,
+            0.244,
             0,
             0,
             0
           ],
           "upperOffset": 0.106,
+          "sideTexture": true,
+          "sideBlend": [
+            0.25,
+            0.74
+          ],
           "frontOffset": 0.016,
-          "outerOffset": 0.016,
-          "sculpted": true,
-          "outlineSize": 0
+          "outerOffset": 0.016
         },
         "armL": {
           "bounds": [
-            0.202,
-            0.457,
-            0.215,
+            0.21,
+            0.478,
+            0.222,
             0,
             0,
             0
           ],
           "wristOffset": -0.069,
-          "outerOffset": 0.03,
-          "sculpted": true,
-          "outlineSize": 0
+          "straighten": true,
+          "sideTexture": true,
+          "sideBlend": [
+            0.25,
+            0.74
+          ],
+          "outerOffset": 0.03
         },
         "armR": {
           "bounds": [
-            0.202,
-            0.457,
-            0.215,
+            0.21,
+            0.478,
+            0.222,
             0,
             0,
             0
           ],
           "wristOffset": -0.069,
-          "outerOffset": 0.03,
-          "sculpted": true,
-          "outlineSize": 0
+          "straighten": true,
+          "sideTexture": true,
+          "sideBlend": [
+            0.25,
+            0.74
+          ],
+          "outerOffset": 0.03
         },
         "waist": {
           "bounds": [
-            0.494,
-            0.428,
-            0.437,
+            0.511,
+            0.525,
+            0.478,
             0,
-            0.875,
-            -0.018
+            0.858,
+            -0.02
           ],
-          "sculpted": true,
-          "outlineSize": 0
+          "sideTexture": true,
+          "sideBlend": [
+            0.25,
+            0.74
+          ]
         },
         "legL": {
           "bounds": [
-            0.219,
-            0.65,
+            0.232,
+            0.644,
             0.338,
             0,
             0.324,
@@ -3261,13 +3287,16 @@
           ],
           "legSpread": 0.018,
           "liningHeight": 0.55,
-          "sculpted": true,
-          "outlineSize": 0
+          "sideTexture": true,
+          "sideBlend": [
+            0.25,
+            0.74
+          ]
         },
         "legR": {
           "bounds": [
-            0.219,
-            0.65,
+            0.232,
+            0.644,
             0.338,
             0,
             0.324,
@@ -3275,8 +3304,11 @@
           ],
           "legSpread": 0.018,
           "liningHeight": 0.55,
-          "sculpted": true,
-          "outlineSize": 0
+          "sideTexture": true,
+          "sideBlend": [
+            0.25,
+            0.74
+          ]
         }
       }
     }

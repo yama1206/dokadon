@@ -7675,15 +7675,20 @@
         "head": {
           "fit": {
             "bounds": [
-              0.388,
-              0.359,
-              0.394,
+              0.433,
+              0.403,
+              0.459,
               0,
               1.744,
-              -0.017
+              -0.016
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
             ],
             "outlineSize": 0,
-            "sculpted": true
+            "frontMask": true
           },
           "front": "parts/frost_wyvern_stage7.png",
           "frontBox": [
@@ -7705,21 +7710,24 @@
             0.63306,
             0.1875,
             0.941383
-          ],
-          "sculpt": "frost_wyvern"
+          ]
         },
         "body": {
           "fit": {
             "bounds": [
-              0.599,
-              0.548,
-              0.458,
+              0.554,
+              0.514,
+              0.433,
               0,
-              1.319,
+              1.322,
               -0.014
             ],
-            "sculpted": true,
-            "outlineSize": 0
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "shoulderLift": 0.025
           },
           "collarOpening": [
             0.191,
@@ -7745,24 +7753,26 @@
             0.640094,
             0.363281,
             0.934349
-          ],
-          "sculpt": "frost_wyvern"
+          ]
         },
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.201,
-              0.228,
-              0.233,
+              0.213,
+              0.232,
+              0.244,
               0,
               0,
               0
             ],
             "upperOffset": 0.106,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
             "frontOffset": 0.016,
-            "outerOffset": 0.016,
-            "sculpted": true,
-            "outlineSize": 0
+            "outerOffset": 0.016
           },
           "front": "parts/frost_wyvern_stage7.png",
           "frontBox": [
@@ -7784,24 +7794,26 @@
             0.638921,
             0.439844,
             0.895662
-          ],
-          "sculpt": "frost_wyvern"
+          ]
         },
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.201,
-              0.228,
-              0.233,
+              0.213,
+              0.232,
+              0.244,
               0,
               0,
               0
             ],
             "upperOffset": 0.106,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
             "frontOffset": 0.016,
-            "outerOffset": 0.016,
-            "sculpted": true,
-            "outlineSize": 0
+            "outerOffset": 0.016
           },
           "front": "parts/frost_wyvern_stage7.png",
           "frontBox": [
@@ -7823,23 +7835,26 @@
             0.638921,
             0.514844,
             0.896835
-          ],
-          "sculpt": "frost_wyvern"
+          ]
         },
         "armL": {
           "fit": {
             "bounds": [
-              0.202,
-              0.457,
-              0.215,
+              0.21,
+              0.478,
+              0.222,
               0,
               0,
               0
             ],
             "wristOffset": -0.069,
-            "outerOffset": 0.03,
-            "sculpted": true,
-            "outlineSize": 0
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "outerOffset": 0.03
           },
           "front": "parts/frost_wyvern_stage7.png",
           "frontBox": [
@@ -7861,23 +7876,26 @@
             0.643611,
             0.59375,
             0.934349
-          ],
-          "sculpt": "frost_wyvern"
+          ]
         },
         "armR": {
           "fit": {
             "bounds": [
-              0.202,
-              0.457,
-              0.215,
+              0.21,
+              0.478,
+              0.222,
               0,
               0,
               0
             ],
             "wristOffset": -0.069,
-            "outerOffset": 0.03,
-            "sculpted": true,
-            "outlineSize": 0
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "outerOffset": 0.03
           },
           "front": "parts/frost_wyvern_stage7.png",
           "frontBox": [
@@ -7899,21 +7917,23 @@
             0.642438,
             0.663281,
             0.934349
-          ],
-          "sculpt": "frost_wyvern"
+          ]
         },
         "waist": {
           "fit": {
             "bounds": [
-              0.494,
-              0.428,
-              0.437,
+              0.511,
+              0.525,
+              0.478,
               0,
-              0.875,
-              -0.018
+              0.858,
+              -0.02
             ],
-            "sculpted": true,
-            "outlineSize": 0
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ]
           },
           "front": "parts/frost_wyvern_stage7.png",
           "frontBox": [
@@ -7935,14 +7955,13 @@
             0.644783,
             0.854688,
             0.940211
-          ],
-          "sculpt": "frost_wyvern"
+          ]
         },
         "legL": {
           "fit": {
             "bounds": [
-              0.219,
-              0.65,
+              0.232,
+              0.644,
               0.338,
               0,
               0.324,
@@ -7950,8 +7969,11 @@
             ],
             "legSpread": 0.018,
             "liningHeight": 0.55,
-            "sculpted": true,
-            "outlineSize": 0
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ]
           },
           "front": "parts/frost_wyvern_stage7.png",
           "frontBox": [
@@ -7974,14 +7996,13 @@
             0.928125,
             0.920281
           ],
-          "bootToe": true,
-          "sculpt": "frost_wyvern"
+          "bootToe": true
         },
         "legR": {
           "fit": {
             "bounds": [
-              0.219,
-              0.65,
+              0.232,
+              0.644,
               0.338,
               0,
               0.324,
@@ -7989,8 +8010,11 @@
             ],
             "legSpread": 0.018,
             "liningHeight": 0.55,
-            "sculpted": true,
-            "outlineSize": 0
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ]
           },
           "front": "parts/frost_wyvern_stage7.png",
           "frontBox": [
@@ -8013,8 +8037,7 @@
             0.998437,
             0.920281
           ],
-          "bootToe": true,
-          "sculpt": "frost_wyvern"
+          "bootToe": true
         }
       }
     }
