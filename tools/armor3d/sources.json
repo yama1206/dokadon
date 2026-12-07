@@ -7675,52 +7675,54 @@
         "head": {
           "fit": {
             "bounds": [
-              0.433,
-              0.403,
-              0.459,
+              0.427,
+              0.394,
+              0.462,
               0,
-              1.744,
-              -0.016
+              1.733,
+              -0.024
             ],
             "sideTexture": true,
             "sideBlend": [
-              0.25,
-              0.74
+              0.48,
+              0.86
             ],
             "outlineSize": 0,
-            "frontMask": true
+            "unifiedEyes": true,
+            "tuckRearHair": true
           },
-          "front": "parts/frost_wyvern_stage7.png",
+          "front": "parts/frost_wyvern_white.jpg",
           "frontBox": [
-            0.009375,
-            0.092614,
-            0.189062,
-            0.350528
+            0.006329,
+            0.09134,
+            0.189082,
+            0.352313
           ],
-          "side": "parts/frost_wyvern_stage7.png",
+          "side": "parts/frost_wyvern_white.jpg",
           "sideBox": [
-            0.010937,
-            0.352872,
-            0.19375,
-            0.616647
+            0.00712,
+            0.354686,
+            0.192247,
+            0.616845
           ],
-          "back": "parts/frost_wyvern_stage7.png",
+          "back": "parts/frost_wyvern_white.jpg",
           "backBox": [
-            0.009375,
-            0.63306,
+            0.007911,
+            0.631079,
             0.1875,
-            0.941383
-          ]
+            0.939502
+          ],
+          "generatedMesh": "src/frost_wyvern_2mv/head.glb"
         },
         "body": {
           "fit": {
             "bounds": [
-              0.554,
-              0.514,
-              0.433,
+              0.565,
+              0.536,
+              0.47,
               0,
-              1.322,
-              -0.014
+              1.332,
+              -0.032
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -7729,31 +7731,28 @@
             ],
             "shoulderLift": 0.025
           },
-          "collarOpening": [
-            0.191,
-            0.176
-          ],
-          "front": "parts/frost_wyvern_stage7.png",
+          "front": "parts/frost_wyvern_white.jpg",
           "frontBox": [
-            0.188281,
-            0.092614,
-            0.363281,
-            0.3517
+            0.189082,
+            0.093713,
+            0.363133,
+            0.354686
           ],
-          "side": "parts/frost_wyvern_stage7.png",
+          "side": "parts/frost_wyvern_white.jpg",
           "sideBox": [
-            0.199219,
-            0.3517,
-            0.340625,
-            0.627198
+            0.199367,
+            0.353499,
+            0.341772,
+            0.633452
           ],
-          "back": "parts/frost_wyvern_stage7.png",
+          "back": "parts/frost_wyvern_white.jpg",
           "backBox": [
-            0.185938,
-            0.640094,
-            0.363281,
-            0.934349
-          ]
+            0.185127,
+            0.639383,
+            0.359968,
+            0.941874
+          ],
+          "generatedMesh": "src/frost_wyvern_2mv/body.glb"
         },
         "upperArmL": {
           "fit": {
@@ -7774,27 +7773,28 @@
             "frontOffset": 0.016,
             "outerOffset": 0.016
           },
-          "front": "parts/frost_wyvern_stage7.png",
+          "front": "parts/frost_wyvern_white.jpg",
           "frontBox": [
-            0.442188,
-            0.094959,
-            0.516406,
-            0.334115
+            0.441456,
+            0.097272,
+            0.516614,
+            0.338078
           ],
-          "side": "parts/frost_wyvern_stage7.png",
+          "side": "parts/frost_wyvern_white.jpg",
           "sideBox": [
-            0.370312,
-            0.358734,
-            0.478906,
-            0.611958
+            0.370253,
+            0.359431,
+            0.481013,
+            0.609727
           ],
-          "back": "parts/frost_wyvern_stage7.png",
+          "back": "parts/frost_wyvern_white.jpg",
           "backBox": [
-            0.3625,
-            0.638921,
-            0.439844,
-            0.895662
-          ]
+            0.361551,
+            0.637011,
+            0.442247,
+            0.896797
+          ],
+          "generatedMesh": "src/frost_wyvern_2mv/upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
@@ -7815,27 +7815,28 @@
             "frontOffset": 0.016,
             "outerOffset": 0.016
           },
-          "front": "parts/frost_wyvern_stage7.png",
+          "front": "parts/frost_wyvern_white.jpg",
           "frontBox": [
-            0.363281,
-            0.094959,
-            0.439063,
-            0.335287
+            0.362342,
+            0.097272,
+            0.440665,
+            0.338078
           ],
-          "side": "parts/frost_wyvern_stage7.png",
+          "side": "parts/frost_wyvern_white.jpg",
           "sideBox": [
-            0.370312,
-            0.358734,
-            0.478906,
-            0.611958
+            0.370253,
+            0.359431,
+            0.481013,
+            0.609727
           ],
-          "back": "parts/frost_wyvern_stage7.png",
+          "back": "parts/frost_wyvern_white.jpg",
           "backBox": [
-            0.44375,
-            0.638921,
-            0.514844,
-            0.896835
-          ]
+            0.441456,
+            0.638197,
+            0.521361,
+            0.897983
+          ],
+          "generatedMesh": "src/frost_wyvern_2mv/upperArmR.glb"
         },
         "armL": {
           "fit": {
@@ -7856,27 +7857,28 @@
             ],
             "outerOffset": 0.03
           },
-          "front": "parts/frost_wyvern_stage7.png",
+          "front": "parts/frost_wyvern_white.jpg",
           "frontBox": [
-            0.592969,
-            0.093787,
-            0.663281,
-            0.350528
+            0.594146,
+            0.094899,
+            0.665348,
+            0.353499
           ],
-          "side": "parts/frost_wyvern_stage7.png",
+          "side": "parts/frost_wyvern_white.jpg",
           "sideBox": [
-            0.504687,
-            0.356389,
-            0.649219,
-            0.629543
+            0.504747,
+            0.357058,
+            0.651108,
+            0.632266
           ],
-          "back": "parts/frost_wyvern_stage7.png",
+          "back": "parts/frost_wyvern_white.jpg",
           "backBox": [
-            0.522656,
-            0.643611,
-            0.59375,
-            0.934349
-          ]
+            0.522152,
+            0.638197,
+            0.593354,
+            0.932384
+          ],
+          "generatedMesh": "src/frost_wyvern_2mv/armL.glb"
         },
         "armR": {
           "fit": {
@@ -7897,36 +7899,37 @@
             ],
             "outerOffset": 0.03
           },
-          "front": "parts/frost_wyvern_stage7.png",
+          "front": "parts/frost_wyvern_white.jpg",
           "frontBox": [
-            0.522656,
-            0.093787,
-            0.592187,
-            0.350528
+            0.522943,
+            0.094899,
+            0.593354,
+            0.353499
           ],
-          "side": "parts/frost_wyvern_stage7.png",
+          "side": "parts/frost_wyvern_white.jpg",
           "sideBox": [
-            0.504687,
-            0.356389,
-            0.649219,
-            0.629543
+            0.504747,
+            0.357058,
+            0.651108,
+            0.632266
           ],
-          "back": "parts/frost_wyvern_stage7.png",
+          "back": "parts/frost_wyvern_white.jpg",
           "backBox": [
-            0.594531,
-            0.642438,
-            0.663281,
-            0.934349
-          ]
+            0.592563,
+            0.638197,
+            0.664557,
+            0.932384
+          ],
+          "generatedMesh": "src/frost_wyvern_2mv/armR.glb"
         },
         "waist": {
           "fit": {
             "bounds": [
-              0.511,
-              0.525,
-              0.478,
+              0.498,
+              0.476,
+              0.465,
               0,
-              0.858,
+              0.859,
               -0.02
             ],
             "sideTexture": true,
@@ -7935,36 +7938,37 @@
               0.74
             ]
           },
-          "front": "parts/frost_wyvern_stage7.png",
+          "front": "parts/frost_wyvern_white.jpg",
           "frontBox": [
-            0.664062,
-            0.092614,
-            0.854688,
-            0.356389
+            0.666139,
+            0.093713,
+            0.85443,
+            0.355872
           ],
-          "side": "parts/frost_wyvern_stage7.png",
+          "side": "parts/frost_wyvern_white.jpg",
           "sideBox": [
-            0.666406,
-            0.358734,
-            0.839844,
-            0.63306
+            0.66693,
+            0.353499,
+            0.839399,
+            0.634638
           ],
-          "back": "parts/frost_wyvern_stage7.png",
+          "back": "parts/frost_wyvern_white.jpg",
           "backBox": [
-            0.660937,
-            0.644783,
-            0.854688,
-            0.940211
-          ]
+            0.665348,
+            0.640569,
+            0.855222,
+            0.941874
+          ],
+          "generatedMesh": "src/frost_wyvern_2mv/waist.glb"
         },
         "legL": {
           "fit": {
             "bounds": [
-              0.232,
-              0.644,
+              0.23,
+              0.67,
               0.338,
               0,
-              0.324,
+              0.337,
               -0.038
             ],
             "legSpread": 0.018,
@@ -7975,37 +7979,37 @@
               0.74
             ]
           },
-          "front": "parts/frost_wyvern_stage7.png",
+          "front": "parts/frost_wyvern_white.jpg",
           "frontBox": [
-            0.925781,
-            0.092614,
-            0.997656,
-            0.344666
+            0.928006,
+            0.093713,
+            0.997627,
+            0.347568
           ],
-          "side": "parts/frost_wyvern_stage7.png",
+          "side": "parts/frost_wyvern_white.jpg",
           "sideBox": [
-            0.839844,
-            0.358734,
-            0.991406,
-            0.624853
+            0.840981,
+            0.355872,
+            0.989715,
+            0.625148
           ],
-          "back": "parts/frost_wyvern_stage7.png",
+          "back": "parts/frost_wyvern_white.jpg",
           "backBox": [
-            0.857031,
-            0.644783,
-            0.928125,
-            0.920281
+            0.85443,
+            0.640569,
+            0.927215,
+            0.922894
           ],
-          "bootToe": true
+          "generatedMesh": "src/frost_wyvern_2mv/legL.glb"
         },
         "legR": {
           "fit": {
             "bounds": [
-              0.232,
-              0.644,
+              0.23,
+              0.67,
               0.338,
               0,
-              0.324,
+              0.337,
               -0.038
             ],
             "legSpread": 0.018,
@@ -8016,28 +8020,28 @@
               0.74
             ]
           },
-          "front": "parts/frost_wyvern_stage7.png",
+          "front": "parts/frost_wyvern_white.jpg",
           "frontBox": [
-            0.855469,
-            0.093787,
-            0.926562,
-            0.344666
+            0.85443,
+            0.093713,
+            0.927215,
+            0.347568
           ],
-          "side": "parts/frost_wyvern_stage7.png",
+          "side": "parts/frost_wyvern_white.jpg",
           "sideBox": [
-            0.839844,
-            0.358734,
-            0.991406,
-            0.624853
+            0.840981,
+            0.355872,
+            0.989715,
+            0.625148
           ],
-          "back": "parts/frost_wyvern_stage7.png",
+          "back": "parts/frost_wyvern_white.jpg",
           "backBox": [
-            0.926562,
-            0.644783,
-            0.998437,
-            0.920281
+            0.927215,
+            0.640569,
+            0.997627,
+            0.922894
           ],
-          "bootToe": true
+          "generatedMesh": "src/frost_wyvern_2mv/legR.glb"
         }
       }
     }

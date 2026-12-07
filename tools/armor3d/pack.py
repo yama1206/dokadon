@@ -29,6 +29,8 @@ def project_texture(path, box, target, size, mirror=False, read_reference=refere
 
 
 def source_model(name, spec, legacy):
+    if 'generatedMesh' in spec:
+        return SOURCE / spec['generatedMesh']
     if 'side' in spec:
         from views import prepare_view_mesh
         return prepare_view_mesh(name, spec)
