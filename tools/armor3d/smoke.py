@@ -56,12 +56,24 @@ def main():
         page.locator('#pz').wait_for(state='hidden')
         page.get_by_text('メニュー', exact=True).tap()
         page.locator('#eq').wait_for(state='visible')
-        next_head = page.evaluate("""()=>{
-            const sets=[...Object.keys(HUNT.H.sets),'none'];
-            return sets[(sets.indexOf(HUNT.H.equip.head)+1)%sets.length];
-        }""")
-        page.locator('#eq button').first.tap()
-        page.wait_for_function("head => HUNT.H.equip.head===head", arg=next_head)
+        head = page.locator('[data-slot="head"]')
+        await_head = 'head => HUNT.H.equip.head===head'
+        head.tap()
+        page.get_by_role('button', name='戻る', exact=True).tap()
+        head.tap()
+        page.locator('[data-armor="frost_wyvern"]').tap()
+        assert page.evaluate('HUNT.H.equip.head') != 'frost_wyvern'
+        page.get_by_role('button', name='装備する', exact=True).tap()
+        page.wait_for_function(await_head, arg='frost_wyvern')
+        head.wait_for()
+        head.tap()
+        page.locator('[data-armor="none"]').tap()
+        page.get_by_role('button', name='外す', exact=True).tap()
+        page.wait_for_function(await_head, arg='none')
+        head.wait_for()
+        page.reload()
+        page.wait_for_function('window.HUNT?.H.skinned', timeout=90000)
+        assert page.evaluate('HUNT.H.equip.head') == 'none'
         assert not errors, errors
         browser.close()
     print('PASS: base, all registered sets, mixed, locomotion, weapon, saved loadout and touch equip')

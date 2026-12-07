@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ドカドン 本物の3D（試作）</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 3px #000}
 .bar{position:absolute;left:16px;border:2px solid #d8b060;border-radius:3px;background:#0009;overflow:hidden}
 .bar i{display:block;position:relative;height:100%;width:100%;transition:width .15s}
@@ -24,11 +24,41 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 #tc.on{display:block}
 #stk{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid #fff6;background:#0003;display:none}
 #stk i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:#fff8}
-.tb{position:absolute;pointer-events:auto;border-radius:50%;background:#2a1a10b0;border:2px solid #d8b060;color:#f6e4b8;font:bold 15px serif;display:flex;align-items:center;justify-content:center}
+.tb{position:absolute;touch-action:none;pointer-events:auto;border-radius:50%;background:#2a1a10b0;border:2px solid #d8b060;color:#f6e4b8;font:bold 15px serif;display:flex;align-items:center;justify-content:center}
 #ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#f0d8a0;font-size:20px;background:#1a120c}
-#pz{position:fixed;inset:0;background:linear-gradient(90deg,#000a,#0004 55%,#0000);display:none;align-items:flex-start;padding-left:8%;justify-content:center;flex-direction:column;gap:14px}
-#eq{display:none;flex-direction:column;gap:6px;align-items:center;color:#f0d8a0;margin-bottom:10px}#eq button{min-width:200px!important;font-size:16px!important;padding:6px 20px!important}
-#pz button{font:18px serif;padding:10px 30px;background:#2a1a10;color:#f0d8a0;border:2px solid #b08840;border-radius:8px;min-width:200px}
+#pz{position:fixed;inset:0;display:none;align-items:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(90deg,#000b,#0005 62%,transparent)}
+#pause-panel{box-sizing:border-box;width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px;margin-left:clamp(0px,3vw,48px);padding:14px;color:#f0d8a0;background:linear-gradient(#29170fef,#140b08f5);border:1px solid #a77e46;border-radius:8px;box-shadow:0 12px 35px #0008}
+#eq{display:flex;min-height:0;flex-direction:column;gap:10px}
+#eq[hidden],#pause-actions[hidden]{display:none}
+#eq h2{margin:0;padding:0 0 8px;border-bottom:1px solid #896338;color:#ffe7ad;font-size:20px}
+#pz button{color:#f0d8a0;background:#2a1a10;border:1px solid #967047;border-radius:4px;font:inherit;min-height:42px;cursor:pointer}
+#pz button:hover:not(:disabled),#pz button:focus-visible{background:#4c301b;border-color:#efd397}
+#pz button:focus-visible{outline:2px solid #ffe3a4;outline-offset:-2px}
+#pz button:disabled{opacity:.62;cursor:default}
+.eq-slots,.eq-list{min-height:0;display:grid;align-content:start;gap:5px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#a77e46 transparent}
+.eq-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px;min-height:0}
+#pz .eq-row{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:8px;min-height:50px;box-sizing:border-box;padding:4px 8px;text-align:left}
+#pz .eq-row[aria-pressed=true]{background:#4c301b;border-color:#f1cf82}
+.eq-row small{display:block;color:#dfbc81;font-size:12px;margin-top:2px}
+.eq-art{display:grid;place-items:center;width:40px;height:40px;flex:none;font-size:13px;color:#e2ba77}
+.eq-art img{width:100%;height:100%;object-fit:contain}
+.eq-detail{min-width:0;display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:10px;border:1px solid #896338;border-top:3px solid #b88c4e;border-radius:4px;background:#160c08}
+.eq-detail .eq-art{width:80px;height:80px;align-self:center}
+.eq-detail strong,.eq-row span{overflow-wrap:anywhere}
+.eq-current{margin:0;color:#e6c792;font-size:13px}
+.eq-status{margin:0;color:#ffceaa;font-size:13px}
+.eq-status:empty{display:none}
+#pause-actions{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #896338;padding-top:10px}
+#pause-actions button,.eq-back{padding-inline:12px}
+.eq-back{align-self:flex-start}
+@media(max-width:650px){
+ #pz{background:#0008}
+ #pause-panel{margin:0;padding:10px}
+ .eq-layout{display:flex;flex-direction:column}
+ .eq-detail{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;padding:6px 8px;gap:5px 8px}
+ .eq-detail .eq-art{width:44px;height:44px}
+ .eq-detail button{grid-column:1/-1}
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud">
@@ -38,12 +68,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
  <button id="back">メニュー</button>
 </div>
 <div id="tc"><div id="stk"><i></i></div></div>
-<div id="pz"><div id="eq"></div><button id="pzc">続ける</button><button id="pzr">はじめから</button><button id="pzt">タイトルへ</button></div>
+<div id="pz"><section id="pause-panel" aria-label="メニュー"><div id="eq" hidden></div>
+ <div id="pause-actions"><button id="pzc">続ける</button><button id="pzr">はじめから</button><button id="pzt">タイトルへ</button></div>
+</section></div>
 <div id="ld">3Dの準備中…</div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.13.1',$=id=>document.getElementById(id);
+const T=THREE,VER='0.14.0',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -442,24 +474,131 @@ async function applyEquip(key,name){
  try{localStorage.setItem('dokadon3d_equip',JSON.stringify(H.equip))}catch(error){console.warn('防具設定を保存できません',error)}
  drawEq();
 }
+let equipView=null;
+const equipLabel=name=>H.sets[name]?.label??'なし';
+
+function equipArtwork(key,name,label){
+ const art=document.createElement('span');
+ art.className='eq-art';
+ art.setAttribute('aria-hidden','true');
+ art.textContent=label;
+ if(name!=='none'){
+  const img=document.createElement('img');
+  const part=key==='arm'||key==='leg'?key+'L':key;
+  img.alt='';
+  img.loading='lazy';
+  img.onerror=()=>{art.textContent=label};
+  art.replaceChildren(img);
+  img.src='img/3d/hunter/'+name+'_'+part+'_front.webp'+QV;
+ }
+ return art;
+}
+
+function equipRow(key,label,name,caption){
+ const row=document.createElement('button');
+ row.className='eq-row';
+ const text=document.createElement('span');
+ text.textContent=equipLabel(name);
+ if(caption){
+  const sub=document.createElement('small');
+  sub.textContent=caption;
+  text.append(sub);
+ }
+ row.append(equipArtwork(key,name,label),text);
+ return row;
+}
+
+function showEquipSlots(key){
+ equipView=null;
+ drawEq();
+ if(key)$('eq').querySelector('[data-slot="'+key+'"]')?.focus();
+}
+
 function drawEq(){
  const el=$('eq');
- if(!el||!H.sets)return;
- const names=[...Object.keys(H.sets),'none'];
- el.style.display='flex';
- el.innerHTML='<b>防具の組み合わせ</b>';
- for(const [key,label] of SLOTS){
-  const button=document.createElement('button');
-  const current=H.equip[key];
-  button.textContent=label+'：'+(H.sets[current]?.label??'なし');
-  button.onclick=async ()=>{
-   button.disabled=true;
-   try{await applyEquip(key,names[(names.indexOf(current)+1)%names.length])}
-   catch(error){console.warn('防具を読み込めません',error);showMsg('防具を読み込めません','もう一度お試しください')}
-   finally{button.disabled=false}
-  };
-  el.appendChild(button);
+ if(!H.sets)return;
+ el.hidden=false;
+ el.replaceChildren();
+ const title=document.createElement('h2');
+ title.textContent='防具';
+ el.append(title);
+ $('pause-actions').hidden=Boolean(equipView);
+ if(!equipView){
+  const slots=document.createElement('div');
+  slots.className='eq-slots';
+  for(const [key,label] of SLOTS){
+   const row=equipRow(key,label,H.equip[key],label);
+   row.dataset.slot=key;
+   row.onclick=()=>{
+    equipView={key,label,selected:H.equip[key],busy:false,error:''};
+    drawEq();
+    el.querySelector('[aria-pressed="true"]')?.focus();
+   };
+   slots.append(row);
+  }
+  el.append(slots);
+  return;
  }
+ const view=equipView,{key,label,selected}=view,current=H.equip[key];
+ title.textContent='防具・'+label;
+ const currentLine=document.createElement('p');
+ currentLine.className='eq-current';
+ currentLine.textContent='装備中：'+equipLabel(current);
+ const layout=document.createElement('div');
+ layout.className='eq-layout';
+ const list=document.createElement('div');
+ list.className='eq-list';
+ list.setAttribute('aria-label',label+'の防具候補');
+ for(const name of [...Object.keys(H.sets),'none']){
+  const row=equipRow(key,label,name,name===current?'装備中':'');
+  row.dataset.armor=name;
+  row.disabled=view.busy;
+  row.setAttribute('aria-pressed',String(name===selected));
+  row.onclick=()=>{
+   const scroll=list.scrollTop;
+   view.selected=name;
+   view.error='';
+   drawEq();
+   const active=el.querySelector('[aria-pressed="true"]');
+   active.parentElement.scrollTop=scroll;
+   active.focus({preventScroll:true});
+  };
+  list.append(row);
+ }
+ const detail=document.createElement('div');
+ detail.className='eq-detail';
+ const description=document.createElement('strong');
+ description.textContent=equipLabel(selected);
+ const confirm=document.createElement('button');
+ confirm.id='equip-confirm';
+ confirm.textContent=view.busy?'読み込み中…':selected===current?'装備中':selected==='none'?'外す':'装備する';
+ confirm.disabled=view.busy||selected===current;
+ confirm.onclick=async ()=>{
+  view.busy=true;
+  view.error='';
+  drawEq();
+  try{
+   await applyEquip(key,selected);
+   if(equipView===view)showEquipSlots(key);
+  }catch(error){
+   console.warn('防具を読み込めません',error);
+   view.busy=false;
+   view.error='防具を読み込めませんでした。';
+   if(equipView===view){drawEq();$('equip-confirm').focus()}
+  }
+ };
+ detail.append(equipArtwork(key,selected,label),description,confirm);
+ layout.append(list,detail);
+ const status=document.createElement('p');
+ status.className='eq-status';
+ status.setAttribute('role','status');
+ status.textContent=view.error;
+ const back=document.createElement('button');
+ back.className='eq-back';
+ back.textContent='戻る';
+ back.disabled=view.busy;
+ back.onclick=()=>showEquipSlots(key);
+ el.append(currentLine,layout,status,back);
 }
 
 const SW_BACK=(()=>{const m=new T.Matrix4(),z=V(0.32,-0.95,0).normalize(),y=V(0,0,-1),x=V().crossVectors(y,z).normalize();y.crossVectors(z,x);m.makeBasis(x,y,z);m.setPosition(-0.2,0.32,-0.2);return m})();
@@ -777,7 +916,7 @@ function buildWorld(){
 
 // ===== 入力（キーボード・パッド・タッチ） =====
 const K={},I={mx:0,my:0,dx:0,dz:0,atk:false,atkHeld:false,roll:false,sheathe:false,focus:false};let camYaw=0,camYawV=0,camPitch=0.3,DEV='key';
-addEventListener('keydown',e=>{if(!K[e.code])K['p'+e.code]=true;K[e.code]=true;audio();DEV='key';if(e.code==='Escape')pause(!paused)});addEventListener('keyup',e=>{K[e.code]=false});
+addEventListener('keydown',e=>{if(!K[e.code])K['p'+e.code]=true;K[e.code]=true;audio();DEV='key';if(e.code==='Escape'){if(equipView){if(!equipView.busy)showEquipSlots(equipView.key)}else pause(!paused)}});addEventListener('keyup',e=>{K[e.code]=false});
 const prs=c=>{const v=K['p'+c];K['p'+c]=false;return v};
 let padPrev={};const TOUCH={stick:null,sx:0,sy:0,atk:false,atkP:false,roll:false,sh:false,fo:false};
 function readInput(){let mx=0,my=0;if(K.KeyA||K.ArrowLeft)mx-=1;if(K.KeyD||K.ArrowRight)mx+=1;if(K.KeyW||K.ArrowUp)my+=1;if(K.KeyS||K.ArrowDown)my-=1;
@@ -801,7 +940,13 @@ function mkBtn(label,r,b,size,down,upf){const el=document.createElement('div');e
  el.addEventListener('pointerdown',e=>{e.preventDefault();audio();down()});el.addEventListener('pointerup',()=>upf&&upf());el.addEventListener('pointercancel',()=>upf&&upf());$('tc').appendChild(el)}
 mkBtn('攻撃',30,40,92,()=>{TOUCH.atk=true;TOUCH.atkP=true},()=>{TOUCH.atk=false});mkBtn('回避',140,30,70,()=>TOUCH.roll=true);mkBtn('納刀',40,150,62,()=>TOUCH.sh=true);mkBtn('注目',120,120,56,()=>TOUCH.fo=true);
 const HELP={key:'移動 WASD／矢印　攻撃 J・Z（押し続けてため斬り）　回避 K・スペース・Shift　納刀 F　カメラ Q・E・ドラッグ／R で暴角獣へ',pad:'移動 左スティック　攻撃 △・○（押し続けてため斬り）　回避 ×　納刀 □　カメラ 右スティック／L1 で暴角獣へ',touch:'左側をなぞって移動　攻撃（押し続けてため斬り）・回避・納刀　画面をなぞってカメラ・注目で暴角獣へ'};
-let paused=false;function pause(on){paused=on;$('pz').style.display=on?'flex':'none'}
+let paused=false;function pause(on){
+ if(!on&&equipView?.busy)return;
+ paused=on;
+ $('pz').style.display=on?'flex':'none';
+ if(!on){if(equipView)showEquipSlots();$('back').focus({preventScroll:true})}
+ else ($('eq').querySelector('button')??$('pzc')).focus({preventScroll:true});
+}
 $('back').onclick=()=>pause(true);$('pzc').onclick=()=>pause(false);$('pzr').onclick=()=>{restart();pause(false)};$('pzt').onclick=()=>{location.href='index.html'};
 
 // ===== カメラ =====
