@@ -1129,7 +1129,8 @@
               0.62,
               0.96
             ],
-            "tuskTexture": true
+            "tuskTexture": true,
+            "frontMask": true
           },
           "front": "parts/forest_rabbit_triview.jpg",
           "frontBox": [

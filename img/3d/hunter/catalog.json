@@ -426,7 +426,8 @@
             0.62,
             0.96
           ],
-          "tuskTexture": true
+          "tuskTexture": true,
+          "frontMask": true
         },
         "body": {
           "bounds": [
