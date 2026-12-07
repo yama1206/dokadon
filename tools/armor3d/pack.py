@@ -13,7 +13,7 @@ from generate import SOURCE, generation, models, reference
 OUTPUT = SOURCE / 'hunter'
 
 
-def project_texture(path, box, target, size, mirror=False, read_reference=reference):
+def project_texture(path, box, target, size, mirror=False, read_reference=reference, exposure=1):
     image = read_reference(path, box)
     if mirror:
         image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
@@ -21,7 +21,11 @@ def project_texture(path, box, target, size, mirror=False, read_reference=refere
     pixels = np.asarray(image)
     backdrop = pixels[..., 3] < 128
     nearest = distance_transform_edt(backdrop, return_distances=False, return_indices=True)
-    Image.fromarray(pixels[nearest[0], nearest[1], :3]).save(target, 'WEBP', quality=86)
+    texture = Image.fromarray(pixels[nearest[0], nearest[1], :3])
+    if exposure != 1:
+        curve = [round(255*(value/255)**exposure) for value in range(256)]
+        texture = texture.point(curve*3)
+    texture.save(target, 'WEBP', quality=86)
 
 
 def source_model(name, spec, legacy):
@@ -109,7 +113,8 @@ def pack(name, spec, raw):
         elif 'side' in spec:
             read_reference = isolated_reference
         project_texture(SOURCE / spec[view], spec.get(f'{view}Box'), OUTPUT / f'{name}_{view}.webp',
-                        512 if name == 'base' else 256, spec.get('mirror', False) and view != 'side', read_reference)
+                        512 if name == 'base' else 256, spec.get('mirror', False) and view != 'side', read_reference,
+                        exposure=spec.get('textureGamma', 1))
     print(f'{name}: {len(mesh.faces):,} triangles', flush=True)
 
 
