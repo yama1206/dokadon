@@ -145,7 +145,8 @@
           ],
           "coversFace": true,
           "sideTexture": true,
-          "tuskTexture": true
+          "tuskTexture": true,
+          "outlineSize": 0
         },
         "body": {
           "bounds": [
@@ -417,7 +418,8 @@
           "sideBlend": [
             0.39,
             0.82
-          ]
+          ],
+          "outlineSize": 0
         },
         "body": {
           "bounds": [
@@ -583,7 +585,8 @@
           "sideBlend": [
             0.39,
             0.82
-          ]
+          ],
+          "outlineSize": 0
         },
         "armL": {
           "bounds": [
@@ -715,7 +718,8 @@
           "sideBlend": [
             0.43,
             0.85
-          ]
+          ],
+          "outlineSize": 0
         },
         "body": {
           "bounds": [

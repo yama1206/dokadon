@@ -86,7 +86,7 @@ def plate_relief(image, outline):
     return np.clip(shading*10, -1.2, 1.2)*np.clip((outline-2)/4, 0, 1)
 
 
-def mesh_from_views(front, side, back, opening=None, preserve_tips=False):
+def mesh_from_views(front, side, back, opening=None, preserve_tips=False, collar=None):
     # Flip the rear view into the front camera's coordinates. Front is +Z.
     front_outline, side_outline, back_outline = map(signed_outline, (front, side, back))
     cross_section = np.maximum(front_outline, back_outline[:, ::-1])
@@ -101,7 +101,7 @@ def mesh_from_views(front, side, back, opening=None, preserve_tips=False):
     face_weight = np.clip(1-np.abs(x_axis[:, :, None])**2, 0, 1)
     field += face_weight*(front_relief[:, :, None]*np.maximum(blend, 0)**2 +
                           back_relief[:, :, None]*np.minimum(blend, 0)**2)
-    if opening or preserve_tips:
+    if opening or preserve_tips or collar:
         height, horizontal, depth = np.ogrid[-3:RESOLUTION+3, -3:RESOLUTION+3, -3:RESOLUTION+3]
     if preserve_tips == 'rhino':
         # A single pointed horn curves forward from the brow in the side drawing.
@@ -168,6 +168,16 @@ def mesh_from_views(front, side, back, opening=None, preserve_tips=False):
         aperture = ((horizontal/RESOLUTION-0.5)/radius_x)**2 + ((height/RESOLUTION-center_y)/radius_y)**2
         cut = smooth_intersection((1-np.sqrt(aperture))*radius_x*RESOLUTION, depth-RESOLUTION*start_z)
         field = np.minimum(field, -cut)
+    if collar:
+        # Keep the collar rim while cutting through the molded surface above the undershirt.
+        width, drop = collar
+        x = (horizontal/RESOLUTION-0.5)/width
+        z = depth/RESOLUTION
+        front_cut = np.clip((z-0.31)/0.62, 0, 1)
+        neck = 1-np.sqrt(x*x+((z-0.57)/0.53)**2)
+        opening_field = smooth_intersection(neck*width*RESOLUTION,
+                                           (drop*(0.59+0.41*front_cut))*RESOLUTION-height, radius=2)
+        field = np.minimum(field, -opening_field)
     field = ndimage.gaussian_filter(field, 0.48 if preserve_tips == 'rhino' else 0.80)
     vertices, faces, _, _ = marching_cubes(field, level=0, step_size=1, allow_degenerate=False)
     positions = vertices[:, [1, 0, 2]]
@@ -191,5 +201,5 @@ def prepare_view_mesh(name, spec):
             for view in ('front', 'back'):
                 images[view] = images[view].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         mesh_from_views(images['front'], images['side'], images['back'], spec.get('faceOpening'),
-                        spec.get('preserveTips', False)).export(target)
+                        spec.get('preserveTips', False), spec.get('collarOpening')).export(target)
     return target
