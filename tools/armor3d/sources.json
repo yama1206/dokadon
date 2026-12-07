@@ -299,70 +299,72 @@
           "fit": {
             "bounds": [
               0.408,
-              0.345,
+              0.37,
               0.3995,
               0,
-              1.764,
+              1.776,
               0.037
             ],
             "coversFace": true,
-            "sideTexture": true
+            "sideTexture": true,
+            "tuskTexture": true
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/boar_triview.jpg",
           "frontBox": [
-            0.1109375,
-            0.11488862837045721,
-            0.175,
-            0.264947245017585
+            0.013281,
+            0.004689,
+            0.214062,
+            0.31653
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/boar_triview.jpg",
           "sideBox": [
-            0.175,
-            0.11488862837045721,
-            0.2328125,
-            0.264947245017585
+            0.025,
+            0.328253,
+            0.217188,
+            0.623681
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/boar_triview.jpg",
           "backBox": [
-            0.2328125,
-            0.11488862837045721,
-            0.29140625,
-            0.264947245017585
-          ]
+            0.015625,
+            0.634232,
+            0.210156,
+            0.963658
+          ],
+          "preserveTips": true
         },
         "body": {
           "fit": {
             "bounds": [
               0.6815,
               0.52,
-              0.3807,
+              0.41,
               0,
               1.32,
-              -0.009
+              -0.024
             ],
             "shoulderLift": 0.054,
             "sideTexture": true
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/boar_triview.jpg",
           "frontBox": [
-            0.29453125,
-            0.11488862837045721,
-            0.38125,
-            0.264947245017585
+            0.221094,
+            0.004689,
+            0.435937,
+            0.31653
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/boar_triview.jpg",
           "sideBox": [
-            0.38125,
-            0.11488862837045721,
-            0.4234375,
-            0.264947245017585
+            0.257031,
+            0.328253,
+            0.414844,
+            0.623681
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/boar_triview.jpg",
           "backBox": [
-            0.4234375,
-            0.11488862837045721,
-            0.49296875,
-            0.264947245017585
+            0.219531,
+            0.634232,
+            0.432812,
+            0.963658
           ]
         },
         "armL": {
@@ -379,26 +381,26 @@
             "straighten": true,
             "sideTexture": true
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/boar_triview.jpg",
           "frontBox": [
-            0.49609375,
-            0.11488862837045721,
-            0.54296875,
-            0.264947245017585
+            0.535937,
+            0.004689,
+            0.619531,
+            0.31653
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/boar_triview.jpg",
           "sideBox": [
-            0.54296875,
-            0.11488862837045721,
-            0.584375,
-            0.264947245017585
+            0.470313,
+            0.328253,
+            0.58125,
+            0.623681
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/boar_triview.jpg",
           "backBox": [
-            0.584375,
-            0.11488862837045721,
-            0.63125,
-            0.264947245017585
+            0.435937,
+            0.634232,
+            0.526563,
+            0.963658
           ]
         },
         "armR": {
@@ -415,28 +417,27 @@
             "straighten": true,
             "sideTexture": true
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/boar_triview.jpg",
           "frontBox": [
-            0.49609375,
-            0.11488862837045721,
-            0.54296875,
-            0.264947245017585
+            0.448437,
+            0.004689,
+            0.534375,
+            0.31653
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/boar_triview.jpg",
           "sideBox": [
-            0.54296875,
-            0.11488862837045721,
-            0.584375,
-            0.264947245017585
+            0.470313,
+            0.328253,
+            0.58125,
+            0.623681
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/boar_triview.jpg",
           "backBox": [
-            0.584375,
-            0.11488862837045721,
-            0.63125,
-            0.264947245017585
-          ],
-          "mirror": true
+            0.526563,
+            0.634232,
+            0.617188,
+            0.963658
+          ]
         },
         "waist": {
           "fit": {
@@ -450,98 +451,99 @@
             ],
             "sideTexture": true
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/boar_triview.jpg",
           "frontBox": [
-            0.634375,
-            0.11488862837045721,
-            0.71640625,
-            0.264947245017585
+            0.621094,
+            0.004689,
+            0.809375,
+            0.31653
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/boar_triview.jpg",
           "sideBox": [
-            0.71640625,
-            0.11488862837045721,
-            0.7640625,
-            0.264947245017585
+            0.648438,
+            0.328253,
+            0.792188,
+            0.623681
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/boar_triview.jpg",
           "backBox": [
-            0.7640625,
-            0.11488862837045721,
-            0.83671875,
-            0.264947245017585
+            0.620313,
+            0.634232,
+            0.810937,
+            0.963658
           ]
         },
         "legL": {
           "fit": {
             "bounds": [
               0.2173,
-              0.765,
+              0.6,
               0.3071,
               0,
-              0.386,
+              0.302,
               0.024
             ],
             "sideTexture": true,
-            "legSpread": 0.018
+            "legSpread": 0.018,
+            "liningHeight": 0.535
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/boar_triview.jpg",
           "frontBox": [
-            0.84140625,
-            0.11488862837045721,
-            0.88984375,
-            0.264947245017585
+            0.907031,
+            0.004689,
+            0.996094,
+            0.31653
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/boar_triview.jpg",
           "sideBox": [
-            0.88984375,
-            0.11488862837045721,
-            0.940625,
-            0.264947245017585
+            0.834375,
+            0.328253,
+            0.960938,
+            0.623681
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/boar_triview.jpg",
           "backBox": [
-            0.940625,
-            0.11488862837045721,
-            0.99453125,
-            0.264947245017585
+            0.813281,
+            0.634232,
+            0.904687,
+            0.963658
           ]
         },
         "legR": {
           "fit": {
             "bounds": [
               0.2173,
-              0.765,
+              0.6,
               0.3071,
               0,
-              0.386,
+              0.302,
               0.024
             ],
             "sideTexture": true,
-            "legSpread": 0.018
+            "legSpread": 0.018,
+            "liningHeight": 0.535
           },
-          "front": "parts/forest_triview.jpg",
+          "front": "parts/boar_triview.jpg",
           "frontBox": [
-            0.84140625,
-            0.11488862837045721,
-            0.88984375,
-            0.264947245017585
+            0.815625,
+            0.004689,
+            0.90625,
+            0.31653
           ],
-          "side": "parts/forest_triview.jpg",
+          "side": "parts/boar_triview.jpg",
           "sideBox": [
-            0.88984375,
-            0.11488862837045721,
-            0.940625,
-            0.264947245017585
+            0.834375,
+            0.328253,
+            0.960938,
+            0.623681
           ],
-          "back": "parts/forest_triview.jpg",
+          "back": "parts/boar_triview.jpg",
           "backBox": [
-            0.940625,
-            0.11488862837045721,
-            0.99453125,
-            0.264947245017585
-          ],
-          "mirror": true
+            0.904687,
+            0.634232,
+            0.996875,
+            0.963658
+          ]
         }
       }
     },

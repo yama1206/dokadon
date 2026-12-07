@@ -43,7 +43,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.5.1',$=id=>document.getElementById(id);
+const T=THREE,VER='0.5.2',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -247,7 +247,8 @@ function fitHunterPart(geo, key, fit, seg){
   if(uvSide){
    uvSide[i*2]=0.5-z;uvSide[i*2+1]=v+0.5;
    viewWeights[i*2]=wg[i];
-   viewWeights[i*2+1]=T.MathUtils.smoothstep(Math.abs(normal.getX(i)),0.54,0.93);
+   const tip=fit.tuskTexture?T.MathUtils.smoothstep(Math.abs(u),0.16,0.28)*T.MathUtils.smoothstep(v,0.06,0.24):0;
+   viewWeights[i*2+1]=T.MathUtils.smoothstep(Math.abs(normal.getX(i)),0.54,0.93)*(1-0.7*tip);
   }
   if(arm)point.set(wrist.x+sign*((fit.wristOffset??0.056)-v*height),wrist.y+(z-v*depthSlope)*depth,wrist.z-sign*u*width);
   else if(leg)point.set(sign*(0.142+(0.5-v)*0.068+(fit.legSpread??0))+u*width,cy+v*height,cz+z*depth);
@@ -326,15 +327,17 @@ function hunterLining(base,sets){
  const source=geo.index.array.slice(),regions=new Uint8Array(positions.count);
  for(let i=0;i<positions.count;i++){
   const x=Math.abs(positions.getX(i)),y=positions.getY(i);
-  regions[i]=y<0.78?1:x>0.60&&y>1.28?2:y>1.81?12:y>1.655?8:0;
+  regions[i]=x>0.60&&y>1.28?2:y>1.81?12:y>1.655?8:0;
  }
  const index=geo.index;
  return equip=>{
-  const covered=(equip.leg!=='none'?1:0)|(equip.arm!=='none'?2:0)|(equip.head!=='none'?4:0)|(sets[equip.head]?.parts.head.coversFace?8:0);
+  const liningHeight=equip.leg==='none'?0:(sets[equip.leg]?.parts.legL?.liningHeight??0.78);
+  const covered=(equip.arm!=='none'?2:0)|(equip.head!=='none'?4:0)|(sets[equip.head]?.parts.head.coversFace?8:0);
   let end=0;
   for(let t=0;t<source.length;t+=3){
    const a=source[t],b=source[t+1],c=source[t+2];
-   if(regions[a]&regions[b]&regions[c]&covered)continue;
+   if((regions[a]&regions[b]&regions[c]&covered)||
+    (positions.getY(a)<liningHeight&&positions.getY(b)<liningHeight&&positions.getY(c)<liningHeight))continue;
    index.array[end++]=a;index.array[end++]=b;index.array[end++]=c;
   }
   index.needsUpdate=true;

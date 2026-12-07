@@ -67,7 +67,7 @@ def plate_relief(image, outline):
     return np.clip(shading*10, -1.2, 1.2)*np.clip((outline-2)/4, 0, 1)
 
 
-def mesh_from_views(front, side, back, opening=None):
+def mesh_from_views(front, side, back, opening=None, preserve_tips=False):
     # Flip the rear view into the front camera's coordinates. Front is +Z.
     front_outline, side_outline, back_outline = map(signed_outline, (front, side, back))
     cross_section = np.maximum(front_outline, back_outline[:, ::-1])
@@ -82,8 +82,17 @@ def mesh_from_views(front, side, back, opening=None):
     face_weight = np.clip(1-np.abs(x_axis[:, :, None])**2, 0, 1)
     field += face_weight*(front_relief[:, :, None]*np.maximum(blend, 0)**2 +
                           back_relief[:, :, None]*np.minimum(blend, 0)**2)
-    if opening:
+    if opening or preserve_tips:
         height, horizontal, depth = np.ogrid[-3:RESOLUTION+3, -3:RESOLUTION+3, -3:RESOLUTION+3]
+    if preserve_tips:
+        # The two raised tusks sit off-axis in the front view but overlap in profile.
+        off_axis = np.abs(horizontal-RESOLUTION*0.5)-RESOLUTION*0.18
+        upper = RESOLUTION*0.50-height
+        center = RESOLUTION*0.72 + RESOLUTION*0.12*(0.5-height/RESOLUTION)
+        thickness = RESOLUTION*(0.036 + 0.082*np.clip(height/RESOLUTION, 0, 0.5))
+        projection = np.minimum(front_outline[:, :, None], thickness-np.abs(depth-center))
+        field = np.maximum(field, np.minimum(projection, np.minimum(off_axis, upper)))
+    if opening:
         center_y, radius_x, radius_y, start_z = opening
         aperture = ((horizontal/RESOLUTION-0.5)/radius_x)**2 + ((height/RESOLUTION-center_y)/radius_y)**2
         cut = smooth_intersection((1-np.sqrt(aperture))*radius_x*RESOLUTION, depth-RESOLUTION*start_z)
@@ -110,5 +119,6 @@ def prepare_view_mesh(name, spec):
         if spec.get('mirror'):
             for view in ('front', 'back'):
                 images[view] = images[view].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-        mesh_from_views(images['front'], images['side'], images['back'], spec.get('faceOpening')).export(target)
+        mesh_from_views(images['front'], images['side'], images['back'], spec.get('faceOpening'),
+                        spec.get('preserveTips', False)).export(target)
     return target

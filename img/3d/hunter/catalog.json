@@ -81,23 +81,24 @@
         "head": {
           "bounds": [
             0.408,
-            0.345,
+            0.37,
             0.3995,
             0,
-            1.764,
+            1.776,
             0.037
           ],
           "coversFace": true,
-          "sideTexture": true
+          "sideTexture": true,
+          "tuskTexture": true
         },
         "body": {
           "bounds": [
             0.6815,
             0.52,
-            0.3807,
+            0.41,
             0,
             1.32,
-            -0.009
+            -0.024
           ],
           "shoulderLift": 0.054,
           "sideTexture": true
@@ -142,26 +143,28 @@
         "legL": {
           "bounds": [
             0.2173,
-            0.765,
+            0.6,
             0.3071,
             0,
-            0.386,
+            0.302,
             0.024
           ],
           "sideTexture": true,
-          "legSpread": 0.018
+          "legSpread": 0.018,
+          "liningHeight": 0.535
         },
         "legR": {
           "bounds": [
             0.2173,
-            0.765,
+            0.6,
             0.3071,
             0,
-            0.386,
+            0.302,
             0.024
           ],
           "sideTexture": true,
-          "legSpread": 0.018
+          "legSpread": 0.018,
+          "liningHeight": 0.535
         }
       }
     },
