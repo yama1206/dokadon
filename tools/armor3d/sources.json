@@ -1140,356 +1140,450 @@
         "head": {
           "fit": {
             "bounds": [
-              0.3475,
-              0.299,
-              0.333,
+              0.394,
+              0.352,
+              0.404,
               0,
-              1.737,
-              0.005
+              1.766,
+              -0.012
             ],
             "sideTexture": true,
-            "coversFace": true,
             "sideBlend": [
-              0.39,
-              0.82
+              0.53,
+              0.89
             ],
-            "outlineSize": 0
+            "outlineSize": 0,
+            "frontMask": true
           },
-          "front": "parts/swamp_frog_triview.jpg",
+          "faceOpening": [
+            0.64,
+            0.161,
+            0.213,
+            0.5
+          ],
+          "front": "parts/swamp_frog_stage3.jpg",
           "frontBox": [
-            0.009375,
+            0.002344,
             0.003517,
-            0.21875,
-            0.320047
+            0.192188,
+            0.33646
           ],
-          "side": "parts/swamp_frog_triview.jpg",
+          "side": "parts/swamp_frog_stage3.jpg",
           "sideBox": [
-            0.017969,
-            0.329426,
-            0.217969,
-            0.627198
+            0.005469,
+            0.33646,
+            0.186719,
+            0.655334
           ],
-          "back": "parts/swamp_frog_triview.jpg",
+          "back": "parts/swamp_frog_stage3.jpg",
           "backBox": [
-            0.010937,
-            0.637749,
-            0.214844,
-            0.974209
+            0.001563,
+            0.655334,
+            0.175,
+            0.997655
           ]
         },
         "body": {
           "fit": {
             "bounds": [
-              0.5452,
-              0.52,
-              0.414,
+              0.452,
+              0.515,
+              0.417,
               0,
-              1.32,
+              1.319,
               -0.02
             ],
-            "shoulderLift": 0.054,
             "sideTexture": true,
             "sideBlend": [
-              0.39,
-              0.82
+              0.43,
+              0.85
             ]
           },
-          "front": "parts/swamp_frog_triview.jpg",
-          "frontBox": [
-            0.21875,
-            0.003517,
-            0.448437,
-            0.320047
-          ],
-          "side": "parts/swamp_frog_triview.jpg",
-          "sideBox": [
-            0.232813,
-            0.329426,
-            0.413281,
-            0.627198
-          ],
-          "back": "parts/swamp_frog_triview.jpg",
-          "backBox": [
-            0.216406,
-            0.637749,
-            0.450781,
-            0.974209
-          ],
           "collarOpening": [
-            0.224,
-            0.23
+            0.21,
+            0.225
+          ],
+          "front": "parts/swamp_frog_stage3.jpg",
+          "frontBox": [
+            0.183594,
+            0.003517,
+            0.3625,
+            0.33646
+          ],
+          "side": "parts/swamp_frog_stage3.jpg",
+          "sideBox": [
+            0.183594,
+            0.33646,
+            0.342187,
+            0.655334
+          ],
+          "back": "parts/swamp_frog_stage3.jpg",
+          "backBox": [
+            0.171875,
+            0.655334,
+            0.348438,
+            0.997655
           ]
         },
-        "armL": {
+        "shoulderL": {
           "fit": {
             "bounds": [
-              0.1514,
-              0.47,
-              0.1763,
+              0.2104,
+              0.244,
+              0.245,
               0,
               0,
               0
             ],
-            "wristOffset": 0.021,
-            "straighten": true,
+            "upperOffset": 0.04,
             "sideTexture": true,
             "sideBlend": [
-              0.39,
-              0.82
+              0.43,
+              0.85
             ]
           },
-          "front": "parts/swamp_frog_triview.jpg",
+          "front": "parts/swamp_frog_stage3.jpg",
           "frontBox": [
-            0.5375,
+            0.354687,
             0.003517,
-            0.624219,
-            0.320047
+            0.505469,
+            0.33646
           ],
-          "side": "parts/swamp_frog_triview.jpg",
+          "side": "parts/swamp_frog_stage3.jpg",
           "sideBox": [
-            0.451562,
-            0.329426,
-            0.578906,
-            0.627198
+            0.339062,
+            0.33646,
+            0.500781,
+            0.655334
           ],
-          "back": "parts/swamp_frog_triview.jpg",
+          "back": "parts/swamp_frog_stage3.jpg",
           "backBox": [
-            0.442969,
-            0.637749,
-            0.532813,
-            0.974209
+            0.34375,
+            0.655334,
+            0.50625,
+            0.997655
           ]
         },
-        "armR": {
+        "shoulderR": {
           "fit": {
             "bounds": [
-              0.1514,
-              0.47,
-              0.1763,
+              0.2104,
+              0.244,
+              0.245,
               0,
               0,
               0
             ],
-            "wristOffset": 0.021,
-            "straighten": true,
+            "upperOffset": 0.04,
             "sideTexture": true,
             "sideBlend": [
-              0.39,
-              0.82
+              0.43,
+              0.85
             ]
           },
-          "front": "parts/swamp_frog_triview.jpg",
+          "front": "parts/swamp_frog_stage3.jpg",
           "frontBox": [
-            0.449219,
+            0.354687,
             0.003517,
-            0.535937,
-            0.320047
+            0.505469,
+            0.33646
           ],
-          "side": "parts/swamp_frog_triview.jpg",
+          "side": "parts/swamp_frog_stage3.jpg",
           "sideBox": [
-            0.451562,
-            0.329426,
-            0.578906,
-            0.627198
+            0.339062,
+            0.33646,
+            0.500781,
+            0.655334
           ],
-          "back": "parts/swamp_frog_triview.jpg",
+          "back": "parts/swamp_frog_stage3.jpg",
           "backBox": [
-            0.532813,
-            0.637749,
-            0.619531,
-            0.974209
-          ]
-        },
-        "waist": {
-          "fit": {
-            "bounds": [
-              0.4441,
-              0.5,
-              0.408,
-              0,
-              0.85,
-              -0.024
-            ],
-            "sideTexture": true,
-            "sideBlend": [
-              0.39,
-              0.82
-            ]
-          },
-          "front": "parts/swamp_frog_triview.jpg",
-          "frontBox": [
-            0.628906,
-            0.003517,
-            0.807031,
-            0.320047
+            0.34375,
+            0.655334,
+            0.50625,
+            0.997655
           ],
-          "side": "parts/swamp_frog_triview.jpg",
-          "sideBox": [
-            0.625781,
-            0.329426,
-            0.794531,
-            0.627198
-          ],
-          "back": "parts/swamp_frog_triview.jpg",
-          "backBox": [
-            0.621094,
-            0.637749,
-            0.802344,
-            0.974209
-          ]
-        },
-        "legL": {
-          "fit": {
-            "bounds": [
-              0.233,
-              0.613,
-              0.321,
-              0,
-              0.307,
-              -0.024
-            ],
-            "sideTexture": true,
-            "legSpread": 0.018,
-            "liningHeight": 0.542,
-            "sideBlend": [
-              0.39,
-              0.82
-            ]
-          },
-          "front": "parts/swamp_frog_triview.jpg",
-          "frontBox": [
-            0.899219,
-            0.003517,
-            0.996094,
-            0.320047
-          ],
-          "side": "parts/swamp_frog_triview.jpg",
-          "sideBox": [
-            0.825781,
-            0.329426,
-            0.959375,
-            0.627198
-          ],
-          "back": "parts/swamp_frog_triview.jpg",
-          "backBox": [
-            0.810156,
-            0.637749,
-            0.899219,
-            0.974209
-          ]
-        },
-        "legR": {
-          "fit": {
-            "bounds": [
-              0.233,
-              0.613,
-              0.321,
-              0,
-              0.307,
-              -0.024
-            ],
-            "sideTexture": true,
-            "legSpread": 0.018,
-            "liningHeight": 0.542,
-            "sideBlend": [
-              0.39,
-              0.82
-            ]
-          },
-          "front": "parts/swamp_frog_triview.jpg",
-          "frontBox": [
-            0.810937,
-            0.003517,
-            0.899219,
-            0.320047
-          ],
-          "side": "parts/swamp_frog_triview.jpg",
-          "sideBox": [
-            0.825781,
-            0.329426,
-            0.959375,
-            0.627198
-          ],
-          "back": "parts/swamp_frog_triview.jpg",
-          "backBox": [
-            0.9,
-            0.637749,
-            0.992969,
-            0.974209
-          ]
+          "mirror": true
         },
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.1728,
-              0.223,
-              0.228,
+              0.1816,
+              0.248,
+              0.236,
               0,
               0,
               0
             ],
-            "upperOffset": 0.185,
+            "upperOffset": 0.177,
             "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
             "frontOffset": 0.016,
             "outerOffset": 0.014
           },
-          "front": "parts/swamp_frog_triview.jpg",
+          "front": "parts/swamp_frog_stage3.jpg",
           "frontBox": [
-            0.5375,
+            0.505469,
             0.003517,
-            0.624219,
-            0.145956
+            0.605469,
+            0.33646
           ],
-          "side": "parts/swamp_frog_triview.jpg",
+          "side": "parts/swamp_frog_stage3.jpg",
           "sideBox": [
-            0.451562,
-            0.329426,
-            0.578906,
-            0.478312
+            0.503906,
+            0.33646,
+            0.594531,
+            0.655334
           ],
-          "back": "parts/swamp_frog_triview.jpg",
+          "back": "parts/swamp_frog_stage3.jpg",
           "backBox": [
-            0.442969,
-            0.637749,
-            0.532813,
-            0.789156
+            0.5,
+            0.655334,
+            0.5875,
+            0.997655
           ]
         },
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.1728,
-              0.223,
-              0.228,
+              0.1816,
+              0.248,
+              0.236,
               0,
               0,
               0
             ],
-            "upperOffset": 0.185,
+            "upperOffset": 0.177,
             "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
             "frontOffset": 0.016,
             "outerOffset": 0.014
           },
-          "front": "parts/swamp_frog_triview.jpg",
+          "front": "parts/swamp_frog_stage3.jpg",
           "frontBox": [
-            0.449219,
+            0.505469,
             0.003517,
-            0.535937,
-            0.145956
+            0.605469,
+            0.33646
           ],
-          "side": "parts/swamp_frog_triview.jpg",
+          "side": "parts/swamp_frog_stage3.jpg",
           "sideBox": [
-            0.451562,
-            0.329426,
-            0.578906,
-            0.478312
+            0.503906,
+            0.33646,
+            0.594531,
+            0.655334
           ],
-          "back": "parts/swamp_frog_triview.jpg",
+          "back": "parts/swamp_frog_stage3.jpg",
           "backBox": [
-            0.532813,
-            0.637749,
-            0.619531,
-            0.789156
+            0.5,
+            0.655334,
+            0.5875,
+            0.997655
+          ],
+          "mirror": true
+        },
+        "armL": {
+          "fit": {
+            "bounds": [
+              0.16,
+              0.445,
+              0.198,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.008,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/swamp_frog_stage3.jpg",
+          "frontBox": [
+            0.585156,
+            0.003517,
+            0.716406,
+            0.33646
+          ],
+          "side": "parts/swamp_frog_stage3.jpg",
+          "sideBox": [
+            0.572656,
+            0.33646,
+            0.715625,
+            0.655334
+          ],
+          "back": "parts/swamp_frog_stage3.jpg",
+          "backBox": [
+            0.575,
+            0.655334,
+            0.702344,
+            0.997655
+          ]
+        },
+        "armR": {
+          "fit": {
+            "bounds": [
+              0.16,
+              0.445,
+              0.198,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.008,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/swamp_frog_stage3.jpg",
+          "frontBox": [
+            0.585156,
+            0.003517,
+            0.716406,
+            0.33646
+          ],
+          "side": "parts/swamp_frog_stage3.jpg",
+          "sideBox": [
+            0.572656,
+            0.33646,
+            0.715625,
+            0.655334
+          ],
+          "back": "parts/swamp_frog_stage3.jpg",
+          "backBox": [
+            0.575,
+            0.655334,
+            0.702344,
+            0.997655
+          ],
+          "mirror": true
+        },
+        "waist": {
+          "fit": {
+            "bounds": [
+              0.436,
+              0.473,
+              0.443,
+              0,
+              0.853,
+              -0.025
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/swamp_frog_stage3.jpg",
+          "frontBox": [
+            0.691406,
+            0.003517,
+            0.867188,
+            0.33646
+          ],
+          "side": "parts/swamp_frog_stage3.jpg",
+          "sideBox": [
+            0.690625,
+            0.33646,
+            0.867969,
+            0.655334
+          ],
+          "back": "parts/swamp_frog_stage3.jpg",
+          "backBox": [
+            0.683594,
+            0.655334,
+            0.858594,
+            0.997655
+          ]
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.23,
+              0.61,
+              0.327,
+              0,
+              0.308,
+              -0.039
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/swamp_frog_stage3.jpg",
+          "frontBox": [
+            0.923438,
+            0.003517,
+            0.997656,
+            0.33646
+          ],
+          "side": "parts/swamp_frog_stage3.jpg",
+          "sideBox": [
+            0.867188,
+            0.33646,
+            0.989844,
+            0.655334
+          ],
+          "back": "parts/swamp_frog_stage3.jpg",
+          "backBox": [
+            0.849219,
+            0.655334,
+            0.925781,
+            0.997655
+          ]
+        },
+        "legR": {
+          "fit": {
+            "bounds": [
+              0.23,
+              0.61,
+              0.327,
+              0,
+              0.308,
+              -0.039
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/swamp_frog_stage3.jpg",
+          "frontBox": [
+            0.857812,
+            0.003517,
+            0.924219,
+            0.33646
+          ],
+          "side": "parts/swamp_frog_stage3.jpg",
+          "sideBox": [
+            0.867188,
+            0.33646,
+            0.989844,
+            0.655334
+          ],
+          "back": "parts/swamp_frog_stage3.jpg",
+          "backBox": [
+            0.925,
+            0.655334,
+            0.99375,
+            0.997655
           ]
         }
       }
@@ -2317,6 +2411,904 @@
             0.715123,
             0.989062,
             0.981243
+          ]
+        }
+      }
+    },
+    "hydra": {
+      "label": "多頭竜",
+      "parts": {
+        "head": {
+          "fit": {
+            "bounds": [
+              0.4,
+              0.401,
+              0.422,
+              0,
+              1.803,
+              -0.018
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.53,
+              0.89
+            ],
+            "outlineSize": 0,
+            "coversFace": true
+          },
+          "preserveTips": "profile",
+          "front": "parts/hydra_stage3.jpg",
+          "frontBox": [
+            0.002344,
+            0.002345,
+            0.188281,
+            0.323564
+          ],
+          "side": "parts/hydra_stage3.jpg",
+          "sideBox": [
+            0.001563,
+            0.325909,
+            0.185938,
+            0.6483
+          ],
+          "back": "parts/hydra_stage3.jpg",
+          "backBox": [
+            0.001563,
+            0.6483,
+            0.185938,
+            0.997655
+          ]
+        },
+        "body": {
+          "fit": {
+            "bounds": [
+              0.452,
+              0.515,
+              0.417,
+              0,
+              1.319,
+              -0.02
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "collarOpening": [
+            0.21,
+            0.225
+          ],
+          "front": "parts/hydra_stage3.jpg",
+          "frontBox": [
+            0.182812,
+            0.002345,
+            0.369531,
+            0.323564
+          ],
+          "side": "parts/hydra_stage3.jpg",
+          "sideBox": [
+            0.182812,
+            0.325909,
+            0.342969,
+            0.6483
+          ],
+          "back": "parts/hydra_stage3.jpg",
+          "backBox": [
+            0.184375,
+            0.6483,
+            0.35625,
+            0.997655
+          ]
+        },
+        "shoulderL": {
+          "fit": {
+            "bounds": [
+              0.2104,
+              0.244,
+              0.245,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.04,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/hydra_stage3.jpg",
+          "frontBox": [
+            0.35625,
+            0.002345,
+            0.520312,
+            0.323564
+          ],
+          "side": "parts/hydra_stage3.jpg",
+          "sideBox": [
+            0.335938,
+            0.325909,
+            0.521875,
+            0.6483
+          ],
+          "back": "parts/hydra_stage3.jpg",
+          "backBox": [
+            0.354687,
+            0.6483,
+            0.50625,
+            0.997655
+          ]
+        },
+        "shoulderR": {
+          "fit": {
+            "bounds": [
+              0.2104,
+              0.244,
+              0.245,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.04,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/hydra_stage3.jpg",
+          "frontBox": [
+            0.35625,
+            0.002345,
+            0.520312,
+            0.323564
+          ],
+          "side": "parts/hydra_stage3.jpg",
+          "sideBox": [
+            0.335938,
+            0.325909,
+            0.521875,
+            0.6483
+          ],
+          "back": "parts/hydra_stage3.jpg",
+          "backBox": [
+            0.354687,
+            0.6483,
+            0.50625,
+            0.997655
+          ],
+          "mirror": true
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.1816,
+              0.248,
+              0.236,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/hydra_stage3.jpg",
+          "frontBox": [
+            0.520312,
+            0.002345,
+            0.605469,
+            0.323564
+          ],
+          "side": "parts/hydra_stage3.jpg",
+          "sideBox": [
+            0.517188,
+            0.325909,
+            0.602344,
+            0.6483
+          ],
+          "back": "parts/hydra_stage3.jpg",
+          "backBox": [
+            0.50625,
+            0.6483,
+            0.592187,
+            0.997655
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.1816,
+              0.248,
+              0.236,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/hydra_stage3.jpg",
+          "frontBox": [
+            0.520312,
+            0.002345,
+            0.605469,
+            0.323564
+          ],
+          "side": "parts/hydra_stage3.jpg",
+          "sideBox": [
+            0.517188,
+            0.325909,
+            0.602344,
+            0.6483
+          ],
+          "back": "parts/hydra_stage3.jpg",
+          "backBox": [
+            0.50625,
+            0.6483,
+            0.592187,
+            0.997655
+          ],
+          "mirror": true
+        },
+        "armL": {
+          "fit": {
+            "bounds": [
+              0.16,
+              0.445,
+              0.198,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.008,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/hydra_stage3.jpg",
+          "frontBox": [
+            0.598437,
+            0.002345,
+            0.725781,
+            0.323564
+          ],
+          "side": "parts/hydra_stage3.jpg",
+          "sideBox": [
+            0.583594,
+            0.325909,
+            0.721875,
+            0.6483
+          ],
+          "back": "parts/hydra_stage3.jpg",
+          "backBox": [
+            0.583594,
+            0.6483,
+            0.714063,
+            0.997655
+          ]
+        },
+        "armR": {
+          "fit": {
+            "bounds": [
+              0.16,
+              0.445,
+              0.198,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.008,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/hydra_stage3.jpg",
+          "frontBox": [
+            0.598437,
+            0.002345,
+            0.725781,
+            0.323564
+          ],
+          "side": "parts/hydra_stage3.jpg",
+          "sideBox": [
+            0.583594,
+            0.325909,
+            0.721875,
+            0.6483
+          ],
+          "back": "parts/hydra_stage3.jpg",
+          "backBox": [
+            0.583594,
+            0.6483,
+            0.714063,
+            0.997655
+          ],
+          "mirror": true
+        },
+        "waist": {
+          "fit": {
+            "bounds": [
+              0.436,
+              0.473,
+              0.443,
+              0,
+              0.853,
+              -0.025
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/hydra_stage3.jpg",
+          "frontBox": [
+            0.70625,
+            0.002345,
+            0.872656,
+            0.323564
+          ],
+          "side": "parts/hydra_stage3.jpg",
+          "sideBox": [
+            0.704688,
+            0.325909,
+            0.874219,
+            0.6483
+          ],
+          "back": "parts/hydra_stage3.jpg",
+          "backBox": [
+            0.691406,
+            0.6483,
+            0.8625,
+            0.997655
+          ]
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.23,
+              0.61,
+              0.327,
+              0,
+              0.308,
+              -0.039
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/hydra_stage3.jpg",
+          "frontBox": [
+            0.933594,
+            0.002345,
+            1.0,
+            0.323564
+          ],
+          "side": "parts/hydra_stage3.jpg",
+          "sideBox": [
+            0.86875,
+            0.325909,
+            0.936719,
+            0.6483
+          ],
+          "back": "parts/hydra_stage3.jpg",
+          "backBox": [
+            0.863281,
+            0.6483,
+            0.935156,
+            0.997655
+          ]
+        },
+        "legR": {
+          "fit": {
+            "bounds": [
+              0.23,
+              0.61,
+              0.327,
+              0,
+              0.308,
+              -0.039
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/hydra_stage3.jpg",
+          "frontBox": [
+            0.864844,
+            0.002345,
+            0.935156,
+            0.323564
+          ],
+          "side": "parts/hydra_stage3.jpg",
+          "sideBox": [
+            0.86875,
+            0.325909,
+            0.936719,
+            0.6483
+          ],
+          "back": "parts/hydra_stage3.jpg",
+          "backBox": [
+            0.934375,
+            0.6483,
+            1.0,
+            0.997655
+          ]
+        }
+      }
+    },
+    "venom_king": {
+      "label": "沼地の毒蟲王",
+      "parts": {
+        "head": {
+          "fit": {
+            "bounds": [
+              0.408,
+              0.412,
+              0.402,
+              0,
+              1.81,
+              -0.02
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.53,
+              0.89
+            ],
+            "outlineSize": 0,
+            "coversFace": true
+          },
+          "preserveTips": "profile",
+          "front": "parts/venom_king_stage3.jpg",
+          "frontBox": [
+            0.002344,
+            0.003517,
+            0.184375,
+            0.329426
+          ],
+          "side": "parts/venom_king_stage3.jpg",
+          "sideBox": [
+            0.00625,
+            0.329426,
+            0.192188,
+            0.654162
+          ],
+          "back": "parts/venom_king_stage3.jpg",
+          "backBox": [
+            0.002344,
+            0.641266,
+            0.182031,
+            0.996483
+          ]
+        },
+        "body": {
+          "fit": {
+            "bounds": [
+              0.452,
+              0.515,
+              0.417,
+              0,
+              1.319,
+              -0.02
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "collarOpening": [
+            0.21,
+            0.225
+          ],
+          "front": "parts/venom_king_stage3.jpg",
+          "frontBox": [
+            0.182031,
+            0.003517,
+            0.371875,
+            0.329426
+          ],
+          "side": "parts/venom_king_stage3.jpg",
+          "sideBox": [
+            0.185938,
+            0.329426,
+            0.340625,
+            0.654162
+          ],
+          "back": "parts/venom_king_stage3.jpg",
+          "backBox": [
+            0.180469,
+            0.6483,
+            0.370312,
+            0.996483
+          ]
+        },
+        "shoulderL": {
+          "fit": {
+            "bounds": [
+              0.2104,
+              0.244,
+              0.245,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.04,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/venom_king_stage3.jpg",
+          "frontBox": [
+            0.359375,
+            0.003517,
+            0.510156,
+            0.329426
+          ],
+          "side": "parts/venom_king_stage3.jpg",
+          "sideBox": [
+            0.346875,
+            0.329426,
+            0.502344,
+            0.654162
+          ],
+          "back": "parts/venom_king_stage3.jpg",
+          "backBox": [
+            0.35625,
+            0.6483,
+            0.507812,
+            0.996483
+          ]
+        },
+        "shoulderR": {
+          "fit": {
+            "bounds": [
+              0.2104,
+              0.244,
+              0.245,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.04,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/venom_king_stage3.jpg",
+          "frontBox": [
+            0.359375,
+            0.003517,
+            0.510156,
+            0.329426
+          ],
+          "side": "parts/venom_king_stage3.jpg",
+          "sideBox": [
+            0.346875,
+            0.329426,
+            0.502344,
+            0.654162
+          ],
+          "back": "parts/venom_king_stage3.jpg",
+          "backBox": [
+            0.35625,
+            0.6483,
+            0.507812,
+            0.996483
+          ],
+          "mirror": true
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.1816,
+              0.248,
+              0.236,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/venom_king_stage3.jpg",
+          "frontBox": [
+            0.514844,
+            0.003517,
+            0.607031,
+            0.329426
+          ],
+          "side": "parts/venom_king_stage3.jpg",
+          "sideBox": [
+            0.5,
+            0.329426,
+            0.592187,
+            0.654162
+          ],
+          "back": "parts/venom_king_stage3.jpg",
+          "backBox": [
+            0.502344,
+            0.6483,
+            0.595313,
+            0.996483
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.1816,
+              0.248,
+              0.236,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/venom_king_stage3.jpg",
+          "frontBox": [
+            0.514844,
+            0.003517,
+            0.607031,
+            0.329426
+          ],
+          "side": "parts/venom_king_stage3.jpg",
+          "sideBox": [
+            0.5,
+            0.329426,
+            0.592187,
+            0.654162
+          ],
+          "back": "parts/venom_king_stage3.jpg",
+          "backBox": [
+            0.502344,
+            0.6483,
+            0.595313,
+            0.996483
+          ],
+          "mirror": true
+        },
+        "armL": {
+          "fit": {
+            "bounds": [
+              0.16,
+              0.445,
+              0.198,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.008,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/venom_king_stage3.jpg",
+          "frontBox": [
+            0.605469,
+            0.003517,
+            0.727344,
+            0.329426
+          ],
+          "side": "parts/venom_king_stage3.jpg",
+          "sideBox": [
+            0.578906,
+            0.329426,
+            0.714844,
+            0.654162
+          ],
+          "back": "parts/venom_king_stage3.jpg",
+          "backBox": [
+            0.585938,
+            0.6483,
+            0.708594,
+            0.996483
+          ]
+        },
+        "armR": {
+          "fit": {
+            "bounds": [
+              0.16,
+              0.445,
+              0.198,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.008,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/venom_king_stage3.jpg",
+          "frontBox": [
+            0.605469,
+            0.003517,
+            0.727344,
+            0.329426
+          ],
+          "side": "parts/venom_king_stage3.jpg",
+          "sideBox": [
+            0.578906,
+            0.329426,
+            0.714844,
+            0.654162
+          ],
+          "back": "parts/venom_king_stage3.jpg",
+          "backBox": [
+            0.585938,
+            0.6483,
+            0.708594,
+            0.996483
+          ],
+          "mirror": true
+        },
+        "waist": {
+          "fit": {
+            "bounds": [
+              0.436,
+              0.473,
+              0.443,
+              0,
+              0.853,
+              -0.025
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/venom_king_stage3.jpg",
+          "frontBox": [
+            0.708594,
+            0.003517,
+            0.878906,
+            0.329426
+          ],
+          "side": "parts/venom_king_stage3.jpg",
+          "sideBox": [
+            0.689844,
+            0.329426,
+            0.875,
+            0.654162
+          ],
+          "back": "parts/venom_king_stage3.jpg",
+          "backBox": [
+            0.685156,
+            0.6483,
+            0.86875,
+            0.996483
+          ]
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.23,
+              0.61,
+              0.327,
+              0,
+              0.308,
+              -0.039
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/venom_king_stage3.jpg",
+          "frontBox": [
+            0.938281,
+            0.003517,
+            1.0,
+            0.329426
+          ],
+          "side": "parts/venom_king_stage3.jpg",
+          "sideBox": [
+            0.872656,
+            0.329426,
+            0.938281,
+            0.654162
+          ],
+          "back": "parts/venom_king_stage3.jpg",
+          "backBox": [
+            0.866406,
+            0.6483,
+            0.935937,
+            0.996483
+          ]
+        },
+        "legR": {
+          "fit": {
+            "bounds": [
+              0.23,
+              0.61,
+              0.327,
+              0,
+              0.308,
+              -0.039
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/venom_king_stage3.jpg",
+          "frontBox": [
+            0.871875,
+            0.003517,
+            0.9375,
+            0.329426
+          ],
+          "side": "parts/venom_king_stage3.jpg",
+          "sideBox": [
+            0.872656,
+            0.329426,
+            0.938281,
+            0.654162
+          ],
+          "back": "parts/venom_king_stage3.jpg",
+          "backBox": [
+            0.935937,
+            0.6483,
+            1.0,
+            0.996483
           ]
         }
       }
