@@ -92,7 +92,9 @@ def pack(name, spec, raw):
         threshold = max(piece.area for piece in components) * 0.003
         mesh = trimesh.util.concatenate([piece for piece in components if piece.area >= threshold])
     lining = armor_lining(mesh, spec['lining']) if 'lining' in spec else None
-    budget = 15000 if name == 'base' else 3500 - (len(lining.faces) if lining is not None else 0)
+    budget = 15000 if name == 'base' else 1600 if '_upperArm' in name else 3500
+    if lining is not None:
+        budget -= len(lining.faces)
     if len(mesh.faces) > budget:
         mesh = mesh.simplify_quadric_decimation(face_count=budget)
     if not len(mesh.faces) or min(mesh.extents) <= 0:

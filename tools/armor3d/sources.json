@@ -123,6 +123,80 @@
             1,
             1
           ]
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.216,
+              0.223,
+              0.228,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.185,
+            "sideTexture": true,
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/bull_arm_front.png",
+          "frontBox": [
+            0.5,
+            0,
+            1,
+            0.45
+          ],
+          "side": "parts/bull_arm_front.png",
+          "sideBox": [
+            0.5,
+            0,
+            1,
+            0.45
+          ],
+          "back": "parts/bull_arm_back.png",
+          "backBox": [
+            0,
+            0,
+            0.5,
+            0.45
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.216,
+              0.223,
+              0.228,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.185,
+            "sideTexture": true,
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/bull_arm_front.png",
+          "frontBox": [
+            0,
+            0,
+            0.5,
+            0.45
+          ],
+          "side": "parts/bull_arm_front.png",
+          "sideBox": [
+            0,
+            0,
+            0.5,
+            0.45
+          ],
+          "back": "parts/bull_arm_back.png",
+          "backBox": [
+            0.5,
+            0,
+            1,
+            0.45
+          ]
         }
       }
     },
@@ -288,6 +362,80 @@
             0,
             1,
             1
+          ]
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.216,
+              0.223,
+              0.228,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.185,
+            "sideTexture": true,
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/wolf_arm_front.png",
+          "frontBox": [
+            0.5,
+            0,
+            1,
+            0.45
+          ],
+          "side": "parts/wolf_arm_front.png",
+          "sideBox": [
+            0.5,
+            0,
+            1,
+            0.45
+          ],
+          "back": "parts/wolf_arm_back.png",
+          "backBox": [
+            0,
+            0,
+            0.5,
+            0.45
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.216,
+              0.223,
+              0.228,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.185,
+            "sideTexture": true,
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/wolf_arm_front.png",
+          "frontBox": [
+            0,
+            0,
+            0.5,
+            0.45
+          ],
+          "side": "parts/wolf_arm_front.png",
+          "sideBox": [
+            0,
+            0,
+            0.5,
+            0.45
+          ],
+          "back": "parts/wolf_arm_back.png",
+          "backBox": [
+            0.5,
+            0,
+            1,
+            0.45
           ]
         }
       }
@@ -543,6 +691,80 @@
             0.634232,
             0.996875,
             0.963658
+          ]
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.216,
+              0.223,
+              0.228,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.185,
+            "sideTexture": true,
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/boar_triview.jpg",
+          "frontBox": [
+            0.535937,
+            0.004689,
+            0.619531,
+            0.145017
+          ],
+          "side": "parts/boar_triview.jpg",
+          "sideBox": [
+            0.470313,
+            0.328253,
+            0.58125,
+            0.475967
+          ],
+          "back": "parts/boar_triview.jpg",
+          "backBox": [
+            0.435937,
+            0.634232,
+            0.526563,
+            0.782474
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.216,
+              0.223,
+              0.228,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.185,
+            "sideTexture": true,
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/boar_triview.jpg",
+          "frontBox": [
+            0.448437,
+            0.004689,
+            0.534375,
+            0.145017
+          ],
+          "side": "parts/boar_triview.jpg",
+          "sideBox": [
+            0.470313,
+            0.328253,
+            0.58125,
+            0.475967
+          ],
+          "back": "parts/boar_triview.jpg",
+          "backBox": [
+            0.526563,
+            0.634232,
+            0.617188,
+            0.782474
           ]
         }
       }
@@ -826,6 +1048,80 @@
             0.992969,
             0.974209
           ]
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.216,
+              0.223,
+              0.228,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.185,
+            "sideTexture": true,
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/stag_beetle_triview.jpg",
+          "frontBox": [
+            0.535937,
+            0.003517,
+            0.619531,
+            0.145956
+          ],
+          "side": "parts/stag_beetle_triview.jpg",
+          "sideBox": [
+            0.464062,
+            0.329426,
+            0.577344,
+            0.478312
+          ],
+          "back": "parts/stag_beetle_triview.jpg",
+          "backBox": [
+            0.447656,
+            0.637749,
+            0.528125,
+            0.789156
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.216,
+              0.223,
+              0.228,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.185,
+            "sideTexture": true,
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/stag_beetle_triview.jpg",
+          "frontBox": [
+            0.449219,
+            0.003517,
+            0.533594,
+            0.145956
+          ],
+          "side": "parts/stag_beetle_triview.jpg",
+          "sideBox": [
+            0.464062,
+            0.329426,
+            0.577344,
+            0.478312
+          ],
+          "back": "parts/stag_beetle_triview.jpg",
+          "backBox": [
+            0.533594,
+            0.637749,
+            0.614844,
+            0.789156
+          ]
         }
       }
     },
@@ -1106,6 +1402,80 @@
             0.637749,
             0.992969,
             0.974209
+          ]
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.216,
+              0.223,
+              0.228,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.185,
+            "sideTexture": true,
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/swamp_frog_triview.jpg",
+          "frontBox": [
+            0.5375,
+            0.003517,
+            0.624219,
+            0.145956
+          ],
+          "side": "parts/swamp_frog_triview.jpg",
+          "sideBox": [
+            0.451562,
+            0.329426,
+            0.578906,
+            0.478312
+          ],
+          "back": "parts/swamp_frog_triview.jpg",
+          "backBox": [
+            0.442969,
+            0.637749,
+            0.532813,
+            0.789156
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.216,
+              0.223,
+              0.228,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.185,
+            "sideTexture": true,
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/swamp_frog_triview.jpg",
+          "frontBox": [
+            0.449219,
+            0.003517,
+            0.535937,
+            0.145956
+          ],
+          "side": "parts/swamp_frog_triview.jpg",
+          "sideBox": [
+            0.451562,
+            0.329426,
+            0.578906,
+            0.478312
+          ],
+          "back": "parts/swamp_frog_triview.jpg",
+          "backBox": [
+            0.532813,
+            0.637749,
+            0.619531,
+            0.789156
           ]
         }
       }
@@ -1404,6 +1774,525 @@
             0.978898
           ],
           "textureGamma": 0.84
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.216,
+              0.223,
+              0.228,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.185,
+            "sideTexture": true,
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/forest_rabbit_triview.jpg",
+          "frontBox": [
+            0.546094,
+            0.003517,
+            0.629687,
+            0.145956
+          ],
+          "side": "parts/forest_rabbit_triview.jpg",
+          "sideBox": [
+            0.451562,
+            0.330598,
+            0.590625,
+            0.478898
+          ],
+          "back": "parts/forest_rabbit_triview.jpg",
+          "backBox": [
+            0.453906,
+            0.636577,
+            0.546094,
+            0.790621
+          ],
+          "textureGamma": 0.84
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.216,
+              0.223,
+              0.228,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.185,
+            "sideTexture": true,
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/forest_rabbit_triview.jpg",
+          "frontBox": [
+            0.4625,
+            0.003517,
+            0.545312,
+            0.145956
+          ],
+          "side": "parts/forest_rabbit_triview.jpg",
+          "sideBox": [
+            0.451562,
+            0.330598,
+            0.590625,
+            0.478898
+          ],
+          "back": "parts/forest_rabbit_triview.jpg",
+          "backBox": [
+            0.545312,
+            0.636577,
+            0.629687,
+            0.790621
+          ],
+          "textureGamma": 0.84
+        }
+      }
+    },
+    "rhino": {
+      "label": "鎧犀",
+      "parts": {
+        "head": {
+          "fit": {
+            "bounds": [
+              0.448,
+              0.404,
+              0.45,
+              0,
+              1.801,
+              -0.022
+            ],
+            "coversFace": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/rhino_triview.jpg",
+          "frontBox": [
+            0.039844,
+            0.19578,
+            0.189844,
+            0.468933
+          ],
+          "side": "parts/rhino_triview.jpg",
+          "sideBox": [
+            0.038281,
+            0.478312,
+            0.199219,
+            0.706917
+          ],
+          "back": "parts/rhino_triview.jpg",
+          "backBox": [
+            0.042969,
+            0.715123,
+            0.188281,
+            0.981243
+          ]
+        },
+        "body": {
+          "fit": {
+            "bounds": [
+              0.565,
+              0.515,
+              0.417,
+              0,
+              1.319,
+              -0.02
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/rhino_triview.jpg",
+          "frontBox": [
+            0.196875,
+            0.19578,
+            0.366406,
+            0.468933
+          ],
+          "side": "parts/rhino_triview.jpg",
+          "sideBox": [
+            0.223438,
+            0.478312,
+            0.344531,
+            0.706917
+          ],
+          "back": "parts/rhino_triview.jpg",
+          "backBox": [
+            0.196875,
+            0.715123,
+            0.366406,
+            0.981243
+          ]
+        },
+        "shoulderL": {
+          "fit": {
+            "bounds": [
+              0.263,
+              0.244,
+              0.245,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.04,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/rhino_triview.jpg",
+          "frontBox": [
+            0.375,
+            0.19578,
+            0.49375,
+            0.468933
+          ],
+          "side": "parts/rhino_triview.jpg",
+          "sideBox": [
+            0.371875,
+            0.478312,
+            0.49375,
+            0.706917
+          ],
+          "back": "parts/rhino_triview.jpg",
+          "backBox": [
+            0.379688,
+            0.715123,
+            0.492188,
+            0.981243
+          ]
+        },
+        "shoulderR": {
+          "fit": {
+            "bounds": [
+              0.263,
+              0.244,
+              0.245,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.04,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/rhino_triview.jpg",
+          "frontBox": [
+            0.375,
+            0.19578,
+            0.49375,
+            0.468933
+          ],
+          "side": "parts/rhino_triview.jpg",
+          "sideBox": [
+            0.371875,
+            0.478312,
+            0.49375,
+            0.706917
+          ],
+          "back": "parts/rhino_triview.jpg",
+          "backBox": [
+            0.379688,
+            0.715123,
+            0.492188,
+            0.981243
+          ],
+          "mirror": true
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.227,
+              0.248,
+              0.236,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/rhino_triview.jpg",
+          "frontBox": [
+            0.507812,
+            0.19578,
+            0.6,
+            0.468933
+          ],
+          "side": "parts/rhino_triview.jpg",
+          "sideBox": [
+            0.508594,
+            0.478312,
+            0.595313,
+            0.706917
+          ],
+          "back": "parts/rhino_triview.jpg",
+          "backBox": [
+            0.507031,
+            0.715123,
+            0.594531,
+            0.981243
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.227,
+              0.248,
+              0.236,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/rhino_triview.jpg",
+          "frontBox": [
+            0.507812,
+            0.19578,
+            0.6,
+            0.468933
+          ],
+          "side": "parts/rhino_triview.jpg",
+          "sideBox": [
+            0.508594,
+            0.478312,
+            0.595313,
+            0.706917
+          ],
+          "back": "parts/rhino_triview.jpg",
+          "backBox": [
+            0.507031,
+            0.715123,
+            0.594531,
+            0.981243
+          ],
+          "mirror": true
+        },
+        "armL": {
+          "fit": {
+            "bounds": [
+              0.2,
+              0.445,
+              0.198,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.008,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/rhino_triview.jpg",
+          "frontBox": [
+            0.605469,
+            0.19578,
+            0.70625,
+            0.468933
+          ],
+          "side": "parts/rhino_triview.jpg",
+          "sideBox": [
+            0.602344,
+            0.478312,
+            0.704688,
+            0.706917
+          ],
+          "back": "parts/rhino_triview.jpg",
+          "backBox": [
+            0.607812,
+            0.715123,
+            0.691406,
+            0.981243
+          ]
+        },
+        "armR": {
+          "fit": {
+            "bounds": [
+              0.2,
+              0.445,
+              0.198,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.008,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/rhino_triview.jpg",
+          "frontBox": [
+            0.605469,
+            0.19578,
+            0.70625,
+            0.468933
+          ],
+          "side": "parts/rhino_triview.jpg",
+          "sideBox": [
+            0.602344,
+            0.478312,
+            0.704688,
+            0.706917
+          ],
+          "back": "parts/rhino_triview.jpg",
+          "backBox": [
+            0.607812,
+            0.715123,
+            0.691406,
+            0.981243
+          ],
+          "mirror": true
+        },
+        "waist": {
+          "fit": {
+            "bounds": [
+              0.545,
+              0.473,
+              0.443,
+              0,
+              0.853,
+              -0.025
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/rhino_triview.jpg",
+          "frontBox": [
+            0.708594,
+            0.19578,
+            0.864844,
+            0.468933
+          ],
+          "side": "parts/rhino_triview.jpg",
+          "sideBox": [
+            0.717187,
+            0.478312,
+            0.852344,
+            0.706917
+          ],
+          "back": "parts/rhino_triview.jpg",
+          "backBox": [
+            0.707812,
+            0.715123,
+            0.864844,
+            0.981243
+          ]
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.23,
+              0.61,
+              0.327,
+              0,
+              0.308,
+              -0.038
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/rhino_triview.jpg",
+          "frontBox": [
+            0.925,
+            0.19578,
+            0.989062,
+            0.468933
+          ],
+          "side": "parts/rhino_triview.jpg",
+          "sideBox": [
+            0.869531,
+            0.478312,
+            0.976562,
+            0.706917
+          ],
+          "back": "parts/rhino_triview.jpg",
+          "backBox": [
+            0.866406,
+            0.715123,
+            0.926562,
+            0.981243
+          ]
+        },
+        "legR": {
+          "fit": {
+            "bounds": [
+              0.23,
+              0.61,
+              0.327,
+              0,
+              0.308,
+              -0.038
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/rhino_triview.jpg",
+          "frontBox": [
+            0.866406,
+            0.19578,
+            0.925,
+            0.468933
+          ],
+          "side": "parts/rhino_triview.jpg",
+          "sideBox": [
+            0.869531,
+            0.478312,
+            0.976562,
+            0.706917
+          ],
+          "back": "parts/rhino_triview.jpg",
+          "backBox": [
+            0.926562,
+            0.715123,
+            0.989062,
+            0.981243
+          ]
         }
       }
     }

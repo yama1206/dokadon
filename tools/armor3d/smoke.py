@@ -28,7 +28,7 @@ def main():
                 for(const [j,slot] of slots.entries()){
                     const expected=set==='mixed'?(j%2?'bull':'wolf'):set;
                     if(H.equip[slot]!==expected)throw Error('Equip: '+slot);
-                    const count=expected==='none'?0:slot==='arm'||slot==='leg'?2:1;
+                    const count=expected==='none'?0:slot==='arm'?4:slot==='leg'?2:slot==='body'&&expected==='rhino'?3:1;
                     if(H.active[slot].length!==count)throw Error('Part count: '+slot);
                     if(H.active[slot].some(asset=>asset.meshes.some(mesh=>!mesh.visible || !mesh.parent)))
                         throw Error('Invisible part: '+slot);
