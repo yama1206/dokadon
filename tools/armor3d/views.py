@@ -4,7 +4,7 @@ import json
 
 import numpy as np
 import trimesh
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 from skimage.measure import marching_cubes
 
@@ -13,7 +13,22 @@ from generate import CACHE, SOURCE, reference
 RESOLUTION = 80
 
 
-def isolated_reference(path, box):
+def rabbit_ear_mask(size):
+    # Coordinates on the front artwork. Trace the pale rim and the drooping red end.
+    points = [(0.54,0.43),(0.55,0.29),(0.56,0.16),(0.60,0.065),(0.65,0.012),
+              (0.68,0.023),(0.74,0.091),(0.81,0.194),(0.87,0.31),(0.93,0.43),
+              (0.98,0.56),(0.995,0.635),(0.962,0.624),(0.904,0.58),(0.835,0.508),
+              (0.777,0.426),(0.727,0.34),(0.691,0.247),(0.676,0.154),
+              (0.655,0.177),(0.639,0.292),(0.598,0.38)]
+    mask = Image.new('L', size)
+    draw = ImageDraw.Draw(mask)
+    width, height = size
+    for flip in (False, True):
+        draw.polygon([((1-x if flip else x)*(width-1), y*(height-1)) for x,y in points], fill=255)
+    return mask
+
+
+def isolated_reference(path, box, include_ears=False):
     image = reference(path, box)
     labels, count = ndimage.label(np.asarray(image.getchannel('A')) > 128, structure=np.ones((3, 3)))
     if not count:
@@ -21,7 +36,11 @@ def isolated_reference(path, box):
     histogram = np.bincount(labels.ravel())
     histogram[0] = 0
     image.putalpha(Image.fromarray((255*(labels == histogram.argmax())).astype(np.uint8)))
-    return image.crop(image.getbbox())
+    image = image.crop(image.getbbox())
+    if include_ears:
+        alpha = np.maximum(np.asarray(image.getchannel('A')), np.asarray(rabbit_ear_mask(image.size)))
+        image.putalpha(Image.fromarray(alpha))
+    return image
 
 
 def signed_outline(image):
@@ -91,17 +110,20 @@ def mesh_from_views(front, side, back, opening=None, preserve_tips=False):
         if preserve_tips == 'profile':
             projection = smooth_intersection(front_outline[:, :, None], side_outline[:, None, :], radius=2)
         elif preserve_tips == 'drape':
-            # One ear is visible in profile; carry that depth along both front silhouettes.
+            # Use the front ear outline and bend both ears towards the muzzle.
             y = height/RESOLUTION
-            off_axis = np.abs(horizontal-RESOLUTION*0.5)-RESOLUTION*(0.045 + 0.72*np.maximum(y-0.29, 0))
-            upper = RESOLUTION*0.68-height
-            z_center = RESOLUTION*(0.46 + 0.39*np.clip(y, 0, 0.68))
-            thickness = RESOLUTION*(0.042 + 0.025*(1-np.clip(y, 0, 1)))
-            projection = np.minimum(front_outline[:, :, None], thickness-np.abs(depth-z_center))
-            allowed_head = np.maximum(height-RESOLUTION*0.35,
-                                      RESOLUTION*0.25-np.abs(horizontal-RESOLUTION*0.5))
-            field = np.minimum(field, allowed_head)
-            field = np.where(y<0.68, np.minimum(field, front_outline[:, :, None]), field)
+            ear_x = np.abs(horizontal/RESOLUTION-0.5)
+            off_axis = RESOLUTION*(ear_x-0.024)
+            upper = RESOLUTION*(0.66-y)
+            z_center = RESOLUTION*(0.43 + 1.28*(ear_x-0.065)+0.10*(0.42-y))
+            thickness = RESOLUTION*(0.037+0.026*np.clip(1-ear_x*2, 0, 1))
+            ear_source = Image.new('RGBA', (RESOLUTION, RESOLUTION))
+            ear_source.putalpha(rabbit_ear_mask(ear_source.size))
+            ear_outline = signed_outline(ear_source)
+            projection = np.minimum(ear_outline[:, :, None], thickness-np.abs(depth-z_center))
+            # Isolate the head dome below the ears and remove side-image overlap.
+            dome_edge = RESOLUTION*(0.32+np.maximum(ear_x-0.16, 0)*1.26)
+            field = smooth_intersection(field, height-dome_edge, radius=1.5)
         else:
             center = RESOLUTION*0.72 + RESOLUTION*0.12*(0.5-height/RESOLUTION)
             thickness = RESOLUTION*(0.036 + 0.082*np.clip(height/RESOLUTION, 0, 0.5))
