@@ -3331,7 +3331,7 @@
               0.357,
               0.414,
               0,
-              1.785,
+              1.749,
               -0.017
             ],
             "sideTexture": true,
@@ -3343,10 +3343,10 @@
             "frontMask": true
           },
           "faceOpening": [
-            0.682,
-            0.121,
-            0.085,
-            0.495
+            0.74,
+            0.172,
+            0.2,
+            0.475
           ],
           "front": "parts/turtle_stage4.jpg",
           "frontBox": [
@@ -3368,8 +3368,7 @@
             0.606096,
             0.176563,
             0.926143
-          ],
-          "facePlate": true
+          ]
         },
         "body": {
           "fit": {
@@ -3790,7 +3789,7 @@
               0.42,
               0.425,
               0,
-              1.82,
+              1.784,
               -0.02
             ],
             "sideTexture": true,
@@ -3802,10 +3801,10 @@
             "frontMask": true
           },
           "faceOpening": [
-            0.691,
-            0.116,
-            0.078,
-            0.5
+            0.775,
+            0.161,
+            0.176,
+            0.48
           ],
           "preserveTips": "profile",
           "front": "parts/thunder_eel_stage4.jpg",
@@ -3828,8 +3827,7 @@
             0.640094,
             0.176563,
             0.990621
-          ],
-          "facePlate": true
+          ]
         },
         "body": {
           "fit": {
@@ -4250,7 +4248,7 @@
               0.417,
               0.421,
               0,
-              1.811,
+              1.775,
               -0.018
             ],
             "sideTexture": true,
@@ -4262,10 +4260,10 @@
             "frontMask": true
           },
           "faceOpening": [
-            0.687,
-            0.115,
-            0.078,
-            0.5
+            0.775,
+            0.161,
+            0.176,
+            0.48
           ],
           "preserveTips": "profile",
           "front": "parts/sea_dragon_stage4.jpg",
@@ -4288,8 +4286,7 @@
             0.63306,
             0.176563,
             0.989449
-          ],
-          "facePlate": true
+          ]
         },
         "body": {
           "fit": {
