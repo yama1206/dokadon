@@ -407,6 +407,127 @@
           ]
         }
       }
+    },
+    "forest_rabbit": {
+      "label": "古森の跳ね兎",
+      "parts": {
+        "head": {
+          "bounds": [
+            0.557,
+            0.493,
+            0.37,
+            0,
+            1.869,
+            -0.018
+          ],
+          "coversFace": true,
+          "sideTexture": true,
+          "sideBlend": [
+            0.73,
+            0.98
+          ],
+          "tuskTexture": true
+        },
+        "body": {
+          "bounds": [
+            0.666,
+            0.52,
+            0.384,
+            0,
+            1.32,
+            -0.02
+          ],
+          "shoulderLift": 0.054,
+          "sideTexture": true,
+          "sideBlend": [
+            0.39,
+            0.82
+          ]
+        },
+        "armL": {
+          "bounds": [
+            0.185,
+            0.465,
+            0.181,
+            0,
+            0,
+            0
+          ],
+          "wristOffset": 0.021,
+          "straighten": true,
+          "sideTexture": true,
+          "sideBlend": [
+            0.39,
+            0.82
+          ]
+        },
+        "armR": {
+          "bounds": [
+            0.185,
+            0.465,
+            0.181,
+            0,
+            0,
+            0
+          ],
+          "wristOffset": 0.021,
+          "straighten": true,
+          "sideTexture": true,
+          "sideBlend": [
+            0.39,
+            0.82
+          ]
+        },
+        "waist": {
+          "bounds": [
+            0.552,
+            0.49,
+            0.406,
+            0,
+            0.848,
+            -0.024
+          ],
+          "sideTexture": true,
+          "sideBlend": [
+            0.39,
+            0.82
+          ]
+        },
+        "legL": {
+          "bounds": [
+            0.22,
+            0.602,
+            0.297,
+            0,
+            0.302,
+            -0.037
+          ],
+          "legSpread": 0.018,
+          "liningHeight": 0.535,
+          "sideTexture": true,
+          "sideBlend": [
+            0.39,
+            0.82
+          ]
+        },
+        "legR": {
+          "bounds": [
+            0.22,
+            0.602,
+            0.297,
+            0,
+            0.302,
+            -0.037
+          ],
+          "legSpread": 0.018,
+          "liningHeight": 0.535,
+          "sideTexture": true,
+          "sideBlend": [
+            0.39,
+            0.82
+          ]
+        }
+      }
     }
   }
 }

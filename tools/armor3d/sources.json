@@ -1109,6 +1109,289 @@
           ]
         }
       }
+    },
+    "forest_rabbit": {
+      "label": "古森の跳ね兎",
+      "parts": {
+        "head": {
+          "fit": {
+            "bounds": [
+              0.557,
+              0.493,
+              0.37,
+              0,
+              1.869,
+              -0.018
+            ],
+            "coversFace": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.73,
+              0.98
+            ],
+            "tuskTexture": true
+          },
+          "front": "parts/forest_rabbit_triview.jpg",
+          "frontBox": [
+            0.002344,
+            0.003517,
+            0.235156,
+            0.320047
+          ],
+          "side": "parts/forest_rabbit_triview.jpg",
+          "sideBox": [
+            0.003125,
+            0.330598,
+            0.214844,
+            0.627198
+          ],
+          "back": "parts/forest_rabbit_triview.jpg",
+          "backBox": [
+            0.003125,
+            0.636577,
+            0.220312,
+            0.978898
+          ],
+          "preserveTips": "drape"
+        },
+        "body": {
+          "fit": {
+            "bounds": [
+              0.666,
+              0.52,
+              0.384,
+              0,
+              1.32,
+              -0.02
+            ],
+            "shoulderLift": 0.054,
+            "sideTexture": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
+          },
+          "front": "parts/forest_rabbit_triview.jpg",
+          "frontBox": [
+            0.230469,
+            0.003517,
+            0.455469,
+            0.320047
+          ],
+          "side": "parts/forest_rabbit_triview.jpg",
+          "sideBox": [
+            0.2375,
+            0.330598,
+            0.41875,
+            0.627198
+          ],
+          "back": "parts/forest_rabbit_triview.jpg",
+          "backBox": [
+            0.220312,
+            0.636577,
+            0.45,
+            0.978898
+          ]
+        },
+        "armL": {
+          "fit": {
+            "bounds": [
+              0.185,
+              0.465,
+              0.181,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.021,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
+          },
+          "front": "parts/forest_rabbit_triview.jpg",
+          "frontBox": [
+            0.546094,
+            0.003517,
+            0.629687,
+            0.320047
+          ],
+          "side": "parts/forest_rabbit_triview.jpg",
+          "sideBox": [
+            0.451562,
+            0.330598,
+            0.590625,
+            0.627198
+          ],
+          "back": "parts/forest_rabbit_triview.jpg",
+          "backBox": [
+            0.453906,
+            0.636577,
+            0.546094,
+            0.978898
+          ]
+        },
+        "armR": {
+          "fit": {
+            "bounds": [
+              0.185,
+              0.465,
+              0.181,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.021,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
+          },
+          "front": "parts/forest_rabbit_triview.jpg",
+          "frontBox": [
+            0.4625,
+            0.003517,
+            0.545312,
+            0.320047
+          ],
+          "side": "parts/forest_rabbit_triview.jpg",
+          "sideBox": [
+            0.451562,
+            0.330598,
+            0.590625,
+            0.627198
+          ],
+          "back": "parts/forest_rabbit_triview.jpg",
+          "backBox": [
+            0.545312,
+            0.636577,
+            0.629687,
+            0.978898
+          ]
+        },
+        "waist": {
+          "fit": {
+            "bounds": [
+              0.552,
+              0.49,
+              0.406,
+              0,
+              0.848,
+              -0.024
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
+          },
+          "front": "parts/forest_rabbit_triview.jpg",
+          "frontBox": [
+            0.628906,
+            0.003517,
+            0.834375,
+            0.320047
+          ],
+          "side": "parts/forest_rabbit_triview.jpg",
+          "sideBox": [
+            0.620313,
+            0.330598,
+            0.814844,
+            0.627198
+          ],
+          "back": "parts/forest_rabbit_triview.jpg",
+          "backBox": [
+            0.621094,
+            0.636577,
+            0.829688,
+            0.978898
+          ]
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.22,
+              0.602,
+              0.297,
+              0,
+              0.302,
+              -0.037
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
+          },
+          "front": "parts/forest_rabbit_triview.jpg",
+          "frontBox": [
+            0.917188,
+            0.003517,
+            0.999219,
+            0.320047
+          ],
+          "side": "parts/forest_rabbit_triview.jpg",
+          "sideBox": [
+            0.829688,
+            0.330598,
+            0.970313,
+            0.627198
+          ],
+          "back": "parts/forest_rabbit_triview.jpg",
+          "backBox": [
+            0.828906,
+            0.636577,
+            0.913281,
+            0.978898
+          ]
+        },
+        "legR": {
+          "fit": {
+            "bounds": [
+              0.22,
+              0.602,
+              0.297,
+              0,
+              0.302,
+              -0.037
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.39,
+              0.82
+            ]
+          },
+          "front": "parts/forest_rabbit_triview.jpg",
+          "frontBox": [
+            0.834375,
+            0.003517,
+            0.917188,
+            0.320047
+          ],
+          "side": "parts/forest_rabbit_triview.jpg",
+          "sideBox": [
+            0.829688,
+            0.330598,
+            0.970313,
+            0.627198
+          ],
+          "back": "parts/forest_rabbit_triview.jpg",
+          "backBox": [
+            0.914062,
+            0.636577,
+            0.999219,
+            0.978898
+          ]
+        }
+      }
     }
   }
 }

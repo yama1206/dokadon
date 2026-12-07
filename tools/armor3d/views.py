@@ -90,6 +90,18 @@ def mesh_from_views(front, side, back, opening=None, preserve_tips=False):
         upper = RESOLUTION*0.50-height
         if preserve_tips == 'profile':
             projection = smooth_intersection(front_outline[:, :, None], side_outline[:, None, :], radius=2)
+        elif preserve_tips == 'drape':
+            # One ear is visible in profile; carry that depth along both front silhouettes.
+            y = height/RESOLUTION
+            off_axis = np.abs(horizontal-RESOLUTION*0.5)-RESOLUTION*(0.045 + 0.72*np.maximum(y-0.29, 0))
+            upper = RESOLUTION*0.68-height
+            z_center = RESOLUTION*(0.46 + 0.39*np.clip(y, 0, 0.68))
+            thickness = RESOLUTION*(0.042 + 0.025*(1-np.clip(y, 0, 1)))
+            projection = np.minimum(front_outline[:, :, None], thickness-np.abs(depth-z_center))
+            allowed_head = np.maximum(height-RESOLUTION*0.35,
+                                      RESOLUTION*0.25-np.abs(horizontal-RESOLUTION*0.5))
+            field = np.minimum(field, allowed_head)
+            field = np.where(y<0.68, np.minimum(field, front_outline[:, :, None]), field)
         else:
             center = RESOLUTION*0.72 + RESOLUTION*0.12*(0.5-height/RESOLUTION)
             thickness = RESOLUTION*(0.036 + 0.082*np.clip(height/RESOLUTION, 0, 0.5))
