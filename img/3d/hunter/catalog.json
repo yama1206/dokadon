@@ -420,14 +420,14 @@
             1.882,
             -0.02
           ],
-          "coversFace": true,
           "sideTexture": true,
           "sideBlend": [
             0.62,
             0.96
           ],
           "tuskTexture": true,
-          "frontMask": true
+          "frontMask": true,
+          "outlineSize": 0
         },
         "body": {
           "bounds": [
