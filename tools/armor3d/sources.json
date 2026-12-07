@@ -7014,20 +7014,20 @@
           "fit": {
             "bounds": [
               0.213,
-              0.25,
+              0.239,
               0.244,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.109,
             "sideTexture": true,
             "sideBlend": [
               0.25,
               0.74
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": 0.016
           },
           "front": "parts/ice_ape_stage7.jpg",
           "frontBox": [
@@ -7055,20 +7055,20 @@
           "fit": {
             "bounds": [
               0.213,
-              0.25,
+              0.239,
               0.244,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.109,
             "sideTexture": true,
             "sideBlend": [
               0.25,
               0.74
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": 0.016
           },
           "front": "parts/ice_ape_stage7.jpg",
           "frontBox": [
@@ -7095,21 +7095,21 @@
         "armL": {
           "fit": {
             "bounds": [
-              0.192,
+              0.208,
               0.478,
               0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.065,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.25,
               0.74
             ],
-            "outerOffset": 0.009
+            "outerOffset": 0.028
           },
           "front": "parts/ice_ape_stage7.jpg",
           "frontBox": [
@@ -7136,21 +7136,21 @@
         "armR": {
           "fit": {
             "bounds": [
-              0.192,
+              0.208,
               0.478,
               0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.065,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.25,
               0.74
             ],
-            "outerOffset": 0.009
+            "outerOffset": 0.028
           },
           "front": "parts/ice_ape_stage7.jpg",
           "frontBox": [
@@ -7387,20 +7387,20 @@
           "fit": {
             "bounds": [
               0.213,
-              0.25,
+              0.226,
               0.244,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.105,
             "sideTexture": true,
             "sideBlend": [
               0.25,
               0.74
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": 0.016
           },
           "front": "parts/ice_deer_stage7.jpg",
           "frontBox": [
@@ -7428,20 +7428,20 @@
           "fit": {
             "bounds": [
               0.213,
-              0.25,
+              0.226,
               0.244,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.105,
             "sideTexture": true,
             "sideBlend": [
               0.25,
               0.74
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": 0.016
           },
           "front": "parts/ice_deer_stage7.jpg",
           "frontBox": [
@@ -7468,21 +7468,21 @@
         "armL": {
           "fit": {
             "bounds": [
-              0.192,
+              0.204,
               0.478,
               0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.072,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.25,
               0.74
             ],
-            "outerOffset": 0.009
+            "outerOffset": 0.032
           },
           "front": "parts/ice_deer_stage7.jpg",
           "frontBox": [
@@ -7509,21 +7509,21 @@
         "armR": {
           "fit": {
             "bounds": [
-              0.192,
+              0.204,
               0.478,
               0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.072,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.25,
               0.74
             ],
-            "outerOffset": 0.009
+            "outerOffset": 0.032
           },
           "front": "parts/ice_deer_stage7.jpg",
           "frontBox": [
@@ -7759,20 +7759,20 @@
           "fit": {
             "bounds": [
               0.213,
-              0.25,
+              0.232,
               0.244,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.106,
             "sideTexture": true,
             "sideBlend": [
               0.25,
               0.74
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": 0.016
           },
           "front": "parts/frost_wyvern_stage7.png",
           "frontBox": [
@@ -7800,20 +7800,20 @@
           "fit": {
             "bounds": [
               0.213,
-              0.25,
+              0.232,
               0.244,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.106,
             "sideTexture": true,
             "sideBlend": [
               0.25,
               0.74
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": 0.016
           },
           "front": "parts/frost_wyvern_stage7.png",
           "frontBox": [
@@ -7840,21 +7840,21 @@
         "armL": {
           "fit": {
             "bounds": [
-              0.192,
+              0.21,
               0.478,
               0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.069,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.25,
               0.74
             ],
-            "outerOffset": 0.009
+            "outerOffset": 0.03
           },
           "front": "parts/frost_wyvern_stage7.png",
           "frontBox": [
@@ -7881,21 +7881,21 @@
         "armR": {
           "fit": {
             "bounds": [
-              0.192,
+              0.21,
               0.478,
               0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.069,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.25,
               0.74
             ],
-            "outerOffset": 0.009
+            "outerOffset": 0.03
           },
           "front": "parts/frost_wyvern_stage7.png",
           "frontBox": [
