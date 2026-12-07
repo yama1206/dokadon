@@ -131,6 +131,13 @@ def mesh_from_views(front, side, back, opening=None, preserve_tips=False):
         field = np.maximum(field, np.minimum(projection, np.minimum(off_axis, upper)))
     if opening:
         center_y, radius_x, radius_y, start_z = opening
+        if preserve_tips == 'drape':
+            # Wrap the opening with cheek plates so it does not cut through either side.
+            cheek_x = np.abs(horizontal/RESOLUTION-0.5)-0.23
+            cheek_y = height/RESOLUTION-(center_y+0.025)
+            cheek_z = depth/RESOLUTION-0.67
+            cheeks = 1-np.sqrt((cheek_x/0.115)**2+(cheek_y/0.165)**2+(cheek_z/0.267)**2)
+            field = np.maximum(field, cheeks*RESOLUTION*0.115)
         aperture = ((horizontal/RESOLUTION-0.5)/radius_x)**2 + ((height/RESOLUTION-center_y)/radius_y)**2
         cut = smooth_intersection((1-np.sqrt(aperture))*radius_x*RESOLUTION, depth-RESOLUTION*start_z)
         field = np.minimum(field, -cut)
