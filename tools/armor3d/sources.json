@@ -3320,6 +3320,1370 @@
           "bootToe": true
         }
       }
+    },
+    "turtle": {
+      "label": "滝を背負う大亀",
+      "parts": {
+        "head": {
+          "fit": {
+            "bounds": [
+              0.378,
+              0.357,
+              0.414,
+              0,
+              1.785,
+              -0.017
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.54,
+              0.91
+            ],
+            "outlineSize": 0,
+            "frontMask": true
+          },
+          "faceOpening": [
+            0.74,
+            0.172,
+            0.2,
+            0.475
+          ],
+          "front": "parts/turtle_stage4.jpg",
+          "frontBox": [
+            0.003125,
+            0.0,
+            0.173437,
+            0.294256
+          ],
+          "side": "parts/turtle_stage4.jpg",
+          "sideBox": [
+            0.003906,
+            0.302462,
+            0.185156,
+            0.599062
+          ],
+          "back": "parts/turtle_stage4.jpg",
+          "backBox": [
+            0.003906,
+            0.606096,
+            0.176563,
+            0.926143
+          ]
+        },
+        "body": {
+          "fit": {
+            "bounds": [
+              0.452,
+              0.515,
+              0.417,
+              0,
+              1.319,
+              -0.02
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "collarOpening": [
+            0.208,
+            0.222
+          ],
+          "front": "parts/turtle_stage4.jpg",
+          "frontBox": [
+            0.16875,
+            0.0,
+            0.346094,
+            0.294256
+          ],
+          "side": "parts/turtle_stage4.jpg",
+          "sideBox": [
+            0.182812,
+            0.302462,
+            0.326562,
+            0.599062
+          ],
+          "back": "parts/turtle_stage4.jpg",
+          "backBox": [
+            0.171094,
+            0.606096,
+            0.346875,
+            0.926143
+          ]
+        },
+        "shoulderL": {
+          "fit": {
+            "bounds": [
+              0.221,
+              0.244,
+              0.224,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.04,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/turtle_stage4.jpg",
+          "frontBox": [
+            0.336719,
+            0.0,
+            0.510938,
+            0.294256
+          ],
+          "side": "parts/turtle_stage4.jpg",
+          "sideBox": [
+            0.329688,
+            0.302462,
+            0.502344,
+            0.599062
+          ],
+          "back": "parts/turtle_stage4.jpg",
+          "backBox": [
+            0.338281,
+            0.606096,
+            0.50625,
+            0.926143
+          ]
+        },
+        "shoulderR": {
+          "fit": {
+            "bounds": [
+              0.221,
+              0.244,
+              0.224,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.04,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/turtle_stage4.jpg",
+          "frontBox": [
+            0.336719,
+            0.0,
+            0.510938,
+            0.294256
+          ],
+          "side": "parts/turtle_stage4.jpg",
+          "sideBox": [
+            0.329688,
+            0.302462,
+            0.502344,
+            0.599062
+          ],
+          "back": "parts/turtle_stage4.jpg",
+          "backBox": [
+            0.338281,
+            0.606096,
+            0.50625,
+            0.926143
+          ],
+          "mirror": true
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.1816,
+              0.248,
+              0.236,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/turtle_stage4.jpg",
+          "frontBox": [
+            0.50625,
+            0.0,
+            0.588281,
+            0.294256
+          ],
+          "side": "parts/turtle_stage4.jpg",
+          "sideBox": [
+            0.503125,
+            0.302462,
+            0.586719,
+            0.599062
+          ],
+          "back": "parts/turtle_stage4.jpg",
+          "backBox": [
+            0.502344,
+            0.606096,
+            0.588281,
+            0.926143
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.1816,
+              0.248,
+              0.236,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/turtle_stage4.jpg",
+          "frontBox": [
+            0.50625,
+            0.0,
+            0.588281,
+            0.294256
+          ],
+          "side": "parts/turtle_stage4.jpg",
+          "sideBox": [
+            0.503125,
+            0.302462,
+            0.586719,
+            0.599062
+          ],
+          "back": "parts/turtle_stage4.jpg",
+          "backBox": [
+            0.502344,
+            0.606096,
+            0.588281,
+            0.926143
+          ],
+          "mirror": true
+        },
+        "armL": {
+          "fit": {
+            "bounds": [
+              0.16,
+              0.445,
+              0.198,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.008,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/turtle_stage4.jpg",
+          "frontBox": [
+            0.582812,
+            0.0,
+            0.7,
+            0.294256
+          ],
+          "side": "parts/turtle_stage4.jpg",
+          "sideBox": [
+            0.573438,
+            0.302462,
+            0.703906,
+            0.599062
+          ],
+          "back": "parts/turtle_stage4.jpg",
+          "backBox": [
+            0.580469,
+            0.606096,
+            0.682813,
+            0.926143
+          ]
+        },
+        "armR": {
+          "fit": {
+            "bounds": [
+              0.16,
+              0.445,
+              0.198,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.008,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/turtle_stage4.jpg",
+          "frontBox": [
+            0.582812,
+            0.0,
+            0.7,
+            0.294256
+          ],
+          "side": "parts/turtle_stage4.jpg",
+          "sideBox": [
+            0.573438,
+            0.302462,
+            0.703906,
+            0.599062
+          ],
+          "back": "parts/turtle_stage4.jpg",
+          "backBox": [
+            0.580469,
+            0.606096,
+            0.682813,
+            0.926143
+          ],
+          "mirror": true
+        },
+        "waist": {
+          "fit": {
+            "bounds": [
+              0.436,
+              0.473,
+              0.443,
+              0,
+              0.853,
+              -0.025
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/turtle_stage4.jpg",
+          "frontBox": [
+            0.6875,
+            0.0,
+            0.867188,
+            0.294256
+          ],
+          "side": "parts/turtle_stage4.jpg",
+          "sideBox": [
+            0.689844,
+            0.302462,
+            0.860156,
+            0.599062
+          ],
+          "back": "parts/turtle_stage4.jpg",
+          "backBox": [
+            0.68125,
+            0.606096,
+            0.860938,
+            0.926143
+          ]
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.23,
+              0.615,
+              0.34,
+              0,
+              0.31,
+              -0.036
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/turtle_stage4.jpg",
+          "frontBox": [
+            0.930469,
+            0.0,
+            0.998437,
+            0.294256
+          ],
+          "side": "parts/turtle_stage4.jpg",
+          "sideBox": [
+            0.859375,
+            0.302462,
+            0.995313,
+            0.599062
+          ],
+          "back": "parts/turtle_stage4.jpg",
+          "backBox": [
+            0.859375,
+            0.606096,
+            0.929688,
+            0.926143
+          ]
+        },
+        "legR": {
+          "fit": {
+            "bounds": [
+              0.23,
+              0.615,
+              0.34,
+              0,
+              0.31,
+              -0.036
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/turtle_stage4.jpg",
+          "frontBox": [
+            0.8625,
+            0.0,
+            0.930469,
+            0.294256
+          ],
+          "side": "parts/turtle_stage4.jpg",
+          "sideBox": [
+            0.859375,
+            0.302462,
+            0.995313,
+            0.599062
+          ],
+          "back": "parts/turtle_stage4.jpg",
+          "backBox": [
+            0.928906,
+            0.606096,
+            0.998437,
+            0.926143
+          ]
+        }
+      }
+    },
+    "thunder_eel": {
+      "label": "雷鳴の大鰻",
+      "parts": {
+        "head": {
+          "fit": {
+            "bounds": [
+              0.414,
+              0.42,
+              0.425,
+              0,
+              1.82,
+              -0.02
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.54,
+              0.91
+            ],
+            "outlineSize": 0,
+            "frontMask": true
+          },
+          "faceOpening": [
+            0.775,
+            0.161,
+            0.176,
+            0.48
+          ],
+          "preserveTips": "profile",
+          "front": "parts/thunder_eel_stage4.jpg",
+          "frontBox": [
+            0.002344,
+            0.0,
+            0.18125,
+            0.325909
+          ],
+          "side": "parts/thunder_eel_stage4.jpg",
+          "sideBox": [
+            0.002344,
+            0.322392,
+            0.185156,
+            0.645955
+          ],
+          "back": "parts/thunder_eel_stage4.jpg",
+          "backBox": [
+            0.001563,
+            0.640094,
+            0.176563,
+            0.990621
+          ]
+        },
+        "body": {
+          "fit": {
+            "bounds": [
+              0.452,
+              0.515,
+              0.417,
+              0,
+              1.319,
+              -0.02
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "collarOpening": [
+            0.208,
+            0.222
+          ],
+          "front": "parts/thunder_eel_stage4.jpg",
+          "frontBox": [
+            0.175,
+            0.0,
+            0.344531,
+            0.325909
+          ],
+          "side": "parts/thunder_eel_stage4.jpg",
+          "sideBox": [
+            0.178906,
+            0.322392,
+            0.33125,
+            0.645955
+          ],
+          "back": "parts/thunder_eel_stage4.jpg",
+          "backBox": [
+            0.170313,
+            0.640094,
+            0.349219,
+            0.990621
+          ]
+        },
+        "shoulderL": {
+          "fit": {
+            "bounds": [
+              0.221,
+              0.244,
+              0.224,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.04,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/thunder_eel_stage4.jpg",
+          "frontBox": [
+            0.338281,
+            0.0,
+            0.503125,
+            0.325909
+          ],
+          "side": "parts/thunder_eel_stage4.jpg",
+          "sideBox": [
+            0.328125,
+            0.322392,
+            0.502344,
+            0.645955
+          ],
+          "back": "parts/thunder_eel_stage4.jpg",
+          "backBox": [
+            0.338281,
+            0.640094,
+            0.503125,
+            0.990621
+          ]
+        },
+        "shoulderR": {
+          "fit": {
+            "bounds": [
+              0.221,
+              0.244,
+              0.224,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.04,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/thunder_eel_stage4.jpg",
+          "frontBox": [
+            0.338281,
+            0.0,
+            0.503125,
+            0.325909
+          ],
+          "side": "parts/thunder_eel_stage4.jpg",
+          "sideBox": [
+            0.328125,
+            0.322392,
+            0.502344,
+            0.645955
+          ],
+          "back": "parts/thunder_eel_stage4.jpg",
+          "backBox": [
+            0.338281,
+            0.640094,
+            0.503125,
+            0.990621
+          ],
+          "mirror": true
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.1816,
+              0.248,
+              0.236,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/thunder_eel_stage4.jpg",
+          "frontBox": [
+            0.501563,
+            0.0,
+            0.592187,
+            0.325909
+          ],
+          "side": "parts/thunder_eel_stage4.jpg",
+          "sideBox": [
+            0.499219,
+            0.322392,
+            0.592187,
+            0.645955
+          ],
+          "back": "parts/thunder_eel_stage4.jpg",
+          "backBox": [
+            0.498437,
+            0.640094,
+            0.5875,
+            0.990621
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.1816,
+              0.248,
+              0.236,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/thunder_eel_stage4.jpg",
+          "frontBox": [
+            0.501563,
+            0.0,
+            0.592187,
+            0.325909
+          ],
+          "side": "parts/thunder_eel_stage4.jpg",
+          "sideBox": [
+            0.499219,
+            0.322392,
+            0.592187,
+            0.645955
+          ],
+          "back": "parts/thunder_eel_stage4.jpg",
+          "backBox": [
+            0.498437,
+            0.640094,
+            0.5875,
+            0.990621
+          ],
+          "mirror": true
+        },
+        "armL": {
+          "fit": {
+            "bounds": [
+              0.16,
+              0.445,
+              0.198,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.008,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/thunder_eel_stage4.jpg",
+          "frontBox": [
+            0.575,
+            0.0,
+            0.692187,
+            0.325909
+          ],
+          "side": "parts/thunder_eel_stage4.jpg",
+          "sideBox": [
+            0.570312,
+            0.322392,
+            0.692187,
+            0.645955
+          ],
+          "back": "parts/thunder_eel_stage4.jpg",
+          "backBox": [
+            0.557813,
+            0.640094,
+            0.686719,
+            0.990621
+          ]
+        },
+        "armR": {
+          "fit": {
+            "bounds": [
+              0.16,
+              0.445,
+              0.198,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.008,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/thunder_eel_stage4.jpg",
+          "frontBox": [
+            0.575,
+            0.0,
+            0.692187,
+            0.325909
+          ],
+          "side": "parts/thunder_eel_stage4.jpg",
+          "sideBox": [
+            0.570312,
+            0.322392,
+            0.692187,
+            0.645955
+          ],
+          "back": "parts/thunder_eel_stage4.jpg",
+          "backBox": [
+            0.557813,
+            0.640094,
+            0.686719,
+            0.990621
+          ],
+          "mirror": true
+        },
+        "waist": {
+          "fit": {
+            "bounds": [
+              0.436,
+              0.473,
+              0.443,
+              0,
+              0.853,
+              -0.025
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/thunder_eel_stage4.jpg",
+          "frontBox": [
+            0.683594,
+            0.0,
+            0.875781,
+            0.325909
+          ],
+          "side": "parts/thunder_eel_stage4.jpg",
+          "sideBox": [
+            0.676562,
+            0.322392,
+            0.863281,
+            0.645955
+          ],
+          "back": "parts/thunder_eel_stage4.jpg",
+          "backBox": [
+            0.671094,
+            0.640094,
+            0.861719,
+            0.990621
+          ]
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.23,
+              0.615,
+              0.34,
+              0,
+              0.31,
+              -0.036
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/thunder_eel_stage4.jpg",
+          "frontBox": [
+            0.934375,
+            0.0,
+            0.998437,
+            0.325909
+          ],
+          "side": "parts/thunder_eel_stage4.jpg",
+          "sideBox": [
+            0.860156,
+            0.322392,
+            0.99375,
+            0.645955
+          ],
+          "back": "parts/thunder_eel_stage4.jpg",
+          "backBox": [
+            0.854688,
+            0.640094,
+            0.922656,
+            0.990621
+          ]
+        },
+        "legR": {
+          "fit": {
+            "bounds": [
+              0.23,
+              0.615,
+              0.34,
+              0,
+              0.31,
+              -0.036
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/thunder_eel_stage4.jpg",
+          "frontBox": [
+            0.85,
+            0.0,
+            0.932813,
+            0.325909
+          ],
+          "side": "parts/thunder_eel_stage4.jpg",
+          "sideBox": [
+            0.860156,
+            0.322392,
+            0.99375,
+            0.645955
+          ],
+          "back": "parts/thunder_eel_stage4.jpg",
+          "backBox": [
+            0.924219,
+            0.640094,
+            0.996875,
+            0.990621
+          ]
+        }
+      }
+    },
+    "sea_dragon": {
+      "label": "蒼海竜",
+      "parts": {
+        "head": {
+          "fit": {
+            "bounds": [
+              0.405,
+              0.417,
+              0.421,
+              0,
+              1.811,
+              -0.018
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.54,
+              0.91
+            ],
+            "outlineSize": 0,
+            "frontMask": true
+          },
+          "faceOpening": [
+            0.775,
+            0.161,
+            0.176,
+            0.48
+          ],
+          "preserveTips": "profile",
+          "front": "parts/sea_dragon_stage4.jpg",
+          "frontBox": [
+            0.000781,
+            0.0,
+            0.183594,
+            0.313013
+          ],
+          "side": "parts/sea_dragon_stage4.jpg",
+          "sideBox": [
+            0.001563,
+            0.313013,
+            0.183594,
+            0.634232
+          ],
+          "back": "parts/sea_dragon_stage4.jpg",
+          "backBox": [
+            0.001563,
+            0.63306,
+            0.176563,
+            0.989449
+          ]
+        },
+        "body": {
+          "fit": {
+            "bounds": [
+              0.452,
+              0.515,
+              0.417,
+              0,
+              1.319,
+              -0.02
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "collarOpening": [
+            0.208,
+            0.222
+          ],
+          "front": "parts/sea_dragon_stage4.jpg",
+          "frontBox": [
+            0.175,
+            0.0,
+            0.353906,
+            0.313013
+          ],
+          "side": "parts/sea_dragon_stage4.jpg",
+          "sideBox": [
+            0.185156,
+            0.313013,
+            0.326562,
+            0.634232
+          ],
+          "back": "parts/sea_dragon_stage4.jpg",
+          "backBox": [
+            0.175781,
+            0.63306,
+            0.357031,
+            0.989449
+          ]
+        },
+        "shoulderL": {
+          "fit": {
+            "bounds": [
+              0.221,
+              0.244,
+              0.224,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.04,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/sea_dragon_stage4.jpg",
+          "frontBox": [
+            0.34375,
+            0.0,
+            0.503125,
+            0.313013
+          ],
+          "side": "parts/sea_dragon_stage4.jpg",
+          "sideBox": [
+            0.325,
+            0.313013,
+            0.498437,
+            0.634232
+          ],
+          "back": "parts/sea_dragon_stage4.jpg",
+          "backBox": [
+            0.346875,
+            0.63306,
+            0.496875,
+            0.989449
+          ]
+        },
+        "shoulderR": {
+          "fit": {
+            "bounds": [
+              0.221,
+              0.244,
+              0.224,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.04,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/sea_dragon_stage4.jpg",
+          "frontBox": [
+            0.34375,
+            0.0,
+            0.503125,
+            0.313013
+          ],
+          "side": "parts/sea_dragon_stage4.jpg",
+          "sideBox": [
+            0.325,
+            0.313013,
+            0.498437,
+            0.634232
+          ],
+          "back": "parts/sea_dragon_stage4.jpg",
+          "backBox": [
+            0.346875,
+            0.63306,
+            0.496875,
+            0.989449
+          ],
+          "mirror": true
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.1816,
+              0.248,
+              0.236,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/sea_dragon_stage4.jpg",
+          "frontBox": [
+            0.499219,
+            0.0,
+            0.586719,
+            0.313013
+          ],
+          "side": "parts/sea_dragon_stage4.jpg",
+          "sideBox": [
+            0.496094,
+            0.313013,
+            0.578906,
+            0.634232
+          ],
+          "back": "parts/sea_dragon_stage4.jpg",
+          "backBox": [
+            0.499219,
+            0.63306,
+            0.576562,
+            0.989449
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.1816,
+              0.248,
+              0.236,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.014
+          },
+          "front": "parts/sea_dragon_stage4.jpg",
+          "frontBox": [
+            0.499219,
+            0.0,
+            0.586719,
+            0.313013
+          ],
+          "side": "parts/sea_dragon_stage4.jpg",
+          "sideBox": [
+            0.496094,
+            0.313013,
+            0.578906,
+            0.634232
+          ],
+          "back": "parts/sea_dragon_stage4.jpg",
+          "backBox": [
+            0.499219,
+            0.63306,
+            0.576562,
+            0.989449
+          ],
+          "mirror": true
+        },
+        "armL": {
+          "fit": {
+            "bounds": [
+              0.16,
+              0.445,
+              0.198,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.008,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/sea_dragon_stage4.jpg",
+          "frontBox": [
+            0.585156,
+            0.0,
+            0.703125,
+            0.313013
+          ],
+          "side": "parts/sea_dragon_stage4.jpg",
+          "sideBox": [
+            0.567969,
+            0.313013,
+            0.703125,
+            0.634232
+          ],
+          "back": "parts/sea_dragon_stage4.jpg",
+          "backBox": [
+            0.574219,
+            0.63306,
+            0.688281,
+            0.989449
+          ]
+        },
+        "armR": {
+          "fit": {
+            "bounds": [
+              0.16,
+              0.445,
+              0.198,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.008,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/sea_dragon_stage4.jpg",
+          "frontBox": [
+            0.585156,
+            0.0,
+            0.703125,
+            0.313013
+          ],
+          "side": "parts/sea_dragon_stage4.jpg",
+          "sideBox": [
+            0.567969,
+            0.313013,
+            0.703125,
+            0.634232
+          ],
+          "back": "parts/sea_dragon_stage4.jpg",
+          "backBox": [
+            0.574219,
+            0.63306,
+            0.688281,
+            0.989449
+          ],
+          "mirror": true
+        },
+        "waist": {
+          "fit": {
+            "bounds": [
+              0.436,
+              0.473,
+              0.443,
+              0,
+              0.853,
+              -0.025
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/sea_dragon_stage4.jpg",
+          "frontBox": [
+            0.68125,
+            0.0,
+            0.857812,
+            0.313013
+          ],
+          "side": "parts/sea_dragon_stage4.jpg",
+          "sideBox": [
+            0.678125,
+            0.313013,
+            0.839063,
+            0.634232
+          ],
+          "back": "parts/sea_dragon_stage4.jpg",
+          "backBox": [
+            0.670312,
+            0.63306,
+            0.842969,
+            0.989449
+          ]
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.23,
+              0.615,
+              0.34,
+              0,
+              0.31,
+              -0.036
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/sea_dragon_stage4.jpg",
+          "frontBox": [
+            0.91875,
+            0.0,
+            0.992188,
+            0.313013
+          ],
+          "side": "parts/sea_dragon_stage4.jpg",
+          "sideBox": [
+            0.9125,
+            0.313013,
+            0.998437,
+            0.634232
+          ],
+          "back": "parts/sea_dragon_stage4.jpg",
+          "backBox": [
+            0.839844,
+            0.63306,
+            0.91875,
+            0.989449
+          ]
+        },
+        "legR": {
+          "fit": {
+            "bounds": [
+              0.23,
+              0.615,
+              0.34,
+              0,
+              0.31,
+              -0.036
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/sea_dragon_stage4.jpg",
+          "frontBox": [
+            0.849219,
+            0.0,
+            0.917969,
+            0.313013
+          ],
+          "side": "parts/sea_dragon_stage4.jpg",
+          "sideBox": [
+            0.828125,
+            0.313013,
+            0.917188,
+            0.634232
+          ],
+          "back": "parts/sea_dragon_stage4.jpg",
+          "backBox": [
+            0.91875,
+            0.63306,
+            0.997656,
+            0.989449
+          ]
+        }
+      }
     }
   }
 }
