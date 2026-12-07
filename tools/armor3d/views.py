@@ -121,7 +121,17 @@ def mesh_from_views(front, side, back, opening=None, preserve_tips=False, collar
                           back_relief[:, :, None]*np.minimum(blend, 0)**2)
     if opening or preserve_tips or collar:
         height, horizontal, depth = np.ogrid[-3:RESOLUTION+3, -3:RESOLUTION+3, -3:RESOLUTION+3]
-    if preserve_tips == 'rhino':
+    if preserve_tips == 'drill':
+        # Reconstruct the projecting auger while preserving the reference profile.
+        y = height/RESOLUTION
+        z = depth/RESOLUTION
+        progress = np.clip((0.985-z)/0.53, 0, 1)
+        radius = 0.014+0.202*progress
+        center_y = 0.685-0.255*progress
+        radial = np.sqrt((horizontal/RESOLUTION-0.5)**2+((y-center_y)*1.04)**2)
+        drill = np.minimum(radius-radial, np.minimum(0.985-z,z-0.445))*RESOLUTION
+        field = np.maximum(field, drill)
+    elif preserve_tips == 'rhino':
         # A single pointed horn curves forward from the brow in the side drawing.
         y = height/RESOLUTION
         t = np.clip(y/0.61, 0, 1)

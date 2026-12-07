@@ -4696,6 +4696,1118 @@
           ]
         }
       }
+    },
+    "centipede": {
+      "label": "晶殻の大百足",
+      "parts": {
+        "head": {
+          "fit": {
+            "bounds": [
+              0.432,
+              0.421,
+              0.404,
+              0,
+              1.795,
+              -0.021
+            ],
+            "coversFace": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.54,
+              0.9
+            ],
+            "outlineSize": 0
+          },
+          "preserveTips": "profile",
+          "front": "parts/centipede_stage5.jpg",
+          "frontBox": [
+            0.048438,
+            0.171161,
+            0.219531,
+            0.403283
+          ],
+          "side": "parts/centipede_stage5.jpg",
+          "sideBox": [
+            0.048438,
+            0.409144,
+            0.210938,
+            0.660023
+          ],
+          "back": "parts/centipede_stage5.jpg",
+          "backBox": [
+            0.049219,
+            0.651817,
+            0.208594,
+            0.920281
+          ]
+        },
+        "body": {
+          "fit": {
+            "bounds": [
+              0.574,
+              0.532,
+              0.447,
+              0,
+              1.326,
+              -0.014
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "shoulderLift": 0.041
+          },
+          "collarOpening": [
+            0.191,
+            0.176
+          ],
+          "front": "parts/centipede_stage5.jpg",
+          "frontBox": [
+            0.221875,
+            0.171161,
+            0.360156,
+            0.403283
+          ],
+          "side": "parts/centipede_stage5.jpg",
+          "sideBox": [
+            0.234375,
+            0.409144,
+            0.344531,
+            0.660023
+          ],
+          "back": "parts/centipede_stage5.jpg",
+          "backBox": [
+            0.207813,
+            0.651817,
+            0.367188,
+            0.920281
+          ]
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.213,
+              0.25,
+              0.244,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.024
+          },
+          "front": "parts/centipede_stage5.jpg",
+          "frontBox": [
+            0.451562,
+            0.171161,
+            0.517188,
+            0.403283
+          ],
+          "side": "parts/centipede_stage5.jpg",
+          "sideBox": [
+            0.404687,
+            0.409144,
+            0.489063,
+            0.660023
+          ],
+          "back": "parts/centipede_stage5.jpg",
+          "backBox": [
+            0.369531,
+            0.651817,
+            0.438281,
+            0.920281
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.213,
+              0.25,
+              0.244,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.024
+          },
+          "front": "parts/centipede_stage5.jpg",
+          "frontBox": [
+            0.378125,
+            0.171161,
+            0.447656,
+            0.403283
+          ],
+          "side": "parts/centipede_stage5.jpg",
+          "sideBox": [
+            0.404687,
+            0.409144,
+            0.489063,
+            0.660023
+          ],
+          "back": "parts/centipede_stage5.jpg",
+          "backBox": [
+            0.442969,
+            0.651817,
+            0.519531,
+            0.920281
+          ]
+        },
+        "armL": {
+          "fit": {
+            "bounds": [
+              0.192,
+              0.478,
+              0.222,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.004,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "outerOffset": 0.009
+          },
+          "front": "parts/centipede_stage5.jpg",
+          "frontBox": [
+            0.601562,
+            0.171161,
+            0.659375,
+            0.403283
+          ],
+          "side": "parts/centipede_stage5.jpg",
+          "sideBox": [
+            0.546875,
+            0.409144,
+            0.647656,
+            0.660023
+          ],
+          "back": "parts/centipede_stage5.jpg",
+          "backBox": [
+            0.534375,
+            0.651817,
+            0.592187,
+            0.920281
+          ]
+        },
+        "armR": {
+          "fit": {
+            "bounds": [
+              0.192,
+              0.478,
+              0.222,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.004,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "outerOffset": 0.009
+          },
+          "front": "parts/centipede_stage5.jpg",
+          "frontBox": [
+            0.54375,
+            0.171161,
+            0.599219,
+            0.403283
+          ],
+          "side": "parts/centipede_stage5.jpg",
+          "sideBox": [
+            0.546875,
+            0.409144,
+            0.647656,
+            0.660023
+          ],
+          "back": "parts/centipede_stage5.jpg",
+          "backBox": [
+            0.596875,
+            0.651817,
+            0.660156,
+            0.920281
+          ]
+        },
+        "waist": {
+          "fit": {
+            "bounds": [
+              0.511,
+              0.525,
+              0.478,
+              0,
+              0.858,
+              -0.02
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/centipede_stage5.jpg",
+          "frontBox": [
+            0.672656,
+            0.171161,
+            0.835156,
+            0.403283
+          ],
+          "side": "parts/centipede_stage5.jpg",
+          "sideBox": [
+            0.690625,
+            0.409144,
+            0.820312,
+            0.660023
+          ],
+          "back": "parts/centipede_stage5.jpg",
+          "backBox": [
+            0.667188,
+            0.651817,
+            0.828125,
+            0.920281
+          ]
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.238,
+              0.65,
+              0.328,
+              0,
+              0.3275,
+              -0.036
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.572,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/centipede_stage5.jpg",
+          "frontBox": [
+            0.914062,
+            0.171161,
+            0.977344,
+            0.403283
+          ],
+          "side": "parts/centipede_stage5.jpg",
+          "sideBox": [
+            0.838281,
+            0.409144,
+            0.9375,
+            0.660023
+          ],
+          "back": "parts/centipede_stage5.jpg",
+          "backBox": [
+            0.846875,
+            0.651817,
+            0.908594,
+            0.920281
+          ]
+        },
+        "legR": {
+          "fit": {
+            "bounds": [
+              0.238,
+              0.65,
+              0.328,
+              0,
+              0.3275,
+              -0.036
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.572,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/centipede_stage5.jpg",
+          "frontBox": [
+            0.848437,
+            0.171161,
+            0.908594,
+            0.403283
+          ],
+          "side": "parts/centipede_stage5.jpg",
+          "sideBox": [
+            0.838281,
+            0.409144,
+            0.9375,
+            0.660023
+          ],
+          "back": "parts/centipede_stage5.jpg",
+          "backBox": [
+            0.914844,
+            0.651817,
+            0.979688,
+            0.920281
+          ]
+        }
+      }
+    },
+    "crystal_king": {
+      "label": "王晶",
+      "parts": {
+        "head": {
+          "fit": {
+            "bounds": [
+              0.402,
+              0.362,
+              0.395,
+              0,
+              1.763,
+              -0.016
+            ],
+            "coversFace": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.54,
+              0.9
+            ],
+            "outlineSize": 0
+          },
+          "front": "parts/crystal_king_stage5.jpg",
+          "frontBox": [
+            0.023438,
+            0.097304,
+            0.1875,
+            0.348183
+          ],
+          "side": "parts/crystal_king_stage5.jpg",
+          "sideBox": [
+            0.023438,
+            0.359906,
+            0.178125,
+            0.638921
+          ],
+          "back": "parts/crystal_king_stage5.jpg",
+          "backBox": [
+            0.027344,
+            0.642438,
+            0.186719,
+            0.927315
+          ]
+        },
+        "body": {
+          "fit": {
+            "bounds": [
+              0.574,
+              0.532,
+              0.447,
+              0,
+              1.326,
+              -0.014
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "shoulderLift": 0.041
+          },
+          "collarOpening": [
+            0.191,
+            0.176
+          ],
+          "front": "parts/crystal_king_stage5.jpg",
+          "frontBox": [
+            0.200781,
+            0.097304,
+            0.375,
+            0.348183
+          ],
+          "side": "parts/crystal_king_stage5.jpg",
+          "sideBox": [
+            0.211719,
+            0.359906,
+            0.348438,
+            0.638921
+          ],
+          "back": "parts/crystal_king_stage5.jpg",
+          "backBox": [
+            0.197656,
+            0.642438,
+            0.377344,
+            0.927315
+          ]
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.213,
+              0.25,
+              0.244,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.024
+          },
+          "front": "parts/crystal_king_stage5.jpg",
+          "frontBox": [
+            0.453125,
+            0.097304,
+            0.513281,
+            0.348183
+          ],
+          "side": "parts/crystal_king_stage5.jpg",
+          "sideBox": [
+            0.386719,
+            0.359906,
+            0.4875,
+            0.638921
+          ],
+          "back": "parts/crystal_king_stage5.jpg",
+          "backBox": [
+            0.382031,
+            0.642438,
+            0.447656,
+            0.927315
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.213,
+              0.25,
+              0.244,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.024
+          },
+          "front": "parts/crystal_king_stage5.jpg",
+          "frontBox": [
+            0.378906,
+            0.097304,
+            0.447656,
+            0.348183
+          ],
+          "side": "parts/crystal_king_stage5.jpg",
+          "sideBox": [
+            0.386719,
+            0.359906,
+            0.4875,
+            0.638921
+          ],
+          "back": "parts/crystal_king_stage5.jpg",
+          "backBox": [
+            0.450781,
+            0.642438,
+            0.514062,
+            0.927315
+          ]
+        },
+        "armL": {
+          "fit": {
+            "bounds": [
+              0.192,
+              0.478,
+              0.222,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.004,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "outerOffset": 0.009
+          },
+          "front": "parts/crystal_king_stage5.jpg",
+          "frontBox": [
+            0.589063,
+            0.097304,
+            0.65625,
+            0.348183
+          ],
+          "side": "parts/crystal_king_stage5.jpg",
+          "sideBox": [
+            0.530469,
+            0.359906,
+            0.63125,
+            0.638921
+          ],
+          "back": "parts/crystal_king_stage5.jpg",
+          "backBox": [
+            0.522656,
+            0.642438,
+            0.5875,
+            0.927315
+          ]
+        },
+        "armR": {
+          "fit": {
+            "bounds": [
+              0.192,
+              0.478,
+              0.222,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.004,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "outerOffset": 0.009
+          },
+          "front": "parts/crystal_king_stage5.jpg",
+          "frontBox": [
+            0.521875,
+            0.097304,
+            0.5875,
+            0.348183
+          ],
+          "side": "parts/crystal_king_stage5.jpg",
+          "sideBox": [
+            0.530469,
+            0.359906,
+            0.63125,
+            0.638921
+          ],
+          "back": "parts/crystal_king_stage5.jpg",
+          "backBox": [
+            0.590625,
+            0.642438,
+            0.65625,
+            0.927315
+          ]
+        },
+        "waist": {
+          "fit": {
+            "bounds": [
+              0.511,
+              0.525,
+              0.478,
+              0,
+              0.858,
+              -0.02
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/crystal_king_stage5.jpg",
+          "frontBox": [
+            0.666406,
+            0.097304,
+            0.838281,
+            0.348183
+          ],
+          "side": "parts/crystal_king_stage5.jpg",
+          "sideBox": [
+            0.683594,
+            0.359906,
+            0.804688,
+            0.638921
+          ],
+          "back": "parts/crystal_king_stage5.jpg",
+          "backBox": [
+            0.6625,
+            0.642438,
+            0.832812,
+            0.927315
+          ]
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.238,
+              0.65,
+              0.34,
+              0,
+              0.3275,
+              -0.036
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.572,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/crystal_king_stage5.jpg",
+          "frontBox": [
+            0.917188,
+            0.097304,
+            0.983594,
+            0.348183
+          ],
+          "side": "parts/crystal_king_stage5.jpg",
+          "sideBox": [
+            0.833594,
+            0.359906,
+            0.954688,
+            0.638921
+          ],
+          "back": "parts/crystal_king_stage5.jpg",
+          "backBox": [
+            0.839844,
+            0.642438,
+            0.910937,
+            0.927315
+          ]
+        },
+        "legR": {
+          "fit": {
+            "bounds": [
+              0.238,
+              0.65,
+              0.34,
+              0,
+              0.3275,
+              -0.036
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.572,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/crystal_king_stage5.jpg",
+          "frontBox": [
+            0.853125,
+            0.097304,
+            0.914844,
+            0.348183
+          ],
+          "side": "parts/crystal_king_stage5.jpg",
+          "sideBox": [
+            0.833594,
+            0.359906,
+            0.954688,
+            0.638921
+          ],
+          "back": "parts/crystal_king_stage5.jpg",
+          "backBox": [
+            0.913281,
+            0.642438,
+            0.982031,
+            0.927315
+          ]
+        }
+      }
+    },
+    "mole": {
+      "label": "結晶喰いの土竜",
+      "parts": {
+        "head": {
+          "fit": {
+            "bounds": [
+              0.408,
+              0.355,
+              0.5,
+              0,
+              1.762,
+              -0.011
+            ],
+            "coversFace": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.54,
+              0.9
+            ],
+            "outlineSize": 0
+          },
+          "front": "parts/mole_stage5.jpg",
+          "frontBox": [
+            0.004687,
+            0.092614,
+            0.192188,
+            0.358734
+          ],
+          "side": "parts/mole_stage5.jpg",
+          "sideBox": [
+            0.003125,
+            0.368113,
+            0.195312,
+            0.635404
+          ],
+          "back": "parts/mole_stage5.jpg",
+          "backBox": [
+            0.007812,
+            0.641266,
+            0.192969,
+            0.932005
+          ],
+          "preserveTips": "drill"
+        },
+        "body": {
+          "fit": {
+            "bounds": [
+              0.593,
+              0.532,
+              0.447,
+              0,
+              1.326,
+              -0.014
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "shoulderLift": 0.041
+          },
+          "collarOpening": [
+            0.191,
+            0.176
+          ],
+          "front": "parts/mole_stage5.jpg",
+          "frontBox": [
+            0.189844,
+            0.092614,
+            0.367188,
+            0.358734
+          ],
+          "side": "parts/mole_stage5.jpg",
+          "sideBox": [
+            0.2,
+            0.368113,
+            0.35,
+            0.635404
+          ],
+          "back": "parts/mole_stage5.jpg",
+          "backBox": [
+            0.189844,
+            0.641266,
+            0.36875,
+            0.932005
+          ]
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.213,
+              0.25,
+              0.244,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.024
+          },
+          "front": "parts/mole_stage5.jpg",
+          "frontBox": [
+            0.442188,
+            0.092614,
+            0.513281,
+            0.358734
+          ],
+          "side": "parts/mole_stage5.jpg",
+          "sideBox": [
+            0.379688,
+            0.368113,
+            0.494531,
+            0.635404
+          ],
+          "back": "parts/mole_stage5.jpg",
+          "backBox": [
+            0.371875,
+            0.641266,
+            0.439844,
+            0.932005
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.213,
+              0.25,
+              0.244,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.024
+          },
+          "front": "parts/mole_stage5.jpg",
+          "frontBox": [
+            0.371094,
+            0.092614,
+            0.44375,
+            0.358734
+          ],
+          "side": "parts/mole_stage5.jpg",
+          "sideBox": [
+            0.379688,
+            0.368113,
+            0.494531,
+            0.635404
+          ],
+          "back": "parts/mole_stage5.jpg",
+          "backBox": [
+            0.440625,
+            0.641266,
+            0.515625,
+            0.932005
+          ]
+        },
+        "armL": {
+          "fit": {
+            "bounds": [
+              0.192,
+              0.478,
+              0.222,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.004,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "outerOffset": 0.009
+          },
+          "front": "parts/mole_stage5.jpg",
+          "frontBox": [
+            0.589844,
+            0.092614,
+            0.659375,
+            0.358734
+          ],
+          "side": "parts/mole_stage5.jpg",
+          "sideBox": [
+            0.522656,
+            0.368113,
+            0.636719,
+            0.635404
+          ],
+          "back": "parts/mole_stage5.jpg",
+          "backBox": [
+            0.516406,
+            0.641266,
+            0.586719,
+            0.932005
+          ]
+        },
+        "armR": {
+          "fit": {
+            "bounds": [
+              0.192,
+              0.478,
+              0.222,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.004,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "outerOffset": 0.009
+          },
+          "front": "parts/mole_stage5.jpg",
+          "frontBox": [
+            0.519531,
+            0.092614,
+            0.5875,
+            0.358734
+          ],
+          "side": "parts/mole_stage5.jpg",
+          "sideBox": [
+            0.522656,
+            0.368113,
+            0.636719,
+            0.635404
+          ],
+          "back": "parts/mole_stage5.jpg",
+          "backBox": [
+            0.589063,
+            0.641266,
+            0.659375,
+            0.932005
+          ]
+        },
+        "waist": {
+          "fit": {
+            "bounds": [
+              0.511,
+              0.525,
+              0.478,
+              0,
+              0.858,
+              -0.02
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/mole_stage5.jpg",
+          "frontBox": [
+            0.664844,
+            0.092614,
+            0.8375,
+            0.358734
+          ],
+          "side": "parts/mole_stage5.jpg",
+          "sideBox": [
+            0.678125,
+            0.368113,
+            0.817969,
+            0.635404
+          ],
+          "back": "parts/mole_stage5.jpg",
+          "backBox": [
+            0.657813,
+            0.641266,
+            0.832031,
+            0.932005
+          ]
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.238,
+              0.65,
+              0.34,
+              0,
+              0.3275,
+              -0.036
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.572,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/mole_stage5.jpg",
+          "frontBox": [
+            0.9125,
+            0.092614,
+            0.990625,
+            0.358734
+          ],
+          "side": "parts/mole_stage5.jpg",
+          "sideBox": [
+            0.833594,
+            0.368113,
+            0.975781,
+            0.635404
+          ],
+          "back": "parts/mole_stage5.jpg",
+          "backBox": [
+            0.834375,
+            0.641266,
+            0.914062,
+            0.932005
+          ]
+        },
+        "legR": {
+          "fit": {
+            "bounds": [
+              0.238,
+              0.65,
+              0.34,
+              0,
+              0.3275,
+              -0.036
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.572,
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ]
+          },
+          "front": "parts/mole_stage5.jpg",
+          "frontBox": [
+            0.840625,
+            0.092614,
+            0.914062,
+            0.358734
+          ],
+          "side": "parts/mole_stage5.jpg",
+          "sideBox": [
+            0.833594,
+            0.368113,
+            0.975781,
+            0.635404
+          ],
+          "back": "parts/mole_stage5.jpg",
+          "backBox": [
+            0.913281,
+            0.641266,
+            0.995313,
+            0.932005
+          ]
+        }
+      }
     }
   }
 }

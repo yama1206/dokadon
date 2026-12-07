@@ -1883,6 +1883,483 @@
           ]
         }
       }
+    },
+    "centipede": {
+      "label": "晶殻の大百足",
+      "parts": {
+        "head": {
+          "bounds": [
+            0.432,
+            0.421,
+            0.404,
+            0,
+            1.795,
+            -0.021
+          ],
+          "coversFace": true,
+          "sideTexture": true,
+          "sideBlend": [
+            0.54,
+            0.9
+          ],
+          "outlineSize": 0
+        },
+        "body": {
+          "bounds": [
+            0.574,
+            0.532,
+            0.447,
+            0,
+            1.326,
+            -0.014
+          ],
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ],
+          "shoulderLift": 0.041
+        },
+        "upperArmL": {
+          "bounds": [
+            0.213,
+            0.25,
+            0.244,
+            0,
+            0,
+            0
+          ],
+          "upperOffset": 0.177,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ],
+          "frontOffset": 0.016,
+          "outerOffset": 0.024
+        },
+        "upperArmR": {
+          "bounds": [
+            0.213,
+            0.25,
+            0.244,
+            0,
+            0,
+            0
+          ],
+          "upperOffset": 0.177,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ],
+          "frontOffset": 0.016,
+          "outerOffset": 0.024
+        },
+        "armL": {
+          "bounds": [
+            0.192,
+            0.478,
+            0.222,
+            0,
+            0,
+            0
+          ],
+          "wristOffset": 0.004,
+          "straighten": true,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ],
+          "outerOffset": 0.009
+        },
+        "armR": {
+          "bounds": [
+            0.192,
+            0.478,
+            0.222,
+            0,
+            0,
+            0
+          ],
+          "wristOffset": 0.004,
+          "straighten": true,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ],
+          "outerOffset": 0.009
+        },
+        "waist": {
+          "bounds": [
+            0.511,
+            0.525,
+            0.478,
+            0,
+            0.858,
+            -0.02
+          ],
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ]
+        },
+        "legL": {
+          "bounds": [
+            0.238,
+            0.65,
+            0.328,
+            0,
+            0.3275,
+            -0.036
+          ],
+          "legSpread": 0.018,
+          "liningHeight": 0.572,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ]
+        },
+        "legR": {
+          "bounds": [
+            0.238,
+            0.65,
+            0.328,
+            0,
+            0.3275,
+            -0.036
+          ],
+          "legSpread": 0.018,
+          "liningHeight": 0.572,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ]
+        }
+      }
+    },
+    "crystal_king": {
+      "label": "王晶",
+      "parts": {
+        "head": {
+          "bounds": [
+            0.402,
+            0.362,
+            0.395,
+            0,
+            1.763,
+            -0.016
+          ],
+          "coversFace": true,
+          "sideTexture": true,
+          "sideBlend": [
+            0.54,
+            0.9
+          ],
+          "outlineSize": 0
+        },
+        "body": {
+          "bounds": [
+            0.574,
+            0.532,
+            0.447,
+            0,
+            1.326,
+            -0.014
+          ],
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ],
+          "shoulderLift": 0.041
+        },
+        "upperArmL": {
+          "bounds": [
+            0.213,
+            0.25,
+            0.244,
+            0,
+            0,
+            0
+          ],
+          "upperOffset": 0.177,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ],
+          "frontOffset": 0.016,
+          "outerOffset": 0.024
+        },
+        "upperArmR": {
+          "bounds": [
+            0.213,
+            0.25,
+            0.244,
+            0,
+            0,
+            0
+          ],
+          "upperOffset": 0.177,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ],
+          "frontOffset": 0.016,
+          "outerOffset": 0.024
+        },
+        "armL": {
+          "bounds": [
+            0.192,
+            0.478,
+            0.222,
+            0,
+            0,
+            0
+          ],
+          "wristOffset": 0.004,
+          "straighten": true,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ],
+          "outerOffset": 0.009
+        },
+        "armR": {
+          "bounds": [
+            0.192,
+            0.478,
+            0.222,
+            0,
+            0,
+            0
+          ],
+          "wristOffset": 0.004,
+          "straighten": true,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ],
+          "outerOffset": 0.009
+        },
+        "waist": {
+          "bounds": [
+            0.511,
+            0.525,
+            0.478,
+            0,
+            0.858,
+            -0.02
+          ],
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ]
+        },
+        "legL": {
+          "bounds": [
+            0.238,
+            0.65,
+            0.34,
+            0,
+            0.3275,
+            -0.036
+          ],
+          "legSpread": 0.018,
+          "liningHeight": 0.572,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ]
+        },
+        "legR": {
+          "bounds": [
+            0.238,
+            0.65,
+            0.34,
+            0,
+            0.3275,
+            -0.036
+          ],
+          "legSpread": 0.018,
+          "liningHeight": 0.572,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ]
+        }
+      }
+    },
+    "mole": {
+      "label": "結晶喰いの土竜",
+      "parts": {
+        "head": {
+          "bounds": [
+            0.408,
+            0.355,
+            0.5,
+            0,
+            1.762,
+            -0.011
+          ],
+          "coversFace": true,
+          "sideTexture": true,
+          "sideBlend": [
+            0.54,
+            0.9
+          ],
+          "outlineSize": 0
+        },
+        "body": {
+          "bounds": [
+            0.593,
+            0.532,
+            0.447,
+            0,
+            1.326,
+            -0.014
+          ],
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ],
+          "shoulderLift": 0.041
+        },
+        "upperArmL": {
+          "bounds": [
+            0.213,
+            0.25,
+            0.244,
+            0,
+            0,
+            0
+          ],
+          "upperOffset": 0.177,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ],
+          "frontOffset": 0.016,
+          "outerOffset": 0.024
+        },
+        "upperArmR": {
+          "bounds": [
+            0.213,
+            0.25,
+            0.244,
+            0,
+            0,
+            0
+          ],
+          "upperOffset": 0.177,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ],
+          "frontOffset": 0.016,
+          "outerOffset": 0.024
+        },
+        "armL": {
+          "bounds": [
+            0.192,
+            0.478,
+            0.222,
+            0,
+            0,
+            0
+          ],
+          "wristOffset": 0.004,
+          "straighten": true,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ],
+          "outerOffset": 0.009
+        },
+        "armR": {
+          "bounds": [
+            0.192,
+            0.478,
+            0.222,
+            0,
+            0,
+            0
+          ],
+          "wristOffset": 0.004,
+          "straighten": true,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ],
+          "outerOffset": 0.009
+        },
+        "waist": {
+          "bounds": [
+            0.511,
+            0.525,
+            0.478,
+            0,
+            0.858,
+            -0.02
+          ],
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ]
+        },
+        "legL": {
+          "bounds": [
+            0.238,
+            0.65,
+            0.34,
+            0,
+            0.3275,
+            -0.036
+          ],
+          "legSpread": 0.018,
+          "liningHeight": 0.572,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ]
+        },
+        "legR": {
+          "bounds": [
+            0.238,
+            0.65,
+            0.34,
+            0,
+            0.3275,
+            -0.036
+          ],
+          "legSpread": 0.018,
+          "liningHeight": 0.572,
+          "sideTexture": true,
+          "sideBlend": [
+            0.43,
+            0.85
+          ]
+        }
+      }
     }
   }
 }
