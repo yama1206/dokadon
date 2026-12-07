@@ -137,7 +137,7 @@ def mesh_from_views(front, side, back, opening=None, preserve_tips=False):
             plate_y = np.abs(height/RESOLUTION-0.615)/0.147
             plate_z = np.abs(depth/RESOLUTION-0.342)/0.224
             plate = 1-(plate_x**3+plate_y**3+plate_z**3)**(1/3)
-            field = np.maximum(field, np.minimum(plate*RESOLUTION*0.147, side_outline[:, None, :]))
+            field = np.maximum(field, plate*RESOLUTION*0.147)
         aperture = ((horizontal/RESOLUTION-0.5)/radius_x)**2 + ((height/RESOLUTION-center_y)/radius_y)**2
         cut = smooth_intersection((1-np.sqrt(aperture))*radius_x*RESOLUTION, depth-RESOLUTION*start_z)
         field = np.minimum(field, -cut)
