@@ -86,11 +86,29 @@ def plate_relief(image, outline):
     return np.clip(shading*10, -1.2, 1.2)*np.clip((outline-2)/4, 0, 1)
 
 
-def mesh_from_views(front, side, back, opening=None, preserve_tips=False, collar=None):
+def boot_side_outline(outline):
+    # The source shows an angled greave. Build a side profile for the ankle, heel and toe.
+    rows, columns = np.indices(outline.shape, dtype=float)
+    y = (rows-3)/RESOLUTION
+    z = (columns-3)/RESOLUTION
+    ankle_side = ndimage.map_coordinates(outline, (rows, 3 + RESOLUTION*(0.5+(z-0.5)/0.78)),
+                                           order=1, mode='constant', cval=-4)
+    levels = [0.72, 0.78, 0.84, 0.89, 0.94, 0.976, 0.993]
+    front = np.interp(y, levels, [0.63, 0.67, 0.79, 0.94, 0.984, 0.983, 0.964])
+    rear = np.interp(y, levels, [0.33, 0.30, 0.275, 0.252, 0.246, 0.247, 0.266])
+    boot = RESOLUTION*np.minimum(np.minimum(front-z, z-rear), 0.994-y)
+    weight = np.clip((y-0.72)/0.12, 0, 1)
+    weight = weight*weight*(3-2*weight)
+    return ankle_side*(1-weight)+boot*weight
+
+
+def mesh_from_views(front, side, back, opening=None, preserve_tips=False, collar=None, boot_toe=False):
     # Flip the rear view into the front camera's coordinates. Front is +Z.
     front_outline, side_outline, back_outline = map(signed_outline, (front, side, back))
     cross_section = np.maximum(front_outline, back_outline[:, ::-1])
     side_outline = side_outline[:, ::-1]
+    if boot_toe:
+        side_outline = boot_side_outline(side_outline)
     field = smooth_intersection(cross_section[:, :, None], side_outline[:, None, :])
     field = smooth_intersection(field, rounded_sections(cross_section, side_outline), radius=2.2)
     x_axis, _ = section_axis(cross_section)
@@ -201,5 +219,6 @@ def prepare_view_mesh(name, spec):
             for view in ('front', 'back'):
                 images[view] = images[view].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         mesh_from_views(images['front'], images['side'], images['back'], spec.get('faceOpening'),
-                        spec.get('preserveTips', False), spec.get('collarOpening')).export(target)
+                        spec.get('preserveTips', False), spec.get('collarOpening'),
+                        spec.get('bootToe', False)).export(target)
     return target

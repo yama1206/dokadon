@@ -43,7 +43,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.9.1',$=id=>document.getElementById(id);
+const T=THREE,VER='0.9.2',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -264,7 +264,10 @@ function fitHunterPart(geo, key, fit, seg){
    const offset=arm?(fit.wristOffset??0.056):fit.upperOffset;
    point.set(armAnchor.x+sign*(offset-v*height),armAnchor.y+(z-v*depthSlope)*depth+(fit.frontOffset??0),armAnchor.z-sign*(u*width+(fit.outerOffset??0)));
   }
-  else if(leg)point.set(sign*(0.142+(0.5-v)*0.068+(fit.legSpread??0))+u*width,cy+v*height,cz+z*depth);
+  else if(leg){
+   const toe=fit.toeReach?fit.toeReach*T.MathUtils.smoothstep(-v,0.29,0.43)*T.MathUtils.smoothstep(z,0.04,0.46):0;
+   point.set(sign*(0.142+(0.5-v)*0.068+(fit.legSpread??0))+u*width,cy+v*height,cz+z*depth+toe);
+  }
   else point.set(cx+u*width,cy+v*height,cz+z*depth);
   if(slot==='base'){
    // Round the sleeve root so the shoulder does not protrude through the plates.
