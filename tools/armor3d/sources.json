@@ -3373,12 +3373,12 @@
         "body": {
           "fit": {
             "bounds": [
-              0.452,
-              0.515,
-              0.417,
+              0.554,
+              0.532,
+              0.46,
               0,
-              1.319,
-              -0.02
+              1.326,
+              -0.014
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -3415,19 +3415,20 @@
         "shoulderL": {
           "fit": {
             "bounds": [
-              0.221,
-              0.244,
-              0.224,
+              0.24,
+              0.254,
+              0.248,
               0,
               0,
               0
             ],
-            "upperOffset": 0.04,
+            "upperOffset": 0.047,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.017
           },
           "front": "parts/turtle_stage4.jpg",
           "frontBox": [
@@ -3454,19 +3455,20 @@
         "shoulderR": {
           "fit": {
             "bounds": [
-              0.221,
-              0.244,
-              0.224,
+              0.24,
+              0.254,
+              0.248,
               0,
               0,
               0
             ],
-            "upperOffset": 0.04,
+            "upperOffset": 0.047,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.017
           },
           "front": "parts/turtle_stage4.jpg",
           "frontBox": [
@@ -3494,9 +3496,9 @@
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.1816,
-              0.248,
-              0.236,
+              0.213,
+              0.25,
+              0.244,
               0,
               0,
               0
@@ -3508,7 +3510,7 @@
               0.85
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "outerOffset": 0.024
           },
           "front": "parts/turtle_stage4.jpg",
           "frontBox": [
@@ -3535,9 +3537,9 @@
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.1816,
-              0.248,
-              0.236,
+              0.213,
+              0.25,
+              0.244,
               0,
               0,
               0
@@ -3549,7 +3551,7 @@
               0.85
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "outerOffset": 0.024
           },
           "front": "parts/turtle_stage4.jpg",
           "frontBox": [
@@ -3577,20 +3579,21 @@
         "armL": {
           "fit": {
             "bounds": [
-              0.16,
-              0.445,
-              0.198,
+              0.192,
+              0.478,
+              0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.008,
+            "wristOffset": 0.004,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.009
           },
           "front": "parts/turtle_stage4.jpg",
           "frontBox": [
@@ -3617,20 +3620,21 @@
         "armR": {
           "fit": {
             "bounds": [
-              0.16,
-              0.445,
-              0.198,
+              0.192,
+              0.478,
+              0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.008,
+            "wristOffset": 0.004,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.009
           },
           "front": "parts/turtle_stage4.jpg",
           "frontBox": [
@@ -3658,12 +3662,12 @@
         "waist": {
           "fit": {
             "bounds": [
-              0.436,
-              0.473,
-              0.443,
+              0.522,
+              0.525,
+              0.488,
               0,
-              0.853,
-              -0.025
+              0.858,
+              -0.02
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -3696,15 +3700,15 @@
         "legL": {
           "fit": {
             "bounds": [
-              0.23,
-              0.615,
+              0.238,
+              0.65,
               0.34,
               0,
-              0.31,
+              0.3275,
               -0.036
             ],
             "legSpread": 0.018,
-            "liningHeight": 0.535,
+            "liningHeight": 0.572,
             "sideTexture": true,
             "sideBlend": [
               0.43,
@@ -3736,15 +3740,15 @@
         "legR": {
           "fit": {
             "bounds": [
-              0.23,
-              0.615,
+              0.238,
+              0.65,
               0.34,
               0,
-              0.31,
+              0.3275,
               -0.036
             ],
             "legSpread": 0.018,
-            "liningHeight": 0.535,
+            "liningHeight": 0.572,
             "sideTexture": true,
             "sideBlend": [
               0.43,
@@ -3828,12 +3832,12 @@
         "body": {
           "fit": {
             "bounds": [
-              0.452,
-              0.515,
-              0.417,
+              0.526,
+              0.532,
+              0.438,
               0,
-              1.319,
-              -0.02
+              1.326,
+              -0.014
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -3870,19 +3874,20 @@
         "shoulderL": {
           "fit": {
             "bounds": [
-              0.221,
-              0.244,
-              0.224,
+              0.233,
+              0.254,
+              0.248,
               0,
               0,
               0
             ],
-            "upperOffset": 0.04,
+            "upperOffset": 0.047,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.017
           },
           "front": "parts/thunder_eel_stage4.jpg",
           "frontBox": [
@@ -3909,19 +3914,20 @@
         "shoulderR": {
           "fit": {
             "bounds": [
-              0.221,
-              0.244,
-              0.224,
+              0.233,
+              0.254,
+              0.248,
               0,
               0,
               0
             ],
-            "upperOffset": 0.04,
+            "upperOffset": 0.047,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.017
           },
           "front": "parts/thunder_eel_stage4.jpg",
           "frontBox": [
@@ -3949,9 +3955,9 @@
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.1816,
-              0.248,
-              0.236,
+              0.213,
+              0.25,
+              0.244,
               0,
               0,
               0
@@ -3963,7 +3969,7 @@
               0.85
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "outerOffset": 0.024
           },
           "front": "parts/thunder_eel_stage4.jpg",
           "frontBox": [
@@ -3990,9 +3996,9 @@
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.1816,
-              0.248,
-              0.236,
+              0.213,
+              0.25,
+              0.244,
               0,
               0,
               0
@@ -4004,7 +4010,7 @@
               0.85
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "outerOffset": 0.024
           },
           "front": "parts/thunder_eel_stage4.jpg",
           "frontBox": [
@@ -4032,20 +4038,21 @@
         "armL": {
           "fit": {
             "bounds": [
-              0.16,
-              0.445,
-              0.198,
+              0.192,
+              0.478,
+              0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.008,
+            "wristOffset": 0.004,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.009
           },
           "front": "parts/thunder_eel_stage4.jpg",
           "frontBox": [
@@ -4072,20 +4079,21 @@
         "armR": {
           "fit": {
             "bounds": [
-              0.16,
-              0.445,
-              0.198,
+              0.192,
+              0.478,
+              0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.008,
+            "wristOffset": 0.004,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.009
           },
           "front": "parts/thunder_eel_stage4.jpg",
           "frontBox": [
@@ -4113,12 +4121,12 @@
         "waist": {
           "fit": {
             "bounds": [
-              0.436,
-              0.473,
-              0.443,
+              0.496,
+              0.525,
+              0.467,
               0,
-              0.853,
-              -0.025
+              0.858,
+              -0.02
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -4151,15 +4159,15 @@
         "legL": {
           "fit": {
             "bounds": [
-              0.23,
-              0.615,
+              0.238,
+              0.65,
               0.34,
               0,
-              0.31,
+              0.3275,
               -0.036
             ],
             "legSpread": 0.018,
-            "liningHeight": 0.535,
+            "liningHeight": 0.572,
             "sideTexture": true,
             "sideBlend": [
               0.43,
@@ -4191,15 +4199,15 @@
         "legR": {
           "fit": {
             "bounds": [
-              0.23,
-              0.615,
+              0.238,
+              0.65,
               0.34,
               0,
-              0.31,
+              0.3275,
               -0.036
             ],
             "legSpread": 0.018,
-            "liningHeight": 0.535,
+            "liningHeight": 0.572,
             "sideTexture": true,
             "sideBlend": [
               0.43,
@@ -4283,12 +4291,12 @@
         "body": {
           "fit": {
             "bounds": [
-              0.452,
-              0.515,
-              0.417,
+              0.537,
+              0.532,
+              0.447,
               0,
-              1.319,
-              -0.02
+              1.326,
+              -0.014
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -4325,19 +4333,20 @@
         "shoulderL": {
           "fit": {
             "bounds": [
-              0.221,
-              0.244,
-              0.224,
+              0.236,
+              0.254,
+              0.248,
               0,
               0,
               0
             ],
-            "upperOffset": 0.04,
+            "upperOffset": 0.047,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.017
           },
           "front": "parts/sea_dragon_stage4.jpg",
           "frontBox": [
@@ -4364,19 +4373,20 @@
         "shoulderR": {
           "fit": {
             "bounds": [
-              0.221,
-              0.244,
-              0.224,
+              0.236,
+              0.254,
+              0.248,
               0,
               0,
               0
             ],
-            "upperOffset": 0.04,
+            "upperOffset": 0.047,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.017
           },
           "front": "parts/sea_dragon_stage4.jpg",
           "frontBox": [
@@ -4404,9 +4414,9 @@
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.1816,
-              0.248,
-              0.236,
+              0.213,
+              0.25,
+              0.244,
               0,
               0,
               0
@@ -4418,7 +4428,7 @@
               0.85
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "outerOffset": 0.024
           },
           "front": "parts/sea_dragon_stage4.jpg",
           "frontBox": [
@@ -4445,9 +4455,9 @@
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.1816,
-              0.248,
-              0.236,
+              0.213,
+              0.25,
+              0.244,
               0,
               0,
               0
@@ -4459,7 +4469,7 @@
               0.85
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "outerOffset": 0.024
           },
           "front": "parts/sea_dragon_stage4.jpg",
           "frontBox": [
@@ -4487,20 +4497,21 @@
         "armL": {
           "fit": {
             "bounds": [
-              0.16,
-              0.445,
-              0.198,
+              0.192,
+              0.478,
+              0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.008,
+            "wristOffset": 0.004,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.009
           },
           "front": "parts/sea_dragon_stage4.jpg",
           "frontBox": [
@@ -4527,20 +4538,21 @@
         "armR": {
           "fit": {
             "bounds": [
-              0.16,
-              0.445,
-              0.198,
+              0.192,
+              0.478,
+              0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.008,
+            "wristOffset": 0.004,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.009
           },
           "front": "parts/sea_dragon_stage4.jpg",
           "frontBox": [
@@ -4568,12 +4580,12 @@
         "waist": {
           "fit": {
             "bounds": [
-              0.436,
-              0.473,
-              0.443,
+              0.511,
+              0.525,
+              0.478,
               0,
-              0.853,
-              -0.025
+              0.858,
+              -0.02
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -4606,15 +4618,15 @@
         "legL": {
           "fit": {
             "bounds": [
-              0.23,
-              0.615,
+              0.238,
+              0.65,
               0.34,
               0,
-              0.31,
+              0.3275,
               -0.036
             ],
             "legSpread": 0.018,
-            "liningHeight": 0.535,
+            "liningHeight": 0.572,
             "sideTexture": true,
             "sideBlend": [
               0.43,
@@ -4646,15 +4658,15 @@
         "legR": {
           "fit": {
             "bounds": [
-              0.23,
-              0.615,
+              0.238,
+              0.65,
               0.34,
               0,
-              0.31,
+              0.3275,
               -0.036
             ],
             "legSpread": 0.018,
-            "liningHeight": 0.535,
+            "liningHeight": 0.572,
             "sideTexture": true,
             "sideBlend": [
               0.43,
