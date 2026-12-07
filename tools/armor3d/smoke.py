@@ -16,6 +16,7 @@ def main():
         errors = []
         page = browser.new_page(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True)
         page.on('pageerror', lambda error: errors.append(error))
+        page.on('console', lambda message: errors.append(message.text) if 'Shader Error' in message.text else None)
         page.on('response', lambda response: errors.append(response.url) if response.status >= 400 else None)
         page.add_init_script('window.HUNT_MANUAL=true')
         page.goto(args.url)
@@ -24,14 +25,19 @@ def main():
             const {H,applyEquip,step,K,holdSword,R,render}=HUNT;
             const slots=['head','body','arm','waist','leg'];
             for(const set of ['none',...Object.keys(H.sets),'mixed']){
-                await Promise.all(slots.map((slot,j)=>applyEquip(slot,set==='mixed'?(j%2?'bull':'wolf'):set)));
+                await Promise.all(slots.map((slot,j)=>applyEquip(slot,set==='mixed'?(j%2?'frost_wyvern':'bull'):set)));
                 for(const [j,slot] of slots.entries()){
-                    const expected=set==='mixed'?(j%2?'bull':'wolf'):set;
+                    const expected=set==='mixed'?(j%2?'frost_wyvern':'bull'):set;
                     if(H.equip[slot]!==expected)throw Error('Equip: '+slot);
                     const count=expected==='none'?0:slot==='arm'?4:slot==='leg'?2:slot==='body'&&Object.hasOwn(H.sets[expected].parts,'shoulderL')?3:1;
                     if(H.active[slot].length!==count)throw Error('Part count: '+slot);
                     if(H.active[slot].some(asset=>asset.meshes.some(mesh=>!mesh.visible || !mesh.parent)))
                         throw Error('Invisible part: '+slot);
+                }
+                if(set==='frost_wyvern'){
+                    if(!slots.every(slot=>H.active[slot].every(asset=>asset.meshes[0].geometry.hasAttribute('color'))))
+                        throw Error('Frost Wyvern is missing sculpted facet colors');
+                    render();
                 }
                 if(!H.base.meshes[0].visible)throw Error('Base hidden');
                 if(set==='none' && H.base.meshes[0].geometry.drawRange.count!==H.base.meshes[0].geometry.index.count)

@@ -29,6 +29,9 @@ def project_texture(path, box, target, size, mirror=False, read_reference=refere
 
 
 def source_model(name, spec, legacy):
+    if spec.get('sculpt') == 'frost_wyvern':
+        from frost_wyvern import prepare_frost_part
+        return prepare_frost_part(name)
     if 'side' in spec:
         from views import prepare_view_mesh
         return prepare_view_mesh(name, spec)
@@ -75,7 +78,7 @@ def armor_lining(mesh, style):
     raise ValueError(f'Unknown lining style: {style}')
 
 
-def pack(name, spec, raw):
+def pack_projected_mesh(name, spec, raw):
     mesh = trimesh.load(raw, force='mesh', process=False)
     inherited_cut = spec.get('inheritedMinY')
     if inherited_cut is not None and raw == SOURCE / spec.get('inherited', ''):
@@ -102,6 +105,17 @@ def pack(name, spec, raw):
     if lining is not None:
         mesh = trimesh.util.concatenate((mesh, lining))
     mesh.export(OUTPUT / f'{name}.glb')
+    return len(mesh.faces)
+
+
+def pack(name, spec, raw):
+    if spec.get('sculpt') == 'frost_wyvern':
+        # Keep the authored flat normals and facet colors intact.
+        (OUTPUT / f'{name}.glb').write_bytes(raw.read_bytes())
+        print(f'{name}: sculpted ice plates', flush=True)
+    else:
+        triangles = pack_projected_mesh(name, spec, raw)
+        print(f'{name}: {triangles:,} triangles', flush=True)
     read_reference = reference
     if 'side' in spec:
         from views import isolated_reference
@@ -117,7 +131,6 @@ def pack(name, spec, raw):
         project_texture(SOURCE / spec[view], spec.get(f'{view}Box'), OUTPUT / f'{name}_{view}.webp',
                         512 if name == 'base' else 256, spec.get('mirror', False) and view != 'side', read_reference,
                         exposure=spec.get('textureGamma', 1))
-    print(f'{name}: {len(mesh.faces):,} triangles', flush=True)
 
 
 def main():

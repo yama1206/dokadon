@@ -75,7 +75,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.14.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.15.0',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -241,6 +241,29 @@ function threeViewArmorMaterial(front,back,side){
  return material;
 }
 
+function frostPlateMaterial(){
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:0.31,metalness:0.18});
+ material.onBeforeCompile=shader=>{
+  const vary='varying vec3 vIcePosition;\n';
+  shader.vertexShader=vary+shader.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\nvIcePosition=position;');
+  shader.fragmentShader=vary+shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+   #include <emissivemap_fragment>
+   vec3 ice=vColor.rgb;
+   float crystal=smoothstep(0.06,0.38,ice.b-ice.r);
+   vec3 p=vIcePosition;
+   float grain=sin(dot(p,vec3(89.0,53.0,-71.0))+sin(dot(p,vec3(23.0,-30.0,43.0)))*1.6);
+   float fissure=abs(sin(dot(p,vec3(49.0,-23.0,64.0))+grain*0.36));
+   float veins=(1.0-smoothstep(0.02,0.16+min(fwidth(fissure),0.17),fissure))*crystal;
+   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.13+vec3(0.04,0.07,0.08),veins*0.42);
+   float eye=(1.0-smoothstep(0.025,0.045,ice.r))*smoothstep(0.78,0.94,ice.g);
+   totalEmissiveRadiance+=ice*(0.09+crystal*0.15)+eye*vec3(0.07,0.78,1.05);
+  `);
+ };
+ material.customProgramCacheKey=()=>'frostPlate';
+ return material;
+}
+
 function fitHunterPart(geo, key, fit, seg){
  const slot=key.replace(/[LR]$/,''),side=key.slice(-1),sign=side==='L'?1:-1;
  geo.rotateY(fit.turn??0);
@@ -368,13 +391,15 @@ async function loadHunterPart(loader,path,key,fit,seg,skel,root){
   gl.scene.traverse(mesh=>{if(mesh.isMesh&&!geo){geo=mesh.geometry.clone();geo.applyMatrix4(mesh.matrixWorld)}});
   if(!geo)throw new Error('形状がありません: '+path);
   fitHunterPart(geo,key,fit,seg);
-  const mat=side?threeViewArmorMaterial(front,back,side):projMat(front,back);
+  if(fit.sculpted&&!geo.hasAttribute('color')){geo.dispose();throw new Error('防具の頂点色がありません: '+path)}
+  const mat=fit.sculpted?frostPlateMaterial():
+   side?threeViewArmorMaterial(front,back,side):projMat(front,back);
   const mesh=new T.SkinnedMesh(geo,mat),meshes=[mesh];
   const outlineSize=fit.outlineSize??0.007;
   if(outlineSize>0)meshes.push(new T.SkinnedMesh(geo,olMat(outlineSize)));
   mesh.castShadow=true;
   for(const item of meshes){item.visible=false;item.frustumCulled=false;root.add(item);item.bind(skel,new T.Matrix4())}
-  return {meshes,dispose(){meshes.forEach(item=>item.removeFromParent());geo.dispose();mat.dispose();front.dispose();back.dispose();side?.dispose()}};
+  return {meshes,dispose(){meshes.forEach(item=>item.removeFromParent());geo.dispose();mat.dispose();front?.dispose();back?.dispose();side?.dispose()}};
  }catch(error){front?.dispose();back?.dispose();side?.dispose();throw error}finally{disposeSource()}
 }
 
