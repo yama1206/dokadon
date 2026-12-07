@@ -5808,6 +5808,1120 @@
           ]
         }
       }
+    },
+    "felgnas": {
+      "label": "熔鉄の魔獣フェルグナス",
+      "parts": {
+        "head": {
+          "fit": {
+            "bounds": [
+              0.445,
+              0.382,
+              0.427,
+              0,
+              1.731,
+              -0.013
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.12,
+              0.6
+            ],
+            "outlineSize": 0
+          },
+          "front": "parts/felgnas_stage6.jpg",
+          "frontBox": [
+            0.004687,
+            0.100821,
+            0.203125,
+            0.369285
+          ],
+          "side": "parts/felgnas_stage6.jpg",
+          "sideBox": [
+            0.010937,
+            0.370457,
+            0.201563,
+            0.649472
+          ],
+          "back": "parts/felgnas_stage6.jpg",
+          "backBox": [
+            0.003906,
+            0.655334,
+            0.205469,
+            0.947245
+          ],
+          "preserveTips": true
+        },
+        "body": {
+          "fit": {
+            "bounds": [
+              0.557,
+              0.52,
+              0.438,
+              0,
+              1.321,
+              -0.014
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "shoulderLift": 0.018
+          },
+          "collarOpening": [
+            0.191,
+            0.176
+          ],
+          "front": "parts/felgnas_stage6.jpg",
+          "frontBox": [
+            0.205469,
+            0.111372,
+            0.371875,
+            0.36694
+          ],
+          "side": "parts/felgnas_stage6.jpg",
+          "sideBox": [
+            0.20625,
+            0.372802,
+            0.359375,
+            0.652989
+          ],
+          "back": "parts/felgnas_stage6.jpg",
+          "backBox": [
+            0.203125,
+            0.669402,
+            0.374219,
+            0.937866
+          ]
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.213,
+              0.25,
+              0.244,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.024
+          },
+          "front": "parts/felgnas_stage6.jpg",
+          "frontBox": [
+            0.453125,
+            0.12544,
+            0.51875,
+            0.322392
+          ],
+          "side": "parts/felgnas_stage6.jpg",
+          "sideBox": [
+            0.378125,
+            0.370457,
+            0.49375,
+            0.618992
+          ],
+          "back": "parts/felgnas_stage6.jpg",
+          "backBox": [
+            0.375781,
+            0.68347,
+            0.452344,
+            0.882767
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.213,
+              0.25,
+              0.244,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.024
+          },
+          "front": "parts/felgnas_stage6.jpg",
+          "frontBox": [
+            0.374219,
+            0.12544,
+            0.449219,
+            0.322392
+          ],
+          "side": "parts/felgnas_stage6.jpg",
+          "sideBox": [
+            0.378125,
+            0.370457,
+            0.49375,
+            0.618992
+          ],
+          "back": "parts/felgnas_stage6.jpg",
+          "backBox": [
+            0.453125,
+            0.68347,
+            0.517969,
+            0.882767
+          ]
+        },
+        "armL": {
+          "fit": {
+            "bounds": [
+              0.192,
+              0.478,
+              0.222,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.004,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "outerOffset": 0.009
+          },
+          "front": "parts/felgnas_stage6.jpg",
+          "frontBox": [
+            0.586719,
+            0.123095,
+            0.650781,
+            0.358734
+          ],
+          "side": "parts/felgnas_stage6.jpg",
+          "sideBox": [
+            0.509375,
+            0.37163,
+            0.635938,
+            0.650645
+          ],
+          "back": "parts/felgnas_stage6.jpg",
+          "backBox": [
+            0.519531,
+            0.66823,
+            0.585938,
+            0.935522
+          ]
+        },
+        "armR": {
+          "fit": {
+            "bounds": [
+              0.192,
+              0.478,
+              0.222,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.004,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "outerOffset": 0.009
+          },
+          "front": "parts/felgnas_stage6.jpg",
+          "frontBox": [
+            0.519531,
+            0.123095,
+            0.585938,
+            0.358734
+          ],
+          "side": "parts/felgnas_stage6.jpg",
+          "sideBox": [
+            0.509375,
+            0.37163,
+            0.635938,
+            0.650645
+          ],
+          "back": "parts/felgnas_stage6.jpg",
+          "backBox": [
+            0.586719,
+            0.66823,
+            0.651563,
+            0.935522
+          ]
+        },
+        "waist": {
+          "fit": {
+            "bounds": [
+              0.511,
+              0.525,
+              0.478,
+              0,
+              0.858,
+              -0.02
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ]
+          },
+          "front": "parts/felgnas_stage6.jpg",
+          "frontBox": [
+            0.652344,
+            0.123095,
+            0.836719,
+            0.349355
+          ],
+          "side": "parts/felgnas_stage6.jpg",
+          "sideBox": [
+            0.655469,
+            0.375147,
+            0.807813,
+            0.645955
+          ],
+          "back": "parts/felgnas_stage6.jpg",
+          "backBox": [
+            0.651563,
+            0.670574,
+            0.835938,
+            0.920281
+          ]
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.232,
+              0.644,
+              0.328,
+              0,
+              0.324,
+              -0.038
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.55,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ]
+          },
+          "front": "parts/felgnas_stage6.jpg",
+          "frontBox": [
+            0.914062,
+            0.106682,
+            0.989844,
+            0.350528
+          ],
+          "side": "parts/felgnas_stage6.jpg",
+          "sideBox": [
+            0.825,
+            0.368113,
+            0.971094,
+            0.645955
+          ],
+          "back": "parts/felgnas_stage6.jpg",
+          "backBox": [
+            0.835156,
+            0.66823,
+            0.913281,
+            0.933177
+          ],
+          "bootToe": true
+        },
+        "legR": {
+          "fit": {
+            "bounds": [
+              0.232,
+              0.644,
+              0.328,
+              0,
+              0.324,
+              -0.038
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.55,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ]
+          },
+          "front": "parts/felgnas_stage6.jpg",
+          "frontBox": [
+            0.840625,
+            0.106682,
+            0.913281,
+            0.350528
+          ],
+          "side": "parts/felgnas_stage6.jpg",
+          "sideBox": [
+            0.825,
+            0.368113,
+            0.971094,
+            0.645955
+          ],
+          "back": "parts/felgnas_stage6.jpg",
+          "backBox": [
+            0.914062,
+            0.66823,
+            0.99375,
+            0.933177
+          ],
+          "bootToe": true
+        }
+      }
+    },
+    "crimson_serpent": {
+      "label": "紅蓮の大蛇",
+      "parts": {
+        "head": {
+          "fit": {
+            "bounds": [
+              0.397,
+              0.391,
+              0.41,
+              0,
+              1.738,
+              -0.017
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.12,
+              0.6
+            ],
+            "outlineSize": 0
+          },
+          "front": "parts/crimson_serpent_stage6.jpg",
+          "frontBox": [
+            0.003125,
+            0.093787,
+            0.189062,
+            0.370457
+          ],
+          "side": "parts/crimson_serpent_stage6.jpg",
+          "sideBox": [
+            0.010937,
+            0.375147,
+            0.185938,
+            0.6483
+          ],
+          "back": "parts/crimson_serpent_stage6.jpg",
+          "backBox": [
+            0.003125,
+            0.662368,
+            0.189062,
+            0.968347
+          ]
+        },
+        "body": {
+          "fit": {
+            "bounds": [
+              0.547,
+              0.506,
+              0.426,
+              0,
+              1.322,
+              -0.014
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "shoulderLift": 0.025
+          },
+          "collarOpening": [
+            0.191,
+            0.176
+          ],
+          "front": "parts/crimson_serpent_stage6.jpg",
+          "frontBox": [
+            0.189062,
+            0.096131,
+            0.359375,
+            0.373974
+          ],
+          "side": "parts/crimson_serpent_stage6.jpg",
+          "sideBox": [
+            0.196875,
+            0.375147,
+            0.346875,
+            0.66823
+          ],
+          "back": "parts/crimson_serpent_stage6.jpg",
+          "backBox": [
+            0.189062,
+            0.670574,
+            0.359375,
+            0.960141
+          ]
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.213,
+              0.25,
+              0.244,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.024
+          },
+          "front": "parts/crimson_serpent_stage6.jpg",
+          "frontBox": [
+            0.440625,
+            0.112544,
+            0.521094,
+            0.330598
+          ],
+          "side": "parts/crimson_serpent_stage6.jpg",
+          "sideBox": [
+            0.375,
+            0.376319,
+            0.490625,
+            0.621336
+          ],
+          "back": "parts/crimson_serpent_stage6.jpg",
+          "backBox": [
+            0.360156,
+            0.677608,
+            0.439844,
+            0.898007
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.213,
+              0.25,
+              0.244,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.024
+          },
+          "front": "parts/crimson_serpent_stage6.jpg",
+          "frontBox": [
+            0.359375,
+            0.112544,
+            0.440625,
+            0.330598
+          ],
+          "side": "parts/crimson_serpent_stage6.jpg",
+          "sideBox": [
+            0.375,
+            0.376319,
+            0.490625,
+            0.621336
+          ],
+          "back": "parts/crimson_serpent_stage6.jpg",
+          "backBox": [
+            0.44375,
+            0.677608,
+            0.514844,
+            0.898007
+          ]
+        },
+        "armL": {
+          "fit": {
+            "bounds": [
+              0.192,
+              0.478,
+              0.222,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.004,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "outerOffset": 0.009
+          },
+          "front": "parts/crimson_serpent_stage6.jpg",
+          "frontBox": [
+            0.599219,
+            0.110199,
+            0.66875,
+            0.365768
+          ],
+          "side": "parts/crimson_serpent_stage6.jpg",
+          "sideBox": [
+            0.505469,
+            0.379836,
+            0.659375,
+            0.650645
+          ],
+          "back": "parts/crimson_serpent_stage6.jpg",
+          "backBox": [
+            0.521875,
+            0.678781,
+            0.592187,
+            0.958968
+          ]
+        },
+        "armR": {
+          "fit": {
+            "bounds": [
+              0.192,
+              0.478,
+              0.222,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.004,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "outerOffset": 0.009
+          },
+          "front": "parts/crimson_serpent_stage6.jpg",
+          "frontBox": [
+            0.525781,
+            0.110199,
+            0.597656,
+            0.364596
+          ],
+          "side": "parts/crimson_serpent_stage6.jpg",
+          "sideBox": [
+            0.505469,
+            0.379836,
+            0.659375,
+            0.650645
+          ],
+          "back": "parts/crimson_serpent_stage6.jpg",
+          "backBox": [
+            0.592187,
+            0.678781,
+            0.664844,
+            0.958968
+          ]
+        },
+        "waist": {
+          "fit": {
+            "bounds": [
+              0.511,
+              0.525,
+              0.478,
+              0,
+              0.858,
+              -0.02
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ]
+          },
+          "front": "parts/crimson_serpent_stage6.jpg",
+          "frontBox": [
+            0.66875,
+            0.111372,
+            0.853125,
+            0.36694
+          ],
+          "side": "parts/crimson_serpent_stage6.jpg",
+          "sideBox": [
+            0.672656,
+            0.379836,
+            0.835938,
+            0.6483
+          ],
+          "back": "parts/crimson_serpent_stage6.jpg",
+          "backBox": [
+            0.665625,
+            0.674091,
+            0.85,
+            0.950762
+          ]
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.224,
+              0.644,
+              0.324,
+              0,
+              0.324,
+              -0.038
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.55,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ]
+          },
+          "front": "parts/crimson_serpent_stage6.jpg",
+          "frontBox": [
+            0.925,
+            0.099648,
+            0.995313,
+            0.356389
+          ],
+          "side": "parts/crimson_serpent_stage6.jpg",
+          "sideBox": [
+            0.842969,
+            0.376319,
+            0.99375,
+            0.645955
+          ],
+          "back": "parts/crimson_serpent_stage6.jpg",
+          "backBox": [
+            0.851562,
+            0.671747,
+            0.922656,
+            0.953107
+          ],
+          "bootToe": true
+        },
+        "legR": {
+          "fit": {
+            "bounds": [
+              0.224,
+              0.644,
+              0.324,
+              0,
+              0.324,
+              -0.038
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.55,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ]
+          },
+          "front": "parts/crimson_serpent_stage6.jpg",
+          "frontBox": [
+            0.854688,
+            0.099648,
+            0.924219,
+            0.356389
+          ],
+          "side": "parts/crimson_serpent_stage6.jpg",
+          "sideBox": [
+            0.842969,
+            0.376319,
+            0.99375,
+            0.645955
+          ],
+          "back": "parts/crimson_serpent_stage6.jpg",
+          "backBox": [
+            0.923438,
+            0.671747,
+            0.994531,
+            0.953107
+          ],
+          "bootToe": true
+        }
+      }
+    },
+    "volcano_dragon": {
+      "label": "炎獄竜ヴォルカノス",
+      "parts": {
+        "head": {
+          "fit": {
+            "bounds": [
+              0.429,
+              0.402,
+              0.457,
+              0,
+              1.74,
+              -0.014
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.12,
+              0.6
+            ],
+            "outlineSize": 0
+          },
+          "front": "parts/volcano_dragon_stage6.jpg",
+          "frontBox": [
+            0.008594,
+            0.079719,
+            0.179688,
+            0.342321
+          ],
+          "side": "parts/volcano_dragon_stage6.jpg",
+          "sideBox": [
+            0.008594,
+            0.350528,
+            0.184375,
+            0.62837
+          ],
+          "back": "parts/volcano_dragon_stage6.jpg",
+          "backBox": [
+            0.009375,
+            0.634232,
+            0.180469,
+            0.920281
+          ]
+        },
+        "body": {
+          "fit": {
+            "bounds": [
+              0.554,
+              0.516,
+              0.433,
+              0,
+              1.322,
+              -0.014
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "shoulderLift": 0.025
+          },
+          "collarOpening": [
+            0.191,
+            0.176
+          ],
+          "front": "parts/volcano_dragon_stage6.jpg",
+          "frontBox": [
+            0.18125,
+            0.080891,
+            0.361719,
+            0.335287
+          ],
+          "side": "parts/volcano_dragon_stage6.jpg",
+          "sideBox": [
+            0.192969,
+            0.343494,
+            0.357812,
+            0.63306
+          ],
+          "back": "parts/volcano_dragon_stage6.jpg",
+          "backBox": [
+            0.175781,
+            0.638921,
+            0.361719,
+            0.923798
+          ]
+        },
+        "upperArmL": {
+          "fit": {
+            "bounds": [
+              0.213,
+              0.25,
+              0.244,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.024
+          },
+          "front": "parts/volcano_dragon_stage6.jpg",
+          "frontBox": [
+            0.440625,
+            0.082063,
+            0.513281,
+            0.321219
+          ],
+          "side": "parts/volcano_dragon_stage6.jpg",
+          "sideBox": [
+            0.366406,
+            0.352872,
+            0.496875,
+            0.611958
+          ],
+          "back": "parts/volcano_dragon_stage6.jpg",
+          "backBox": [
+            0.360938,
+            0.644783,
+            0.439063,
+            0.895662
+          ]
+        },
+        "upperArmR": {
+          "fit": {
+            "bounds": [
+              0.213,
+              0.25,
+              0.244,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.177,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "frontOffset": 0.016,
+            "outerOffset": 0.024
+          },
+          "front": "parts/volcano_dragon_stage6.jpg",
+          "frontBox": [
+            0.363281,
+            0.082063,
+            0.439063,
+            0.320047
+          ],
+          "side": "parts/volcano_dragon_stage6.jpg",
+          "sideBox": [
+            0.366406,
+            0.352872,
+            0.496875,
+            0.611958
+          ],
+          "back": "parts/volcano_dragon_stage6.jpg",
+          "backBox": [
+            0.440625,
+            0.644783,
+            0.514062,
+            0.895662
+          ]
+        },
+        "armL": {
+          "fit": {
+            "bounds": [
+              0.192,
+              0.478,
+              0.222,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.004,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "outerOffset": 0.009
+          },
+          "front": "parts/volcano_dragon_stage6.jpg",
+          "frontBox": [
+            0.595313,
+            0.083236,
+            0.670312,
+            0.339977
+          ],
+          "side": "parts/volcano_dragon_stage6.jpg",
+          "sideBox": [
+            0.50625,
+            0.350528,
+            0.670312,
+            0.627198
+          ],
+          "back": "parts/volcano_dragon_stage6.jpg",
+          "backBox": [
+            0.522656,
+            0.642438,
+            0.594531,
+            0.922626
+          ]
+        },
+        "armR": {
+          "fit": {
+            "bounds": [
+              0.192,
+              0.478,
+              0.222,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": 0.004,
+            "straighten": true,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ],
+            "outerOffset": 0.009
+          },
+          "front": "parts/volcano_dragon_stage6.jpg",
+          "frontBox": [
+            0.520312,
+            0.083236,
+            0.594531,
+            0.339977
+          ],
+          "side": "parts/volcano_dragon_stage6.jpg",
+          "sideBox": [
+            0.50625,
+            0.350528,
+            0.670312,
+            0.627198
+          ],
+          "back": "parts/volcano_dragon_stage6.jpg",
+          "backBox": [
+            0.597656,
+            0.642438,
+            0.66875,
+            0.922626
+          ]
+        },
+        "waist": {
+          "fit": {
+            "bounds": [
+              0.511,
+              0.525,
+              0.478,
+              0,
+              0.858,
+              -0.02
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ]
+          },
+          "front": "parts/volcano_dragon_stage6.jpg",
+          "frontBox": [
+            0.671094,
+            0.082063,
+            0.844531,
+            0.342321
+          ],
+          "side": "parts/volcano_dragon_stage6.jpg",
+          "sideBox": [
+            0.68125,
+            0.354045,
+            0.838281,
+            0.638921
+          ],
+          "back": "parts/volcano_dragon_stage6.jpg",
+          "backBox": [
+            0.671875,
+            0.641266,
+            0.844531,
+            0.923798
+          ]
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.232,
+              0.644,
+              0.337,
+              0,
+              0.324,
+              -0.038
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.55,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ]
+          },
+          "front": "parts/volcano_dragon_stage6.jpg",
+          "frontBox": [
+            0.924219,
+            0.077374,
+            0.994531,
+            0.332943
+          ],
+          "side": "parts/volcano_dragon_stage6.jpg",
+          "sideBox": [
+            0.844531,
+            0.3517,
+            0.995313,
+            0.630715
+          ],
+          "back": "parts/volcano_dragon_stage6.jpg",
+          "backBox": [
+            0.853125,
+            0.635404,
+            0.924219,
+            0.916764
+          ],
+          "bootToe": true
+        },
+        "legR": {
+          "fit": {
+            "bounds": [
+              0.232,
+              0.644,
+              0.337,
+              0,
+              0.324,
+              -0.038
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.55,
+            "sideTexture": true,
+            "sideBlend": [
+              0.25,
+              0.74
+            ]
+          },
+          "front": "parts/volcano_dragon_stage6.jpg",
+          "frontBox": [
+            0.853125,
+            0.077374,
+            0.924219,
+            0.33177
+          ],
+          "side": "parts/volcano_dragon_stage6.jpg",
+          "sideBox": [
+            0.844531,
+            0.3517,
+            0.995313,
+            0.630715
+          ],
+          "back": "parts/volcano_dragon_stage6.jpg",
+          "backBox": [
+            0.924219,
+            0.635404,
+            0.994531,
+            0.916764
+          ],
+          "bootToe": true
+        }
+      }
     }
   }
 }
