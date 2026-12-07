@@ -23,7 +23,18 @@
             0.324219,
             0.416178
           ],
-          "lining": "hood"
+          "lining": "hood",
+          "generatedMesh": "src/stage1_2mv/bull_head.glb",
+          "fit": {
+            "bounds": [
+              0.44,
+              0.4,
+              0.402,
+              0,
+              1.768,
+              -0.014
+            ]
+          }
         },
         "body": {
           "front": "parts/bull_reference_front.jpg",
@@ -40,7 +51,18 @@
             0.0,
             0.689063,
             0.4068
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/bull_body.glb",
+          "fit": {
+            "bounds": [
+              0.647,
+              0.548,
+              0.461,
+              0,
+              1.323,
+              -0.02
+            ]
+          }
         },
         "waist": {
           "front": "parts/bull_reference_front.jpg",
@@ -58,7 +80,18 @@
             0.484375,
             1.0
           ],
-          "lining": "skirt"
+          "lining": "skirt",
+          "generatedMesh": "src/stage1_2mv/bull_waist.glb",
+          "fit": {
+            "bounds": [
+              0.51,
+              0.51,
+              0.49,
+              0,
+              0.846,
+              -0.025
+            ]
+          }
         },
         "armL": {
           "front": "parts/bull_arm_front.png",
@@ -74,7 +107,21 @@
             0,
             0.5,
             1
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/bull_armL.glb",
+          "fit": {
+            "bounds": [
+              0.207,
+              0.451,
+              0.205,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": -0.052,
+            "outerOffset": 0.02,
+            "straighten": true
+          }
         },
         "armR": {
           "front": "parts/bull_arm_front.png",
@@ -90,7 +137,21 @@
             0,
             1,
             1
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/bull_armR.glb",
+          "fit": {
+            "bounds": [
+              0.207,
+              0.451,
+              0.205,
+              0,
+              0,
+              0
+            ],
+            "wristOffset": -0.052,
+            "outerOffset": 0.02,
+            "straighten": true
+          }
         },
         "legL": {
           "front": "parts/bull_leg_front.png",
@@ -106,7 +167,9 @@
             0,
             0.5,
             1
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/bull_legL.glb",
+          "fit": {}
         },
         "legR": {
           "front": "parts/bull_leg_front.png",
@@ -122,7 +185,9 @@
             0,
             1,
             1
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/bull_legR.glb",
+          "fit": {}
         },
         "upperArmL": {
           "fit": {
@@ -134,7 +199,7 @@
               0,
               0
             ],
-            "upperOffset": 0.185,
+            "upperOffset": 0.114,
             "sideTexture": true,
             "frontOffset": 0.016,
             "outerOffset": 0.014
@@ -159,7 +224,8 @@
             0,
             0.5,
             0.45
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/bull_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
@@ -171,7 +237,7 @@
               0,
               0
             ],
-            "upperOffset": 0.185,
+            "upperOffset": 0.114,
             "sideTexture": true,
             "frontOffset": 0.016,
             "outerOffset": 0.014
@@ -196,7 +262,8 @@
             0,
             1,
             0.45
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/bull_upperArmR.glb"
         }
       }
     },
@@ -479,19 +546,20 @@
             0.210156,
             0.963658
           ],
-          "preserveTips": true
+          "preserveTips": true,
+          "generatedMesh": "src/stage1_2mv/boar_head.glb"
         },
         "body": {
           "fit": {
             "bounds": [
-              0.5452,
-              0.52,
-              0.41,
+              0.552,
+              0.525,
+              0.453,
               0,
-              1.32,
-              -0.024
+              1.323,
+              -0.036
             ],
-            "shoulderLift": 0.054,
+            "shoulderLift": 0.035,
             "sideTexture": true
           },
           "front": "parts/boar_triview.jpg",
@@ -518,21 +586,23 @@
           "collarOpening": [
             0.205,
             0.23
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/boar_body.glb"
         },
         "armL": {
           "fit": {
             "bounds": [
-              0.1514,
+              0.175,
               0.47,
-              0.1763,
+              0.203,
               0,
               0,
               0
             ],
-            "wristOffset": 0.021,
+            "wristOffset": -0.042,
             "straighten": true,
-            "sideTexture": true
+            "sideTexture": true,
+            "outerOffset": 0.019
           },
           "front": "parts/boar_triview.jpg",
           "frontBox": [
@@ -554,21 +624,23 @@
             0.634232,
             0.526563,
             0.963658
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/boar_armL.glb"
         },
         "armR": {
           "fit": {
             "bounds": [
-              0.1514,
+              0.175,
               0.47,
-              0.1763,
+              0.203,
               0,
               0,
               0
             ],
-            "wristOffset": 0.021,
+            "wristOffset": -0.042,
             "straighten": true,
-            "sideTexture": true
+            "sideTexture": true,
+            "outerOffset": 0.019
           },
           "front": "parts/boar_triview.jpg",
           "frontBox": [
@@ -590,17 +662,18 @@
             0.634232,
             0.617188,
             0.963658
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/boar_armR.glb"
         },
         "waist": {
           "fit": {
             "bounds": [
-              0.4441,
+              0.449,
               0.5,
-              0.408,
+              0.436,
               0,
               0.85,
-              -0.024
+              -0.03
             ],
             "sideTexture": true
           },
@@ -624,21 +697,22 @@
             0.634232,
             0.810937,
             0.963658
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/boar_waist.glb"
         },
         "legL": {
           "fit": {
             "bounds": [
-              0.2173,
-              0.6,
-              0.3071,
+              0.218,
+              0.628,
+              0.321,
               0,
-              0.302,
-              -0.045
+              0.316,
+              -0.041
             ],
             "sideTexture": true,
             "legSpread": 0.018,
-            "liningHeight": 0.535
+            "liningHeight": 0.55
           },
           "front": "parts/boar_triview.jpg",
           "frontBox": [
@@ -660,21 +734,22 @@
             0.634232,
             0.904687,
             0.963658
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/boar_legL.glb"
         },
         "legR": {
           "fit": {
             "bounds": [
-              0.2173,
-              0.6,
-              0.3071,
+              0.218,
+              0.628,
+              0.321,
               0,
-              0.302,
-              -0.045
+              0.316,
+              -0.041
             ],
             "sideTexture": true,
             "legSpread": 0.018,
-            "liningHeight": 0.535
+            "liningHeight": 0.55
           },
           "front": "parts/boar_triview.jpg",
           "frontBox": [
@@ -696,19 +771,20 @@
             0.634232,
             0.996875,
             0.963658
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/boar_legR.glb"
         },
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.1728,
-              0.223,
-              0.228,
+              0.181,
+              0.23,
+              0.232,
               0,
               0,
               0
             ],
-            "upperOffset": 0.185,
+            "upperOffset": 0.124,
             "sideTexture": true,
             "frontOffset": 0.016,
             "outerOffset": 0.014
@@ -733,19 +809,20 @@
             0.634232,
             0.526563,
             0.782474
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/boar_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.1728,
-              0.223,
-              0.228,
+              0.181,
+              0.23,
+              0.232,
               0,
               0,
               0
             ],
-            "upperOffset": 0.185,
+            "upperOffset": 0.124,
             "sideTexture": true,
             "frontOffset": 0.016,
             "outerOffset": 0.014
@@ -770,7 +847,8 @@
             0.634232,
             0.617188,
             0.782474
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/boar_upperArmR.glb"
         }
       }
     },
@@ -1976,7 +2054,7 @@
               0.3717,
               0.414,
               0,
-              1.7848,
+              1.77,
               -0.022
             ],
             "coversFace": true,
@@ -2008,17 +2086,18 @@
             0.188281,
             0.981243
           ],
-          "preserveTips": "rhino"
+          "preserveTips": "rhino",
+          "generatedMesh": "src/stage1_2mv/rhino_head.glb"
         },
         "body": {
           "fit": {
             "bounds": [
-              0.452,
-              0.515,
-              0.417,
+              0.473,
+              0.527,
+              0.447,
               0,
-              1.319,
-              -0.02
+              1.324,
+              -0.028
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -2050,7 +2129,8 @@
           "collarOpening": [
             0.221,
             0.23
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/rhino_body.glb"
         },
         "shoulderL": {
           "fit": {
@@ -2089,7 +2169,8 @@
             0.715123,
             0.492188,
             0.981243
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/rhino_shoulderL.glb"
         },
         "shoulderR": {
           "fit": {
@@ -2129,7 +2210,8 @@
             0.492188,
             0.981243
           ],
-          "mirror": true
+          "mirror": true,
+          "generatedMesh": "src/stage1_2mv/rhino_shoulderR.glb"
         },
         "upperArmL": {
           "fit": {
@@ -2141,7 +2223,7 @@
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.127,
             "sideTexture": true,
             "sideBlend": [
               0.43,
@@ -2170,7 +2252,8 @@
             0.715123,
             0.594531,
             0.981243
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/rhino_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
@@ -2182,7 +2265,7 @@
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.127,
             "sideTexture": true,
             "sideBlend": [
               0.43,
@@ -2212,25 +2295,27 @@
             0.594531,
             0.981243
           ],
-          "mirror": true
+          "mirror": true,
+          "generatedMesh": "src/stage1_2mv/rhino_upperArmR.glb"
         },
         "armL": {
           "fit": {
             "bounds": [
-              0.16,
-              0.445,
-              0.198,
+              0.18,
+              0.452,
+              0.202,
               0,
               0,
               0
             ],
-            "wristOffset": 0.008,
+            "wristOffset": -0.043,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.02
           },
           "front": "parts/rhino_triview.jpg",
           "frontBox": [
@@ -2252,25 +2337,27 @@
             0.715123,
             0.691406,
             0.981243
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/rhino_armL.glb"
         },
         "armR": {
           "fit": {
             "bounds": [
-              0.16,
-              0.445,
-              0.198,
+              0.18,
+              0.452,
+              0.202,
               0,
               0,
               0
             ],
-            "wristOffset": 0.008,
+            "wristOffset": -0.043,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.02
           },
           "front": "parts/rhino_triview.jpg",
           "frontBox": [
@@ -2293,7 +2380,8 @@
             0.691406,
             0.981243
           ],
-          "mirror": true
+          "mirror": true,
+          "generatedMesh": "src/stage1_2mv/rhino_armR.glb"
         },
         "waist": {
           "fit": {
@@ -2331,20 +2419,21 @@
             0.715123,
             0.864844,
             0.981243
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/rhino_waist.glb"
         },
         "legL": {
           "fit": {
             "bounds": [
               0.23,
-              0.61,
+              0.635,
               0.327,
               0,
-              0.308,
+              0.321,
               -0.038
             ],
             "legSpread": 0.018,
-            "liningHeight": 0.535,
+            "liningHeight": 0.548,
             "sideTexture": true,
             "sideBlend": [
               0.43,
@@ -2371,20 +2460,21 @@
             0.715123,
             0.926562,
             0.981243
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/rhino_legL.glb"
         },
         "legR": {
           "fit": {
             "bounds": [
               0.23,
-              0.61,
+              0.635,
               0.327,
               0,
-              0.308,
+              0.321,
               -0.038
             ],
             "legSpread": 0.018,
-            "liningHeight": 0.535,
+            "liningHeight": 0.548,
             "sideTexture": true,
             "sideBlend": [
               0.43,
@@ -2411,7 +2501,8 @@
             0.715123,
             0.989062,
             0.981243
-          ]
+          ],
+          "generatedMesh": "src/stage1_2mv/rhino_legR.glb"
         }
       }
     },

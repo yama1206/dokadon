@@ -3,11 +3,62 @@
     "bull": {
       "label": "暴角",
       "parts": {
-        "head": {},
-        "body": {},
-        "waist": {},
-        "armL": {},
-        "armR": {},
+        "head": {
+          "bounds": [
+            0.44,
+            0.4,
+            0.402,
+            0,
+            1.768,
+            -0.014
+          ]
+        },
+        "body": {
+          "bounds": [
+            0.647,
+            0.548,
+            0.461,
+            0,
+            1.323,
+            -0.02
+          ]
+        },
+        "waist": {
+          "bounds": [
+            0.51,
+            0.51,
+            0.49,
+            0,
+            0.846,
+            -0.025
+          ]
+        },
+        "armL": {
+          "bounds": [
+            0.207,
+            0.451,
+            0.205,
+            0,
+            0,
+            0
+          ],
+          "wristOffset": -0.052,
+          "outerOffset": 0.02,
+          "straighten": true
+        },
+        "armR": {
+          "bounds": [
+            0.207,
+            0.451,
+            0.205,
+            0,
+            0,
+            0
+          ],
+          "wristOffset": -0.052,
+          "outerOffset": 0.02,
+          "straighten": true
+        },
         "legL": {},
         "legR": {},
         "upperArmL": {
@@ -19,7 +70,7 @@
             0,
             0
           ],
-          "upperOffset": 0.185,
+          "upperOffset": 0.114,
           "sideTexture": true,
           "frontOffset": 0.016,
           "outerOffset": 0.014
@@ -33,7 +84,7 @@
             0,
             0
           ],
-          "upperOffset": 0.185,
+          "upperOffset": 0.114,
           "sideTexture": true,
           "frontOffset": 0.016,
           "outerOffset": 0.014
@@ -150,103 +201,105 @@
         },
         "body": {
           "bounds": [
-            0.5452,
-            0.52,
-            0.41,
+            0.552,
+            0.525,
+            0.453,
             0,
-            1.32,
-            -0.024
+            1.323,
+            -0.036
           ],
-          "shoulderLift": 0.054,
+          "shoulderLift": 0.035,
           "sideTexture": true
         },
         "armL": {
           "bounds": [
-            0.1514,
+            0.175,
             0.47,
-            0.1763,
+            0.203,
             0,
             0,
             0
           ],
-          "wristOffset": 0.021,
+          "wristOffset": -0.042,
           "straighten": true,
-          "sideTexture": true
+          "sideTexture": true,
+          "outerOffset": 0.019
         },
         "armR": {
           "bounds": [
-            0.1514,
+            0.175,
             0.47,
-            0.1763,
+            0.203,
             0,
             0,
             0
           ],
-          "wristOffset": 0.021,
+          "wristOffset": -0.042,
           "straighten": true,
-          "sideTexture": true
+          "sideTexture": true,
+          "outerOffset": 0.019
         },
         "waist": {
           "bounds": [
-            0.4441,
+            0.449,
             0.5,
-            0.408,
+            0.436,
             0,
             0.85,
-            -0.024
+            -0.03
           ],
           "sideTexture": true
         },
         "legL": {
           "bounds": [
-            0.2173,
-            0.6,
-            0.3071,
+            0.218,
+            0.628,
+            0.321,
             0,
-            0.302,
-            -0.045
+            0.316,
+            -0.041
           ],
           "sideTexture": true,
           "legSpread": 0.018,
-          "liningHeight": 0.535
+          "liningHeight": 0.55
         },
         "legR": {
           "bounds": [
-            0.2173,
-            0.6,
-            0.3071,
+            0.218,
+            0.628,
+            0.321,
             0,
-            0.302,
-            -0.045
+            0.316,
+            -0.041
           ],
           "sideTexture": true,
           "legSpread": 0.018,
-          "liningHeight": 0.535
+          "liningHeight": 0.55
         },
         "upperArmL": {
           "bounds": [
-            0.1728,
-            0.223,
-            0.228,
+            0.181,
+            0.23,
+            0.232,
             0,
             0,
             0
           ],
-          "upperOffset": 0.185,
+          "upperOffset": 0.124,
           "sideTexture": true,
           "frontOffset": 0.016,
           "outerOffset": 0.014
         },
         "upperArmR": {
           "bounds": [
-            0.1728,
-            0.223,
-            0.228,
+            0.181,
+            0.23,
+            0.232,
             0,
             0,
             0
           ],
-          "upperOffset": 0.185,
+          "upperOffset": 0.124,
           "sideTexture": true,
           "frontOffset": 0.016,
           "outerOffset": 0.014
@@ -749,7 +802,7 @@
             0.3717,
             0.414,
             0,
-            1.7848,
+            1.77,
             -0.022
           ],
           "coversFace": true,
@@ -762,12 +815,12 @@
         },
         "body": {
           "bounds": [
-            0.452,
-            0.515,
-            0.417,
+            0.473,
+            0.527,
+            0.447,
             0,
-            1.319,
-            -0.02
+            1.324,
+            -0.028
           ],
           "sideTexture": true,
           "sideBlend": [
@@ -816,7 +869,7 @@
             0,
             0
           ],
-          "upperOffset": 0.177,
+          "upperOffset": 0.127,
           "sideTexture": true,
           "sideBlend": [
             0.43,
@@ -834,7 +887,7 @@
             0,
             0
           ],
-          "upperOffset": 0.177,
+          "upperOffset": 0.127,
           "sideTexture": true,
           "sideBlend": [
             0.43,
@@ -845,37 +898,39 @@
         },
         "armL": {
           "bounds": [
-            0.16,
-            0.445,
-            0.198,
+            0.18,
+            0.452,
+            0.202,
             0,
             0,
             0
           ],
-          "wristOffset": 0.008,
+          "wristOffset": -0.043,
           "straighten": true,
           "sideTexture": true,
           "sideBlend": [
             0.43,
             0.85
-          ]
+          ],
+          "outerOffset": 0.02
         },
         "armR": {
           "bounds": [
-            0.16,
-            0.445,
-            0.198,
+            0.18,
+            0.452,
+            0.202,
             0,
             0,
             0
           ],
-          "wristOffset": 0.008,
+          "wristOffset": -0.043,
           "straighten": true,
           "sideTexture": true,
           "sideBlend": [
             0.43,
             0.85
-          ]
+          ],
+          "outerOffset": 0.02
         },
         "waist": {
           "bounds": [
@@ -895,14 +950,14 @@
         "legL": {
           "bounds": [
             0.23,
-            0.61,
+            0.635,
             0.327,
             0,
-            0.308,
+            0.321,
             -0.038
           ],
           "legSpread": 0.018,
-          "liningHeight": 0.535,
+          "liningHeight": 0.548,
           "sideTexture": true,
           "sideBlend": [
             0.43,
@@ -912,14 +967,14 @@
         "legR": {
           "bounds": [
             0.23,
-            0.61,
+            0.635,
             0.327,
             0,
-            0.308,
+            0.321,
             -0.038
           ],
           "legSpread": 0.018,
-          "liningHeight": 0.535,
+          "liningHeight": 0.548,
           "sideTexture": true,
           "sideBlend": [
             0.43,
