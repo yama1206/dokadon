@@ -62,9 +62,9 @@
             0
           ],
           "wristOffset": -0.081,
-          "outerOffset": 0.042,
+          "outerOffset": 0.056,
           "straighten": true,
-          "frontOffset": -0.046,
+          "frontOffset": -0.028,
           "sideTexture": true,
           "sideBlend": [
             0.42,
@@ -82,9 +82,9 @@
             0
           ],
           "wristOffset": -0.081,
-          "outerOffset": -0.042,
+          "outerOffset": -0.056,
           "straighten": true,
-          "frontOffset": -0.046,
+          "frontOffset": -0.028,
           "sideTexture": true,
           "sideBlend": [
             0.42,
@@ -145,7 +145,8 @@
             0.42,
             0.84
           ],
-          "outlineSize": 0.004
+          "outlineSize": 0.004,
+          "armPitch": 30
         },
         "upperArmR": {
           "bounds": [
@@ -164,7 +165,8 @@
             0.42,
             0.84
           ],
-          "outlineSize": 0.004
+          "outlineSize": 0.004,
+          "armPitch": 30
         }
       }
     },

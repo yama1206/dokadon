@@ -75,7 +75,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.18.1',$=id=>document.getElementById(id);
+const T=THREE,VER='0.18.2',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -289,6 +289,8 @@ function fitHunterPart(geo, key, fit, seg){
   slot==='head'?['head']:slot==='waist'?['hips']:slot==='body'?['chest']:HN;
  const bones=candidates.map(name=>[name,HN.indexOf(name),...(seg[name]||[])]);
  const armAnchor=arm?seg['hand'+side][0]:(upper||shoulder)?seg['uArm'+side][0]:null;
+ const armPitch=T.MathUtils.degToRad(fit.armPitch??0);
+ const pitchCos=Math.cos(armPitch),pitchSin=Math.sin(armPitch);
  // Use the lengthwise depth line of the gauntlet to align it with the forearm.
  let depthSlope=0;
  if((arm||upper||shoulder)&&fit.straighten){
@@ -321,7 +323,11 @@ function fitHunterPart(geo, key, fit, seg){
   }
   if(armAnchor){
    const offset=arm?(fit.wristOffset??0.056):fit.upperOffset;
-   point.set(armAnchor.x+sign*(offset-v*height),armAnchor.y+(z-v*depthSlope)*depth+(fit.frontOffset??0),armAnchor.z-sign*(u*width+(fit.outerOffset??0)));
+   const alongArm=v*height,front=(z-v*depthSlope)*depth;
+   // A positive pitch moves the top edge forward around the fitted part's center.
+   point.set(armAnchor.x+sign*(offset-(alongArm*pitchCos-front*pitchSin)),
+    armAnchor.y+alongArm*pitchSin+front*pitchCos+(fit.frontOffset??0),
+    armAnchor.z-sign*(u*width+(fit.outerOffset??0)));
   }
   else if(leg){
    const toe=fit.toeReach?fit.toeReach*T.MathUtils.smoothstep(-v,0.29,0.43)*T.MathUtils.smoothstep(z,0.04,0.46):0;
