@@ -409,10 +409,10 @@
             "bounds": [
               0.446,
               0.411,
-              0.442,
+              0.433,
               0,
               1.765,
-              0.006
+              -0.026
             ],
             "outlineSize": 0
           },
@@ -448,14 +448,15 @@
           ],
           "fit": {
             "bounds": [
-              0.615,
-              0.53,
-              0.47,
+              0.593,
+              0.556,
+              0.438,
               0,
-              1.325,
-              -0.017
+              1.338,
+              -0.026
             ],
-            "outlineSize": 0.004
+            "outlineSize": 0.004,
+            "shoulderLift": 0.099
           },
           "sourceAlpha": true,
           "generatedMesh": "src/armor_2mv/wolf_body.glb"
@@ -465,12 +466,12 @@
           "back": "parts/wolf_remake_alpha.png",
           "fit": {
             "bounds": [
-              0.59,
+              0.549,
               0.628,
-              0.522,
+              0.433,
               0,
               0.881,
-              -0.026
+              -0.021
             ],
             "waistFollow": 0.82
           },
@@ -506,9 +507,9 @@
           ],
           "fit": {
             "bounds": [
-              0.218,
+              0.214,
               0.352,
-              0.232,
+              0.216,
               0,
               0,
               0
@@ -538,9 +539,9 @@
           ],
           "fit": {
             "bounds": [
-              0.218,
+              0.214,
               0.352,
-              0.232,
+              0.216,
               0,
               0,
               0
@@ -572,9 +573,9 @@
           "generatedMesh": "src/armor_2mv/wolf_legL.glb",
           "fit": {
             "bounds": [
-              0.238,
+              0.224,
               0.8,
-              0.345,
+              0.322,
               0,
               0.399,
               -0.027
@@ -602,9 +603,9 @@
           "generatedMesh": "src/armor_2mv/wolf_legR.glb",
           "fit": {
             "bounds": [
-              0.238,
+              0.224,
               0.8,
-              0.345,
+              0.322,
               0,
               0.399,
               -0.027
@@ -616,16 +617,16 @@
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.223,
-              0.282,
-              0.27,
+              0.224,
+              0.35,
+              0.264,
               0,
               0,
               0
             ],
-            "upperOffset": 0.158,
-            "frontOffset": 0.004,
-            "outerOffset": 0.041
+            "upperOffset": 0.111,
+            "frontOffset": 0.009,
+            "outerOffset": 0.039
           },
           "front": "parts/wolf_remake_alpha.png",
           "frontBox": [
@@ -647,16 +648,16 @@
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.223,
-              0.282,
-              0.27,
+              0.224,
+              0.35,
+              0.264,
               0,
               0,
               0
             ],
-            "upperOffset": 0.158,
-            "frontOffset": 0.004,
-            "outerOffset": -0.041
+            "upperOffset": 0.111,
+            "frontOffset": 0.009,
+            "outerOffset": -0.039
           },
           "front": "parts/wolf_remake_alpha.png",
           "frontBox": [
@@ -1921,12 +1922,12 @@
         "body": {
           "fit": {
             "bounds": [
-              0.615,
+              0.589,
               0.549,
-              0.567,
+              0.483,
               0,
               1.321,
-              -0.069
+              -0.056
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -1962,9 +1963,9 @@
         "armL": {
           "fit": {
             "bounds": [
-              0.22,
+              0.217,
               0.388,
-              0.234,
+              0.223,
               0,
               0,
               0
@@ -2006,9 +2007,9 @@
         "armR": {
           "fit": {
             "bounds": [
-              0.22,
+              0.217,
               0.388,
-              0.234,
+              0.223,
               0,
               0,
               0
@@ -2050,12 +2051,12 @@
         "waist": {
           "fit": {
             "bounds": [
-              0.503,
+              0.486,
               0.512,
-              0.532,
+              0.446,
               0,
               0.861,
-              -0.03
+              -0.027
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -2175,9 +2176,9 @@
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.231,
+              0.225,
               0.266,
-              0.285,
+              0.269,
               0,
               0,
               0
@@ -2218,9 +2219,9 @@
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.231,
+              0.225,
               0.266,
-              0.285,
+              0.269,
               0,
               0,
               0

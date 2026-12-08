@@ -75,7 +75,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.19.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.19.1',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -341,6 +341,11 @@ function fitHunterPart(geo, key, fit, seg){
     clamp((point.y-1.28)/0.14,0,1);
    point.y=height+(point.y-height)*(1-0.40*sleeve);
    point.z*=1-0.40*sleeve;
+   // Taper the torso while keeping the shoulders, wrists and foot joints aligned.
+   const trunk=(1-T.MathUtils.smoothstep(shoulder,0.24,0.44))*
+    T.MathUtils.smoothstep(point.y,0.61,0.87)*(1-T.MathUtils.smoothstep(point.y,1.50,1.65));
+   point.x*=1-0.06*trunk;
+   point.z*=1-0.18*trunk;
   }
   if(slot==='body'&&fit.shoulderLift){
    // Raise the metal caps, keeping the collar and lower chest aligned.
