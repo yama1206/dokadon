@@ -68,6 +68,24 @@ def armor_lining(mesh, style):
                   (0.22, 0.25, 0.33, -0.04), (0.32, 0.13, 0.19, -0.04),
                   (0.35, 0.01, 0.01, -0.04)]
         return curved_lining(mesh, levels, 0.83, 2*np.pi-0.83, 0.013)
+    if style == 'vambrace':
+        # Back the sculpted plates with an open sleeve that stops short of the elbow.
+        levels = [(-0.29, 0.30, 0.27, -0.025), (-0.16, 0.36, 0.33, -0.025),
+                  (0.07, 0.45, 0.38, -0.01), (0.26, 0.47, 0.41, 0.03),
+                  (0.48, 0.42, 0.38, 0.07)]
+        return curved_lining(mesh, levels, 0, 2*np.pi, 0)
+    if style == 'rerebrace':
+        # Keep the inner upper-arm plates continuous close to the elbow joint.
+        levels = [(-0.47, 0.38, 0.34, -0.06), (-0.31, 0.43, 0.39, -0.055),
+                  (-0.10, 0.44, 0.40, -0.04), (0.16, 0.42, 0.37, -0.025),
+                  (0.29, 0.35, 0.31, -0.025)]
+        return curved_lining(mesh, levels, 0, 2*np.pi, 0)
+    if style == 'backplate':
+        # Span the shoulder blades and flanks, leaving the front and neck open.
+        levels = [(-0.30, 0.36, 0.365, -0.015), (-0.10, 0.39, 0.42, -0.015),
+                  (0.14, 0.46, 0.43, -0.015), (0.31, 0.45, 0.39, -0.015),
+                  (0.40, 0.33, 0.34, -0.015)]
+        return curved_lining(mesh, levels, 1.15, 2*np.pi-1.15, 0)
     if style == 'skirt':
         # Cloth under the segmented plates. The open lower rim clears the legs.
         levels = [(-0.43, 0.37, 0.35, -0.045), (-0.25, 0.38, 0.40, -0.045),
