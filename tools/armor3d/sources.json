@@ -1,7 +1,9 @@
 {
   "base": {
-    "front": "src/hunter_base_front.png",
-    "back": "src/hunter_base_back.png"
+    "generatedMesh": "src/hunter_base_buzz.glb",
+    "sourceAlpha": true,
+    "front": "src/hunter_base_buzz_front.png",
+    "back": "src/hunter_base_buzz_back.png"
   },
   "sets": {
     "bull": {

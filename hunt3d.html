@@ -75,7 +75,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.21.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.21.1',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -283,6 +283,8 @@ function fitHunterPart(geo, key, fit, seg){
   body:[0.69,0.54,0.47,0,1.32,-0.018],waist:[0.53,0.52,0.53,0,0.83,-0.027],
   arm:[0.215,0.445,0.192,0,0,0],leg:[0.245,0.90,0.385,0,0.46,0.030]};
  const [width,height,depth,cx,cy,cz]=fit.bounds??placements[slot];
+ // Use the base mesh's authored coordinates so its shorter hair does not rescale the body.
+ if(slot==='base'){mid.set(cx,cy,cz);size.set(width,height,depth);}
  const arm=slot==='arm',leg=slot==='leg',upper=slot==='upperArm',shoulder=slot==='shoulder';
  const bi=new Uint16Array(n*4),bw=new Float32Array(n*4),point=V(),delta=V(),along=V();
  const candidates=arm?['fArm'+side,'hand'+side]:upper?['uArm'+side]:shoulder?['uArm'+side,'chest']:leg?['thigh'+side,'shin'+side,'foot'+side]:
@@ -426,14 +428,14 @@ function hunterLining(base,sets){
  const source=geo.index.array.slice(),regions=new Uint8Array(positions.count);
  for(let i=0;i<positions.count;i++){
   const x=Math.abs(positions.getX(i)),y=positions.getY(i);
-  regions[i]=x>0.60&&y>1.28?2:x>0.274&&x<0.411&&y>1.28?16:y>1.81?12:y>1.655?8:0;
+  regions[i]=x>0.60&&y>1.28?2:x>0.274&&x<0.411&&y>1.28?16:y>1.655?8:0;
   if(y>1.68&&positions.getZ(i)<0.025)regions[i]|=32;
  }
  const index=geo.index;
  return equip=>{
   const liningHeight=equip.leg==='none'?0:(sets[equip.leg]?.parts.legL?.liningHeight??0.78);
   const upperCovered=Boolean(sets[equip.arm]?.parts.upperArmL && sets[equip.arm]?.parts.upperArmR);
-  const covered=(equip.arm!=='none'?2:0)|(equip.head!=='none'?4:0)|(sets[equip.head]?.parts.head.coversFace?8:0)|
+  const covered=(equip.arm!=='none'?2:0)|(sets[equip.head]?.parts.head.coversFace?8:0)|
    (upperCovered?16:0)|(sets[equip.head]?.parts.head.tuckRearHair?32:0);
   let end=0;
   for(let t=0;t<source.length;t+=3){
