@@ -8,114 +8,135 @@
       "label": "暴角",
       "parts": {
         "head": {
-          "front": "parts/bull_reference_front.jpg",
-          "back": "parts/bull_reference_back.jpg",
-          "inherited": "parts/bull_head.glb",
-          "frontBox": [
-            0.0,
-            0.0,
-            0.325781,
-            0.403283
-          ],
-          "backBox": [
-            0.0,
-            0.0,
-            0.324219,
-            0.416178
-          ],
-          "lining": "hood",
-          "generatedMesh": "src/stage1_2mv/bull_head.glb",
           "fit": {
             "bounds": [
-              0.44,
-              0.4,
-              0.402,
+              0.442,
+              0.396,
+              0.475,
               0,
-              1.768,
-              -0.014
-            ]
-          }
+              1.741,
+              -0.034
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.42,
+              0.84
+            ],
+            "outlineSize": 0,
+            "tuckRearHair": true
+          },
+          "generatedMesh": "src/stage1_2mv/bull_head.glb",
+          "front": "parts/bull_triview.jpg",
+          "frontBox": [
+            0.003906,
+            0.093787,
+            0.189062,
+            0.363423
+          ],
+          "side": "parts/bull_triview.jpg",
+          "sideBox": [
+            0.00625,
+            0.365768,
+            0.186719,
+            0.660023
+          ],
+          "back": "parts/bull_triview.jpg",
+          "backBox": [
+            0.003906,
+            0.66354,
+            0.189062,
+            0.958968
+          ]
         },
         "body": {
-          "front": "parts/bull_reference_front.jpg",
-          "back": "parts/bull_reference_back.jpg",
-          "inherited": "parts/bull_body.glb",
-          "frontBox": [
-            0.326562,
-            0.0,
-            0.690625,
-            0.410317
-          ],
-          "backBox": [
-            0.325781,
-            0.0,
-            0.689063,
-            0.4068
-          ],
-          "generatedMesh": "src/stage1_2mv/bull_body.glb",
           "fit": {
             "bounds": [
-              0.649,
-              0.561,
-              0.517,
+              0.536,
+              0.55,
+              0.496,
               0,
-              1.33,
-              -0.051
-            ]
+              1.318,
+              -0.047
+            ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.42,
+              0.84
+            ],
+            "outlineSize": 0.004
           },
-          "lining": "backplate"
+          "generatedMesh": "src/stage1_2mv/bull_body.glb",
+          "lining": "backplate",
+          "front": "parts/bull_triview.jpg",
+          "frontBox": [
+            0.192188,
+            0.097304,
+            0.348438,
+            0.368113
+          ],
+          "side": "parts/bull_triview.jpg",
+          "sideBox": [
+            0.198437,
+            0.373974,
+            0.334375,
+            0.650645
+          ],
+          "back": "parts/bull_triview.jpg",
+          "backBox": [
+            0.192969,
+            0.669402,
+            0.350781,
+            0.942556
+          ]
         },
         "waist": {
-          "front": "parts/bull_reference_front.jpg",
-          "back": "parts/bull_reference_back.jpg",
-          "inherited": "parts/bull_waist.glb",
-          "frontBox": [
-            0.09375,
-            0.410317,
-            0.480469,
-            1.0
-          ],
-          "backBox": [
-            0.09375,
-            0.4068,
-            0.484375,
-            1.0
-          ],
-          "lining": "tassets",
-          "generatedMesh": "src/stage1_2mv/bull_waist.glb",
           "fit": {
             "bounds": [
-              0.566,
-              0.575,
-              0.524,
+              0.565,
+              0.571,
+              0.523,
               0,
-              0.857,
-              -0.043
+              0.863,
+              -0.04
             ],
-            "waistFollow": 0.84
-          }
+            "waistFollow": 0.84,
+            "sideTexture": true,
+            "sideBlend": [
+              0.42,
+              0.84
+            ],
+            "outlineSize": 0.004
+          },
+          "generatedMesh": "src/stage1_2mv/bull_waist.glb",
+          "lining": "tassets",
+          "front": "parts/bull_triview.jpg",
+          "frontBox": [
+            0.661719,
+            0.099648,
+            0.842969,
+            0.36694
+          ],
+          "side": "parts/bull_triview.jpg",
+          "sideBox": [
+            0.670312,
+            0.373974,
+            0.828125,
+            0.645955
+          ],
+          "back": "parts/bull_triview.jpg",
+          "backBox": [
+            0.660937,
+            0.674091,
+            0.842969,
+            0.942556
+          ]
         },
         "armL": {
-          "front": "parts/bull_arm_front.png",
-          "back": "parts/bull_arm_back.png",
-          "frontBox": [
-            0.5,
-            0,
-            1,
-            1
-          ],
-          "backBox": [
-            0,
-            0,
-            0.5,
-            1
-          ],
-          "generatedMesh": "src/stage1_2mv/bull_armL.glb",
           "fit": {
             "bounds": [
-              0.235,
-              0.47,
-              0.264,
+              0.224,
+              0.463,
+              0.249,
               0,
               0,
               0
@@ -123,31 +144,44 @@
             "wristOffset": -0.081,
             "outerOffset": 0.042,
             "straighten": true,
-            "frontOffset": -0.046
+            "frontOffset": -0.046,
+            "sideTexture": true,
+            "sideBlend": [
+              0.42,
+              0.84
+            ],
+            "outlineSize": 0.004
           },
-          "lining": "vambrace"
+          "generatedMesh": "src/stage1_2mv/bull_armL.glb",
+          "lining": "vambrace",
+          "front": "parts/bull_triview.jpg",
+          "frontBox": [
+            0.589063,
+            0.100821,
+            0.660156,
+            0.361079
+          ],
+          "side": "parts/bull_triview.jpg",
+          "sideBox": [
+            0.502344,
+            0.378664,
+            0.65,
+            0.6483
+          ],
+          "back": "parts/bull_triview.jpg",
+          "backBox": [
+            0.520312,
+            0.66823,
+            0.585938,
+            0.940211
+          ]
         },
         "armR": {
-          "front": "parts/bull_arm_front.png",
-          "back": "parts/bull_arm_back.png",
-          "frontBox": [
-            0,
-            0,
-            0.5,
-            1
-          ],
-          "backBox": [
-            0.5,
-            0,
-            1,
-            1
-          ],
-          "generatedMesh": "src/stage1_2mv/bull_armR.glb",
           "fit": {
             "bounds": [
-              0.235,
-              0.47,
-              0.264,
+              0.224,
+              0.463,
+              0.249,
               0,
               0,
               0
@@ -155,123 +189,293 @@
             "wristOffset": -0.081,
             "outerOffset": -0.042,
             "straighten": true,
-            "frontOffset": -0.046
+            "frontOffset": -0.046,
+            "sideTexture": true,
+            "sideBlend": [
+              0.42,
+              0.84
+            ],
+            "outlineSize": 0.004
           },
-          "lining": "vambrace"
+          "generatedMesh": "src/stage1_2mv/bull_armR.glb",
+          "lining": "vambrace",
+          "front": "parts/bull_triview.jpg",
+          "frontBox": [
+            0.524219,
+            0.100821,
+            0.585938,
+            0.361079
+          ],
+          "side": "parts/bull_triview.jpg",
+          "sideBox": [
+            0.502344,
+            0.378664,
+            0.65,
+            0.6483
+          ],
+          "back": "parts/bull_triview.jpg",
+          "backBox": [
+            0.585938,
+            0.66823,
+            0.657813,
+            0.940211
+          ]
         },
         "legL": {
-          "front": "parts/bull_leg_front.png",
-          "back": "parts/bull_leg_back.png",
-          "frontBox": [
-            0.5,
-            0,
-            1,
-            1
-          ],
-          "backBox": [
-            0,
-            0,
-            0.5,
-            1
-          ],
+          "fit": {
+            "sideTexture": true,
+            "sideBlend": [
+              0.42,
+              0.84
+            ],
+            "outlineSize": 0.004,
+            "bounds": [
+              0.229,
+              0.646,
+              0.332,
+              0,
+              0.326,
+              -0.039
+            ],
+            "liningHeight": 0.55,
+            "legSpread": 0.018
+          },
           "generatedMesh": "src/stage1_2mv/bull_legL.glb",
-          "fit": {}
+          "front": "parts/bull_triview.jpg",
+          "frontBox": [
+            0.919531,
+            0.098476,
+            0.996094,
+            0.357562
+          ],
+          "side": "parts/bull_triview.jpg",
+          "sideBox": [
+            0.835156,
+            0.373974,
+            0.978125,
+            0.640094
+          ],
+          "back": "parts/bull_triview.jpg",
+          "backBox": [
+            0.842187,
+            0.665885,
+            0.919531,
+            0.934349
+          ]
         },
         "legR": {
-          "front": "parts/bull_leg_front.png",
-          "back": "parts/bull_leg_back.png",
-          "frontBox": [
-            0,
-            0,
-            0.5,
-            1
-          ],
-          "backBox": [
-            0.5,
-            0,
-            1,
-            1
-          ],
+          "fit": {
+            "sideTexture": true,
+            "sideBlend": [
+              0.42,
+              0.84
+            ],
+            "outlineSize": 0.004,
+            "bounds": [
+              0.229,
+              0.646,
+              0.332,
+              0,
+              0.326,
+              -0.039
+            ],
+            "liningHeight": 0.55,
+            "legSpread": 0.018
+          },
           "generatedMesh": "src/stage1_2mv/bull_legR.glb",
-          "fit": {}
+          "front": "parts/bull_triview.jpg",
+          "frontBox": [
+            0.84375,
+            0.098476,
+            0.91875,
+            0.357562
+          ],
+          "side": "parts/bull_triview.jpg",
+          "sideBox": [
+            0.835156,
+            0.373974,
+            0.978125,
+            0.640094
+          ],
+          "back": "parts/bull_triview.jpg",
+          "backBox": [
+            0.920312,
+            0.665885,
+            0.995313,
+            0.935522
+          ]
         },
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.233,
-              0.252,
-              0.26,
+              0.226,
+              0.278,
+              0.283,
               0,
               0,
               0
             ],
-            "upperOffset": 0.122,
+            "upperOffset": 0.135,
             "sideTexture": true,
             "frontOffset": -0.017,
-            "outerOffset": 0.03
+            "outerOffset": 0.03,
+            "sideBlend": [
+              0.42,
+              0.84
+            ],
+            "outlineSize": 0.004
           },
-          "front": "parts/bull_arm_front.png",
-          "frontBox": [
-            0.5,
-            0,
-            1,
-            0.45
-          ],
-          "side": "parts/bull_arm_front.png",
-          "sideBox": [
-            0.5,
-            0,
-            1,
-            0.45
-          ],
-          "back": "parts/bull_arm_back.png",
-          "backBox": [
-            0,
-            0,
-            0.5,
-            0.45
-          ],
           "generatedMesh": "src/stage1_2mv/bull_upperArmL.glb",
-          "lining": "rerebrace"
+          "lining": "rerebrace",
+          "front": "parts/bull_triview.jpg",
+          "frontBox": [
+            0.4375,
+            0.106682,
+            0.524219,
+            0.359906
+          ],
+          "side": "parts/bull_triview.jpg",
+          "sideBox": [
+            0.357812,
+            0.376319,
+            0.492969,
+            0.6483
+          ],
+          "back": "parts/bull_triview.jpg",
+          "backBox": [
+            0.353125,
+            0.675264,
+            0.435156,
+            0.930832
+          ]
         },
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.233,
-              0.252,
-              0.26,
+              0.226,
+              0.278,
+              0.283,
               0,
               0,
               0
             ],
-            "upperOffset": 0.122,
+            "upperOffset": 0.135,
             "sideTexture": true,
             "frontOffset": -0.017,
-            "outerOffset": -0.03
+            "outerOffset": -0.03,
+            "sideBlend": [
+              0.42,
+              0.84
+            ],
+            "outlineSize": 0.004
           },
-          "front": "parts/bull_arm_front.png",
-          "frontBox": [
-            0,
-            0,
-            0.5,
-            0.45
-          ],
-          "side": "parts/bull_arm_front.png",
-          "sideBox": [
-            0,
-            0,
-            0.5,
-            0.45
-          ],
-          "back": "parts/bull_arm_back.png",
-          "backBox": [
-            0.5,
-            0,
-            1,
-            0.45
-          ],
           "generatedMesh": "src/stage1_2mv/bull_upperArmR.glb",
-          "lining": "rerebrace"
+          "lining": "rerebrace",
+          "front": "parts/bull_triview.jpg",
+          "frontBox": [
+            0.346875,
+            0.106682,
+            0.435156,
+            0.359906
+          ],
+          "side": "parts/bull_triview.jpg",
+          "sideBox": [
+            0.357812,
+            0.376319,
+            0.492969,
+            0.6483
+          ],
+          "back": "parts/bull_triview.jpg",
+          "backBox": [
+            0.436719,
+            0.675264,
+            0.522656,
+            0.933177
+          ]
+        },
+        "shoulderL": {
+          "fit": {
+            "bounds": [
+              0.259,
+              0.265,
+              0.304,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.037,
+            "frontOffset": 0.004,
+            "outerOffset": 0.022,
+            "sideTexture": true,
+            "sideBlend": [
+              0.42,
+              0.84
+            ]
+          },
+          "generatedMesh": "src/stage1_2mv/bull_shoulderL.glb",
+          "front": "parts/bull_triview_shoulders.png",
+          "frontBox": [
+            0.2,
+            0,
+            0.4,
+            1
+          ],
+          "side": "parts/bull_triview_shoulders.png",
+          "sideBox": [
+            0.4,
+            0,
+            0.6,
+            1
+          ],
+          "back": "parts/bull_triview_shoulders.png",
+          "backBox": [
+            0.6,
+            0,
+            0.8,
+            1
+          ]
+        },
+        "shoulderR": {
+          "fit": {
+            "bounds": [
+              0.259,
+              0.265,
+              0.304,
+              0,
+              0,
+              0
+            ],
+            "upperOffset": 0.037,
+            "frontOffset": 0.004,
+            "outerOffset": -0.022,
+            "sideTexture": true,
+            "sideBlend": [
+              0.42,
+              0.84
+            ]
+          },
+          "generatedMesh": "src/stage1_2mv/bull_shoulderR.glb",
+          "front": "parts/bull_triview_shoulders.png",
+          "frontBox": [
+            0.0,
+            0,
+            0.2,
+            1
+          ],
+          "side": "parts/bull_triview_shoulders.png",
+          "sideBox": [
+            0.4,
+            0,
+            0.6,
+            1
+          ],
+          "back": "parts/bull_triview_shoulders.png",
+          "backBox": [
+            0.8,
+            0,
+            1.0,
+            1
+          ]
         }
       }
     },
