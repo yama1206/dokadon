@@ -3748,37 +3748,39 @@
             0.2,
             0.475
           ],
-          "front": "parts/turtle_stage4.jpg",
+          "front": "parts/turtle_remake_alpha.png",
           "frontBox": [
-            0.003125,
-            0.0,
-            0.173437,
-            0.294256
+            0.00067092,
+            0.00246002,
+            0.07145253,
+            0.30873309
           ],
-          "side": "parts/turtle_stage4.jpg",
+          "side": "parts/turtle_remake_alpha.png",
           "sideBox": [
-            0.003906,
-            0.302462,
-            0.185156,
-            0.599062
+            0.00067092,
+            0.33579336,
+            0.0764844,
+            0.62484625
           ],
-          "back": "parts/turtle_stage4.jpg",
+          "back": "parts/turtle_remake_alpha.png",
           "backBox": [
-            0.003906,
-            0.606096,
-            0.176563,
-            0.926143
-          ]
+            0.00067092,
+            0.66912669,
+            0.07380074,
+            0.99138991
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/turtle_head.glb"
         },
         "body": {
           "fit": {
             "bounds": [
-              0.554,
-              0.532,
-              0.46,
+              0.558,
+              0.548,
+              0.453,
               0,
-              1.326,
-              -0.014
+              1.321,
+              -0.016
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -3790,27 +3792,29 @@
             0.208,
             0.222
           ],
-          "front": "parts/turtle_stage4.jpg",
+          "front": "parts/turtle_remake_alpha.png",
           "frontBox": [
-            0.16875,
-            0.0,
-            0.346094,
-            0.294256
+            0.09158001,
+            0.00246002,
+            0.16504529,
+            0.30750308
           ],
-          "side": "parts/turtle_stage4.jpg",
+          "side": "parts/turtle_remake_alpha.png",
           "sideBox": [
-            0.182812,
-            0.302462,
-            0.326562,
-            0.599062
+            0.09158001,
+            0.33579336,
+            0.15196243,
+            0.64329643
           ],
-          "back": "parts/turtle_stage4.jpg",
+          "back": "parts/turtle_remake_alpha.png",
           "backBox": [
-            0.171094,
-            0.606096,
-            0.346875,
-            0.926143
-          ]
+            0.09158001,
+            0.66912669,
+            0.16403891,
+            0.99138991
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/turtle_body.glb"
         },
         "shoulderL": {
           "fit": {
@@ -3830,27 +3834,29 @@
             ],
             "outerOffset": 0.017
           },
-          "front": "parts/turtle_stage4.jpg",
+          "front": "parts/turtle_remake_alpha.png",
           "frontBox": [
-            0.336719,
-            0.0,
-            0.510938,
-            0.294256
+            0.1824891,
+            0.00246002,
+            0.254948,
+            0.28659287
           ],
-          "side": "parts/turtle_stage4.jpg",
+          "side": "parts/turtle_remake_alpha.png",
           "sideBox": [
-            0.329688,
-            0.302462,
-            0.502344,
-            0.599062
+            0.1824891,
+            0.33579336,
+            0.254948,
+            0.63591636
           ],
-          "back": "parts/turtle_stage4.jpg",
+          "back": "parts/turtle_remake_alpha.png",
           "backBox": [
-            0.338281,
-            0.606096,
-            0.50625,
-            0.926143
-          ]
+            0.1824891,
+            0.66912669,
+            0.25192888,
+            0.96063961
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/turtle_shoulderL.glb"
         },
         "shoulderR": {
           "fit": {
@@ -3868,30 +3874,32 @@
               0.43,
               0.85
             ],
-            "outerOffset": 0.017
+            "outerOffset": -0.017
           },
-          "front": "parts/turtle_stage4.jpg",
+          "front": "parts/turtle_remake_alpha.png",
           "frontBox": [
-            0.336719,
-            0.0,
-            0.510938,
-            0.294256
+            0.27339819,
+            0.00246002,
+            0.34585709,
+            0.28659287
           ],
-          "side": "parts/turtle_stage4.jpg",
+          "side": "parts/turtle_remake_alpha.png",
           "sideBox": [
-            0.329688,
-            0.302462,
-            0.502344,
-            0.599062
+            0.27339819,
+            0.33579336,
+            0.34585709,
+            0.63591636
           ],
-          "back": "parts/turtle_stage4.jpg",
+          "back": "parts/turtle_remake_alpha.png",
           "backBox": [
-            0.338281,
-            0.606096,
-            0.50625,
-            0.926143
+            0.27339819,
+            0.66912669,
+            0.34283797,
+            0.96063961
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/turtle_shoulderR.glb"
         },
         "upperArmL": {
           "fit": {
@@ -3912,27 +3920,29 @@
             "frontOffset": 0.016,
             "outerOffset": 0.024
           },
-          "front": "parts/turtle_stage4.jpg",
+          "front": "parts/turtle_remake_alpha.png",
           "frontBox": [
-            0.50625,
-            0.0,
-            0.588281,
-            0.294256
+            0.36430728,
+            0.00246002,
+            0.39852399,
+            0.19557196
           ],
-          "side": "parts/turtle_stage4.jpg",
+          "side": "parts/turtle_remake_alpha.png",
           "sideBox": [
-            0.503125,
-            0.302462,
-            0.586719,
-            0.599062
+            0.36430728,
+            0.33579336,
+            0.39751761,
+            0.53382534
           ],
-          "back": "parts/turtle_stage4.jpg",
+          "back": "parts/turtle_remake_alpha.png",
           "backBox": [
-            0.502344,
-            0.606096,
-            0.588281,
-            0.926143
-          ]
+            0.36430728,
+            0.66912669,
+            0.39818853,
+            0.85239852
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/turtle_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
@@ -3951,30 +3961,32 @@
               0.85
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": -0.024
           },
-          "front": "parts/turtle_stage4.jpg",
+          "front": "parts/turtle_remake_alpha.png",
           "frontBox": [
-            0.50625,
-            0.0,
-            0.588281,
-            0.294256
+            0.45521637,
+            0.00246002,
+            0.48943308,
+            0.19557196
           ],
-          "side": "parts/turtle_stage4.jpg",
+          "side": "parts/turtle_remake_alpha.png",
           "sideBox": [
-            0.503125,
-            0.302462,
-            0.586719,
-            0.599062
+            0.45521637,
+            0.33579336,
+            0.4884267,
+            0.53382534
           ],
-          "back": "parts/turtle_stage4.jpg",
+          "back": "parts/turtle_remake_alpha.png",
           "backBox": [
-            0.502344,
-            0.606096,
-            0.588281,
-            0.926143
+            0.45521637,
+            0.66912669,
+            0.48909762,
+            0.85239852
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/turtle_upperArmR.glb"
         },
         "armL": {
           "fit": {
@@ -3995,27 +4007,29 @@
             ],
             "outerOffset": 0.009
           },
-          "front": "parts/turtle_stage4.jpg",
+          "front": "parts/turtle_remake_alpha.png",
           "frontBox": [
-            0.582812,
-            0.0,
-            0.7,
-            0.294256
+            0.54612546,
+            0.00246002,
+            0.59510231,
+            0.30873309
           ],
-          "side": "parts/turtle_stage4.jpg",
+          "side": "parts/turtle_remake_alpha.png",
           "sideBox": [
-            0.573438,
-            0.302462,
-            0.703906,
-            0.599062
+            0.54612546,
+            0.33579336,
+            0.59946327,
+            0.64083641
           ],
-          "back": "parts/turtle_stage4.jpg",
+          "back": "parts/turtle_remake_alpha.png",
           "backBox": [
-            0.580469,
-            0.606096,
-            0.682813,
-            0.926143
-          ]
+            0.54612546,
+            0.66912669,
+            0.58872861,
+            0.99753998
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/turtle_armL.glb"
         },
         "armR": {
           "fit": {
@@ -4034,30 +4048,32 @@
               0.43,
               0.85
             ],
-            "outerOffset": 0.009
+            "outerOffset": -0.009
           },
-          "front": "parts/turtle_stage4.jpg",
+          "front": "parts/turtle_remake_alpha.png",
           "frontBox": [
-            0.582812,
-            0.0,
-            0.7,
-            0.294256
+            0.63703455,
+            0.00246002,
+            0.68601141,
+            0.30873309
           ],
-          "side": "parts/turtle_stage4.jpg",
+          "side": "parts/turtle_remake_alpha.png",
           "sideBox": [
-            0.573438,
-            0.302462,
-            0.703906,
-            0.599062
+            0.63703455,
+            0.33579336,
+            0.69037236,
+            0.64083641
           ],
-          "back": "parts/turtle_stage4.jpg",
+          "back": "parts/turtle_remake_alpha.png",
           "backBox": [
-            0.580469,
-            0.606096,
-            0.682813,
-            0.926143
+            0.63703455,
+            0.66912669,
+            0.67963771,
+            0.99753998
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/turtle_armR.glb"
         },
         "waist": {
           "fit": {
@@ -4073,39 +4089,42 @@
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "waistFollow": 0.81
           },
-          "front": "parts/turtle_stage4.jpg",
+          "front": "parts/turtle_remake_alpha.png",
           "frontBox": [
-            0.6875,
-            0.0,
-            0.867188,
-            0.294256
+            0.72794364,
+            0.00246002,
+            0.80375713,
+            0.26814268
           ],
-          "side": "parts/turtle_stage4.jpg",
+          "side": "parts/turtle_remake_alpha.png",
           "sideBox": [
-            0.689844,
-            0.302462,
-            0.860156,
-            0.599062
+            0.72794364,
+            0.33579336,
+            0.79771889,
+            0.61746617
           ],
-          "back": "parts/turtle_stage4.jpg",
+          "back": "parts/turtle_remake_alpha.png",
           "backBox": [
-            0.68125,
-            0.606096,
-            0.860938,
-            0.926143
-          ]
+            0.72794364,
+            0.66912669,
+            0.80375713,
+            0.95694957
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/turtle_waist.glb"
         },
         "legL": {
           "fit": {
             "bounds": [
-              0.238,
-              0.65,
-              0.34,
+              0.225,
+              0.638,
+              0.315,
               0,
-              0.3275,
-              -0.036
+              0.32,
+              -0.029
             ],
             "legSpread": 0.018,
             "liningHeight": 0.572,
@@ -4115,37 +4134,39 @@
               0.85
             ]
           },
-          "front": "parts/turtle_stage4.jpg",
+          "front": "parts/turtle_remake_alpha.png",
           "frontBox": [
-            0.930469,
-            0.0,
-            0.998437,
-            0.294256
+            0.81885273,
+            0.00246002,
+            0.84568937,
+            0.28536285
           ],
-          "side": "parts/turtle_stage4.jpg",
+          "side": "parts/turtle_remake_alpha.png",
           "sideBox": [
-            0.859375,
-            0.302462,
-            0.995313,
-            0.599062
+            0.81885273,
+            0.33579336,
+            0.87453875,
+            0.6100861
           ],
-          "back": "parts/turtle_stage4.jpg",
+          "back": "parts/turtle_remake_alpha.png",
           "backBox": [
-            0.859375,
-            0.606096,
-            0.929688,
-            0.926143
-          ]
+            0.81885273,
+            0.66912669,
+            0.84770211,
+            0.96678967
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/turtle_legL.glb"
         },
         "legR": {
           "fit": {
             "bounds": [
-              0.238,
-              0.65,
-              0.34,
+              0.225,
+              0.638,
+              0.315,
               0,
-              0.3275,
-              -0.036
+              0.32,
+              -0.029
             ],
             "legSpread": 0.018,
             "liningHeight": 0.572,
@@ -4155,27 +4176,29 @@
               0.85
             ]
           },
-          "front": "parts/turtle_stage4.jpg",
+          "front": "parts/turtle_remake_alpha.png",
           "frontBox": [
-            0.8625,
-            0.0,
-            0.930469,
-            0.294256
+            0.90976182,
+            0.00246002,
+            0.93693391,
+            0.28536285
           ],
-          "side": "parts/turtle_stage4.jpg",
+          "side": "parts/turtle_remake_alpha.png",
           "sideBox": [
-            0.859375,
-            0.302462,
-            0.995313,
-            0.599062
+            0.90976182,
+            0.33579336,
+            0.96544784,
+            0.6100861
           ],
-          "back": "parts/turtle_stage4.jpg",
+          "back": "parts/turtle_remake_alpha.png",
           "backBox": [
-            0.928906,
-            0.606096,
-            0.998437,
-            0.926143
-          ]
+            0.90976182,
+            0.66912669,
+            0.9386112,
+            0.96678967
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/turtle_legR.glb"
         }
       }
     },
@@ -4207,37 +4230,39 @@
             0.48
           ],
           "preserveTips": "profile",
-          "front": "parts/thunder_eel_stage4.jpg",
+          "front": "parts/thunder_eel_remake_alpha.png",
           "frontBox": [
-            0.002344,
-            0.0,
-            0.18125,
-            0.325909
+            0.00062054,
+            0.00227531,
+            0.07043128,
+            0.30944255
           ],
-          "side": "parts/thunder_eel_stage4.jpg",
+          "side": "parts/thunder_eel_remake_alpha.png",
           "sideBox": [
-            0.002344,
-            0.322392,
-            0.185156,
-            0.645955
+            0.00062054,
+            0.33560865,
+            0.07136209,
+            0.62684869
           ],
-          "back": "parts/thunder_eel_stage4.jpg",
+          "back": "parts/thunder_eel_remake_alpha.png",
           "backBox": [
-            0.001563,
-            0.640094,
-            0.176563,
-            0.990621
-          ]
+            0.00062054,
+            0.66894198,
+            0.06856966,
+            0.97269625
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/thunder_eel_head.glb"
         },
         "body": {
           "fit": {
             "bounds": [
-              0.526,
-              0.532,
-              0.438,
+              0.553,
+              0.555,
+              0.443,
               0,
-              1.326,
-              -0.014
+              1.319,
+              -0.019
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -4289,27 +4314,29 @@
             ],
             "outerOffset": 0.017
           },
-          "front": "parts/thunder_eel_stage4.jpg",
+          "front": "parts/thunder_eel_remake_alpha.png",
           "frontBox": [
-            0.338281,
-            0.0,
-            0.503125,
-            0.325909
+            0.18243872,
+            0.00227531,
+            0.24573379,
+            0.29806598
           ],
-          "side": "parts/thunder_eel_stage4.jpg",
+          "side": "parts/thunder_eel_remake_alpha.png",
           "sideBox": [
-            0.328125,
-            0.322392,
-            0.502344,
-            0.645955
+            0.18243872,
+            0.33560865,
+            0.25007757,
+            0.63481229
           ],
-          "back": "parts/thunder_eel_stage4.jpg",
+          "back": "parts/thunder_eel_remake_alpha.png",
           "backBox": [
-            0.338281,
-            0.640094,
-            0.503125,
-            0.990621
-          ]
+            0.18243872,
+            0.66894198,
+            0.24418244,
+            0.9817975
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/thunder_eel_shoulderL.glb"
         },
         "shoulderR": {
           "fit": {
@@ -4327,196 +4354,206 @@
               0.43,
               0.85
             ],
-            "outerOffset": 0.017
+            "outerOffset": -0.017
           },
-          "front": "parts/thunder_eel_stage4.jpg",
+          "front": "parts/thunder_eel_remake_alpha.png",
           "frontBox": [
-            0.338281,
-            0.0,
-            0.503125,
-            0.325909
+            0.27334781,
+            0.00227531,
+            0.33664288,
+            0.29806598
           ],
-          "side": "parts/thunder_eel_stage4.jpg",
+          "side": "parts/thunder_eel_remake_alpha.png",
           "sideBox": [
-            0.328125,
-            0.322392,
-            0.502344,
-            0.645955
+            0.27334781,
+            0.33560865,
+            0.34098666,
+            0.63481229
           ],
-          "back": "parts/thunder_eel_stage4.jpg",
+          "back": "parts/thunder_eel_remake_alpha.png",
           "backBox": [
-            0.338281,
-            0.640094,
-            0.503125,
-            0.990621
+            0.27334781,
+            0.66894198,
+            0.33509153,
+            0.9817975
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/thunder_eel_shoulderR.glb"
         },
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.213,
-              0.25,
-              0.244,
+              0.217,
+              0.266,
+              0.249,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.155,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": 0.032
           },
-          "front": "parts/thunder_eel_stage4.jpg",
+          "front": "parts/thunder_eel_remake_alpha.png",
           "frontBox": [
-            0.501563,
-            0.0,
-            0.592187,
-            0.325909
+            0.3642569,
+            0.00227531,
+            0.39714552,
+            0.18430034
           ],
-          "side": "parts/thunder_eel_stage4.jpg",
+          "side": "parts/thunder_eel_remake_alpha.png",
           "sideBox": [
-            0.499219,
-            0.322392,
-            0.592187,
-            0.645955
+            0.3642569,
+            0.33560865,
+            0.3983866,
+            0.5221843
           ],
-          "back": "parts/thunder_eel_stage4.jpg",
+          "back": "parts/thunder_eel_remake_alpha.png",
           "backBox": [
-            0.498437,
-            0.640094,
-            0.5875,
-            0.990621
-          ]
+            0.3642569,
+            0.66894198,
+            0.39714552,
+            0.84982935
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/thunder_eel_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.213,
-              0.25,
-              0.244,
+              0.217,
+              0.266,
+              0.249,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.155,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": -0.032
           },
-          "front": "parts/thunder_eel_stage4.jpg",
+          "front": "parts/thunder_eel_remake_alpha.png",
           "frontBox": [
-            0.501563,
-            0.0,
-            0.592187,
-            0.325909
+            0.45516599,
+            0.00227531,
+            0.48805461,
+            0.18430034
           ],
-          "side": "parts/thunder_eel_stage4.jpg",
+          "side": "parts/thunder_eel_remake_alpha.png",
           "sideBox": [
-            0.499219,
-            0.322392,
-            0.592187,
-            0.645955
+            0.45516599,
+            0.33560865,
+            0.48929569,
+            0.5221843
           ],
-          "back": "parts/thunder_eel_stage4.jpg",
+          "back": "parts/thunder_eel_remake_alpha.png",
           "backBox": [
-            0.498437,
-            0.640094,
-            0.5875,
-            0.990621
+            0.45516599,
+            0.66894198,
+            0.48805461,
+            0.84982935
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/thunder_eel_upperArmR.glb"
         },
         "armL": {
           "fit": {
             "bounds": [
-              0.192,
-              0.478,
-              0.222,
+              0.198,
+              0.491,
+              0.227,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.014,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "outerOffset": 0.009
+            "outerOffset": 0.029
           },
-          "front": "parts/thunder_eel_stage4.jpg",
+          "front": "parts/thunder_eel_remake_alpha.png",
           "frontBox": [
-            0.575,
-            0.0,
-            0.692187,
-            0.325909
+            0.54607509,
+            0.00227531,
+            0.59075396,
+            0.30261661
           ],
-          "side": "parts/thunder_eel_stage4.jpg",
+          "side": "parts/thunder_eel_remake_alpha.png",
           "sideBox": [
-            0.570312,
-            0.322392,
-            0.692187,
-            0.645955
+            0.54607509,
+            0.33560865,
+            0.59261558,
+            0.63253697
           ],
-          "back": "parts/thunder_eel_stage4.jpg",
+          "back": "parts/thunder_eel_remake_alpha.png",
           "backBox": [
-            0.557813,
-            0.640094,
-            0.686719,
-            0.990621
-          ]
+            0.54607509,
+            0.66894198,
+            0.59416693,
+            0.99772469
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/thunder_eel_armL.glb"
         },
         "armR": {
           "fit": {
             "bounds": [
-              0.192,
-              0.478,
-              0.222,
+              0.198,
+              0.491,
+              0.227,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.014,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "outerOffset": 0.009
+            "outerOffset": -0.029
           },
-          "front": "parts/thunder_eel_stage4.jpg",
+          "front": "parts/thunder_eel_remake_alpha.png",
           "frontBox": [
-            0.575,
-            0.0,
-            0.692187,
-            0.325909
+            0.63698418,
+            0.00227531,
+            0.68166305,
+            0.30261661
           ],
-          "side": "parts/thunder_eel_stage4.jpg",
+          "side": "parts/thunder_eel_remake_alpha.png",
           "sideBox": [
-            0.570312,
-            0.322392,
-            0.692187,
-            0.645955
+            0.63698418,
+            0.33560865,
+            0.68352467,
+            0.63253697
           ],
-          "back": "parts/thunder_eel_stage4.jpg",
+          "back": "parts/thunder_eel_remake_alpha.png",
           "backBox": [
-            0.557813,
-            0.640094,
-            0.686719,
-            0.990621
+            0.63698418,
+            0.66894198,
+            0.68507602,
+            0.99772469
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/thunder_eel_armR.glb"
         },
         "waist": {
           "fit": {
@@ -4532,39 +4569,42 @@
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "waistFollow": 0.81
           },
-          "front": "parts/thunder_eel_stage4.jpg",
+          "front": "parts/thunder_eel_remake_alpha.png",
           "frontBox": [
-            0.683594,
-            0.0,
-            0.875781,
-            0.325909
+            0.72789327,
+            0.00227531,
+            0.80297859,
+            0.27872582
           ],
-          "side": "parts/thunder_eel_stage4.jpg",
+          "side": "parts/thunder_eel_remake_alpha.png",
           "sideBox": [
-            0.676562,
-            0.322392,
-            0.863281,
-            0.645955
+            0.72789327,
+            0.33560865,
+            0.80111697,
+            0.6109215
           ],
-          "back": "parts/thunder_eel_stage4.jpg",
+          "back": "parts/thunder_eel_remake_alpha.png",
           "backBox": [
-            0.671094,
-            0.640094,
-            0.861719,
-            0.990621
-          ]
+            0.72789327,
+            0.66894198,
+            0.80235805,
+            0.96359499
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/thunder_eel_waist.glb"
         },
         "legL": {
           "fit": {
             "bounds": [
-              0.238,
-              0.65,
-              0.34,
+              0.23,
+              0.646,
+              0.321,
               0,
-              0.3275,
-              -0.036
+              0.325,
+              -0.032
             ],
             "legSpread": 0.018,
             "liningHeight": 0.572,
@@ -4574,37 +4614,39 @@
               0.85
             ]
           },
-          "front": "parts/thunder_eel_stage4.jpg",
+          "front": "parts/thunder_eel_remake_alpha.png",
           "frontBox": [
-            0.934375,
-            0.0,
-            0.998437,
-            0.325909
+            0.81880236,
+            0.00227531,
+            0.84269314,
+            0.29010239
           ],
-          "side": "parts/thunder_eel_stage4.jpg",
+          "side": "parts/thunder_eel_remake_alpha.png",
           "sideBox": [
-            0.860156,
-            0.322392,
-            0.99375,
-            0.645955
+            0.81880236,
+            0.33560865,
+            0.87030717,
+            0.60409556
           ],
-          "back": "parts/thunder_eel_stage4.jpg",
+          "back": "parts/thunder_eel_remake_alpha.png",
           "backBox": [
-            0.854688,
-            0.640094,
-            0.922656,
-            0.990621
-          ]
+            0.81880236,
+            0.66894198,
+            0.84424449,
+            0.97838453
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/thunder_eel_legL.glb"
         },
         "legR": {
           "fit": {
             "bounds": [
-              0.238,
-              0.65,
-              0.34,
+              0.23,
+              0.646,
+              0.321,
               0,
-              0.3275,
-              -0.036
+              0.325,
+              -0.032
             ],
             "legSpread": 0.018,
             "liningHeight": 0.572,
@@ -4614,27 +4656,29 @@
               0.85
             ]
           },
-          "front": "parts/thunder_eel_stage4.jpg",
+          "front": "parts/thunder_eel_remake_alpha.png",
           "frontBox": [
-            0.85,
-            0.0,
-            0.932813,
-            0.325909
+            0.90971145,
+            0.00227531,
+            0.94260006,
+            0.29010239
           ],
-          "side": "parts/thunder_eel_stage4.jpg",
+          "side": "parts/thunder_eel_remake_alpha.png",
           "sideBox": [
-            0.860156,
-            0.322392,
-            0.99375,
-            0.645955
+            0.90971145,
+            0.33560865,
+            0.96121626,
+            0.60409556
           ],
-          "back": "parts/thunder_eel_stage4.jpg",
+          "back": "parts/thunder_eel_remake_alpha.png",
           "backBox": [
-            0.924219,
-            0.640094,
-            0.996875,
-            0.990621
-          ]
+            0.90971145,
+            0.66894198,
+            0.93639466,
+            0.97952218
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/thunder_eel_legR.glb"
         }
       }
     },
@@ -4733,249 +4777,261 @@
         "shoulderL": {
           "fit": {
             "bounds": [
-              0.236,
-              0.254,
-              0.248,
+              0.239,
+              0.26,
+              0.271,
               0,
               0,
               0
             ],
-            "upperOffset": 0.047,
+            "upperOffset": 0.038,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "outerOffset": 0.017
+            "outerOffset": 0.022
           },
-          "front": "parts/sea_dragon_stage4.jpg",
+          "front": "parts/sea_dragon_remake_alpha.png",
           "frontBox": [
-            0.34375,
-            0.0,
-            0.503125,
-            0.313013
+            0.18242424,
+            0.00222222,
+            0.24090909,
+            0.28444444
           ],
-          "side": "parts/sea_dragon_stage4.jpg",
+          "side": "parts/sea_dragon_remake_alpha.png",
           "sideBox": [
-            0.325,
-            0.313013,
-            0.498437,
-            0.634232
+            0.18242424,
+            0.33555556,
+            0.24333333,
+            0.63333333
           ],
-          "back": "parts/sea_dragon_stage4.jpg",
+          "back": "parts/sea_dragon_remake_alpha.png",
           "backBox": [
-            0.346875,
-            0.63306,
-            0.496875,
-            0.989449
-          ]
+            0.18242424,
+            0.66888889,
+            0.23636364,
+            0.99111111
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/sea_dragon_shoulderL.glb"
         },
         "shoulderR": {
           "fit": {
             "bounds": [
-              0.236,
-              0.254,
-              0.248,
+              0.239,
+              0.26,
+              0.271,
               0,
               0,
               0
             ],
-            "upperOffset": 0.047,
+            "upperOffset": 0.038,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "outerOffset": 0.017
+            "outerOffset": -0.022
           },
-          "front": "parts/sea_dragon_stage4.jpg",
+          "front": "parts/sea_dragon_remake_alpha.png",
           "frontBox": [
-            0.34375,
-            0.0,
-            0.503125,
-            0.313013
+            0.27333333,
+            0.00222222,
+            0.33181818,
+            0.28444444
           ],
-          "side": "parts/sea_dragon_stage4.jpg",
+          "side": "parts/sea_dragon_remake_alpha.png",
           "sideBox": [
-            0.325,
-            0.313013,
-            0.498437,
-            0.634232
+            0.27333333,
+            0.33555556,
+            0.33424242,
+            0.63333333
           ],
-          "back": "parts/sea_dragon_stage4.jpg",
+          "back": "parts/sea_dragon_remake_alpha.png",
           "backBox": [
-            0.346875,
-            0.63306,
-            0.496875,
-            0.989449
+            0.27333333,
+            0.66888889,
+            0.32727273,
+            0.99111111
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/sea_dragon_shoulderR.glb"
         },
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.213,
-              0.25,
-              0.244,
+              0.216,
+              0.265,
+              0.254,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.156,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": 0.03
           },
-          "front": "parts/sea_dragon_stage4.jpg",
+          "front": "parts/sea_dragon_remake_alpha.png",
           "frontBox": [
-            0.499219,
-            0.0,
-            0.586719,
-            0.313013
+            0.36424242,
+            0.00222222,
+            0.39666667,
+            0.17111111
           ],
-          "side": "parts/sea_dragon_stage4.jpg",
+          "side": "parts/sea_dragon_remake_alpha.png",
           "sideBox": [
-            0.496094,
-            0.313013,
-            0.578906,
-            0.634232
+            0.36424242,
+            0.33555556,
+            0.39424242,
+            0.50333333
           ],
-          "back": "parts/sea_dragon_stage4.jpg",
+          "back": "parts/sea_dragon_remake_alpha.png",
           "backBox": [
-            0.499219,
-            0.63306,
-            0.576562,
-            0.989449
-          ]
+            0.36424242,
+            0.66888889,
+            0.39242424,
+            0.83777778
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/sea_dragon_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.213,
-              0.25,
-              0.244,
+              0.216,
+              0.265,
+              0.254,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.156,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": -0.03
           },
-          "front": "parts/sea_dragon_stage4.jpg",
+          "front": "parts/sea_dragon_remake_alpha.png",
           "frontBox": [
-            0.499219,
-            0.0,
-            0.586719,
-            0.313013
+            0.45515152,
+            0.00222222,
+            0.48757576,
+            0.17111111
           ],
-          "side": "parts/sea_dragon_stage4.jpg",
+          "side": "parts/sea_dragon_remake_alpha.png",
           "sideBox": [
-            0.496094,
-            0.313013,
-            0.578906,
-            0.634232
+            0.45515152,
+            0.33555556,
+            0.48515152,
+            0.50333333
           ],
-          "back": "parts/sea_dragon_stage4.jpg",
+          "back": "parts/sea_dragon_remake_alpha.png",
           "backBox": [
-            0.499219,
-            0.63306,
-            0.576562,
-            0.989449
+            0.45515152,
+            0.66888889,
+            0.48333333,
+            0.83777778
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/sea_dragon_upperArmR.glb"
         },
         "armL": {
           "fit": {
             "bounds": [
-              0.192,
-              0.478,
-              0.222,
+              0.2,
+              0.49,
+              0.23,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.015,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "outerOffset": 0.009
+            "outerOffset": 0.032
           },
-          "front": "parts/sea_dragon_stage4.jpg",
+          "front": "parts/sea_dragon_remake_alpha.png",
           "frontBox": [
-            0.585156,
-            0.0,
-            0.703125,
-            0.313013
+            0.54606061,
+            0.00222222,
+            0.58939394,
+            0.28666667
           ],
-          "side": "parts/sea_dragon_stage4.jpg",
+          "side": "parts/sea_dragon_remake_alpha.png",
           "sideBox": [
-            0.567969,
-            0.313013,
-            0.703125,
-            0.634232
+            0.54606061,
+            0.33555556,
+            0.59636364,
+            0.62777778
           ],
-          "back": "parts/sea_dragon_stage4.jpg",
+          "back": "parts/sea_dragon_remake_alpha.png",
           "backBox": [
-            0.574219,
-            0.63306,
-            0.688281,
-            0.989449
-          ]
+            0.54606061,
+            0.66888889,
+            0.58757576,
+            0.97888889
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/sea_dragon_armL.glb"
         },
         "armR": {
           "fit": {
             "bounds": [
-              0.192,
-              0.478,
-              0.222,
+              0.2,
+              0.49,
+              0.23,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.015,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "outerOffset": 0.009
+            "outerOffset": -0.032
           },
-          "front": "parts/sea_dragon_stage4.jpg",
+          "front": "parts/sea_dragon_remake_alpha.png",
           "frontBox": [
-            0.585156,
-            0.0,
-            0.703125,
-            0.313013
+            0.6369697,
+            0.00222222,
+            0.68030303,
+            0.28666667
           ],
-          "side": "parts/sea_dragon_stage4.jpg",
+          "side": "parts/sea_dragon_remake_alpha.png",
           "sideBox": [
-            0.567969,
-            0.313013,
-            0.703125,
-            0.634232
+            0.6369697,
+            0.33555556,
+            0.68727273,
+            0.62777778
           ],
-          "back": "parts/sea_dragon_stage4.jpg",
+          "back": "parts/sea_dragon_remake_alpha.png",
           "backBox": [
-            0.574219,
-            0.63306,
-            0.688281,
-            0.989449
+            0.6369697,
+            0.66888889,
+            0.67848485,
+            0.97888889
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/sea_dragon_armR.glb"
         },
         "waist": {
           "fit": {
@@ -4991,29 +5047,32 @@
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "waistFollow": 0.81
           },
-          "front": "parts/sea_dragon_stage4.jpg",
+          "front": "parts/sea_dragon_remake_alpha.png",
           "frontBox": [
-            0.68125,
-            0.0,
-            0.857812,
-            0.313013
+            0.72787879,
+            0.00222222,
+            0.79454545,
+            0.24666667
           ],
-          "side": "parts/sea_dragon_stage4.jpg",
+          "side": "parts/sea_dragon_remake_alpha.png",
           "sideBox": [
-            0.678125,
-            0.313013,
-            0.839063,
-            0.634232
+            0.72787879,
+            0.33555556,
+            0.78939394,
+            0.58
           ],
-          "back": "parts/sea_dragon_stage4.jpg",
+          "back": "parts/sea_dragon_remake_alpha.png",
           "backBox": [
-            0.670312,
-            0.63306,
-            0.842969,
-            0.989449
-          ]
+            0.72787879,
+            0.66888889,
+            0.79484848,
+            0.95222222
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/sea_dragon_waist.glb"
         },
         "legL": {
           "fit": {
@@ -5033,27 +5092,29 @@
               0.85
             ]
           },
-          "front": "parts/sea_dragon_stage4.jpg",
+          "front": "parts/sea_dragon_remake_alpha.png",
           "frontBox": [
-            0.91875,
-            0.0,
-            0.992188,
-            0.313013
+            0.81878788,
+            0.00222222,
+            0.84515152,
+            0.28222222
           ],
-          "side": "parts/sea_dragon_stage4.jpg",
+          "side": "parts/sea_dragon_remake_alpha.png",
           "sideBox": [
-            0.9125,
-            0.313013,
-            0.998437,
-            0.634232
+            0.81878788,
+            0.33555556,
+            0.85181818,
+            0.59555556
           ],
-          "back": "parts/sea_dragon_stage4.jpg",
+          "back": "parts/sea_dragon_remake_alpha.png",
           "backBox": [
-            0.839844,
-            0.63306,
-            0.91875,
-            0.989449
-          ]
+            0.81878788,
+            0.66888889,
+            0.84757576,
+            0.96111111
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/sea_dragon_legL.glb"
         },
         "legR": {
           "fit": {
@@ -5073,27 +5134,29 @@
               0.85
             ]
           },
-          "front": "parts/sea_dragon_stage4.jpg",
+          "front": "parts/sea_dragon_remake_alpha.png",
           "frontBox": [
-            0.849219,
-            0.0,
-            0.917969,
-            0.313013
+            0.90969697,
+            0.00222222,
+            0.93575758,
+            0.28111111
           ],
-          "side": "parts/sea_dragon_stage4.jpg",
+          "side": "parts/sea_dragon_remake_alpha.png",
           "sideBox": [
-            0.828125,
-            0.313013,
-            0.917188,
-            0.634232
+            0.90969697,
+            0.33555556,
+            0.9430303,
+            0.59666667
           ],
-          "back": "parts/sea_dragon_stage4.jpg",
+          "back": "parts/sea_dragon_remake_alpha.png",
           "backBox": [
-            0.91875,
-            0.63306,
-            0.997656,
-            0.989449
-          ]
+            0.90969697,
+            0.66888889,
+            0.93818182,
+            0.96111111
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/sea_dragon_legR.glb"
         }
       }
     },
