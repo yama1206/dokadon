@@ -92,7 +92,7 @@
               0.857,
               -0.043
             ],
-            "waistFollow": 0.7
+            "waistFollow": 0.84
           }
         },
         "armL": {
@@ -689,7 +689,7 @@
               -0.043
             ],
             "sideTexture": true,
-            "waistFollow": 0.7
+            "waistFollow": 0.8
           },
           "front": "parts/boar_triview.jpg",
           "frontBox": [
@@ -2424,7 +2424,7 @@
               0.43,
               0.85
             ],
-            "waistFollow": 0.7
+            "waistFollow": 0.8
           },
           "front": "parts/rhino_triview.jpg",
           "frontBox": [

@@ -75,7 +75,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.17.3',$=id=>document.getElementById(id);
+const T=THREE,VER='0.17.4',$=id=>document.getElementById(id);
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -352,9 +352,11 @@ function fitHunterPart(geo, key, fit, seg){
   }
   if(slot==='waist'||slot==='body'){
    const s=point.x<0?'R':'L';
-   const waistHinge=fit.waistFollow?0.95:0.83;
-   const waistSlope=fit.waistFollow?3.6:2.2;
-   const weight=slot==='waist'?clamp((waistHinge-point.y)*waistSlope,0,fit.waistFollow??0.38)*clamp(Math.abs(point.x)*9,0,1):
+   // Pin the belt to the hips, and let each outer tasset follow its own thigh.
+   const waistWeight=fit.waistFollow?
+    fit.waistFollow*T.MathUtils.smoothstep(Math.abs(point.x),0.045,0.18)*(1-T.MathUtils.smoothstep(point.y,0.745,0.965)):
+    clamp((0.83-point.y)*2.2,0,0.38)*clamp(Math.abs(point.x)*9,0,1);
+   const weight=slot==='waist'?waistWeight:
     clamp((Math.abs(point.x)-0.22)*2.3,0,0.22)*clamp((point.y-1.25)*5,0,1);
    bi[i*4]=HN.indexOf(slot==='waist'?'hips':'chest');
    bi[i*4+1]=HN.indexOf((slot==='waist'?'thigh':'uArm')+s);
@@ -644,6 +646,12 @@ function hLoco(out,dt){const drawn=H.drawn,mx=drawn?2.6:6.4,w=clamp(H.spd/mx,0,1
  let mv;if(!drawn){mv={spine:[0.28,0.12*s,0],chest:[0.05,0.1*s,0],head:[-0.2,-0.2*s,0],thighL:[-0.75*s,0,0.05],thighR:[0.75*s,0,-0.05],shinL:[0.25+1.25*Math.max(0,c),0,0],shinR:[0.25+1.25*Math.max(0,-c),0,0],
   footL:[0.2*s,0,0],footR:[-0.2*s,0,0],uArmL:[0.75*s,0,0.18],uArmR:[-0.75*s,0,-0.18],fArmL:[-1.3,0,0],fArmR:[-1.3,0,0],_r:[-0.07+0.06*Math.cos(2*q),0,0]}}
  else{mv=Object.assign({},GUARD,{spine:[0.12,-0.28,0],thighL:[-0.5*s-0.05,0,0.08],thighR:[0.5*s-0.05,0,-0.08],shinL:[0.3+0.7*Math.max(0,c),0,0],shinR:[0.3+0.7*Math.max(0,-c),0,0],footL:[0.1*s,0,0],footR:[-0.1*s,0,0],_r:[-0.08+0.03*Math.cos(2*q),0,0]})}
+ // Counter-rotate the spine so the pelvis swings with the stride under a steady torso.
+ if(H.skinned){
+  const turn=(drawn?0.055:0.12)*s,tilt=(drawn?0.023:0.052)*c;
+  mv.hips=[0,-turn,tilt];
+  mv.spine=[mv.spine[0],mv.spine[1]+turn,mv.spine[2]-tilt];
+ }
  lerpP(P(H.rig,idle),P(H.rig,mv),w,out);return out}
 function hStart(a){const prev=H.act;setAct(H,a,a==='roll'?0.06:a.startsWith('atk')?0.1:0.12);if(a.startsWith('atk')){H.charge=0;H.chargeT=0;H.drawAtk=!H.drawn;H.drawn=true;H.trail.length=0;sfx('swing0')}
  if(a==='roll'){H.st-=25;H.stT=0.6;H.rollDir=H.wantDir??H.yaw;H.yaw=H.rollDir}}
