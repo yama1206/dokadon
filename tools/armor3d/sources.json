@@ -1446,37 +1446,39 @@
             0.213,
             0.5
           ],
-          "front": "parts/swamp_frog_stage3.jpg",
+          "front": "parts/swamp_frog_remake_alpha.png",
           "frontBox": [
-            0.002344,
-            0.003517,
-            0.192188,
-            0.33646
+            0.00064704,
+            0.00237248,
+            0.07699774,
+            0.3024911
           ],
-          "side": "parts/swamp_frog_stage3.jpg",
+          "side": "parts/swamp_frog_remake_alpha.png",
           "sideBox": [
-            0.005469,
-            0.33646,
-            0.186719,
-            0.655334
+            0.00064704,
+            0.33570581,
+            0.07343902,
+            0.6405694
           ],
-          "back": "parts/swamp_frog_stage3.jpg",
+          "back": "parts/swamp_frog_remake_alpha.png",
           "backBox": [
-            0.001563,
-            0.655334,
-            0.175,
-            0.997655
-          ]
+            0.00064704,
+            0.66903915,
+            0.0682627,
+            0.99762752
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/swamp_frog_head.glb"
         },
         "body": {
           "fit": {
             "bounds": [
-              0.452,
-              0.515,
-              0.417,
+              0.497,
+              0.534,
+              0.535,
               0,
-              1.319,
-              -0.02
+              1.321,
+              -0.058
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -1488,34 +1490,36 @@
             0.21,
             0.225
           ],
-          "front": "parts/swamp_frog_stage3.jpg",
+          "front": "parts/swamp_frog_remake_alpha.png",
           "frontBox": [
-            0.183594,
-            0.003517,
-            0.3625,
-            0.33646
+            0.09155613,
+            0.00237248,
+            0.16467163,
+            0.31909846
           ],
-          "side": "parts/swamp_frog_stage3.jpg",
+          "side": "parts/swamp_frog_remake_alpha.png",
           "sideBox": [
-            0.183594,
-            0.33646,
-            0.342187,
-            0.655334
+            0.09155613,
+            0.33570581,
+            0.15658363,
+            0.65599051
           ],
-          "back": "parts/swamp_frog_stage3.jpg",
+          "back": "parts/swamp_frog_remake_alpha.png",
           "backBox": [
-            0.171875,
-            0.655334,
-            0.348438,
-            0.997655
-          ]
+            0.09155613,
+            0.66903915,
+            0.16402459,
+            0.99288256
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/swamp_frog_body.glb"
         },
         "shoulderL": {
           "fit": {
             "bounds": [
-              0.2104,
-              0.244,
-              0.245,
+              0.224,
+              0.248,
+              0.272,
               0,
               0,
               0
@@ -1525,36 +1529,39 @@
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.022
           },
-          "front": "parts/swamp_frog_stage3.jpg",
+          "front": "parts/swamp_frog_remake_alpha.png",
           "frontBox": [
-            0.354687,
-            0.003517,
-            0.505469,
-            0.33646
+            0.18246522,
+            0.00237248,
+            0.24328696,
+            0.32977461
           ],
-          "side": "parts/swamp_frog_stage3.jpg",
+          "side": "parts/swamp_frog_remake_alpha.png",
           "sideBox": [
-            0.339062,
-            0.33646,
-            0.500781,
-            0.655334
+            0.18246522,
+            0.33570581,
+            0.24749272,
+            0.65243179
           ],
-          "back": "parts/swamp_frog_stage3.jpg",
+          "back": "parts/swamp_frog_remake_alpha.png",
           "backBox": [
-            0.34375,
-            0.655334,
-            0.50625,
-            0.997655
-          ]
+            0.18246522,
+            0.66903915,
+            0.24684568,
+            0.97864769
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/swamp_frog_shoulderL.glb"
         },
         "shoulderR": {
           "fit": {
             "bounds": [
-              0.2104,
-              0.244,
-              0.245,
+              0.224,
+              0.248,
+              0.272,
               0,
               0,
               0
@@ -1564,232 +1571,250 @@
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": -0.022
           },
-          "front": "parts/swamp_frog_stage3.jpg",
+          "front": "parts/swamp_frog_remake_alpha.png",
           "frontBox": [
-            0.354687,
-            0.003517,
-            0.505469,
-            0.33646
+            0.27337431,
+            0.00237248,
+            0.33419605,
+            0.32977461
           ],
-          "side": "parts/swamp_frog_stage3.jpg",
+          "side": "parts/swamp_frog_remake_alpha.png",
           "sideBox": [
-            0.339062,
-            0.33646,
-            0.500781,
-            0.655334
+            0.27337431,
+            0.33570581,
+            0.33840181,
+            0.65243179
           ],
-          "back": "parts/swamp_frog_stage3.jpg",
+          "back": "parts/swamp_frog_remake_alpha.png",
           "backBox": [
-            0.34375,
-            0.655334,
-            0.50625,
-            0.997655
+            0.27337431,
+            0.66903915,
+            0.33775477,
+            0.97864769
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/swamp_frog_shoulderR.glb"
         },
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.1816,
-              0.248,
-              0.236,
+              0.204,
+              0.264,
+              0.262,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.149,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "frontOffset": 0.003,
+            "outerOffset": 0.03
           },
-          "front": "parts/swamp_frog_stage3.jpg",
+          "front": "parts/swamp_frog_remake_alpha.png",
           "frontBox": [
-            0.505469,
-            0.003517,
-            0.605469,
-            0.33646
+            0.3642834,
+            0.00237248,
+            0.40342931,
+            0.21589561
           ],
-          "side": "parts/swamp_frog_stage3.jpg",
+          "side": "parts/swamp_frog_remake_alpha.png",
           "sideBox": [
-            0.503906,
-            0.33646,
-            0.594531,
-            0.655334
+            0.3642834,
+            0.33570581,
+            0.40019411,
+            0.53262159
           ],
-          "back": "parts/swamp_frog_stage3.jpg",
+          "back": "parts/swamp_frog_remake_alpha.png",
           "backBox": [
-            0.5,
-            0.655334,
-            0.5875,
-            0.997655
-          ]
+            0.3642834,
+            0.66903915,
+            0.39760595,
+            0.87663108
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/swamp_frog_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.1816,
-              0.248,
-              0.236,
+              0.204,
+              0.264,
+              0.262,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.149,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "frontOffset": 0.003,
+            "outerOffset": -0.03
           },
-          "front": "parts/swamp_frog_stage3.jpg",
+          "front": "parts/swamp_frog_remake_alpha.png",
           "frontBox": [
-            0.505469,
-            0.003517,
-            0.605469,
-            0.33646
+            0.45519249,
+            0.00237248,
+            0.4943384,
+            0.21589561
           ],
-          "side": "parts/swamp_frog_stage3.jpg",
+          "side": "parts/swamp_frog_remake_alpha.png",
           "sideBox": [
-            0.503906,
-            0.33646,
-            0.594531,
-            0.655334
+            0.45519249,
+            0.33570581,
+            0.4911032,
+            0.53262159
           ],
-          "back": "parts/swamp_frog_stage3.jpg",
+          "back": "parts/swamp_frog_remake_alpha.png",
           "backBox": [
-            0.5,
-            0.655334,
-            0.5875,
-            0.997655
+            0.45519249,
+            0.66903915,
+            0.48851504,
+            0.87663108
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/swamp_frog_upperArmR.glb"
         },
         "armL": {
           "fit": {
             "bounds": [
-              0.16,
+              0.199,
               0.445,
-              0.198,
+              0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.008,
+            "wristOffset": -0.051,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.041,
+            "frontOffset": -0.012
           },
-          "front": "parts/swamp_frog_stage3.jpg",
+          "front": "parts/swamp_frog_remake_alpha.png",
           "frontBox": [
-            0.585156,
-            0.003517,
-            0.716406,
-            0.33646
+            0.54610159,
+            0.00237248,
+            0.59689421,
+            0.31791222
           ],
-          "side": "parts/swamp_frog_stage3.jpg",
+          "side": "parts/swamp_frog_remake_alpha.png",
           "sideBox": [
-            0.572656,
-            0.33646,
-            0.715625,
-            0.655334
+            0.54610159,
+            0.33570581,
+            0.60207053,
+            0.6405694
           ],
-          "back": "parts/swamp_frog_stage3.jpg",
+          "back": "parts/swamp_frog_remake_alpha.png",
           "backBox": [
-            0.575,
-            0.655334,
-            0.702344,
-            0.997655
-          ]
+            0.54610159,
+            0.66903915,
+            0.59624717,
+            0.98695136
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/swamp_frog_armL.glb"
         },
         "armR": {
           "fit": {
             "bounds": [
-              0.16,
+              0.199,
               0.445,
-              0.198,
+              0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.008,
+            "wristOffset": -0.051,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": -0.041,
+            "frontOffset": -0.012
           },
-          "front": "parts/swamp_frog_stage3.jpg",
+          "front": "parts/swamp_frog_remake_alpha.png",
           "frontBox": [
-            0.585156,
-            0.003517,
-            0.716406,
-            0.33646
+            0.63701068,
+            0.00237248,
+            0.6878033,
+            0.31791222
           ],
-          "side": "parts/swamp_frog_stage3.jpg",
+          "side": "parts/swamp_frog_remake_alpha.png",
           "sideBox": [
-            0.572656,
-            0.33646,
-            0.715625,
-            0.655334
+            0.63701068,
+            0.33570581,
+            0.69297962,
+            0.6405694
           ],
-          "back": "parts/swamp_frog_stage3.jpg",
+          "back": "parts/swamp_frog_remake_alpha.png",
           "backBox": [
-            0.575,
-            0.655334,
-            0.702344,
-            0.997655
+            0.63701068,
+            0.66903915,
+            0.68715626,
+            0.98695136
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/swamp_frog_armR.glb"
         },
         "waist": {
           "fit": {
             "bounds": [
-              0.436,
-              0.473,
-              0.443,
+              0.481,
+              0.501,
+              0.511,
               0,
-              0.853,
-              -0.025
+              0.858,
+              -0.031
             ],
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "waistFollow": 0.81
           },
-          "front": "parts/swamp_frog_stage3.jpg",
+          "front": "parts/swamp_frog_remake_alpha.png",
           "frontBox": [
-            0.691406,
-            0.003517,
-            0.867188,
-            0.33646
+            0.72791977,
+            0.00237248,
+            0.79974118,
+            0.27758007
           ],
-          "side": "parts/swamp_frog_stage3.jpg",
+          "side": "parts/swamp_frog_remake_alpha.png",
           "sideBox": [
-            0.690625,
-            0.33646,
-            0.867969,
-            0.655334
+            0.72791977,
+            0.33570581,
+            0.79780006,
+            0.61447212
           ],
-          "back": "parts/swamp_frog_stage3.jpg",
+          "back": "parts/swamp_frog_remake_alpha.png",
           "backBox": [
-            0.683594,
-            0.655334,
-            0.858594,
-            0.997655
-          ]
+            0.72791977,
+            0.66903915,
+            0.79941766,
+            0.96204033
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/swamp_frog_waist.glb"
         },
         "legL": {
           "fit": {
@@ -1809,27 +1834,29 @@
               0.85
             ]
           },
-          "front": "parts/swamp_frog_stage3.jpg",
+          "front": "parts/swamp_frog_remake_alpha.png",
           "frontBox": [
-            0.923438,
-            0.003517,
-            0.997656,
-            0.33646
+            0.81882886,
+            0.00237248,
+            0.84729861,
+            0.30486358
           ],
-          "side": "parts/swamp_frog_stage3.jpg",
+          "side": "parts/swamp_frog_remake_alpha.png",
           "sideBox": [
-            0.867188,
-            0.33646,
-            0.989844,
-            0.655334
+            0.81882886,
+            0.33570581,
+            0.86638628,
+            0.62989324
           ],
-          "back": "parts/swamp_frog_stage3.jpg",
+          "back": "parts/swamp_frog_remake_alpha.png",
           "backBox": [
-            0.849219,
-            0.655334,
-            0.925781,
-            0.997655
-          ]
+            0.81882886,
+            0.66903915,
+            0.84956325,
+            0.97034401
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/swamp_frog_legL.glb"
         },
         "legR": {
           "fit": {
@@ -1849,27 +1876,29 @@
               0.85
             ]
           },
-          "front": "parts/swamp_frog_stage3.jpg",
+          "front": "parts/swamp_frog_remake_alpha.png",
           "frontBox": [
-            0.857812,
-            0.003517,
-            0.924219,
-            0.33646
+            0.90973795,
+            0.00237248,
+            0.93594306,
+            0.30486358
           ],
-          "side": "parts/swamp_frog_stage3.jpg",
+          "side": "parts/swamp_frog_remake_alpha.png",
           "sideBox": [
-            0.867188,
-            0.33646,
-            0.989844,
-            0.655334
+            0.90973795,
+            0.33570581,
+            0.95729537,
+            0.62989324
           ],
-          "back": "parts/swamp_frog_stage3.jpg",
+          "back": "parts/swamp_frog_remake_alpha.png",
           "backBox": [
-            0.925,
-            0.655334,
-            0.99375,
-            0.997655
-          ]
+            0.90973795,
+            0.66903915,
+            0.93691362,
+            0.97034401
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/swamp_frog_legR.glb"
         }
       }
     },
@@ -2744,7 +2773,7 @@
               0.401,
               0.422,
               0,
-              1.803,
+              1.792,
               -0.018
             ],
             "sideTexture": true,
@@ -2752,41 +2781,42 @@
               0.53,
               0.89
             ],
-            "outlineSize": 0,
-            "coversFace": true
+            "outlineSize": 0
           },
           "preserveTips": "profile",
-          "front": "parts/hydra_stage3.jpg",
+          "front": "parts/hydra_remake_alpha.png",
           "frontBox": [
-            0.002344,
-            0.002345,
-            0.188281,
-            0.323564
+            0.00062913,
+            0.00230681,
+            0.07423718,
+            0.30449827
           ],
-          "side": "parts/hydra_stage3.jpg",
+          "side": "parts/hydra_remake_alpha.png",
           "sideBox": [
-            0.001563,
-            0.325909,
-            0.185938,
-            0.6483
+            0.00062913,
+            0.33564014,
+            0.07392262,
+            0.64475202
           ],
-          "back": "parts/hydra_stage3.jpg",
+          "back": "parts/hydra_remake_alpha.png",
           "backBox": [
-            0.001563,
-            0.6483,
-            0.185938,
-            0.997655
-          ]
+            0.00062913,
+            0.66897347,
+            0.0714061,
+            0.99769319
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/hydra_head.glb"
         },
         "body": {
           "fit": {
             "bounds": [
-              0.452,
-              0.515,
-              0.417,
+              0.497,
+              0.534,
+              0.535,
               0,
-              1.319,
-              -0.02
+              1.321,
+              -0.058
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -2798,34 +2828,36 @@
             0.21,
             0.225
           ],
-          "front": "parts/hydra_stage3.jpg",
+          "front": "parts/hydra_remake_alpha.png",
           "frontBox": [
-            0.182812,
-            0.002345,
-            0.369531,
-            0.323564
+            0.09153822,
+            0.00230681,
+            0.16608997,
+            0.29065744
           ],
-          "side": "parts/hydra_stage3.jpg",
+          "side": "parts/hydra_remake_alpha.png",
           "sideBox": [
-            0.182812,
-            0.325909,
-            0.342969,
-            0.6483
+            0.09153822,
+            0.33564014,
+            0.15539478,
+            0.6343714
           ],
-          "back": "parts/hydra_stage3.jpg",
+          "back": "parts/hydra_remake_alpha.png",
           "backBox": [
-            0.184375,
-            0.6483,
-            0.35625,
-            0.997655
-          ]
+            0.09153822,
+            0.66897347,
+            0.16074237,
+            0.98385236
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/hydra_body.glb"
         },
         "shoulderL": {
           "fit": {
             "bounds": [
-              0.2104,
-              0.244,
-              0.245,
+              0.224,
+              0.248,
+              0.272,
               0,
               0,
               0
@@ -2835,36 +2867,39 @@
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.022
           },
-          "front": "parts/hydra_stage3.jpg",
+          "front": "parts/hydra_remake_alpha.png",
           "frontBox": [
-            0.35625,
-            0.002345,
-            0.520312,
-            0.323564
+            0.18244731,
+            0.00230681,
+            0.24630387,
+            0.29988466
           ],
-          "side": "parts/hydra_stage3.jpg",
+          "side": "parts/hydra_remake_alpha.png",
           "sideBox": [
-            0.335938,
-            0.325909,
-            0.521875,
-            0.6483
+            0.18244731,
+            0.33564014,
+            0.25605536,
+            0.63206459
           ],
-          "back": "parts/hydra_stage3.jpg",
+          "back": "parts/hydra_remake_alpha.png",
           "backBox": [
-            0.354687,
-            0.6483,
-            0.50625,
-            0.997655
-          ]
+            0.18244731,
+            0.66897347,
+            0.24127084,
+            0.98154556
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/hydra_shoulderL.glb"
         },
         "shoulderR": {
           "fit": {
             "bounds": [
-              0.2104,
-              0.244,
-              0.245,
+              0.224,
+              0.248,
+              0.272,
               0,
               0,
               0
@@ -2874,284 +2909,303 @@
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": -0.022
           },
-          "front": "parts/hydra_stage3.jpg",
+          "front": "parts/hydra_remake_alpha.png",
           "frontBox": [
-            0.35625,
-            0.002345,
-            0.520312,
-            0.323564
+            0.2733564,
+            0.00230681,
+            0.33721296,
+            0.29988466
           ],
-          "side": "parts/hydra_stage3.jpg",
+          "side": "parts/hydra_remake_alpha.png",
           "sideBox": [
-            0.335938,
-            0.325909,
-            0.521875,
-            0.6483
+            0.2733564,
+            0.33564014,
+            0.34696445,
+            0.63206459
           ],
-          "back": "parts/hydra_stage3.jpg",
+          "back": "parts/hydra_remake_alpha.png",
           "backBox": [
-            0.354687,
-            0.6483,
-            0.50625,
-            0.997655
+            0.2733564,
+            0.66897347,
+            0.33217993,
+            0.98154556
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/hydra_shoulderR.glb"
         },
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.1816,
-              0.248,
-              0.236,
+              0.204,
+              0.264,
+              0.262,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.149,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "frontOffset": 0.003,
+            "outerOffset": 0.03
           },
-          "front": "parts/hydra_stage3.jpg",
+          "front": "parts/hydra_remake_alpha.png",
           "frontBox": [
-            0.520312,
-            0.002345,
-            0.605469,
-            0.323564
+            0.36426549,
+            0.00230681,
+            0.39666562,
+            0.183391
           ],
-          "side": "parts/hydra_stage3.jpg",
+          "side": "parts/hydra_remake_alpha.png",
           "sideBox": [
-            0.517188,
-            0.325909,
-            0.602344,
-            0.6483
+            0.36426549,
+            0.33564014,
+            0.39698018,
+            0.51787774
           ],
-          "back": "parts/hydra_stage3.jpg",
+          "back": "parts/hydra_remake_alpha.png",
           "backBox": [
-            0.50625,
-            0.6483,
-            0.592187,
-            0.997655
-          ]
+            0.36426549,
+            0.66897347,
+            0.39666562,
+            0.86043829
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/hydra_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.1816,
-              0.248,
-              0.236,
+              0.204,
+              0.264,
+              0.262,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.149,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "frontOffset": 0.003,
+            "outerOffset": -0.03
           },
-          "front": "parts/hydra_stage3.jpg",
+          "front": "parts/hydra_remake_alpha.png",
           "frontBox": [
-            0.520312,
-            0.002345,
-            0.605469,
-            0.323564
+            0.45517458,
+            0.00230681,
+            0.48757471,
+            0.183391
           ],
-          "side": "parts/hydra_stage3.jpg",
+          "side": "parts/hydra_remake_alpha.png",
           "sideBox": [
-            0.517188,
-            0.325909,
-            0.602344,
-            0.6483
+            0.45517458,
+            0.33564014,
+            0.48788927,
+            0.51787774
           ],
-          "back": "parts/hydra_stage3.jpg",
+          "back": "parts/hydra_remake_alpha.png",
           "backBox": [
-            0.50625,
-            0.6483,
-            0.592187,
-            0.997655
+            0.45517458,
+            0.66897347,
+            0.48757471,
+            0.86043829
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/hydra_upperArmR.glb"
         },
         "armL": {
           "fit": {
             "bounds": [
-              0.16,
+              0.199,
               0.445,
-              0.198,
+              0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.008,
+            "wristOffset": -0.051,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.041,
+            "frontOffset": -0.012
           },
-          "front": "parts/hydra_stage3.jpg",
+          "front": "parts/hydra_remake_alpha.png",
           "frontBox": [
-            0.598437,
-            0.002345,
-            0.725781,
-            0.323564
+            0.54608367,
+            0.00230681,
+            0.59641397,
+            0.29181084
           ],
-          "side": "parts/hydra_stage3.jpg",
+          "side": "parts/hydra_remake_alpha.png",
           "sideBox": [
-            0.583594,
-            0.325909,
-            0.721875,
-            0.6483
+            0.54608367,
+            0.33564014,
+            0.59893048,
+            0.62975779
           ],
-          "back": "parts/hydra_stage3.jpg",
+          "back": "parts/hydra_remake_alpha.png",
           "backBox": [
-            0.583594,
-            0.6483,
-            0.714063,
-            0.997655
-          ]
+            0.54608367,
+            0.66897347,
+            0.59672853,
+            0.97808535
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/hydra_armL.glb"
         },
         "armR": {
           "fit": {
             "bounds": [
-              0.16,
+              0.199,
               0.445,
-              0.198,
+              0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.008,
+            "wristOffset": -0.051,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": -0.041,
+            "frontOffset": -0.012
           },
-          "front": "parts/hydra_stage3.jpg",
+          "front": "parts/hydra_remake_alpha.png",
           "frontBox": [
-            0.598437,
-            0.002345,
-            0.725781,
-            0.323564
+            0.63699277,
+            0.00230681,
+            0.68732306,
+            0.29181084
           ],
-          "side": "parts/hydra_stage3.jpg",
+          "side": "parts/hydra_remake_alpha.png",
           "sideBox": [
-            0.583594,
-            0.325909,
-            0.721875,
-            0.6483
+            0.63699277,
+            0.33564014,
+            0.68983957,
+            0.62975779
           ],
-          "back": "parts/hydra_stage3.jpg",
+          "back": "parts/hydra_remake_alpha.png",
           "backBox": [
-            0.583594,
-            0.6483,
-            0.714063,
-            0.997655
+            0.63699277,
+            0.66897347,
+            0.68763762,
+            0.97808535
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/hydra_armR.glb"
         },
         "waist": {
           "fit": {
             "bounds": [
-              0.436,
-              0.473,
-              0.443,
+              0.481,
+              0.501,
+              0.511,
               0,
-              0.853,
-              -0.025
+              0.858,
+              -0.031
             ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "waistFollow": 0.81
+          },
+          "front": "parts/hydra_remake_alpha.png",
+          "frontBox": [
+            0.72790186,
+            0.00230681,
+            0.79427493,
+            0.26412918
+          ],
+          "side": "parts/hydra_remake_alpha.png",
+          "sideBox": [
+            0.72790186,
+            0.33564014,
+            0.79207298,
+            0.60092272
+          ],
+          "back": "parts/hydra_remake_alpha.png",
+          "backBox": [
+            0.72790186,
+            0.66897347,
+            0.79553319,
+            0.9538639
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/hydra_waist.glb"
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.219,
+              0.619,
+              0.312,
+              0,
+              0.313,
+              -0.026
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ]
           },
-          "front": "parts/hydra_stage3.jpg",
+          "front": "parts/hydra_remake_alpha.png",
           "frontBox": [
-            0.70625,
-            0.002345,
-            0.872656,
-            0.323564
+            0.81881095,
+            0.00230681,
+            0.84397609,
+            0.27566321
           ],
-          "side": "parts/hydra_stage3.jpg",
+          "side": "parts/hydra_remake_alpha.png",
           "sideBox": [
-            0.704688,
-            0.325909,
-            0.874219,
-            0.6483
+            0.81881095,
+            0.33564014,
+            0.84460522,
+            0.61591696
           ],
-          "back": "parts/hydra_stage3.jpg",
+          "back": "parts/hydra_remake_alpha.png",
           "backBox": [
-            0.691406,
-            0.6483,
-            0.8625,
-            0.997655
-          ]
-        },
-        "legL": {
-          "fit": {
-            "bounds": [
-              0.23,
-              0.61,
-              0.352,
-              0,
-              0.308,
-              -0.007
-            ],
-            "legSpread": 0.018,
-            "liningHeight": 0.535,
-            "sideTexture": true,
-            "sideBlend": [
-              0.43,
-              0.85
-            ],
-            "toeReach": 0.053
-          },
-          "front": "parts/hydra_stage3.jpg",
-          "frontBox": [
-            0.933594,
-            0.002345,
-            1.0,
-            0.323564
+            0.81881095,
+            0.66897347,
+            0.84523435,
+            0.96309112
           ],
-          "side": "parts/hydra_stage3.jpg",
-          "sideBox": [
-            0.86875,
-            0.325909,
-            0.936719,
-            0.6483
-          ],
-          "back": "parts/hydra_stage3.jpg",
-          "backBox": [
-            0.863281,
-            0.6483,
-            0.935156,
-            0.997655
-          ],
-          "bootToe": true
+          "bootToe": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/hydra_legL.glb"
         },
         "legR": {
           "fit": {
             "bounds": [
-              0.23,
-              0.61,
-              0.352,
+              0.219,
+              0.619,
+              0.312,
               0,
-              0.308,
-              -0.007
+              0.313,
+              -0.026
             ],
             "legSpread": 0.018,
             "liningHeight": 0.535,
@@ -3159,31 +3213,32 @@
             "sideBlend": [
               0.43,
               0.85
-            ],
-            "toeReach": 0.053
+            ]
           },
-          "front": "parts/hydra_stage3.jpg",
+          "front": "parts/hydra_remake_alpha.png",
           "frontBox": [
-            0.864844,
-            0.002345,
-            0.935156,
-            0.323564
+            0.90972004,
+            0.00230681,
+            0.93519975,
+            0.27566321
           ],
-          "side": "parts/hydra_stage3.jpg",
+          "side": "parts/hydra_remake_alpha.png",
           "sideBox": [
-            0.86875,
-            0.325909,
-            0.936719,
-            0.6483
+            0.90972004,
+            0.33564014,
+            0.93551431,
+            0.61591696
           ],
-          "back": "parts/hydra_stage3.jpg",
+          "back": "parts/hydra_remake_alpha.png",
           "backBox": [
-            0.934375,
-            0.6483,
-            1.0,
-            0.997655
+            0.90972004,
+            0.66897347,
+            0.93519975,
+            0.96309112
           ],
-          "bootToe": true
+          "bootToe": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/hydra_legR.glb"
         }
       }
     },
@@ -3197,7 +3252,7 @@
               0.412,
               0.402,
               0,
-              1.81,
+              1.79,
               -0.02
             ],
             "sideTexture": true,
@@ -3205,41 +3260,42 @@
               0.53,
               0.89
             ],
-            "outlineSize": 0,
-            "coversFace": true
+            "outlineSize": 0
           },
           "preserveTips": "profile",
-          "front": "parts/venom_king_stage3.jpg",
+          "front": "parts/venom_king_remake_alpha.png",
           "frontBox": [
-            0.002344,
-            0.003517,
-            0.184375,
-            0.329426
+            0.00063351,
+            0.00232288,
+            0.07222046,
+            0.31242741
           ],
-          "side": "parts/venom_king_stage3.jpg",
+          "side": "parts/venom_king_remake_alpha.png",
           "sideBox": [
-            0.00625,
-            0.329426,
-            0.192188,
-            0.654162
+            0.00063351,
+            0.33565621,
+            0.07348749,
+            0.62369338
           ],
-          "back": "parts/venom_king_stage3.jpg",
+          "back": "parts/venom_king_remake_alpha.png",
           "backBox": [
-            0.002344,
-            0.641266,
-            0.182031,
-            0.996483
-          ]
+            0.00063351,
+            0.66898955,
+            0.07222046,
+            0.99767712
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/venom_king_head.glb"
         },
         "body": {
           "fit": {
             "bounds": [
-              0.452,
-              0.515,
-              0.417,
+              0.497,
+              0.534,
+              0.535,
               0,
-              1.319,
-              -0.02
+              1.321,
+              -0.058
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -3251,34 +3307,36 @@
             0.21,
             0.225
           ],
-          "front": "parts/venom_king_stage3.jpg",
+          "front": "parts/venom_king_remake_alpha.png",
           "frontBox": [
-            0.182031,
-            0.003517,
-            0.371875,
-            0.329426
+            0.0915426,
+            0.00232288,
+            0.16756414,
+            0.31010453
           ],
-          "side": "parts/venom_king_stage3.jpg",
+          "side": "parts/venom_king_remake_alpha.png",
           "sideBox": [
-            0.185938,
-            0.329426,
-            0.340625,
-            0.654162
+            0.0915426,
+            0.33565621,
+            0.1533101,
+            0.64808362
           ],
-          "back": "parts/venom_king_stage3.jpg",
+          "back": "parts/venom_king_remake_alpha.png",
           "backBox": [
-            0.180469,
-            0.6483,
-            0.370312,
-            0.996483
-          ]
+            0.0915426,
+            0.66898955,
+            0.16756414,
+            0.98606272
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/venom_king_body.glb"
         },
         "shoulderL": {
           "fit": {
             "bounds": [
-              0.2104,
-              0.244,
-              0.245,
+              0.224,
+              0.248,
+              0.272,
               0,
               0,
               0
@@ -3288,36 +3346,39 @@
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.022
           },
-          "front": "parts/venom_king_stage3.jpg",
+          "front": "parts/venom_king_remake_alpha.png",
           "frontBox": [
-            0.359375,
-            0.003517,
-            0.510156,
-            0.329426
+            0.18245169,
+            0.00232288,
+            0.24041812,
+            0.30662021
           ],
-          "side": "parts/venom_king_stage3.jpg",
+          "side": "parts/venom_king_remake_alpha.png",
           "sideBox": [
-            0.346875,
-            0.329426,
-            0.502344,
-            0.654162
+            0.18245169,
+            0.33565621,
+            0.24010136,
+            0.63414634
           ],
-          "back": "parts/venom_king_stage3.jpg",
+          "back": "parts/venom_king_remake_alpha.png",
           "backBox": [
-            0.35625,
-            0.6483,
-            0.507812,
-            0.996483
-          ]
+            0.18245169,
+            0.66898955,
+            0.24136839,
+            0.9941928
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/venom_king_shoulderL.glb"
         },
         "shoulderR": {
           "fit": {
             "bounds": [
-              0.2104,
-              0.244,
-              0.245,
+              0.224,
+              0.248,
+              0.272,
               0,
               0,
               0
@@ -3327,284 +3388,303 @@
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": -0.022
           },
-          "front": "parts/venom_king_stage3.jpg",
+          "front": "parts/venom_king_remake_alpha.png",
           "frontBox": [
-            0.359375,
-            0.003517,
-            0.510156,
-            0.329426
+            0.27336079,
+            0.00232288,
+            0.33132721,
+            0.30662021
           ],
-          "side": "parts/venom_king_stage3.jpg",
+          "side": "parts/venom_king_remake_alpha.png",
           "sideBox": [
-            0.346875,
-            0.329426,
-            0.502344,
-            0.654162
+            0.27336079,
+            0.33565621,
+            0.33101045,
+            0.63414634
           ],
-          "back": "parts/venom_king_stage3.jpg",
+          "back": "parts/venom_king_remake_alpha.png",
           "backBox": [
-            0.35625,
-            0.6483,
-            0.507812,
-            0.996483
+            0.27336079,
+            0.66898955,
+            0.33227748,
+            0.9941928
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/venom_king_shoulderR.glb"
         },
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.1816,
-              0.248,
-              0.236,
+              0.204,
+              0.264,
+              0.262,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.149,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "frontOffset": 0.003,
+            "outerOffset": 0.03
           },
-          "front": "parts/venom_king_stage3.jpg",
+          "front": "parts/venom_king_remake_alpha.png",
           "frontBox": [
-            0.514844,
-            0.003517,
-            0.607031,
-            0.329426
+            0.36426988,
+            0.00232288,
+            0.40006335,
+            0.18815331
           ],
-          "side": "parts/venom_king_stage3.jpg",
+          "side": "parts/venom_king_remake_alpha.png",
           "sideBox": [
-            0.5,
-            0.329426,
-            0.592187,
-            0.654162
+            0.36426988,
+            0.33565621,
+            0.40006335,
+            0.51567944
           ],
-          "back": "parts/venom_king_stage3.jpg",
+          "back": "parts/venom_king_remake_alpha.png",
           "backBox": [
-            0.502344,
-            0.6483,
-            0.595313,
-            0.996483
-          ]
+            0.36426988,
+            0.66898955,
+            0.39942984,
+            0.8466899
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/venom_king_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.1816,
-              0.248,
-              0.236,
+              0.204,
+              0.264,
+              0.262,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.149,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "frontOffset": 0.003,
+            "outerOffset": -0.03
           },
-          "front": "parts/venom_king_stage3.jpg",
+          "front": "parts/venom_king_remake_alpha.png",
           "frontBox": [
-            0.514844,
-            0.003517,
-            0.607031,
-            0.329426
+            0.45517897,
+            0.00232288,
+            0.49097244,
+            0.18815331
           ],
-          "side": "parts/venom_king_stage3.jpg",
+          "side": "parts/venom_king_remake_alpha.png",
           "sideBox": [
-            0.5,
-            0.329426,
-            0.592187,
-            0.654162
+            0.45517897,
+            0.33565621,
+            0.49097244,
+            0.51567944
           ],
-          "back": "parts/venom_king_stage3.jpg",
+          "back": "parts/venom_king_remake_alpha.png",
           "backBox": [
-            0.502344,
-            0.6483,
-            0.595313,
-            0.996483
+            0.45517897,
+            0.66898955,
+            0.49033893,
+            0.8466899
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/venom_king_upperArmR.glb"
         },
         "armL": {
           "fit": {
             "bounds": [
-              0.16,
+              0.199,
               0.445,
-              0.198,
+              0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.008,
+            "wristOffset": -0.051,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": 0.041,
+            "frontOffset": -0.012
           },
-          "front": "parts/venom_king_stage3.jpg",
+          "front": "parts/venom_king_remake_alpha.png",
           "frontBox": [
-            0.605469,
-            0.003517,
-            0.727344,
-            0.329426
+            0.54608806,
+            0.00232288,
+            0.59233449,
+            0.31823461
           ],
-          "side": "parts/venom_king_stage3.jpg",
+          "side": "parts/venom_king_remake_alpha.png",
           "sideBox": [
-            0.578906,
-            0.329426,
-            0.714844,
-            0.654162
+            0.54608806,
+            0.33565621,
+            0.59803611,
+            0.63763066
           ],
-          "back": "parts/venom_king_stage3.jpg",
+          "back": "parts/venom_king_remake_alpha.png",
           "backBox": [
-            0.585938,
-            0.6483,
-            0.708594,
-            0.996483
-          ]
+            0.54608806,
+            0.66898955,
+            0.59423503,
+            0.99767712
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/venom_king_armL.glb"
         },
         "armR": {
           "fit": {
             "bounds": [
-              0.16,
+              0.199,
               0.445,
-              0.198,
+              0.222,
               0,
               0,
               0
             ],
-            "wristOffset": 0.008,
+            "wristOffset": -0.051,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "outerOffset": -0.041,
+            "frontOffset": -0.012
           },
-          "front": "parts/venom_king_stage3.jpg",
+          "front": "parts/venom_king_remake_alpha.png",
           "frontBox": [
-            0.605469,
-            0.003517,
-            0.727344,
-            0.329426
+            0.63699715,
+            0.00232288,
+            0.68324359,
+            0.31823461
           ],
-          "side": "parts/venom_king_stage3.jpg",
+          "side": "parts/venom_king_remake_alpha.png",
           "sideBox": [
-            0.578906,
-            0.329426,
-            0.714844,
-            0.654162
+            0.63699715,
+            0.33565621,
+            0.6889452,
+            0.63763066
           ],
-          "back": "parts/venom_king_stage3.jpg",
+          "back": "parts/venom_king_remake_alpha.png",
           "backBox": [
-            0.585938,
-            0.6483,
-            0.708594,
-            0.996483
+            0.63699715,
+            0.66898955,
+            0.68514412,
+            0.99767712
           ],
-          "mirror": true
+          "mirror": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/venom_king_armR.glb"
         },
         "waist": {
           "fit": {
             "bounds": [
-              0.436,
-              0.473,
-              0.443,
+              0.481,
+              0.501,
+              0.511,
               0,
-              0.853,
-              -0.025
+              0.858,
+              -0.031
             ],
+            "sideTexture": true,
+            "sideBlend": [
+              0.43,
+              0.85
+            ],
+            "waistFollow": 0.81
+          },
+          "front": "parts/venom_king_remake_alpha.png",
+          "frontBox": [
+            0.72790624,
+            0.00232288,
+            0.79569211,
+            0.26829268
+          ],
+          "side": "parts/venom_king_remake_alpha.png",
+          "sideBox": [
+            0.72790624,
+            0.33565621,
+            0.80139373,
+            0.60046458
+          ],
+          "back": "parts/venom_king_remake_alpha.png",
+          "backBox": [
+            0.72790624,
+            0.66898955,
+            0.80171048,
+            0.96051103
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/venom_king_waist.glb"
+        },
+        "legL": {
+          "fit": {
+            "bounds": [
+              0.223,
+              0.619,
+              0.317,
+              0,
+              0.313,
+              -0.024
+            ],
+            "legSpread": 0.018,
+            "liningHeight": 0.535,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ]
           },
-          "front": "parts/venom_king_stage3.jpg",
+          "front": "parts/venom_king_remake_alpha.png",
           "frontBox": [
-            0.708594,
-            0.003517,
-            0.878906,
-            0.329426
+            0.81881533,
+            0.00232288,
+            0.84288882,
+            0.29849013
           ],
-          "side": "parts/venom_king_stage3.jpg",
+          "side": "parts/venom_king_remake_alpha.png",
           "sideBox": [
-            0.689844,
-            0.329426,
-            0.875,
-            0.654162
+            0.81881533,
+            0.33565621,
+            0.8444726,
+            0.60859466
           ],
-          "back": "parts/venom_king_stage3.jpg",
+          "back": "parts/venom_king_remake_alpha.png",
           "backBox": [
-            0.685156,
-            0.6483,
-            0.86875,
-            0.996483
-          ]
-        },
-        "legL": {
-          "fit": {
-            "bounds": [
-              0.23,
-              0.61,
-              0.352,
-              0,
-              0.308,
-              -0.007
-            ],
-            "legSpread": 0.018,
-            "liningHeight": 0.535,
-            "sideTexture": true,
-            "sideBlend": [
-              0.43,
-              0.85
-            ],
-            "toeReach": 0.053
-          },
-          "front": "parts/venom_king_stage3.jpg",
-          "frontBox": [
-            0.938281,
-            0.003517,
-            1.0,
-            0.329426
+            0.81881533,
+            0.66898955,
+            0.84605638,
+            0.97212544
           ],
-          "side": "parts/venom_king_stage3.jpg",
-          "sideBox": [
-            0.872656,
-            0.329426,
-            0.938281,
-            0.654162
-          ],
-          "back": "parts/venom_king_stage3.jpg",
-          "backBox": [
-            0.866406,
-            0.6483,
-            0.935937,
-            0.996483
-          ],
-          "bootToe": true
+          "bootToe": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/venom_king_legL.glb"
         },
         "legR": {
           "fit": {
             "bounds": [
-              0.23,
-              0.61,
-              0.352,
+              0.223,
+              0.619,
+              0.317,
               0,
-              0.308,
-              -0.007
+              0.313,
+              -0.024
             ],
             "legSpread": 0.018,
             "liningHeight": 0.535,
@@ -3612,31 +3692,32 @@
             "sideBlend": [
               0.43,
               0.85
-            ],
-            "toeReach": 0.053
+            ]
           },
-          "front": "parts/venom_king_stage3.jpg",
+          "front": "parts/venom_king_remake_alpha.png",
           "frontBox": [
-            0.871875,
-            0.003517,
-            0.9375,
-            0.329426
+            0.90972442,
+            0.00232288,
+            0.93506494,
+            0.29965157
           ],
-          "side": "parts/venom_king_stage3.jpg",
+          "side": "parts/venom_king_remake_alpha.png",
           "sideBox": [
-            0.872656,
-            0.329426,
-            0.938281,
-            0.654162
+            0.90972442,
+            0.33565621,
+            0.93538169,
+            0.60859466
           ],
-          "back": "parts/venom_king_stage3.jpg",
+          "back": "parts/venom_king_remake_alpha.png",
           "backBox": [
-            0.935937,
-            0.6483,
-            1.0,
-            0.996483
+            0.90972442,
+            0.66898955,
+            0.93569845,
+            0.97212544
           ],
-          "bootToe": true
+          "bootToe": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/venom_king_legR.glb"
         }
       }
     },
