@@ -2642,7 +2642,7 @@
             0.74
           ],
           "frontOffset": 0.016,
-          "outerOffset": 0.024
+          "outerOffset": -0.024
         },
         "armL": {
           "bounds": [
@@ -2678,7 +2678,7 @@
             0.25,
             0.74
           ],
-          "outerOffset": 0.009
+          "outerOffset": -0.009
         },
         "waist": {
           "bounds": [
@@ -2693,7 +2693,8 @@
           "sideBlend": [
             0.25,
             0.74
-          ]
+          ],
+          "waistFollow": 0.81
         },
         "legL": {
           "bounds": [
@@ -2800,7 +2801,7 @@
             0.74
           ],
           "frontOffset": 0.016,
-          "outerOffset": 0.024
+          "outerOffset": -0.024
         },
         "armL": {
           "bounds": [
@@ -2836,7 +2837,7 @@
             0.25,
             0.74
           ],
-          "outerOffset": 0.009
+          "outerOffset": -0.009
         },
         "waist": {
           "bounds": [
@@ -2851,7 +2852,8 @@
           "sideBlend": [
             0.25,
             0.74
-          ]
+          ],
+          "waistFollow": 0.81
         },
         "legL": {
           "bounds": [
@@ -2958,7 +2960,7 @@
             0.74
           ],
           "frontOffset": 0.016,
-          "outerOffset": 0.024
+          "outerOffset": -0.024
         },
         "armL": {
           "bounds": [
@@ -2994,7 +2996,7 @@
             0.25,
             0.74
           ],
-          "outerOffset": 0.009
+          "outerOffset": -0.009
         },
         "waist": {
           "bounds": [
@@ -3009,7 +3011,8 @@
           "sideBlend": [
             0.25,
             0.74
-          ]
+          ],
+          "waistFollow": 0.81
         },
         "legL": {
           "bounds": [
