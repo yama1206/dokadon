@@ -403,239 +403,277 @@
       "label": "灰狼",
       "parts": {
         "head": {
-          "front": "src/hunter_wolf_front.png",
-          "back": "src/hunter_wolf_back.png",
-          "inherited": "src/hunter_wolf_raw.glb",
-          "inheritedMinY": 0.661,
+          "front": "parts/wolf_remake_alpha.png",
+          "back": "parts/wolf_remake_alpha.png",
           "fit": {
             "bounds": [
-              0.4,
-              0.355,
-              0.39,
+              0.446,
+              0.411,
+              0.442,
               0,
-              1.78,
-              0.037
+              1.765,
+              0.006
             ],
-            "coversFace": true
+            "outlineSize": 0
           },
           "frontBox": [
-            0.362,
-            0.0038,
-            0.639,
-            0.172
+            0.00046009,
+            0.00138026,
+            0.06878307,
+            0.19254658
           ],
           "backBox": [
-            0.362,
-            0.0053,
-            0.638,
-            0.173
-          ]
+            0.00046009,
+            0.66804693,
+            0.06924316,
+            0.88267771
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/wolf_head.glb"
         },
         "body": {
-          "front": "parts/wolf_sheet.png",
-          "back": "parts/wolf_sheet.png",
-          "inherited": "parts/wolf_body.glb",
+          "front": "parts/wolf_remake_alpha.png",
+          "back": "parts/wolf_remake_alpha.png",
           "frontBox": [
-            0,
-            0.315,
-            0.295,
-            0.622
+            0.1115712,
+            0.00138026,
+            0.21279043,
+            0.21532091
           ],
           "backBox": [
-            0.299,
-            0.312,
-            0.582,
-            0.622
+            0.1115712,
+            0.66804693,
+            0.20887969,
+            0.88198758
           ],
           "fit": {
             "bounds": [
-              0.755,
-              0.54,
-              0.49,
+              0.615,
+              0.53,
+              0.47,
               0,
-              1.328,
-              -0.012
+              1.325,
+              -0.017
             ],
-            "shoulderLift": 0.072
-          }
+            "outlineSize": 0.004
+          },
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/wolf_body.glb"
         },
         "waist": {
-          "front": "parts/wolf_waist_front.png",
-          "back": "parts/wolf_waist_back.png",
-          "inherited": "parts/wolf_waist.glb",
-          "lining": "skirt",
+          "front": "parts/wolf_remake_alpha.png",
+          "back": "parts/wolf_remake_alpha.png",
           "fit": {
             "bounds": [
-              0.61,
-              0.65,
-              0.54,
+              0.59,
+              0.628,
+              0.522,
               0,
-              0.886,
-              -0.024
-            ]
-          }
+              0.881,
+              -0.026
+            ],
+            "waistFollow": 0.82
+          },
+          "frontBox": [
+            0.22268231,
+            0.00138026,
+            0.30572809,
+            0.24913734
+          ],
+          "backBox": [
+            0.22268231,
+            0.66804693,
+            0.3015873,
+            0.915804
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/wolf_waist.glb"
         },
         "armL": {
-          "front": "parts/wolf_arm_front.png",
-          "back": "parts/wolf_arm_back.png",
+          "front": "parts/wolf_remake_alpha.png",
+          "back": "parts/wolf_remake_alpha.png",
           "frontBox": [
-            0.5,
-            0,
-            1,
-            1
+            0.33379342,
+            0.00138026,
+            0.36116862,
+            0.11594203
           ],
           "backBox": [
-            0,
-            0,
-            0.5,
-            1
+            0.33379342,
+            0.66804693,
+            0.36070853,
+            0.7805383
           ],
           "fit": {
             "bounds": [
-              0.215,
-              0.5,
-              0.192,
+              0.218,
+              0.352,
+              0.232,
               0,
               0,
               0
             ],
-            "wristOffset": 0.015,
-            "straighten": true
-          }
+            "wristOffset": -0.076,
+            "straighten": true,
+            "frontOffset": -0.021,
+            "outerOffset": 0.051
+          },
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/wolf_armL.glb"
         },
         "armR": {
-          "front": "parts/wolf_arm_front.png",
-          "back": "parts/wolf_arm_back.png",
+          "front": "parts/wolf_remake_alpha.png",
+          "back": "parts/wolf_remake_alpha.png",
           "frontBox": [
-            0,
-            0,
-            0.5,
-            1
+            0.44490453,
+            0.00138026,
+            0.47273982,
+            0.1152519
           ],
           "backBox": [
-            0.5,
-            0,
-            1,
-            1
+            0.44490453,
+            0.66804693,
+            0.47181965,
+            0.7805383
           ],
           "fit": {
             "bounds": [
-              0.215,
-              0.5,
-              0.192,
+              0.218,
+              0.352,
+              0.232,
               0,
               0,
               0
             ],
-            "wristOffset": 0.015,
-            "straighten": true
-          }
+            "wristOffset": -0.076,
+            "straighten": true,
+            "frontOffset": -0.021,
+            "outerOffset": -0.051
+          },
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/wolf_armR.glb"
         },
         "legL": {
-          "front": "parts/wolf_leg_front.png",
-          "back": "parts/wolf_leg_back.png",
+          "front": "parts/wolf_remake_alpha.png",
+          "back": "parts/wolf_remake_alpha.png",
           "frontBox": [
-            0.5,
-            0,
-            1,
-            1
+            0.55601564,
+            0.00138026,
+            0.58776167,
+            0.33195307
           ],
           "backBox": [
-            0,
-            0,
-            0.5,
-            1
-          ]
+            0.55601564,
+            0.66804693,
+            0.58891189,
+            0.99861974
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/wolf_legL.glb",
+          "fit": {
+            "bounds": [
+              0.238,
+              0.8,
+              0.345,
+              0,
+              0.399,
+              -0.027
+            ],
+            "legSpread": 0.012,
+            "liningHeight": 0.61
+          }
         },
         "legR": {
-          "front": "parts/wolf_leg_front.png",
-          "back": "parts/wolf_leg_back.png",
+          "front": "parts/wolf_remake_alpha.png",
+          "back": "parts/wolf_remake_alpha.png",
           "frontBox": [
-            0,
-            0,
-            0.5,
-            1
+            0.66712675,
+            0.00138026,
+            0.69864274,
+            0.33195307
           ],
           "backBox": [
-            0.5,
-            0,
-            1,
-            1
-          ]
+            0.66712675,
+            0.66804693,
+            0.69979296,
+            0.99861974
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/wolf_legR.glb",
+          "fit": {
+            "bounds": [
+              0.238,
+              0.8,
+              0.345,
+              0,
+              0.399,
+              -0.027
+            ],
+            "legSpread": 0.012,
+            "liningHeight": 0.61
+          }
         },
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.216,
               0.223,
-              0.228,
+              0.282,
+              0.27,
               0,
               0,
               0
             ],
-            "upperOffset": 0.185,
-            "sideTexture": true,
-            "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "upperOffset": 0.158,
+            "frontOffset": 0.004,
+            "outerOffset": 0.041
           },
-          "front": "parts/wolf_arm_front.png",
+          "front": "parts/wolf_remake_alpha.png",
           "frontBox": [
-            0.5,
-            0,
-            1,
-            0.45
+            0.77823787,
+            0.00138026,
+            0.81274442,
+            0.12836439
           ],
-          "side": "parts/wolf_arm_front.png",
-          "sideBox": [
-            0.5,
-            0,
-            1,
-            0.45
-          ],
-          "back": "parts/wolf_arm_back.png",
+          "back": "parts/wolf_remake_alpha.png",
           "backBox": [
-            0,
-            0,
-            0.5,
-            0.45
-          ]
+            0.77823787,
+            0.66804693,
+            0.81251438,
+            0.78467909
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/wolf_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.216,
               0.223,
-              0.228,
+              0.282,
+              0.27,
               0,
               0,
               0
             ],
-            "upperOffset": 0.185,
-            "sideTexture": true,
-            "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "upperOffset": 0.158,
+            "frontOffset": 0.004,
+            "outerOffset": -0.041
           },
-          "front": "parts/wolf_arm_front.png",
+          "front": "parts/wolf_remake_alpha.png",
           "frontBox": [
-            0,
-            0,
-            0.5,
-            0.45
+            0.88934898,
+            0.00138026,
+            0.92362549,
+            0.12767426
           ],
-          "side": "parts/wolf_arm_front.png",
-          "sideBox": [
-            0,
-            0,
-            0.5,
-            0.45
-          ],
-          "back": "parts/wolf_arm_back.png",
+          "back": "parts/wolf_remake_alpha.png",
           "backBox": [
-            0.5,
-            0,
-            1,
-            0.45
-          ]
+            0.88934898,
+            0.66804693,
+            0.92385553,
+            0.78467909
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/wolf_upperArmR.glb"
         }
       }
     },
@@ -999,203 +1037,214 @@
         "head": {
           "fit": {
             "bounds": [
-              0.358,
-              0.391,
-              0.3432,
+              0.396,
+              0.41,
+              0.47,
               0,
-              1.787,
-              -0.003
+              1.765,
+              -0.034
             ],
-            "coversFace": true,
             "sideTexture": true,
             "sideBlend": [
-              0.39,
-              0.82
-            ]
+              0.57,
+              0.9
+            ],
+            "outlineSize": 0,
+            "tuskTexture": true
           },
-          "front": "parts/stag_beetle_triview.jpg",
+          "front": "parts/stag_beetle_remake_alpha.png",
           "frontBox": [
-            0.010937,
-            0.003517,
-            0.210938,
-            0.320047
+            0.00076104,
+            0.00228311,
+            0.09284627,
+            0.29794521
           ],
-          "side": "parts/stag_beetle_triview.jpg",
+          "side": "parts/stag_beetle_remake_alpha.png",
           "sideBox": [
-            0.025781,
-            0.329426,
-            0.201563,
-            0.627198
+            0.00076104,
+            0.33561644,
+            0.08028919,
+            0.62100457
           ],
-          "back": "parts/stag_beetle_triview.jpg",
+          "back": "parts/stag_beetle_remake_alpha.png",
           "backBox": [
-            0.011719,
-            0.637749,
-            0.2125,
-            0.974209
+            0.00076104,
+            0.66894977,
+            0.09322679,
+            0.98287671
           ],
-          "preserveTips": "profile"
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/stag_beetle_head.glb"
         },
         "body": {
           "fit": {
             "bounds": [
-              0.5452,
-              0.52,
-              0.405,
+              0.63,
+              0.56,
+              0.57,
               0,
-              1.32,
-              -0.02
+              1.316,
+              -0.061
             ],
-            "shoulderLift": 0.054,
             "sideTexture": true,
             "sideBlend": [
               0.39,
               0.82
-            ]
+            ],
+            "outlineSize": 0.004
           },
-          "front": "parts/stag_beetle_triview.jpg",
+          "front": "parts/stag_beetle_remake_alpha.png",
           "frontBox": [
-            0.217188,
-            0.003517,
-            0.447656,
-            0.320047
+            0.11187215,
+            0.00228311,
+            0.2195586,
+            0.30136986
           ],
-          "side": "parts/stag_beetle_triview.jpg",
+          "side": "parts/stag_beetle_remake_alpha.png",
           "sideBox": [
-            0.251563,
-            0.329426,
-            0.424219,
-            0.627198
+            0.11187215,
+            0.33561644,
+            0.19063927,
+            0.62100457
           ],
-          "back": "parts/stag_beetle_triview.jpg",
+          "back": "parts/stag_beetle_remake_alpha.png",
           "backBox": [
-            0.215625,
-            0.637749,
-            0.448437,
-            0.974209
+            0.11187215,
+            0.66894977,
+            0.22146119,
+            0.98173516
           ],
-          "collarOpening": [
-            0.205,
-            0.235
-          ]
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/stag_beetle_body.glb"
         },
         "armL": {
           "fit": {
             "bounds": [
-              0.1514,
-              0.47,
-              0.1763,
+              0.23,
+              0.388,
+              0.25,
               0,
               0,
               0
             ],
-            "wristOffset": 0.021,
+            "wristOffset": -0.066,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.39,
               0.82
-            ]
+            ],
+            "frontOffset": -0.021,
+            "outerOffset": 0.048
           },
-          "front": "parts/stag_beetle_triview.jpg",
+          "front": "parts/stag_beetle_remake_alpha.png",
           "frontBox": [
-            0.535937,
-            0.003517,
-            0.619531,
-            0.320047
+            0.22298326,
+            0.00228311,
+            0.25494673,
+            0.19063927
           ],
-          "side": "parts/stag_beetle_triview.jpg",
+          "side": "parts/stag_beetle_remake_alpha.png",
           "sideBox": [
-            0.464062,
-            0.329426,
-            0.577344,
-            0.627198
+            0.22298326,
+            0.33561644,
+            0.26179604,
+            0.52283105
           ],
-          "back": "parts/stag_beetle_triview.jpg",
+          "back": "parts/stag_beetle_remake_alpha.png",
           "backBox": [
-            0.447656,
-            0.637749,
-            0.528125,
-            0.974209
-          ]
+            0.22298326,
+            0.66894977,
+            0.25342466,
+            0.8652968
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/stag_beetle_armL.glb"
         },
         "armR": {
           "fit": {
             "bounds": [
-              0.1514,
-              0.47,
-              0.1763,
+              0.23,
+              0.388,
+              0.25,
               0,
               0,
               0
             ],
-            "wristOffset": 0.021,
+            "wristOffset": -0.066,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.39,
               0.82
-            ]
+            ],
+            "frontOffset": -0.021,
+            "outerOffset": -0.048
           },
-          "front": "parts/stag_beetle_triview.jpg",
+          "front": "parts/stag_beetle_remake_alpha.png",
           "frontBox": [
-            0.449219,
-            0.003517,
-            0.533594,
-            0.320047
+            0.33409437,
+            0.00228311,
+            0.36605784,
+            0.18949772
           ],
-          "side": "parts/stag_beetle_triview.jpg",
+          "side": "parts/stag_beetle_remake_alpha.png",
           "sideBox": [
-            0.464062,
-            0.329426,
-            0.577344,
-            0.627198
+            0.33409437,
+            0.33561644,
+            0.37290715,
+            0.52283105
           ],
-          "back": "parts/stag_beetle_triview.jpg",
+          "back": "parts/stag_beetle_remake_alpha.png",
           "backBox": [
-            0.533594,
-            0.637749,
-            0.614844,
-            0.974209
-          ]
+            0.33409437,
+            0.66894977,
+            0.3652968,
+            0.8652968
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/stag_beetle_armR.glb"
         },
         "waist": {
           "fit": {
             "bounds": [
-              0.4441,
-              0.5,
-              0.408,
+              0.525,
+              0.515,
+              0.523,
               0,
-              0.85,
-              -0.024
+              0.864,
+              -0.039
             ],
             "sideTexture": true,
             "sideBlend": [
               0.39,
               0.82
-            ]
+            ],
+            "waistFollow": 0.82
           },
-          "front": "parts/stag_beetle_triview.jpg",
+          "front": "parts/stag_beetle_remake_alpha.png",
           "frontBox": [
-            0.624219,
-            0.003517,
-            0.824219,
-            0.320047
+            0.44520548,
+            0.00228311,
+            0.53881279,
+            0.27054795
           ],
-          "side": "parts/stag_beetle_triview.jpg",
+          "side": "parts/stag_beetle_remake_alpha.png",
           "sideBox": [
-            0.628125,
-            0.329426,
-            0.796094,
-            0.627198
+            0.44520548,
+            0.33561644,
+            0.5216895,
+            0.60159817
           ],
-          "back": "parts/stag_beetle_triview.jpg",
+          "back": "parts/stag_beetle_remake_alpha.png",
           "backBox": [
-            0.617969,
-            0.637749,
-            0.823438,
-            0.974209
-          ]
+            0.44520548,
+            0.66894977,
+            0.54071537,
+            0.94634703
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/stag_beetle_waist.glb"
         },
         "legL": {
           "fit": {
@@ -1215,27 +1264,29 @@
               0.82
             ]
           },
-          "front": "parts/stag_beetle_triview.jpg",
+          "front": "parts/stag_beetle_remake_alpha.png",
           "frontBox": [
-            0.90625,
-            0.003517,
-            0.996094,
-            0.320047
+            0.55631659,
+            0.00228311,
+            0.58675799,
+            0.28652968
           ],
-          "side": "parts/stag_beetle_triview.jpg",
+          "side": "parts/stag_beetle_remake_alpha.png",
           "sideBox": [
-            0.832031,
-            0.329426,
-            0.958594,
-            0.627198
+            0.55631659,
+            0.33561644,
+            0.61263318,
+            0.60730594
           ],
-          "back": "parts/stag_beetle_triview.jpg",
+          "back": "parts/stag_beetle_remake_alpha.png",
           "backBox": [
-            0.825781,
-            0.637749,
-            0.90625,
-            0.974209
-          ]
+            0.55631659,
+            0.66894977,
+            0.59018265,
+            0.96917808
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/stag_beetle_legL.glb"
         },
         "legR": {
           "fit": {
@@ -1255,101 +1306,115 @@
               0.82
             ]
           },
-          "front": "parts/stag_beetle_triview.jpg",
+          "front": "parts/stag_beetle_remake_alpha.png",
           "frontBox": [
-            0.83125,
-            0.003517,
-            0.905469,
-            0.320047
+            0.6674277,
+            0.00228311,
+            0.6978691,
+            0.28652968
           ],
-          "side": "parts/stag_beetle_triview.jpg",
+          "side": "parts/stag_beetle_remake_alpha.png",
           "sideBox": [
-            0.832031,
-            0.329426,
-            0.958594,
-            0.627198
+            0.6674277,
+            0.33561644,
+            0.72374429,
+            0.60730594
           ],
-          "back": "parts/stag_beetle_triview.jpg",
+          "back": "parts/stag_beetle_remake_alpha.png",
           "backBox": [
-            0.907813,
-            0.637749,
-            0.992969,
-            0.974209
-          ]
+            0.6674277,
+            0.66894977,
+            0.70129376,
+            0.96917808
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/stag_beetle_legR.glb"
         },
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.1728,
-              0.223,
-              0.228,
+              0.232,
+              0.268,
+              0.27,
               0,
               0,
               0
             ],
-            "upperOffset": 0.185,
+            "upperOffset": 0.137,
             "sideTexture": true,
-            "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "frontOffset": -0.002,
+            "outerOffset": 0.04,
+            "sideBlend": [
+              0.43,
+              0.84
+            ]
           },
-          "front": "parts/stag_beetle_triview.jpg",
+          "front": "parts/stag_beetle_remake_alpha.png",
           "frontBox": [
-            0.535937,
-            0.003517,
-            0.619531,
-            0.145956
+            0.77853881,
+            0.00228311,
+            0.81354642,
+            0.14269406
           ],
-          "side": "parts/stag_beetle_triview.jpg",
+          "side": "parts/stag_beetle_remake_alpha.png",
           "sideBox": [
-            0.464062,
-            0.329426,
-            0.577344,
-            0.478312
+            0.77853881,
+            0.33561644,
+            0.81925419,
+            0.46575342
           ],
-          "back": "parts/stag_beetle_triview.jpg",
+          "back": "parts/stag_beetle_remake_alpha.png",
           "backBox": [
-            0.447656,
-            0.637749,
-            0.528125,
-            0.789156
-          ]
+            0.77853881,
+            0.66894977,
+            0.81278539,
+            0.80365297
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/stag_beetle_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.1728,
-              0.223,
-              0.228,
+              0.232,
+              0.268,
+              0.27,
               0,
               0,
               0
             ],
-            "upperOffset": 0.185,
+            "upperOffset": 0.137,
             "sideTexture": true,
-            "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "frontOffset": -0.002,
+            "outerOffset": -0.04,
+            "sideBlend": [
+              0.43,
+              0.84
+            ]
           },
-          "front": "parts/stag_beetle_triview.jpg",
+          "front": "parts/stag_beetle_remake_alpha.png",
           "frontBox": [
-            0.449219,
-            0.003517,
-            0.533594,
-            0.145956
+            0.88964992,
+            0.00228311,
+            0.92503805,
+            0.14269406
           ],
-          "side": "parts/stag_beetle_triview.jpg",
+          "side": "parts/stag_beetle_remake_alpha.png",
           "sideBox": [
-            0.464062,
-            0.329426,
-            0.577344,
-            0.478312
+            0.88964992,
+            0.33561644,
+            0.9303653,
+            0.46575342
           ],
-          "back": "parts/stag_beetle_triview.jpg",
+          "back": "parts/stag_beetle_remake_alpha.png",
           "backBox": [
-            0.533594,
-            0.637749,
-            0.614844,
-            0.789156
-          ]
+            0.88964992,
+            0.66894977,
+            0.92351598,
+            0.80365297
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/stag_beetle_upperArmR.glb"
         }
       }
     },
@@ -1813,12 +1878,12 @@
         "head": {
           "fit": {
             "bounds": [
-              0.499,
-              0.4793,
-              0.4306,
+              0.495,
+              0.487,
+              0.475,
               0,
-              1.8611,
-              -0.02
+              1.848,
+              -0.039
             ],
             "sideTexture": true,
             "sideBlend": [
@@ -1829,201 +1894,199 @@
             "frontMask": true,
             "outlineSize": 0
           },
-          "front": "parts/forest_rabbit_triview.jpg",
+          "front": "parts/forest_rabbit_remake_alpha.png",
           "frontBox": [
-            0.002344,
-            0.003517,
-            0.235156,
-            0.320047
+            0.00075075,
+            0.00225225,
+            0.11036036,
+            0.3018018
           ],
-          "side": "parts/forest_rabbit_triview.jpg",
+          "side": "parts/forest_rabbit_remake_alpha.png",
           "sideBox": [
-            0.003125,
-            0.330598,
-            0.214844,
-            0.627198
+            0.00075075,
+            0.33558559,
+            0.0975976,
+            0.61824324
           ],
-          "back": "parts/forest_rabbit_triview.jpg",
+          "back": "parts/forest_rabbit_remake_alpha.png",
           "backBox": [
-            0.003125,
-            0.636577,
-            0.220312,
-            0.978898
+            0.00075075,
+            0.66891892,
+            0.1036036,
+            0.99099099
           ],
-          "preserveTips": "drape",
-          "textureGamma": 0.84,
-          "faceOpening": [
-            0.78,
-            0.165,
-            0.17,
-            0.48
-          ]
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/forest_rabbit_head.glb"
         },
         "body": {
           "fit": {
             "bounds": [
-              0.5328,
-              0.52,
-              0.449,
+              0.615,
+              0.549,
+              0.567,
               0,
-              1.32,
-              -0.02
+              1.321,
+              -0.069
             ],
-            "shoulderLift": 0.054,
             "sideTexture": true,
             "sideBlend": [
               0.39,
               0.82
             ],
-            "outlineSize": 0
+            "outlineSize": 0.004
           },
-          "front": "parts/forest_rabbit_triview.jpg",
+          "front": "parts/forest_rabbit_remake_alpha.png",
           "frontBox": [
-            0.230469,
-            0.003517,
-            0.455469,
-            0.320047
+            0.11186186,
+            0.00225225,
+            0.21809309,
+            0.3018018
           ],
-          "side": "parts/forest_rabbit_triview.jpg",
+          "side": "parts/forest_rabbit_remake_alpha.png",
           "sideBox": [
-            0.2375,
-            0.330598,
-            0.41875,
-            0.627198
+            0.11186186,
+            0.33558559,
+            0.19331832,
+            0.61936937
           ],
-          "back": "parts/forest_rabbit_triview.jpg",
+          "back": "parts/forest_rabbit_remake_alpha.png",
           "backBox": [
-            0.220312,
-            0.636577,
-            0.45,
-            0.978898
+            0.11186186,
+            0.66891892,
+            0.21921922,
+            0.98761261
           ],
-          "textureGamma": 0.84,
-          "collarOpening": [
-            0.201,
-            0.215
-          ]
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/forest_rabbit_body.glb"
         },
         "armL": {
           "fit": {
             "bounds": [
-              0.156,
-              0.465,
-              0.181,
+              0.22,
+              0.388,
+              0.234,
               0,
               0,
               0
             ],
-            "wristOffset": 0.021,
+            "wristOffset": -0.066,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.39,
               0.82
-            ]
+            ],
+            "frontOffset": -0.021,
+            "outerOffset": 0.052
           },
-          "front": "parts/forest_rabbit_triview.jpg",
+          "front": "parts/forest_rabbit_remake_alpha.png",
           "frontBox": [
-            0.546094,
-            0.003517,
-            0.629687,
-            0.320047
+            0.22297297,
+            0.00225225,
+            0.25863363,
+            0.19256757
           ],
-          "side": "parts/forest_rabbit_triview.jpg",
+          "side": "parts/forest_rabbit_remake_alpha.png",
           "sideBox": [
-            0.451562,
-            0.330598,
-            0.590625,
-            0.627198
+            0.22297297,
+            0.33558559,
+            0.26801802,
+            0.52927928
           ],
-          "back": "parts/forest_rabbit_triview.jpg",
+          "back": "parts/forest_rabbit_remake_alpha.png",
           "backBox": [
-            0.453906,
-            0.636577,
-            0.546094,
-            0.978898
+            0.22297297,
+            0.66891892,
+            0.25938438,
+            0.8795045
           ],
-          "textureGamma": 0.84
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/forest_rabbit_armL.glb"
         },
         "armR": {
           "fit": {
             "bounds": [
-              0.156,
-              0.465,
-              0.181,
+              0.22,
+              0.388,
+              0.234,
               0,
               0,
               0
             ],
-            "wristOffset": 0.021,
+            "wristOffset": -0.066,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.39,
               0.82
-            ]
+            ],
+            "frontOffset": -0.021,
+            "outerOffset": -0.052
           },
-          "front": "parts/forest_rabbit_triview.jpg",
+          "front": "parts/forest_rabbit_remake_alpha.png",
           "frontBox": [
-            0.4625,
-            0.003517,
-            0.545312,
-            0.320047
+            0.33408408,
+            0.00225225,
+            0.36974474,
+            0.19256757
           ],
-          "side": "parts/forest_rabbit_triview.jpg",
+          "side": "parts/forest_rabbit_remake_alpha.png",
           "sideBox": [
-            0.451562,
-            0.330598,
-            0.590625,
-            0.627198
+            0.33408408,
+            0.33558559,
+            0.37912913,
+            0.52927928
           ],
-          "back": "parts/forest_rabbit_triview.jpg",
+          "back": "parts/forest_rabbit_remake_alpha.png",
           "backBox": [
-            0.545312,
-            0.636577,
-            0.629687,
-            0.978898
+            0.33408408,
+            0.66891892,
+            0.37012012,
+            0.8795045
           ],
-          "textureGamma": 0.84
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/forest_rabbit_armR.glb"
         },
         "waist": {
           "fit": {
             "bounds": [
-              0.4416,
-              0.49,
-              0.474,
+              0.503,
+              0.512,
+              0.532,
               0,
-              0.848,
-              -0.024
+              0.861,
+              -0.03
             ],
             "sideTexture": true,
             "sideBlend": [
               0.39,
               0.82
-            ]
+            ],
+            "waistFollow": 0.82
           },
-          "front": "parts/forest_rabbit_triview.jpg",
+          "front": "parts/forest_rabbit_remake_alpha.png",
           "frontBox": [
-            0.628906,
-            0.003517,
-            0.834375,
-            0.320047
+            0.4451952,
+            0.00225225,
+            0.54054054,
+            0.28040541
           ],
-          "side": "parts/forest_rabbit_triview.jpg",
+          "side": "parts/forest_rabbit_remake_alpha.png",
           "sideBox": [
-            0.620313,
-            0.330598,
-            0.814844,
-            0.627198
+            0.4451952,
+            0.33558559,
+            0.53490991,
+            0.61373874
           ],
-          "back": "parts/forest_rabbit_triview.jpg",
+          "back": "parts/forest_rabbit_remake_alpha.png",
           "backBox": [
-            0.621094,
-            0.636577,
-            0.829688,
-            0.978898
+            0.4451952,
+            0.66891892,
+            0.54016517,
+            0.96734234
           ],
-          "textureGamma": 0.84
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/forest_rabbit_waist.glb"
         },
         "legL": {
           "fit": {
@@ -2043,28 +2106,29 @@
               0.82
             ]
           },
-          "front": "parts/forest_rabbit_triview.jpg",
+          "front": "parts/forest_rabbit_remake_alpha.png",
           "frontBox": [
-            0.917188,
-            0.003517,
-            0.999219,
-            0.320047
+            0.55630631,
+            0.00225225,
+            0.59346847,
+            0.29166667
           ],
-          "side": "parts/forest_rabbit_triview.jpg",
+          "side": "parts/forest_rabbit_remake_alpha.png",
           "sideBox": [
-            0.829688,
-            0.330598,
-            0.970313,
-            0.627198
+            0.55630631,
+            0.33558559,
+            0.61936937,
+            0.61373874
           ],
-          "back": "parts/forest_rabbit_triview.jpg",
+          "back": "parts/forest_rabbit_remake_alpha.png",
           "backBox": [
-            0.828906,
-            0.636577,
-            0.913281,
-            0.978898
+            0.55630631,
+            0.66891892,
+            0.59459459,
+            0.97072072
           ],
-          "textureGamma": 0.84
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/forest_rabbit_legL.glb"
         },
         "legR": {
           "fit": {
@@ -2084,104 +2148,115 @@
               0.82
             ]
           },
-          "front": "parts/forest_rabbit_triview.jpg",
+          "front": "parts/forest_rabbit_remake_alpha.png",
           "frontBox": [
-            0.834375,
-            0.003517,
-            0.917188,
-            0.320047
+            0.66741742,
+            0.00225225,
+            0.70345345,
+            0.29166667
           ],
-          "side": "parts/forest_rabbit_triview.jpg",
+          "side": "parts/forest_rabbit_remake_alpha.png",
           "sideBox": [
-            0.829688,
-            0.330598,
-            0.970313,
-            0.627198
+            0.66741742,
+            0.33558559,
+            0.73048048,
+            0.61373874
           ],
-          "back": "parts/forest_rabbit_triview.jpg",
+          "back": "parts/forest_rabbit_remake_alpha.png",
           "backBox": [
-            0.914062,
-            0.636577,
-            0.999219,
-            0.978898
+            0.66741742,
+            0.66891892,
+            0.70533033,
+            0.96959459
           ],
-          "textureGamma": 0.84
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/forest_rabbit_legR.glb"
         },
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.1728,
-              0.223,
-              0.228,
+              0.231,
+              0.266,
+              0.285,
               0,
               0,
               0
             ],
-            "upperOffset": 0.185,
+            "upperOffset": 0.137,
             "sideTexture": true,
-            "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "frontOffset": -0.005,
+            "outerOffset": 0.035,
+            "sideBlend": [
+              0.43,
+              0.84
+            ]
           },
-          "front": "parts/forest_rabbit_triview.jpg",
+          "front": "parts/forest_rabbit_remake_alpha.png",
           "frontBox": [
-            0.546094,
-            0.003517,
-            0.629687,
-            0.145956
+            0.77852853,
+            0.00225225,
+            0.81268769,
+            0.12725225
           ],
-          "side": "parts/forest_rabbit_triview.jpg",
+          "side": "parts/forest_rabbit_remake_alpha.png",
           "sideBox": [
-            0.451562,
-            0.330598,
-            0.590625,
-            0.478898
+            0.77852853,
+            0.33558559,
+            0.83183183,
+            0.47297297
           ],
-          "back": "parts/forest_rabbit_triview.jpg",
+          "back": "parts/forest_rabbit_remake_alpha.png",
           "backBox": [
-            0.453906,
-            0.636577,
-            0.546094,
-            0.790621
+            0.77852853,
+            0.66891892,
+            0.81644144,
+            0.78378378
           ],
-          "textureGamma": 0.84
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/forest_rabbit_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.1728,
-              0.223,
-              0.228,
+              0.231,
+              0.266,
+              0.285,
               0,
               0,
               0
             ],
-            "upperOffset": 0.185,
+            "upperOffset": 0.137,
             "sideTexture": true,
-            "frontOffset": 0.016,
-            "outerOffset": 0.014
+            "frontOffset": -0.005,
+            "outerOffset": -0.035,
+            "sideBlend": [
+              0.43,
+              0.84
+            ]
           },
-          "front": "parts/forest_rabbit_triview.jpg",
+          "front": "parts/forest_rabbit_remake_alpha.png",
           "frontBox": [
-            0.4625,
-            0.003517,
-            0.545312,
-            0.145956
+            0.88963964,
+            0.00225225,
+            0.92567568,
+            0.12837838
           ],
-          "side": "parts/forest_rabbit_triview.jpg",
+          "side": "parts/forest_rabbit_remake_alpha.png",
           "sideBox": [
-            0.451562,
-            0.330598,
-            0.590625,
-            0.478898
+            0.88963964,
+            0.33558559,
+            0.94294294,
+            0.47297297
           ],
-          "back": "parts/forest_rabbit_triview.jpg",
+          "back": "parts/forest_rabbit_remake_alpha.png",
           "backBox": [
-            0.545312,
-            0.636577,
-            0.629687,
-            0.790621
+            0.88963964,
+            0.66891892,
+            0.9253003,
+            0.79054054
           ],
-          "textureGamma": 0.84
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/forest_rabbit_upperArmR.glb"
         }
       }
     },
