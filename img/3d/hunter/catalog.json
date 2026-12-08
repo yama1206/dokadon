@@ -17,8 +17,7 @@
             0.42,
             0.84
           ],
-          "outlineSize": 0,
-          "tuckRearHair": true
+          "outlineSize": 0
         },
         "body": {
           "bounds": [
@@ -166,42 +165,6 @@
             0.84
           ],
           "outlineSize": 0.004
-        },
-        "shoulderL": {
-          "bounds": [
-            0.259,
-            0.265,
-            0.304,
-            0,
-            0,
-            0
-          ],
-          "upperOffset": 0.037,
-          "frontOffset": 0.004,
-          "outerOffset": 0.022,
-          "sideTexture": true,
-          "sideBlend": [
-            0.42,
-            0.84
-          ]
-        },
-        "shoulderR": {
-          "bounds": [
-            0.259,
-            0.265,
-            0.304,
-            0,
-            0,
-            0
-          ],
-          "upperOffset": 0.037,
-          "frontOffset": 0.004,
-          "outerOffset": -0.022,
-          "sideTexture": true,
-          "sideBlend": [
-            0.42,
-            0.84
-          ]
         }
       }
     },

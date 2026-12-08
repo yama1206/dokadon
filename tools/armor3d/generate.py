@@ -29,10 +29,16 @@ def foreground(image):
     return rgb.crop(box)
 
 
-def reference(path, box=None):
-    image = Image.open(path)
+def reference(path, box=None, *, use_alpha=False):
+    with Image.open(path) as source:
+        image = source.convert('RGBA')
     if box:
         image = image.crop(tuple(round(n * size) for n, size in zip(box, image.size * 2)))
+    if use_alpha:
+        bounds = image.getchannel('A').getbbox()
+        if bounds is None:
+            raise ValueError(f'No foreground found in {path}')
+        return image.crop(bounds)
     return foreground(image)
 
 

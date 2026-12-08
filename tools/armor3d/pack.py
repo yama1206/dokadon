@@ -1,6 +1,7 @@
 """Prepare compact, registered hunter assets from cached or imported GLBs."""
 import argparse
 import json
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -134,19 +135,20 @@ def pack(name, spec, raw):
         mesh = trimesh.util.concatenate((mesh, lining))
     mesh.export(OUTPUT / f'{name}.glb')
     read_reference = reference
-    if 'side' in spec:
+    read_tips = None
+    if spec.get('sourceAlpha'):
+        read_reference = partial(reference, use_alpha=True)
+    elif 'side' in spec:
         from views import isolated_reference
         read_reference = isolated_reference
+        if spec.get('preserveTips') == 'drape':
+            read_tips = partial(isolated_reference, include_ears=True)
     for view in ('front', 'back', 'side'):
         if view not in spec:
             continue
-        if spec.get('preserveTips') == 'drape' and view != 'side':
-            from functools import partial
-            read_reference = partial(isolated_reference, include_ears=True)
-        elif 'side' in spec:
-            read_reference = isolated_reference
+        read_view = read_tips if read_tips and view != 'side' else read_reference
         project_texture(SOURCE / spec[view], spec.get(f'{view}Box'), OUTPUT / f'{name}_{view}.webp',
-                        512 if name == 'base' else 256, spec.get('mirror', False) and view != 'side', read_reference,
+                        512 if name == 'base' else 256, spec.get('mirror', False) and view != 'side', read_view,
                         exposure=spec.get('textureGamma', 1))
     print(f'{name}: {len(mesh.faces):,} triangles', flush=True)
 
