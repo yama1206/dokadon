@@ -86,6 +86,17 @@ def armor_lining(mesh, style):
                   (0.14, 0.46, 0.43, -0.015), (0.31, 0.45, 0.39, -0.015),
                   (0.40, 0.33, 0.34, -0.015)]
         return curved_lining(mesh, levels, 1.15, 2*np.pi-1.15, 0)
+    if style == 'tassets':
+        # Two overlapping hip guards wrap the sides and can follow each thigh.
+        levels = [(-0.46, 0.46, 0.37, -0.025), (-0.33, 0.49, 0.40, -0.025),
+                  (-0.12, 0.48, 0.41, -0.025), (0.10, 0.43, 0.39, -0.025),
+                  (0.31, 0.39, 0.35, -0.025)]
+        spans = [(0.64, 2.50), (3.78, 5.64)]
+        guards = [curved_lining(mesh, levels, start, end, 0.018) for start, end in spans]
+        # The overlapping top band stays around the waist as the side plates swing.
+        band = [(0.10, 0.43, 0.38, -0.01), (0.23, 0.455, 0.40, -0.015),
+                (0.37, 0.46, 0.41, -0.017), (0.55, 0.43, 0.385, -0.018)]
+        return trimesh.util.concatenate([*guards, curved_lining(mesh, band, 0, 2*np.pi, 0)])
     if style == 'skirt':
         # Cloth under the segmented plates. The open lower rim clears the legs.
         levels = [(-0.43, 0.37, 0.35, -0.045), (-0.25, 0.38, 0.40, -0.045),

@@ -81,17 +81,18 @@
             0.484375,
             1.0
           ],
-          "lining": "skirt",
+          "lining": "tassets",
           "generatedMesh": "src/stage1_2mv/bull_waist.glb",
           "fit": {
             "bounds": [
-              0.519,
-              0.553,
-              0.51,
+              0.566,
+              0.575,
+              0.524,
               0,
-              0.868,
+              0.857,
               -0.043
-            ]
+            ],
+            "waistFollow": 0.7
           }
         },
         "armL": {
@@ -680,14 +681,15 @@
         "waist": {
           "fit": {
             "bounds": [
-              0.465,
-              0.545,
-              0.461,
+              0.529,
+              0.564,
+              0.487,
               0,
-              0.872,
+              0.863,
               -0.043
             ],
-            "sideTexture": true
+            "sideTexture": true,
+            "waistFollow": 0.7
           },
           "front": "parts/boar_triview.jpg",
           "frontBox": [
@@ -710,7 +712,8 @@
             0.810937,
             0.963658
           ],
-          "generatedMesh": "src/stage1_2mv/boar_waist.glb"
+          "generatedMesh": "src/stage1_2mv/boar_waist.glb",
+          "lining": "tassets"
         },
         "legL": {
           "fit": {
@@ -2409,18 +2412,19 @@
         "waist": {
           "fit": {
             "bounds": [
-              0.454,
               0.526,
-              0.469,
+              0.557,
+              0.491,
               0,
-              0.879,
+              0.867,
               -0.04
             ],
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "waistFollow": 0.7
           },
           "front": "parts/rhino_triview.jpg",
           "frontBox": [
@@ -2443,7 +2447,8 @@
             0.864844,
             0.981243
           ],
-          "generatedMesh": "src/stage1_2mv/rhino_waist.glb"
+          "generatedMesh": "src/stage1_2mv/rhino_waist.glb",
+          "lining": "tassets"
         },
         "legL": {
           "fit": {
