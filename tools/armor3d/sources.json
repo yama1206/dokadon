@@ -5175,7 +5175,6 @@
               1.795,
               -0.021
             ],
-            "coversFace": true,
             "sideTexture": true,
             "sideBlend": [
               0.54,
@@ -5184,27 +5183,29 @@
             "outlineSize": 0
           },
           "preserveTips": "profile",
-          "front": "parts/centipede_stage5.jpg",
+          "front": "parts/centipede_remake_alpha.png",
           "frontBox": [
-            0.048438,
-            0.171161,
-            0.219531,
-            0.403283
+            0.00101937,
+            0.0030581,
+            0.11009174,
+            0.27370031
           ],
-          "side": "parts/centipede_stage5.jpg",
+          "side": "parts/centipede_remake_alpha.png",
           "sideBox": [
-            0.048438,
-            0.409144,
-            0.210938,
-            0.660023
+            0.00101937,
+            0.33639144,
+            0.10091743,
+            0.61314985
           ],
-          "back": "parts/centipede_stage5.jpg",
+          "back": "parts/centipede_remake_alpha.png",
           "backBox": [
-            0.049219,
-            0.651817,
-            0.208594,
-            0.920281
-          ]
+            0.00101937,
+            0.66972477,
+            0.09989806,
+            0.97247706
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/centipede_head.glb"
         },
         "body": {
           "fit": {
@@ -5227,191 +5228,201 @@
             0.191,
             0.176
           ],
-          "front": "parts/centipede_stage5.jpg",
+          "front": "parts/centipede_remake_alpha.png",
           "frontBox": [
-            0.221875,
-            0.171161,
-            0.360156,
-            0.403283
+            0.11213048,
+            0.0030581,
+            0.20081549,
+            0.28899083
           ],
-          "side": "parts/centipede_stage5.jpg",
+          "side": "parts/centipede_remake_alpha.png",
           "sideBox": [
-            0.234375,
-            0.409144,
-            0.344531,
-            0.660023
+            0.11213048,
+            0.33639144,
+            0.17686035,
+            0.63608563
           ],
-          "back": "parts/centipede_stage5.jpg",
+          "back": "parts/centipede_remake_alpha.png",
           "backBox": [
-            0.207813,
-            0.651817,
-            0.367188,
-            0.920281
-          ]
+            0.11213048,
+            0.66972477,
+            0.21253823,
+            0.97859327
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/centipede_body.glb"
         },
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.213,
-              0.25,
-              0.244,
+              0.219,
+              0.27,
+              0.259,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.15,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "frontOffset": 0.005,
+            "outerOffset": 0.031
           },
-          "front": "parts/centipede_stage5.jpg",
+          "front": "parts/centipede_remake_alpha.png",
           "frontBox": [
-            0.451562,
-            0.171161,
-            0.517188,
-            0.403283
+            0.22324159,
+            0.0030581,
+            0.26401631,
+            0.19877676
           ],
-          "side": "parts/centipede_stage5.jpg",
+          "side": "parts/centipede_remake_alpha.png",
           "sideBox": [
-            0.404687,
-            0.409144,
-            0.489063,
-            0.660023
+            0.22324159,
+            0.33639144,
+            0.27420999,
+            0.55504587
           ],
-          "back": "parts/centipede_stage5.jpg",
+          "back": "parts/centipede_remake_alpha.png",
           "backBox": [
-            0.369531,
-            0.651817,
-            0.438281,
-            0.920281
-          ]
+            0.22324159,
+            0.66972477,
+            0.26605505,
+            0.87461774
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/centipede_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.213,
-              0.25,
-              0.244,
+              0.219,
+              0.27,
+              0.259,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.15,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "frontOffset": 0.005,
+            "outerOffset": -0.031
           },
-          "front": "parts/centipede_stage5.jpg",
+          "front": "parts/centipede_remake_alpha.png",
           "frontBox": [
-            0.378125,
-            0.171161,
-            0.447656,
-            0.403283
+            0.3343527,
+            0.0030581,
+            0.37614679,
+            0.19877676
           ],
-          "side": "parts/centipede_stage5.jpg",
+          "side": "parts/centipede_remake_alpha.png",
           "sideBox": [
-            0.404687,
-            0.409144,
-            0.489063,
-            0.660023
+            0.3343527,
+            0.33639144,
+            0.3853211,
+            0.55504587
           ],
-          "back": "parts/centipede_stage5.jpg",
+          "back": "parts/centipede_remake_alpha.png",
           "backBox": [
-            0.442969,
-            0.651817,
-            0.519531,
-            0.920281
-          ]
+            0.3343527,
+            0.66972477,
+            0.37869521,
+            0.87308869
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/centipede_upperArmR.glb"
         },
         "armL": {
           "fit": {
             "bounds": [
-              0.192,
-              0.478,
-              0.222,
+              0.203,
+              0.49,
+              0.231,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.017,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "outerOffset": 0.009
+            "outerOffset": 0.031
           },
-          "front": "parts/centipede_stage5.jpg",
+          "front": "parts/centipede_remake_alpha.png",
           "frontBox": [
-            0.601562,
-            0.171161,
-            0.659375,
-            0.403283
+            0.44546381,
+            0.0030581,
+            0.47859327,
+            0.25382263
           ],
-          "side": "parts/centipede_stage5.jpg",
+          "side": "parts/centipede_remake_alpha.png",
           "sideBox": [
-            0.546875,
-            0.409144,
-            0.647656,
-            0.660023
+            0.44546381,
+            0.33639144,
+            0.50662589,
+            0.60091743
           ],
-          "back": "parts/centipede_stage5.jpg",
+          "back": "parts/centipede_remake_alpha.png",
           "backBox": [
-            0.534375,
-            0.651817,
-            0.592187,
-            0.920281
-          ]
+            0.44546381,
+            0.66972477,
+            0.48165138,
+            0.94495413
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/centipede_armL.glb"
         },
         "armR": {
           "fit": {
             "bounds": [
-              0.192,
-              0.478,
-              0.222,
+              0.203,
+              0.49,
+              0.231,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.017,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "outerOffset": 0.009
+            "outerOffset": -0.031
           },
-          "front": "parts/centipede_stage5.jpg",
+          "front": "parts/centipede_remake_alpha.png",
           "frontBox": [
-            0.54375,
-            0.171161,
-            0.599219,
-            0.403283
+            0.55657492,
+            0.0030581,
+            0.58970438,
+            0.25382263
           ],
-          "side": "parts/centipede_stage5.jpg",
+          "side": "parts/centipede_remake_alpha.png",
           "sideBox": [
-            0.546875,
-            0.409144,
-            0.647656,
-            0.660023
+            0.55657492,
+            0.33639144,
+            0.617737,
+            0.60091743
           ],
-          "back": "parts/centipede_stage5.jpg",
+          "back": "parts/centipede_remake_alpha.png",
           "backBox": [
-            0.596875,
-            0.651817,
-            0.660156,
-            0.920281
-          ]
+            0.55657492,
+            0.66972477,
+            0.59276249,
+            0.94342508
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/centipede_armR.glb"
         },
         "waist": {
           "fit": {
@@ -5427,29 +5438,32 @@
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "waistFollow": 0.81
           },
-          "front": "parts/centipede_stage5.jpg",
+          "front": "parts/centipede_remake_alpha.png",
           "frontBox": [
-            0.672656,
-            0.171161,
-            0.835156,
-            0.403283
+            0.66768603,
+            0.0030581,
+            0.7706422,
+            0.28440367
           ],
-          "side": "parts/centipede_stage5.jpg",
+          "side": "parts/centipede_remake_alpha.png",
           "sideBox": [
-            0.690625,
-            0.409144,
-            0.820312,
-            0.660023
+            0.66768603,
+            0.33639144,
+            0.74362895,
+            0.64220183
           ],
-          "back": "parts/centipede_stage5.jpg",
+          "back": "parts/centipede_remake_alpha.png",
           "backBox": [
-            0.667188,
-            0.651817,
-            0.828125,
-            0.920281
-          ]
+            0.66768603,
+            0.66972477,
+            0.7706422,
+            0.99082569
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/centipede_waist.glb"
         },
         "legL": {
           "fit": {
@@ -5469,27 +5483,29 @@
               0.85
             ]
           },
-          "front": "parts/centipede_stage5.jpg",
+          "front": "parts/centipede_remake_alpha.png",
           "frontBox": [
-            0.914062,
-            0.171161,
-            0.977344,
-            0.403283
+            0.77879715,
+            0.0030581,
+            0.81549439,
+            0.27217125
           ],
-          "side": "parts/centipede_stage5.jpg",
+          "side": "parts/centipede_remake_alpha.png",
           "sideBox": [
-            0.838281,
-            0.409144,
-            0.9375,
-            0.660023
+            0.77879715,
+            0.33639144,
+            0.83995923,
+            0.61009174
           ],
-          "back": "parts/centipede_stage5.jpg",
+          "back": "parts/centipede_remake_alpha.png",
           "backBox": [
-            0.846875,
-            0.651817,
-            0.908594,
-            0.920281
-          ]
+            0.77879715,
+            0.66972477,
+            0.81651376,
+            0.96941896
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/centipede_legL.glb"
         },
         "legR": {
           "fit": {
@@ -5509,27 +5525,29 @@
               0.85
             ]
           },
-          "front": "parts/centipede_stage5.jpg",
+          "front": "parts/centipede_remake_alpha.png",
           "frontBox": [
-            0.848437,
-            0.171161,
-            0.908594,
-            0.403283
+            0.88990826,
+            0.0030581,
+            0.9266055,
+            0.27370031
           ],
-          "side": "parts/centipede_stage5.jpg",
+          "side": "parts/centipede_remake_alpha.png",
           "sideBox": [
-            0.838281,
-            0.409144,
-            0.9375,
-            0.660023
+            0.88990826,
+            0.33639144,
+            0.95107034,
+            0.61009174
           ],
-          "back": "parts/centipede_stage5.jpg",
+          "back": "parts/centipede_remake_alpha.png",
           "backBox": [
-            0.914844,
-            0.651817,
-            0.979688,
-            0.920281
-          ]
+            0.88990826,
+            0.66972477,
+            0.92762487,
+            0.96788991
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/centipede_legR.glb"
         }
       }
     },
@@ -5546,7 +5564,6 @@
               1.763,
               -0.016
             ],
-            "coversFace": true,
             "sideTexture": true,
             "sideBlend": [
               0.54,
@@ -5554,27 +5571,29 @@
             ],
             "outlineSize": 0
           },
-          "front": "parts/crystal_king_stage5.jpg",
+          "front": "parts/crystal_king_remake_alpha.png",
           "frontBox": [
-            0.023438,
-            0.097304,
-            0.1875,
-            0.348183
+            0.00095374,
+            0.00286123,
+            0.09680496,
+            0.29613734
           ],
-          "side": "parts/crystal_king_stage5.jpg",
+          "side": "parts/crystal_king_remake_alpha.png",
           "sideBox": [
-            0.023438,
-            0.359906,
-            0.178125,
-            0.638921
+            0.00095374,
+            0.33619456,
+            0.09060563,
+            0.65522175
           ],
-          "back": "parts/crystal_king_stage5.jpg",
+          "back": "parts/crystal_king_remake_alpha.png",
           "backBox": [
-            0.027344,
-            0.642438,
-            0.186719,
-            0.927315
-          ]
+            0.00095374,
+            0.6695279,
+            0.09537434,
+            0.98998569
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crystal_king_head.glb"
         },
         "body": {
           "fit": {
@@ -5597,191 +5616,201 @@
             0.191,
             0.176
           ],
-          "front": "parts/crystal_king_stage5.jpg",
+          "front": "parts/crystal_king_remake_alpha.png",
           "frontBox": [
-            0.200781,
-            0.097304,
-            0.375,
-            0.348183
+            0.11206485,
+            0.00286123,
+            0.2141154,
+            0.29899857
           ],
-          "side": "parts/crystal_king_stage5.jpg",
+          "side": "parts/crystal_king_remake_alpha.png",
           "sideBox": [
-            0.211719,
-            0.359906,
-            0.348438,
-            0.638921
+            0.11206485,
+            0.33619456,
+            0.19122556,
+            0.66380544
           ],
-          "back": "parts/crystal_king_stage5.jpg",
+          "back": "parts/crystal_king_remake_alpha.png",
           "backBox": [
-            0.197656,
-            0.642438,
-            0.377344,
-            0.927315
-          ]
+            0.11206485,
+            0.6695279,
+            0.21888412,
+            0.99284692
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crystal_king_body.glb"
         },
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.213,
-              0.25,
-              0.244,
+              0.219,
+              0.27,
+              0.259,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.15,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "frontOffset": 0.005,
+            "outerOffset": 0.031
           },
-          "front": "parts/crystal_king_stage5.jpg",
+          "front": "parts/crystal_king_remake_alpha.png",
           "frontBox": [
-            0.453125,
-            0.097304,
-            0.513281,
-            0.348183
+            0.22317597,
+            0.00286123,
+            0.25894134,
+            0.20171674
           ],
-          "side": "parts/crystal_king_stage5.jpg",
+          "side": "parts/crystal_king_remake_alpha.png",
           "sideBox": [
-            0.386719,
-            0.359906,
-            0.4875,
-            0.638921
+            0.22317597,
+            0.33619456,
+            0.2799237,
+            0.60944206
           ],
-          "back": "parts/crystal_king_stage5.jpg",
+          "back": "parts/crystal_king_remake_alpha.png",
           "backBox": [
-            0.382031,
-            0.642438,
-            0.447656,
-            0.927315
-          ]
+            0.22317597,
+            0.6695279,
+            0.25989509,
+            0.88268956
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crystal_king_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.213,
-              0.25,
-              0.244,
+              0.219,
+              0.27,
+              0.259,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.15,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "frontOffset": 0.005,
+            "outerOffset": -0.031
           },
-          "front": "parts/crystal_king_stage5.jpg",
+          "front": "parts/crystal_king_remake_alpha.png",
           "frontBox": [
-            0.378906,
-            0.097304,
-            0.447656,
-            0.348183
+            0.33428708,
+            0.00286123,
+            0.37291369,
+            0.20171674
           ],
-          "side": "parts/crystal_king_stage5.jpg",
+          "side": "parts/crystal_king_remake_alpha.png",
           "sideBox": [
-            0.386719,
-            0.359906,
-            0.4875,
-            0.638921
+            0.33428708,
+            0.33619456,
+            0.39103481,
+            0.60944206
           ],
-          "back": "parts/crystal_king_stage5.jpg",
+          "back": "parts/crystal_king_remake_alpha.png",
           "backBox": [
-            0.450781,
-            0.642438,
-            0.514062,
-            0.927315
-          ]
+            0.33428708,
+            0.6695279,
+            0.37052933,
+            0.88412017
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crystal_king_upperArmR.glb"
         },
         "armL": {
           "fit": {
             "bounds": [
-              0.192,
-              0.478,
-              0.222,
+              0.203,
+              0.49,
+              0.231,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.017,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "outerOffset": 0.009
+            "outerOffset": 0.031
           },
-          "front": "parts/crystal_king_stage5.jpg",
+          "front": "parts/crystal_king_remake_alpha.png",
           "frontBox": [
-            0.589063,
-            0.097304,
-            0.65625,
-            0.348183
+            0.44539819,
+            0.00286123,
+            0.47973295,
+            0.25894134
           ],
-          "side": "parts/crystal_king_stage5.jpg",
+          "side": "parts/crystal_king_remake_alpha.png",
           "sideBox": [
-            0.530469,
-            0.359906,
-            0.63125,
-            0.638921
+            0.44539819,
+            0.33619456,
+            0.50023844,
+            0.64234621
           ],
-          "back": "parts/crystal_king_stage5.jpg",
+          "back": "parts/crystal_king_remake_alpha.png",
           "backBox": [
-            0.522656,
-            0.642438,
-            0.5875,
-            0.927315
-          ]
+            0.44539819,
+            0.6695279,
+            0.48116357,
+            0.95994278
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crystal_king_armL.glb"
         },
         "armR": {
           "fit": {
             "bounds": [
-              0.192,
-              0.478,
-              0.222,
+              0.203,
+              0.49,
+              0.231,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.017,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "outerOffset": 0.009
+            "outerOffset": -0.031
           },
-          "front": "parts/crystal_king_stage5.jpg",
+          "front": "parts/crystal_king_remake_alpha.png",
           "frontBox": [
-            0.521875,
-            0.097304,
-            0.5875,
-            0.348183
+            0.5565093,
+            0.00286123,
+            0.59179781,
+            0.25751073
           ],
-          "side": "parts/crystal_king_stage5.jpg",
+          "side": "parts/crystal_king_remake_alpha.png",
           "sideBox": [
-            0.530469,
-            0.359906,
-            0.63125,
-            0.638921
+            0.5565093,
+            0.33619456,
+            0.61134955,
+            0.64234621
           ],
-          "back": "parts/crystal_king_stage5.jpg",
+          "back": "parts/crystal_king_remake_alpha.png",
           "backBox": [
-            0.590625,
-            0.642438,
-            0.65625,
-            0.927315
-          ]
+            0.5565093,
+            0.6695279,
+            0.59227468,
+            0.95851216
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crystal_king_armR.glb"
         },
         "waist": {
           "fit": {
@@ -5797,29 +5826,32 @@
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "waistFollow": 0.81
           },
-          "front": "parts/crystal_king_stage5.jpg",
+          "front": "parts/crystal_king_remake_alpha.png",
           "frontBox": [
-            0.666406,
-            0.097304,
-            0.838281,
-            0.348183
+            0.66762041,
+            0.00286123,
+            0.76824034,
+            0.27610873
           ],
-          "side": "parts/crystal_king_stage5.jpg",
+          "side": "parts/crystal_king_remake_alpha.png",
           "sideBox": [
-            0.683594,
-            0.359906,
-            0.804688,
-            0.638921
+            0.66762041,
+            0.33619456,
+            0.73676681,
+            0.65665236
           ],
-          "back": "parts/crystal_king_stage5.jpg",
+          "back": "parts/crystal_king_remake_alpha.png",
           "backBox": [
-            0.6625,
-            0.642438,
-            0.832812,
-            0.927315
-          ]
+            0.66762041,
+            0.6695279,
+            0.7672866,
+            0.9713877
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crystal_king_waist.glb"
         },
         "legL": {
           "fit": {
@@ -5839,27 +5871,29 @@
               0.85
             ]
           },
-          "front": "parts/crystal_king_stage5.jpg",
+          "front": "parts/crystal_king_remake_alpha.png",
           "frontBox": [
-            0.917188,
-            0.097304,
-            0.983594,
-            0.348183
+            0.77873152,
+            0.00286123,
+            0.81402003,
+            0.26895565
           ],
-          "side": "parts/crystal_king_stage5.jpg",
+          "side": "parts/crystal_king_remake_alpha.png",
           "sideBox": [
-            0.833594,
-            0.359906,
-            0.954688,
-            0.638921
+            0.77873152,
+            0.33619456,
+            0.84883166,
+            0.64377682
           ],
-          "back": "parts/crystal_king_stage5.jpg",
+          "back": "parts/crystal_king_remake_alpha.png",
           "backBox": [
-            0.839844,
-            0.642438,
-            0.910937,
-            0.927315
-          ]
+            0.77873152,
+            0.6695279,
+            0.81688126,
+            0.981402
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crystal_king_legL.glb"
         },
         "legR": {
           "fit": {
@@ -5879,27 +5913,29 @@
               0.85
             ]
           },
-          "front": "parts/crystal_king_stage5.jpg",
+          "front": "parts/crystal_king_remake_alpha.png",
           "frontBox": [
-            0.853125,
-            0.097304,
-            0.914844,
-            0.348183
+            0.88984263,
+            0.00286123,
+            0.92465427,
+            0.26752504
           ],
-          "side": "parts/crystal_king_stage5.jpg",
+          "side": "parts/crystal_king_remake_alpha.png",
           "sideBox": [
-            0.833594,
-            0.359906,
-            0.954688,
-            0.638921
+            0.88984263,
+            0.33619456,
+            0.95994278,
+            0.64377682
           ],
-          "back": "parts/crystal_king_stage5.jpg",
+          "back": "parts/crystal_king_remake_alpha.png",
           "backBox": [
-            0.913281,
-            0.642438,
-            0.982031,
-            0.927315
-          ]
+            0.88984263,
+            0.6695279,
+            0.92799237,
+            0.97997139
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crystal_king_legR.glb"
         }
       }
     },
@@ -5916,7 +5952,6 @@
               1.762,
               -0.011
             ],
-            "coversFace": true,
             "sideTexture": true,
             "sideBlend": [
               0.54,
@@ -5924,28 +5959,30 @@
             ],
             "outlineSize": 0
           },
-          "front": "parts/mole_stage5.jpg",
+          "front": "parts/mole_remake_alpha.png",
           "frontBox": [
-            0.004687,
-            0.092614,
-            0.192188,
-            0.358734
+            0.00089606,
+            0.00268817,
+            0.10394265,
+            0.30645161
           ],
-          "side": "parts/mole_stage5.jpg",
+          "side": "parts/mole_remake_alpha.png",
           "sideBox": [
-            0.003125,
-            0.368113,
-            0.195312,
-            0.635404
+            0.00089606,
+            0.33602151,
+            0.10797491,
+            0.62768817
           ],
-          "back": "parts/mole_stage5.jpg",
+          "back": "parts/mole_remake_alpha.png",
           "backBox": [
-            0.007812,
-            0.641266,
-            0.192969,
-            0.932005
+            0.00089606,
+            0.66935484,
+            0.10483871,
+            0.99731183
           ],
-          "preserveTips": "drill"
+          "preserveTips": "drill",
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/mole_head.glb"
         },
         "body": {
           "fit": {
@@ -5993,166 +6030,174 @@
         "upperArmL": {
           "fit": {
             "bounds": [
-              0.213,
-              0.25,
-              0.244,
+              0.222,
+              0.272,
+              0.256,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.151,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": 0.029
           },
-          "front": "parts/mole_stage5.jpg",
+          "front": "parts/mole_remake_alpha.png",
           "frontBox": [
-            0.442188,
-            0.092614,
-            0.513281,
-            0.358734
+            0.22311828,
+            0.00268817,
+            0.2625448,
+            0.20833333
           ],
-          "side": "parts/mole_stage5.jpg",
+          "side": "parts/mole_remake_alpha.png",
           "sideBox": [
-            0.379688,
-            0.368113,
-            0.494531,
-            0.635404
+            0.22311828,
+            0.33602151,
+            0.28405018,
+            0.59139785
           ],
-          "back": "parts/mole_stage5.jpg",
+          "back": "parts/mole_remake_alpha.png",
           "backBox": [
-            0.371875,
-            0.641266,
-            0.439844,
-            0.932005
-          ]
+            0.22311828,
+            0.66935484,
+            0.26209677,
+            0.88709677
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/mole_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
             "bounds": [
-              0.213,
-              0.25,
-              0.244,
+              0.222,
+              0.272,
+              0.256,
               0,
               0,
               0
             ],
-            "upperOffset": 0.177,
+            "upperOffset": 0.151,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": -0.029
           },
-          "front": "parts/mole_stage5.jpg",
+          "front": "parts/mole_remake_alpha.png",
           "frontBox": [
-            0.371094,
-            0.092614,
-            0.44375,
-            0.358734
+            0.33422939,
+            0.00268817,
+            0.37365591,
+            0.21102151
           ],
-          "side": "parts/mole_stage5.jpg",
+          "side": "parts/mole_remake_alpha.png",
           "sideBox": [
-            0.379688,
-            0.368113,
-            0.494531,
-            0.635404
+            0.33422939,
+            0.33602151,
+            0.39516129,
+            0.59139785
           ],
-          "back": "parts/mole_stage5.jpg",
+          "back": "parts/mole_remake_alpha.png",
           "backBox": [
-            0.440625,
-            0.641266,
-            0.515625,
-            0.932005
-          ]
+            0.33422939,
+            0.66935484,
+            0.37320789,
+            0.88709677
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/mole_upperArmR.glb"
         },
         "armL": {
           "fit": {
             "bounds": [
-              0.192,
-              0.478,
-              0.222,
+              0.207,
+              0.481,
+              0.231,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.018,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "outerOffset": 0.009
+            "outerOffset": 0.026
           },
-          "front": "parts/mole_stage5.jpg",
+          "front": "parts/mole_remake_alpha.png",
           "frontBox": [
-            0.589844,
-            0.092614,
-            0.659375,
-            0.358734
+            0.4453405,
+            0.00268817,
+            0.48073477,
+            0.25
           ],
-          "side": "parts/mole_stage5.jpg",
+          "side": "parts/mole_remake_alpha.png",
           "sideBox": [
-            0.522656,
-            0.368113,
-            0.636719,
-            0.635404
+            0.4453405,
+            0.33602151,
+            0.50672043,
+            0.625
           ],
-          "back": "parts/mole_stage5.jpg",
+          "back": "parts/mole_remake_alpha.png",
           "backBox": [
-            0.516406,
-            0.641266,
-            0.586719,
-            0.932005
-          ]
+            0.4453405,
+            0.66935484,
+            0.48028674,
+            0.95430108
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/mole_armL.glb"
         },
         "armR": {
           "fit": {
             "bounds": [
-              0.192,
-              0.478,
-              0.222,
+              0.207,
+              0.481,
+              0.231,
               0,
               0,
               0
             ],
-            "wristOffset": 0.004,
+            "wristOffset": -0.018,
             "straighten": true,
             "sideTexture": true,
             "sideBlend": [
               0.43,
               0.85
             ],
-            "outerOffset": 0.009
+            "outerOffset": -0.026
           },
-          "front": "parts/mole_stage5.jpg",
+          "front": "parts/mole_remake_alpha.png",
           "frontBox": [
-            0.519531,
-            0.092614,
-            0.5875,
-            0.358734
+            0.55645161,
+            0.00268817,
+            0.59363799,
+            0.25
           ],
-          "side": "parts/mole_stage5.jpg",
+          "side": "parts/mole_remake_alpha.png",
           "sideBox": [
-            0.522656,
-            0.368113,
-            0.636719,
-            0.635404
+            0.55645161,
+            0.33602151,
+            0.61783154,
+            0.625
           ],
-          "back": "parts/mole_stage5.jpg",
+          "back": "parts/mole_remake_alpha.png",
           "backBox": [
-            0.589063,
-            0.641266,
-            0.659375,
-            0.932005
-          ]
+            0.55645161,
+            0.66935484,
+            0.59050179,
+            0.95430108
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/mole_armR.glb"
         },
         "waist": {
           "fit": {
@@ -6168,29 +6213,32 @@
             "sideBlend": [
               0.43,
               0.85
-            ]
+            ],
+            "waistFollow": 0.81
           },
-          "front": "parts/mole_stage5.jpg",
+          "front": "parts/mole_remake_alpha.png",
           "frontBox": [
-            0.664844,
-            0.092614,
-            0.8375,
-            0.358734
+            0.66756272,
+            0.00268817,
+            0.76299283,
+            0.26209677
           ],
-          "side": "parts/mole_stage5.jpg",
+          "side": "parts/mole_remake_alpha.png",
           "sideBox": [
-            0.678125,
-            0.368113,
-            0.817969,
-            0.635404
+            0.66756272,
+            0.33602151,
+            0.74417563,
+            0.62768817
           ],
-          "back": "parts/mole_stage5.jpg",
+          "back": "parts/mole_remake_alpha.png",
           "backBox": [
-            0.657813,
-            0.641266,
-            0.832031,
-            0.932005
-          ]
+            0.66756272,
+            0.66935484,
+            0.765681,
+            0.95430108
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/mole_waist.glb"
         },
         "legL": {
           "fit": {
@@ -6210,27 +6258,29 @@
               0.85
             ]
           },
-          "front": "parts/mole_stage5.jpg",
+          "front": "parts/mole_remake_alpha.png",
           "frontBox": [
-            0.9125,
-            0.092614,
-            0.990625,
-            0.358734
+            0.77867384,
+            0.00268817,
+            0.81854839,
+            0.26075269
           ],
-          "side": "parts/mole_stage5.jpg",
+          "side": "parts/mole_remake_alpha.png",
           "sideBox": [
-            0.833594,
-            0.368113,
-            0.975781,
-            0.635404
+            0.77867384,
+            0.33602151,
+            0.8561828,
+            0.62903226
           ],
-          "back": "parts/mole_stage5.jpg",
+          "back": "parts/mole_remake_alpha.png",
           "backBox": [
-            0.834375,
-            0.641266,
-            0.914062,
-            0.932005
-          ]
+            0.77867384,
+            0.66935484,
+            0.82168459,
+            0.96236559
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/mole_legL.glb"
         },
         "legR": {
           "fit": {
@@ -6250,27 +6300,29 @@
               0.85
             ]
           },
-          "front": "parts/mole_stage5.jpg",
+          "front": "parts/mole_remake_alpha.png",
           "frontBox": [
-            0.840625,
-            0.092614,
-            0.914062,
-            0.358734
+            0.88978495,
+            0.00268817,
+            0.9296595,
+            0.26075269
           ],
-          "side": "parts/mole_stage5.jpg",
+          "side": "parts/mole_remake_alpha.png",
           "sideBox": [
-            0.833594,
-            0.368113,
-            0.975781,
-            0.635404
+            0.88978495,
+            0.33602151,
+            0.96729391,
+            0.62903226
           ],
-          "back": "parts/mole_stage5.jpg",
+          "back": "parts/mole_remake_alpha.png",
           "backBox": [
-            0.913281,
-            0.641266,
-            0.995313,
-            0.932005
-          ]
+            0.88978495,
+            0.66935484,
+            0.9327957,
+            0.96236559
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/mole_legR.glb"
         }
       }
     },
