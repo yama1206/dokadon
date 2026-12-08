@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOKADON Studio</title>
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/lib/three.module.min.js"}}</script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="top"><a href="#dashboard" class="brand">DOKADON <span>Studio</span></a><span id="engine">生成環境を確認中</span></header>
+<div class="workspace">
+<nav aria-label="工房">
+<a href="#dashboard">ダッシュボード</a><a href="#armor">防具工房</a><a href="#weapon">武器工房</a>
+<a href="#monster">モンスター工房</a><a href="#stage">ステージ工房</a><a href="#assets">素材管理</a>
+<a href="#data">データ編集</a><a href="#history">生成履歴</a><a href="#settings">設定</a>
+</nav>
+<main id="main">
+<p id="notice" role="status" hidden></p>
+<section id="dashboard" class="screen">
+<h1>ダッシュボード</h1>
+<div class="tiles">
+<a class="tile" href="#armor"><strong>防具工房</strong><small>三面図から防具を作成</small></a>
+<a class="tile" href="#stage"><strong>ステージ工房</strong><small>ステージ案を編集</small></a>
+<a class="tile" href="#history"><strong>生成履歴</strong><small id="queue-summary">生成状況を確認</small></a>
+</div>
+</section>
+<section id="armor" class="screen" hidden>
+<h1>防具工房</h1>
+<div class="armor-grid">
+<div class="panel">
+<div class="actions"><button id="sample" disabled>暴角の三面図を読み込む</button><button id="reset-crops">自動範囲に戻す</button></div>
+<label id="drop" class="drop">画像をドロップ、またはタップして選択
+<input id="uploads" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+<div class="formgrid">
+<label>三面図の並び方<select id="sheet-layout"><option value="single">方向ごとに別画像</option><option value="horizontal">1枚に正面・側面・背面（横）</option><option value="vertical">1枚に正面・側面・背面（縦）</option></select></label>
+<label>表示する方向<select id="view"><option value="front">正面</option><option value="side">側面</option><option value="back">背面</option></select></label>
+<label>画像<select id="source"></select></label>
+<label>切り抜く部位<select id="part"></select></label>
+<label>生成する防具の名前<input id="armor-name" maxlength="100" placeholder="新しい防具"></label>
+</div>
+<div id="crop-area" class="crop-area" hidden><img id="reference" alt="切り抜き元の画像" draggable="false"><div id="crop-box"></div></div>
+<p class="hint">画像上をドラッグして範囲を修正できます。左右は着用者から見た方向です。</p>
+<fieldset><legend>生成する部位</legend><div id="part-options" class="checks"></div></fieldset>
+<p class="hint">登録した画像から色を投影します。切り抜きの透過PNGも履歴から保存できます。</p>
+<div class="actions"><label>形状の作り方<select id="shape-mode"><option value="hunyuan">Hunyuan3D 2.1</option><option value="silhouette">三面図の輪郭（CPU）</option></select></label><label class="check"><input type="checkbox" id="low">低VRAM</label><label class="check" id="face-opening-option" hidden><input type="checkbox" id="face-opening">兜に顔の開口を作る</label><button class="primary" id="generate">キューに追加</button></div>
+</div>
+<div class="panel">
+<h2>装着プレビュー</h2>
+<label>生成済みの防具<select id="finished"><option value="">生成結果を選択</option></select></label>
+<div class="actions"><label class="check"><input type="checkbox" id="keep-parts" checked>他の部位を装着したまま切り替える</label><button id="equip-batch" disabled>同じバッチを装着</button><button id="clear-preview">防具を外す</button></div>
+<p id="preview-message" class="hint">生成結果を選ぶと素体に装着します。</p>
+<canvas id="viewport" aria-label="防具の3D装着プレビュー"></canvas>
+<div class="actions preview-tools">
+<button data-angle="0">正面</button><button data-angle="1.5707963">側面</button><button data-angle="3.1415926">背面</button>
+<label>モーション<select id="pose"><option value="idle">待機</option><option value="run">走行</option><option value="attack">攻撃</option></select></label>
+</div>
+<form id="fit" hidden>
+<h3>装着位置の調整</h3>
+<div id="fit-values" class="formgrid fit-values"></div>
+<label class="check"><input id="covers-face" type="checkbox">面頬で顔を覆う</label>
+<div class="actions"><button type="submit" class="primary">調整を保存</button><button type="button" id="fit-reset">初期値に戻す</button><button type="button" id="fit-download">装着設定を書き出す</button><label class="file-button">装着設定を読み込む<input id="fit-import" type="file" accept=".json,application/json"></label><a id="glb-download" class="button" download>GLBを保存</a><button type="button" id="fitted-download">装着位置付きGLB</button></div>
+</form>
+</div>
+</div>
+</section>
+<section id="weapon" class="screen" hidden><h1>武器工房</h1><div class="panel">未実装。武器の生成と握り位置調整。</div></section>
+<section id="monster" class="screen" hidden><h1>モンスター工房</h1><div class="panel">未実装。モデル生成、ボーン設定、アニメーション編集。</div></section>
+<section id="stage" class="screen" hidden>
+<h1>ステージ工房</h1>
+<div class="armor-grid">
+<div class="panel">
+<div class="actions"><label>作成済み<select id="stage-list"><option value="">新規ステージ</option></select></label><button id="stage-copy">編集中の案を複製</button></div>
+<form id="stage-form">
+<div class="formgrid">
+<label>名前<input name="name" required maxlength="80"></label><label>テーマ<select name="theme"><option>草原</option><option>森林</option><option>沼地</option><option>水辺</option><option>洞窟</option><option>火山</option><option>雪山</option><option>地下墓地</option></select></label>
+<label>説明<textarea name="desc"></textarea></label><label>解放条件<input name="unlock"></label>
+<label>長さ<input name="length" type="number" min="200" max="12000" required></label><label>起伏<input name="relief" type="number" min="0" max="100" required></label>
+<label>天候<select name="weather"><option>晴れ</option><option>雨</option><option>霧</option><option>雪</option></select></label><label>時間帯<select name="time"><option>昼</option><option>夕方</option><option>夜</option></select></label>
+<label>背景・敵のひな形<select name="template"></select></label>
+<label>背景素材<select name="background"></select></label>
+<label>雑魚のID（空白区切り）<input name="pool"></label><label>ボスのID<input name="boss"></label>
+<label>討伐・出現条件<input name="condition"></label><label>報酬<input name="reward"></label>
+<label>配置する対象<select id="prop-kind"><option value="tree">樹木</option><option value="rock">岩</option><option value="obstacle">障害物</option><option value="enemy">雑魚</option><option value="boss">ボス</option></select></label>
+<label>配置する雑魚のID<input id="spawn-id" list="spawn-options"><datalist id="spawn-options"></datalist></label>
+</div>
+<div class="actions"><button class="primary">ステージ案を保存</button><button type="button" id="stage-export">JSONを書き出す</button><button type="button" id="props-auto">背景配置を自動生成</button><button type="button" id="props-clear">配置をリセット</button></div>
+</form>
+</div>
+<div class="panel">
+<h2>配置プレビュー</h2><canvas id="stage-map" width="900" height="340" aria-label="ステージ配置プレビュー"></canvas>
+<p class="hint">プレビューをタップして配置物を追加します。ゲームでのテストプレイ、生成オブジェクト、ゲーム反映は未実装です。</p>
+<ul id="props-list"></ul>
+</div>
+</div>
+</section>
+<section id="assets" class="screen" hidden><h1>素材管理</h1><div class="panel"><p>サンプルと、このブラウザーで登録した画像。</p><div id="asset-list" class="asset-list"></div><p class="hint">素材検索・整理は未実装です。</p></div></section>
+<section id="data" class="screen" hidden><h1>データ編集</h1><div class="panel">未実装。装備性能、モンスター性能、ドロップ素材。</div></section>
+<section id="history" class="screen" hidden><h1>生成履歴</h1><div id="jobs"></div></section>
+<section id="settings" class="screen" hidden><h1>設定</h1><div class="panel"><p>生成エンジン　Hunyuan3D 2.1 / ComfyUI</p><p id="resources"></p><p>防具はGPUで1件ずつ生成します。実行中のジョブを中断して再開すると、その部位は最初から生成します。実行中にStudioを閉じた場合は、再起動後にComfyUIの履歴から進捗を取得します。</p><p>標準はこのPC内から接続します。スマートフォン接続は認証付きのプライベートネットワーク設定が必要です。</p></div></section>
+</main>
+</div>
+</body>
+</html>
