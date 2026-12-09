@@ -1,5 +1,5 @@
 export const saveKey = 'dokadon3d_forge_v1';
-export const starterWeapon = {id:'starter', name:'鉄の大剣', attack:0};
+export const starterWeapon = {id:'starter', name:'鉄の大剣', slot:'weapon', type:'greatsword', attack:0};
 
 async function load(path) {
   const response = await fetch(path);
@@ -7,12 +7,47 @@ async function load(path) {
   return response.json();
 }
 
-const [catalog, mondan] = await Promise.all([load('./data/forge.json'), load('./data/mondan-materials.json')]);
+const [catalog, mondan, gear] = await Promise.all([
+  load('./data/forge.json'), load('./data/mondan-materials.json'), load('./data/mondan-equipment.json'),
+]);
 export const bosses = catalog;
-export const materials = mondan.materials;
-const sameSlot = (enemy, slot) => bosses[enemy]?.recipes.find(recipe => recipe.slot === slot);
-export const armorRecipe = (set, slot) => sameSlot(Object.keys(bosses).find(enemy => bosses[enemy].set === set), slot);
-const recipes = new Map(Object.values(bosses).flatMap(boss => boss.recipes).map(recipe => [recipe.id, recipe]));
+export const materials = {...mondan.materials, ...gear.extraMaterials};
+export const weaponTypes = gear.weaponTypes;
+export const armorSlots = {head:'頭', body:'胴', arm:'腕', waist:'腰', leg:'脚'};
+const modelSets = {
+  bull:'bull', wolf:'wolf', boar:'boar', stag:'stag_beetle', frog:'swamp_frog', rabbit:'forest_rabbit',
+  rhino:'rhino', hydra:'hydra', venom:'venom_king', turtle:'turtle', eel:'thunder_eel',
+  aqua:'sea_dragon', centi:'centipede', grados:'crystal_king', mole:'mole', felg:'felgnas',
+  serpent:'crimson_serpent', dragon:'volcano_dragon', wyv:'frost_wyvern',
+};
+const legacyRecipes = new Map(Object.values(bosses).flatMap(boss =>
+  boss.recipes.map(recipe => [recipe.id, {...recipe, modelSet:boss.set}])));
+const slots = {arms:'arm', legs:'leg'};
+const all = new Map();
+for (const [id, item] of Object.entries({...gear.weapons, ...gear.armor})) {
+  const sourceRecipe = gear.recipes[gear.indexes.recipesByEquipment[id]?.[0]];
+  const set = gear.indexes.armorSetsByPiece[id]?.[0];
+  all.set(id, {id, name:item.name, slot:slots[item.slot] || item.slot, type:item.wtype,
+    attack:item.atk, crit:item.crit, defense:item.def, modelSet:modelSets[set],
+    element:item.el?.k, boss:item.boss, cost:sourceRecipe?.cost ?? null});
+}
+for (const [id, recipe] of legacyRecipes) {
+  all.set(id, {...all.get(id), ...recipe, type:recipe.slot === 'weapon' ? 'greatsword' : undefined});
+}
+const practice = Object.fromEntries(Object.entries(weaponTypes).map(([type, spec]) =>
+  [type, {...starterWeapon, id:'practice_'+type, name:'訓練用'+spec.name, type, practice:true}]));
+const available = new Map([[starterWeapon.id, starterWeapon], ...Object.values(practice).map(item => [item.id,item]), ...all]);
+export const allEquipment = [...all.values()];
+export const practiceWeapon = type => practice[type];
+export const equipment = id => available.get(id);
+
+export function armorRecipe(id, slot) {
+  const item = available.get(id);
+  if (item?.slot === slot) return item;
+  // Saves from the first forge stored the 3D set ID instead of the item ID.
+  const boss = Object.values(bosses).find(entry => entry.set === id);
+  return available.get(boss?.recipes.find(recipe => recipe.slot === slot)?.id);
+}
 
 export function progress() {
   let stored;
@@ -51,12 +86,12 @@ export function awardHunt(enemy, random = Math.random) {
 }
 
 export function canForge(state, recipe) {
-  return Object.entries(recipe.cost).every(([id, quantity]) => (state.materials[id] || 0) >= quantity);
+  return Boolean(recipe.cost) && Object.entries(recipe.cost).every(([id, quantity]) => (state.materials[id] || 0) >= quantity);
 }
 
 export function forge(id) {
-  const recipe = recipes.get(id);
-  if (!recipe) throw new Error('装備が見つかりません。');
+  const recipe = all.get(id);
+  if (!recipe?.cost) throw new Error('作成レシピがありません。');
   return change(state => {
     if (state.crafted[id]) return;
     if (!canForge(state, recipe)) throw new Error('素材が足りません。');
@@ -65,16 +100,18 @@ export function forge(id) {
   });
 }
 
-export function equipArmor(slot, set) {
+export function equipArmor(slot, id) {
   return change(state => {
-    if (set !== 'none' && !state.crafted[armorRecipe(set, slot)?.id]) throw new Error('先に防具を作ってください。');
-    state.armor[slot] = set;
+    const item = armorRecipe(id, slot);
+    if (id !== 'none' && !state.crafted[item?.id]) throw new Error('先に防具を作ってください。');
+    state.armor[slot] = item?.id || 'none';
   });
 }
 
 export function equipWeapon(id) {
   return change(state => {
-    if (id !== starterWeapon.id && (!state.crafted[id] || recipes.get(id)?.slot !== 'weapon')) {
+    const weapon = available.get(id);
+    if (weapon?.slot !== 'weapon' || (id !== starterWeapon.id && !weapon.practice && !state.crafted[id])) {
       throw new Error('先に武器を作ってください。');
     }
     state.weapon = id;
@@ -82,6 +119,6 @@ export function equipWeapon(id) {
 }
 
 export function currentWeapon(state) {
-  const weapon = recipes.get(state.weapon);
-  return weapon?.slot === 'weapon' && state.crafted[state.weapon] ? weapon : starterWeapon;
+  const weapon = available.get(state.weapon);
+  return weapon?.slot === 'weapon' && (weapon.practice || state.crafted[state.weapon]) ? weapon : starterWeapon;
 }

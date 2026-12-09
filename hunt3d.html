@@ -75,12 +75,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {awardHunt, materialText, progress, armorRecipe, equipArmor, currentWeapon} from './progression.js';
-const T=THREE,VER='0.27.0',$=id=>document.getElementById(id);
-const requestedBoss=new URLSearchParams(location.search).get('enemy');
+import {allEquipment, awardHunt, materialText, progress, armorRecipe, equipArmor,
+ currentWeapon, equipment, weaponTypes} from './progression.js';
+const T=THREE,VER='0.28.0',$=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const requestedBoss=params.get('enemy');
 const selectedBoss=['stag_beetle','forest_rabbit'].includes(requestedBoss)?requestedBoss:'';
 const huntBoss=selectedBoss||'meadow_bull';
-const huntProgress=progress(), weapon=currentWeapon(huntProgress);
+const previewGear=equipment(params.get('previewGear'));
+const huntProgress=progress(), weapon=previewGear?.slot==='weapon'?previewGear:currentWeapon(huntProgress);
+const weaponType=weaponTypes[weapon.type], ranged=Boolean(weaponType.bow||weaponType.shuriken);
 let huntNumber=0;
 let authoredBoss=null;
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
@@ -166,7 +170,8 @@ function buildHunter(){const o=new T.Group(),pivot=joint('pivot',o,0,0.6,0),body
  const tip=new T.Mesh(new T.CylinderGeometry(0,0.13,0.3,3),bm);tip.rotation.set(Math.PI/2,0,Math.PI/2);tip.scale.set(1,1,0.27);tip.position.set(0,-0.03,1.6);tip.castShadow=true;sw.add(tip);
  tip.add(new T.Mesh(tip.geometry,olMat(0.05)));
  for(let i=0;i<4;i++)part(sw,SPHL,C.iron,[0.02,0.08,0.4+i*0.3],[0.02,0.02,0.02],null,0);
- if(weapon.attack)fitForgedBlade(sw,bm,weapon.id);
+ if(weapon.type!=='greatsword')fitPracticeWeapon(sw,bm);
+ else if(weapon.attack)fitForgedBlade(sw,bm,weapon.id);
  return {o,pivot,body,J,sword:sw,bladeMat:bm,rig:{J,names:HN,n:HN.length},bx:0,by:-0.6,bz:0}}
 
 function fitForgedBlade(sword,material,id){
@@ -175,8 +180,7 @@ function fitForgedBlade(sword,material,id){
   stag_gs:{color:0xa28a6e,points:[[-.09,.13],[-.17,.52],[-.19,1.05],[-.12,1.49],[.09,1.74],[.17,1.41],[.11,1.25],[.23,1.02],[.13,.89],[.21,.65],[.12,.13]]},
   rabbit_gs:{color:0xc3dbe1,points:[[-.09,.13],[-.14,.55],[-.11,1.23],[-.025,1.74],[.15,1.46],[.20,1.01],[.15,.52],[.08,.13]]},
  };
- const profile=profiles[id];
- if(!profile)return;
+ const profile=profiles[id]||{color:gearColor(weapon),points:[[-.13,.13],[-.16,1.39],[.02,1.74],[.18,1.41],[.13,.13]]};
  for(const mesh of sword.children.slice(3))mesh.visible=false;
  const shape=new T.Shape(profile.points.map(([w,z])=>new T.Vector2(w,z)));
  const geometry=new T.ExtrudeGeometry(shape,{depth:.04,bevelSize:.022,bevelThickness:.017,bevelSegments:2});
@@ -187,6 +191,37 @@ function fitForgedBlade(sword,material,id){
  blade.name=id;
  blade.castShadow=true;
  sword.add(blade);
+}
+
+function gearColor(item){
+ return {fire:0xbd614b,ice:0x9ccbd3,water:0x5f93bc,thunder:0xc2a250,mei:0x8e6aab}[item.element]
+  ??new T.Color().setHSL([...item.id].reduce((hash,char)=>(hash*31+char.charCodeAt(0))%360,0)/360,.24,.53).getHex();
+}
+
+function fitPracticeWeapon(sword,material){
+ for(const child of sword.children)child.visible=false;
+ material.color.setHex(gearColor(weapon));
+ const bar=(w,h,d,at,rotation)=>boxPart(sword,w,h,d,0xffffff,at,rotation,0,material);
+ if(weapon.type==='hammer'){
+  bar(.074,.074,1.04,[0,0,.40]);
+  bar(.28,.48,.32,[0,0,.96]);
+  bar(.36,.13,.38,[0,.25,.96]);
+ }else if(weapon.type==='lance'){
+  bar(.063,.063,1.72,[0,0,.63]);
+  part(sword,new T.ConeGeometry(.12,.50,4),0xffffff,[0,0,1.73],null,[Math.PI/2,0,0],0,material);
+ }else if(weapon.type==='bow'){
+  const points=[V(0,-.65,.26),V(0,-.44,.09),V(0,0,-.05),V(0,.44,.09),V(0,.65,.26)];
+  part(sword,new T.TubeGeometry(new T.CatmullRomCurve3(points),14,.029,6,false),0xffffff,null,null,null,0,material);
+  bar(.009,1.3,.009,[0,0,.26]);
+ }else if(weapon.type==='shuriken'){
+  for(let i=0;i<4;i++)bar(.15,.11,.032,[0,0,.16],[0,0,i*Math.PI/4]);
+ }else{
+  const length=weapon.type==='tachi'?1.42:weapon.type==='dual'?.73:1.03;
+  bar(.055,.055,.24,[0,0,-.07]);
+  bar(.075,.22,.064,[0,0,.09]);
+  bar(.032,.15,length*.8,[0,0,length*.48]);
+  part(sword,new T.ConeGeometry(.075,length*.25,4),0xffffff,[0,0,length*.98],null,[Math.PI/2,0,0],0,material);
+ }
 }
 
 // ---------- ハンターの姿勢 ----------
@@ -212,6 +247,22 @@ function mkHunterClips(rig){const G=GUARD;
   [0.48,{spine:[-0.3,-0.2,0],chest:[-0.2,0,0],head:[0.3,0.1,0],uArmR:[-2.6,0,-0.1],fArmR:[-0.3,0,0],handR:[1.2,0,0],thighL:[-0.25,0,0.1],shinL:[0.2,0,0],thighR:[0.3,0,-0.1],shinR:[0.1,0,0],_r:[0.02,0.3,0]},'in2'],
   [0.65,{spine:[-0.34,-0.2,0],chest:[-0.22,0,0],head:[0.32,0.1,0],uArmR:[-2.7,0,-0.1],fArmR:[-0.35,0,0],handR:[1.1,0,0],thighL:[-0.25,0,0.1],shinL:[0.2,0,0],thighR:[0.3,0,-0.1],shinR:[0.1,0,0],_r:[0.02,0.32,0]},'out'],
   [1.15,{}]],{hit:[0.32,0.5],win:[0.55,1.05],cancel:0.7,move:[[0.28,0.48,0.5]],dmg:[90],next:'atk1',stop:[0.07,0]});
+ if(weapon.type!=='greatsword'){
+  const duration=Math.max(.42,weaponType.interval+.16), thrust=weapon.type==='lance', hammer=weapon.type==='hammer';
+  const raised=ranged?{uArmR:[-1.3,0,-.3],fArmR:[-1.2,0,0],uArmL:[-1.5,0,.25]}
+   :thrust?{uArmR:[-.85,0,-.28],fArmR:[-1.7,0,0]}
+   :hammer?{uArmR:[-2.65,0,-.12],fArmR:[-.65,0,0],spine:[-.22,0,0]}
+   :{chest:[0,-.54,0],uArmR:[-1.15,0,-.54],uArmL:[-.9,0,.32]};
+  const strike=ranged||thrust?{uArmR:[-1.6,0,-.06],fArmR:[-.14,0,0],spine:[.18,0,0]}
+   :hammer?{uArmR:[-.88,0,-.18],fArmR:[-.14,0,0],spine:[.52,0,0]}
+   :{chest:[.15,.74,0],uArmR:[-1.28,0,-.16],uArmL:[-1.45,0,.34],fArmL:[-.3,0,0]};
+  HC.atk1=clip(rig,G,[[0,{}],[duration*.30,raised],[duration*.52,strike,'in2'],[duration,{}]],{
+   hold:weaponType.charge?duration*.30:undefined,hit:[duration*.42,duration*.65],
+   win:[duration*.77,duration],cancel:duration*.68,next:'atk1',
+   dmg:[Math.round(100*weaponType.power)],stop:[ranged?.035:.055,.025],
+   move:thrust?[[duration*.34,duration*.53,.55]]:[],
+  });
+ }
  const tuck={spine:[0.7,0,0],chest:[0.5,0,0],head:[0.5,0,0],thighL:[-1.9,0,0.1],shinL:[2.2,0,0],thighR:[-1.9,0,-0.1],shinR:[2.2,0,0],uArmL:[-1.2,0,0.3],fArmL:[-1.5,0,0],uArmR:[-1.2,0,-0.3],fArmR:[-1.5,0,0]};
  HC.roll=clip(rig,STAND,[[0,{spine:[0.3,0,0],thighL:[-0.6,0,0],shinL:[0.9,0,0],thighR:[-0.3,0,0],shinR:[0.6,0,0],_r:[-0.15,0,0]}],
   [0.1,Object.assign({},tuck,{_r:[-0.25,0,0.9]}),'in2'],[0.3,Object.assign({},tuck,{_r:[-0.15,0,3.3]}),'lin'],[0.46,Object.assign({},tuck,{_r:[-0.25,0,5.6]}),'lin'],
@@ -477,13 +528,34 @@ function hunterLining(base,sets){
  };
 }
 
-function readHunterEquip(sets){
+function readHunterEquip(){
  return Object.fromEntries(SLOTS.map(([slot])=>{
-  const set=huntProgress.armor[slot];
-  return [slot,Object.hasOwn(sets,set)&&huntProgress.crafted[armorRecipe(set,slot)?.id]?set:'none'];
+  if(previewGear?.slot===slot)return [slot,previewGear.id];
+  const item=armorRecipe(huntProgress.armor[slot],slot);
+  return [slot,huntProgress.crafted[item?.id]?item.id:'none'];
  }));
 }
 
+function buildTemporaryArmor(J,item){
+ const pieces=[];
+ const color=gearColor(item);
+ const forms={
+  head:[['head',[.22,.12,.25],[0,.20,-.035]]],
+  body:[['chest',[.49,.46,.31],[0,-.13,.025]],['spine',[.42,.27,.28],[0,.015,.015]]],
+  waist:[['hips',[.47,.19,.32],[0,.015,0]]],
+  arm:[['uArmL',[.24,.19,.22],[.02,-.03,0]],['uArmR',[.24,.19,.22],[-.02,-.03,0]],
+       ['fArmL',[.17,.26,.18],[0,-.14,.014]],['fArmR',[.17,.26,.18],[0,-.14,.014]]],
+  leg:[['shinL',[.21,.39,.20],[0,-.14,.024]],['shinR',[.21,.39,.20],[0,-.14,.024]]],
+ };
+ for(const [joint,size,at] of forms[item.slot]){
+  const mesh=boxPart(J[joint],...size,color,at,null,0);
+  mesh.name=item.id;
+  mesh.visible=false;
+  mesh.receiveShadow=false;
+  pieces.push(mesh);
+ }
+ return {meshes:pieces,dispose(){for(const mesh of pieces){mesh.removeFromParent();mesh.geometry.dispose()}}};
+}
 
 async function buildSkinnedHunter(sword,bladeMat){
  const {GLTFLoader}=await import('./lib/jsm/loaders/GLTFLoader.js');
@@ -501,33 +573,36 @@ async function buildSkinnedHunter(sword,bladeMat){
  const skel=new T.Skeleton(HN.map(nm=>J[nm]));
  const response=await fetch('img/3d/hunter/catalog.json'+QV);
  if(!response.ok)throw new Error('防具一覧を読み込めません');
- const {sets}=await response.json(),loader=new GLTFLoader(),active={},revision={},equip=readHunterEquip(sets);
+ const {sets}=await response.json(),loader=new GLTFLoader(),active={},revision={},equip=readHunterEquip();
  const base=await loadHunterPart(loader,'base','base',{},seg,skel,o);
  // Show exposed sections of the undersuit when checking armor fits.
  if(new URLSearchParams(location.search).get('fit')==='pink'){
   base.meshes[0].material=new T.MeshBasicMaterial({color:0xff008c,toneMapped:false});
  }
- const updateLining=hunterLining(base,sets);
+ const applyLining=hunterLining(base,sets), fitted={};
+ const updateLining=()=>applyLining(Object.fromEntries(SLOTS.map(([slot])=>[slot,fitted[slot]||'none'])));
  base.meshes.forEach(mesh=>mesh.visible=true);
  async function equipSlot(key,name){
   const current=revision[key]=(revision[key]||0)+1;
-  const spec=sets[name]?.parts;
+  const item=armorRecipe(name,key), set=item?.modelSet, spec=sets[set]?.parts;
   const paired=key==='arm'||key==='leg';
   const keys=paired?[key+'L',key+'R']:[key];
   const extras=key==='body'?['shoulderL','shoulderR']:key==='arm'?['upperArmL','upperArmR']:[];
   if(spec)keys.push(...extras.filter(part=>Object.hasOwn(spec,part)));
-  const results=spec?await Promise.allSettled(keys.map(part=>loadHunterPart(loader,name+'_'+part,part,spec[part],seg,skel,o))):[];
+  const results=spec?await Promise.allSettled(keys.map(part=>loadHunterPart(loader,set+'_'+part,part,spec[part],seg,skel,o))):[];
   const assets=results.filter(result=>result.status==='fulfilled').map(result=>result.value);
   const failure=results.find(result=>result.status==='rejected');
-  if(current!==revision[key]||failure){
+  if(current!==revision[key]){
    assets.forEach(asset=>asset.dispose());
-   if(failure&&current===revision[key])throw failure.reason;
    return false;
   }
+  if(failure)assets.splice(0).forEach(asset=>asset.dispose());
+  if(item&&(!spec||failure))assets.push(buildTemporaryArmor(J,item));
   active[key]?.forEach(asset=>asset.dispose());
   assets.forEach(asset=>asset.meshes.forEach(mesh=>mesh.visible=true));
   active[key]=assets;
   equip[key]=name;
+  fitted[key]=spec&&!failure?set:null;
   return true;
  }
  for(const nm in SK.bind)J[nm].rotation.set(0,0,0);
@@ -541,34 +616,37 @@ async function buildSkinnedHunter(sword,bladeMat){
 // ---------- ハンター ----------
 const H={};
 function hunterInit(b){Object.assign(H,b);if(H.sets)drawEq();if(H.skinned){H.J.handR.scale.set(0.95,0.5,0.95);H.J.handL.scale.set(0.95,0.5,0.95)}scene.add(H.o);mkHunterClips(H.rig);
+ if(weapon.type==='dual')H.offhand=H.sword.clone();
  H.pose=P(H.rig,STAND);H.prev=P(H.rig,STAND);H.tmp=P(H.rig,STAND);
  H.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});hunterReset()}
 function hunterReset(){Object.assign(H,{x:0,z:-22,yaw:0,spd:0,hp:150,hpR:150,st:100,stT:0,drawn:false,act:'loco',t:0,ph:0,blendT:1,blendDur:0.1,charge:0,chargeT:0,kbx:0,kbz:0,inv:0,queued:null,hitDone:false,ev:{},dead:0});
+ Object.assign(H,{released:false,guard:false,flow:0,flowTime:0,perfectTime:0});
  holdSword(false)}
 async function applyEquip(key,name){
  if(name!=='none'&&!progress().crafted[armorRecipe(name,key)?.id])throw new Error('先に防具を作ってください。');
  const prior=H.equip[key];
  if(!await H.equipSlot(key,name))return;
- try{await equipArmor(key,name)}catch(error){await H.equipSlot(key,prior);throw error}
+ try{if(!previewGear)await equipArmor(key,name)}catch(error){await H.equipSlot(key,prior);throw error}
  H.updateLining(H.equip);
  drawEq();
 }
 let equipView=null;
-const equipLabel=name=>H.sets[name]?.label??'なし';
+const equipLabel=name=>equipment(name)?.name??'なし';
 
 function equipArtwork(key,name,label){
  const art=document.createElement('span');
  art.className='eq-art';
  art.setAttribute('aria-hidden','true');
  art.textContent=label;
- if(name!=='none'){
+ const set=armorRecipe(name,key)?.modelSet;
+ if(H.sets[set]){
   const img=document.createElement('img');
   const part=key==='arm'||key==='leg'?key+'L':key;
   img.alt='';
   img.loading='lazy';
   img.onerror=()=>{art.textContent=label};
   art.replaceChildren(img);
-  img.src='img/3d/hunter/'+name+'_'+part+'_front.webp'+QV;
+  img.src='img/3d/hunter/'+set+'_'+part+'_front.webp'+QV;
  }
  return art;
 }
@@ -629,7 +707,8 @@ function drawEq(){
  list.className='eq-list';
  list.setAttribute('aria-label',label+'の防具候補');
  const crafted=progress().crafted;
- for(const name of [...Object.keys(H.sets).filter(set=>crafted[armorRecipe(set,key)?.id]),'none']){
+ const choices=allEquipment.filter(item=>item.slot===key&&(crafted[item.id]||current===item.id));
+ for(const name of [...choices.map(item=>item.id),'none']){
   const row=equipRow(key,label,name,name===current?'装備中':'');
   row.dataset.armor=name;
   row.disabled=view.busy;
@@ -682,7 +761,15 @@ function drawEq(){
 }
 
 const SW_BACK=(()=>{const m=new T.Matrix4(),z=V(0.32,-0.95,0).normalize(),y=V(0,0,-1),x=V().crossVectors(y,z).normalize();y.crossVectors(z,x);m.makeBasis(x,y,z);m.setPosition(-0.2,0.32,-0.2);return m})();
-function holdSword(inHand){const s=H.sword;s.parent?.remove(s);s.scale.set(1,1,1);if(inHand){H.J.handR.add(s);s.position.set(0,H.skinned?-0.06:-0.05,0.01);s.quaternion.identity();const hs=H.J.handR.scale;s.scale.set(1/hs.x,1/hs.y,1/hs.z)}else{H.J.chest.add(s);s.position.set(0,0,0);s.quaternion.identity();s.applyMatrix4(SW_BACK)}H.inHand=inHand}
+function holdSword(inHand){
+ for(const [blade,hand,side] of [[H.sword,H.J.handR,1],[H.offhand,H.J.handL,-1]]){
+  if(!blade)continue;
+  blade.scale.set(1,1,1);blade.position.set(0,0,0);blade.quaternion.identity();
+  if(inHand){hand.add(blade);blade.position.set(0,H.skinned?-.06:-.05,.01);blade.scale.set(1/hand.scale.x,1/hand.scale.y,1/hand.scale.z)}
+  else{H.J.chest.add(blade);blade.applyMatrix4(SW_BACK);blade.position.x+=side<0?-.20:0}
+ }
+ H.inHand=inHand;
+}
 function hLoco(out,dt){const drawn=H.drawn,mx=drawn?2.6:6.4,w=clamp(H.spd/mx,0,1),tm=performance.now()/1000;
  const br=Math.sin(tm*2.2)*0.025,base=drawn?GUARD:STAND;
  H.ph+=H.spd*dt/(drawn?1.35:2.3);const q=H.ph*Math.PI*2,s=Math.sin(q),c=Math.cos(q);
@@ -697,26 +784,35 @@ function hLoco(out,dt){const drawn=H.drawn,mx=drawn?2.6:6.4,w=clamp(H.spd/mx,0,1
   mv.spine=[mv.spine[0],mv.spine[1]+turn,mv.spine[2]-tilt];
  }
  lerpP(P(H.rig,idle),P(H.rig,mv),w,out);return out}
-function hStart(a){const prev=H.act;setAct(H,a,a==='roll'?0.06:a.startsWith('atk')?0.1:0.12);if(a.startsWith('atk')){H.charge=0;H.chargeT=0;H.drawAtk=!H.drawn;H.drawn=true;H.trail.length=0;sfx('swing0')}
+function hStart(a){setAct(H,a,a==='roll'?0.06:a.startsWith('atk')?0.1:0.12);if(a.startsWith('atk')){H.charge=0;H.chargeT=0;H.released=false;H.drawAtk=!H.drawn;H.drawn=true;H.trail.length=0;sfx('swing0')}
  if(a==='roll'){H.st-=25;H.stT=0.6;H.rollDir=H.wantDir??H.yaw;H.yaw=H.rollDir}}
 function hUpdate(dt,I){const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
+ H.perfectTime=Math.max(0,H.perfectTime-dt);
+ H.flowTime-=dt;
+ if(H.flow>0&&H.flowTime<=0){H.flow--;H.flowTime=weaponType.flow.decay}
+ H.guard=Boolean(weaponType.guard&&I.guard&&H.act==='loco'&&H.st>=8&&!H.dead);
  // スタミナ
  H.stT-=dt;if(H.stT<=0&&H.act!=='roll')H.st=Math.min(100,H.st+28*dt);
  const ang=Math.hypot(I.mx,I.my)>0.2?Math.atan2(I.dx,I.dz):null;H.wantDir=ang;
  if(H.dead){H.dead+=dt;sample(HC.down,Math.min(1.4,H.t+=dt),H.tmp);blendOut(H,H.tmp,dt);return}
+ if(H.guard){
+  if(!H.drawn){H.drawn=true;holdSword(true)}
+  H.spd=0;H.tmp.set(P(H.rig,GUARD));blendOut(H,H.tmp,dt);return;
+ }
  if(H.act==='loco'){const mag=ang===null?0:Math.min(1,Math.hypot(I.mx,I.my));const mx=H.drawn?2.6:6.4;
   if(ang!==null){const d=wrapA(ang-H.yaw);H.yaw+=clamp(d,-(H.drawn?6:11)*dt,(H.drawn?6:11)*dt)}
   H.spd+=(mx*mag*(ang!==null?Math.max(0.2,Math.cos(wrapA(ang-H.yaw))):0)-H.spd)*Math.min(1,dt*10);
   H.x+=Math.sin(H.yaw)*H.spd*dt;H.z+=Math.cos(H.yaw)*H.spd*dt;
   hLoco(H.tmp,dt);blendOut(H,H.tmp,dt);
-  if(I.roll&&H.st>=20)hStart('roll');else if(I.atk)hStart('atk1');else if(I.sheathe&&H.drawn)hStart('sheathe');return}
+  if(I.roll&&H.st>=20)hStart('roll');else if(I.atk||(weaponType.holdFire&&I.atkHeld)){if(ranged)H.yaw=camYaw;hStart('atk1')}else if(I.sheathe&&H.drawn)hStart('sheathe');return}
  H.spd=0;const t0=H.t;let rate=1;
  if(c&&c.hold!==undefined&&H.t>=c.hold&&H.chargeT>=0&&!H.released){ // ため斬り：ボタンを押し続けると構えたままためる
-  if(I.atkHeld&&H.chargeT<2.0){H.t=c.hold;H.chargeT+=dt;const lv=Math.min(3,Math.floor(H.chargeT/0.55));if(lv>H.charge){H.charge=lv;flashCharge(lv)}rate=0}else{H.released=true;if(H.charge)sfx('swing'+H.charge)}}
+  const levels=weaponType.charge.levels;
+  if(I.atkHeld&&H.chargeT<(ranged?60:levels.at(-1)+.35)){H.t=c.hold;H.chargeT+=dt;const lv=levels.filter(time=>H.chargeT>=time).length;if(lv>H.charge){H.charge=lv;flashCharge(lv)}rate=0;if(ranged)H.yaw=camYaw}else{H.released=true;if(H.charge)sfx('swing'+H.charge)}}
  if(rate)H.t+=dt;
  if(H.act.startsWith('atk')&&H.t<0.12&&ang!==null){H.yaw+=clamp(wrapA(ang-H.yaw),-8*dt,8*dt)}
  if(c?.move)for(const [a,b,dist] of c.move){const u0=clamp((t0-a)/(b-a),0,1),u1=clamp((H.t-a)/(b-a),0,1),d=(EASE.sio(u1)-EASE.sio(u0))*dist*(H.act.startsWith('atk')?1+H.charge*0.1:1);H.x+=Math.sin(H.yaw)*d;H.z+=Math.cos(H.yaw)*d}
- if(H.act==='atk1'&&H.drawAtk&&!H.inHand&&H.t>0.22)holdSword(true);
+ if(H.act==='atk1'&&H.drawAtk&&!H.inHand&&H.t>Math.min(.22,c.dur*.23))holdSword(true);
  if(H.act==='sheathe'){if(ang!==null){H.yaw+=clamp(wrapA(ang-H.yaw),-4*dt,4*dt);H.x+=Math.sin(H.yaw)*1.5*dt;H.z+=Math.cos(H.yaw)*1.5*dt}if(H.inHand&&H.t>c.swap){holdSword(false);H.drawn=false;sfx('sheathe')}}
  if(H.act==='down'||H.act==='hit'){H.x+=H.kbx*dt;H.z+=H.kbz*dt;const k=Math.exp(-dt*(H.act==='down'?3.5:8));H.kbx*=k;H.kbz*=k;if(H.act==='down'&&H.t>0.8&&H.t<1.5&&I.roll){hStart('roll');return}}
  if(c){if(c===HC.atk1&&H.t<c.hold&&!H.drawAtk)0;sample(c,H.t,H.tmp)}
@@ -726,11 +822,18 @@ function hUpdate(dt,I){const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
   if(H.t>=c.cancel&&H.queued==='roll'&&H.st>=20){H.queued=null;H.released=false;hStart('roll');return}}
  if(H.t>=(c?c.dur:1)){H.released=false;H.queued=null;setAct(H,'loco',0.18)}}
 function hIframe(){const c=HC[H.act];return H.dead||H.inv>0||(c?.ifr&&H.t>=c.ifr[0]&&H.t<=c.ifr[1])}
-function hDamage(dmg,kind,fx,fz){if(hIframe()||H.dead)return false;
+function hDamage(dmg,kind,fx,fz){
+ if(hIframe()||H.dead){
+  if(!H.dead&&H.act==='roll'&&weaponType.perfect&&H.t<=weaponType.perfect.window)H.perfectTime=weaponType.perfect.time;
+  return false;
+ }
+ if(weaponType.hurtMult)dmg*=weaponType.hurtMult;
+ if(H.guard){H.st=Math.max(0,H.st-16);H.stT=.55;dmg*=weaponType.guard.mult}
  const defense=SLOTS.reduce((total,[slot])=>total+(armorRecipe(H.equip?.[slot],slot)?.defense||0),0);
  H.hp=Math.max(0,H.hp-Math.max(1,Math.round(dmg*100/(100+defense))));sfx('hurt');shake(kind==='down'?0.35:0.15);
  const l=Math.hypot(fx,fz)||1;if(H.inHand&&!H.drawn)holdSword(false);
  if(H.hp<=0){H.dead=0.001;setAct(H,'down',0.08);H.t=0;H.kbx=fx/l*7;H.kbz=fz/l*7;showMsg('力尽きました…','攻撃ボタンでもう一度');return true}
+ if(H.guard){H.inv=.2;return true}
  if(kind==='down'){setAct(H,'down',0.06);H.kbx=fx/l*8;H.kbz=fz/l*8;H.yaw=Math.atan2(-fx,-fz)}else{setAct(H,'hit',0.05);H.kbx=fx/l*4;H.kbz=fz/l*4}
  H.inv=0.25;H.released=false;H.queued=null;return true}
 
@@ -915,7 +1018,7 @@ function mDamage(dmg,part){if(M.dead)return;M.hp-=dmg;M.aggro=true;if(M.act==='w
 async function finishHunt(){
  const hunt=huntNumber;
  let reward;
- try{reward=materialText(await awardHunt(huntBoss))}
+ try{reward=previewGear?'試用戦闘のため素材報酬なし':materialText(await awardHunt(huntBoss))}
  catch(error){console.error(error);reward='素材を保存できませんでした。'}
  setTimeout(()=>{if(hunt===huntNumber)showMsg('狩猟完了！',reward)},1800);
 }
@@ -933,12 +1036,70 @@ function mSpheres(){
 // ===== 当たった瞬間：ヒットストップ・火花・ダメージ数字 =====
 let hitStop=0,shakeA=0;
 function shake(a){shakeA=Math.max(shakeA,a)}
+const shots=[];
+const arrowGeometry=new T.ConeGeometry(.04,.37,5).rotateX(Math.PI/2);
+const throwingGeometry=new T.OctahedronGeometry(.09);
+
+function dealWeaponHit(part,point,base,level,stop){
+ const weak=part==='head';
+ const momentum=1+(weaponType.flow?.pct||0)*H.flow/100;
+ const counter=H.perfectTime>0?1+weaponType.perfect.atkUp:1;
+ const critical=Math.random()*100<(weapon.crit||0);
+ const damage=Math.round(base*(1+weapon.attack/100)*(weak?1.3:part==='leg'?.85:1)*momentum*counter*(critical?1.25:1)*rnd(.95,1.05));
+ if(weak&&weaponType.stun)M.headDmg+=weaponType.stun.base*(weaponType.charge?.stunMult[level-1]||1)*4;
+ mDamage(damage,part);
+ if(weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
+ hitStop=stop[0]+stop[1]*level;
+ shake(.08+.06*level);sparks(point,8+level*4,weak);dmgNum(point,damage,weak);sfx(level>=2?'hitBig':'hit');
+}
+function alternateAttack(c,spheres){
+ const level=H.charge, scale=weaponType.charge?.mult[level-1]||1;
+ H.hitDone=true;
+ if(ranged){
+  const count=weaponType.shuriken?.shots||1;
+  for(let i=0;i<count;i++){
+   const yaw=H.yaw+(i-(count-1)*.5)*.09;
+   const direction=V(Math.sin(yaw),0,Math.cos(yaw));
+   const mesh=new T.Mesh(weaponType.bow?arrowGeometry:throwingGeometry,H.bladeMat);
+   mesh.position.copy(V(H.x,1.30,H.z).addScaledVector(direction,.47));
+   mesh.rotation.y=yaw;scene.add(mesh);
+   shots.push({mesh,direction,left:weaponType.bow?22:14,damage:c.dmg[0]*scale/count,level,stop:c.stop});
+  }
+  return;
+ }
+ const forward=V(Math.sin(H.yaw),0,Math.cos(H.yaw)), origin=V(H.x,1.22,H.z);
+ const reach=weaponType.range/47, width=weaponType.arc/2;
+ for(const [part,center,radius] of spheres){
+  const delta=center.clone().sub(origin), depth=delta.dot(forward);
+  if(depth<0||depth>reach+radius*.55||Math.abs(delta.y)>radius+.65)continue;
+  const angle=Math.atan2(Math.abs(delta.x*forward.z-delta.z*forward.x),depth);
+  if(angle>width)continue;
+  dealWeaponHit(part,center,c.dmg[0]*scale,level,c.stop);
+  return;
+ }
+ H.hitDone=false;
+}
+function updateShots(dt){
+ const spheres=shots.length&&!M.dead?mSpheres():[];
+ for(let i=shots.length-1;i>=0;i--){
+  const shot=shots[i], start=shot.mesh.position, step=Math.min(shot.left,dt*26);
+  const hit=spheres.find(([,p,r])=>{
+   const along=clamp(p.clone().sub(start).dot(shot.direction),0,step);
+   return start.clone().addScaledVector(shot.direction,along).distanceToSquared(p)<r*r;
+  });
+  if(hit&&!M.dead)dealWeaponHit(hit[0],hit[1],shot.damage,shot.level,shot.stop);
+  start.addScaledVector(shot.direction,step);
+  shot.left-=step;
+  if(hit||shot.left<=0||M.dead){scene.remove(shot.mesh);shots.splice(i,1)}
+ }
+}
 function checkSwordHit(){const c=HC[H.act];if(!c||!c.hit||H.hitDone||!H.inHand||M.dead)return;if(H.t<c.hit[0]||H.t>c.hit[1])return;
  const sw=H.sword,sph=mSpheres();
+ if(weapon.type!=='greatsword'){alternateAttack(c,sph);return}
  for(let z=0.3;z<=1.75;z+=0.18){const p=sw.localToWorld(V(0,0,z)),pp=H.prevTip?H.prevTip[Math.round(z*10)]:null;
   for(const [nm,cp,r] of sph){const tst=(q)=>q&&q.distanceTo(cp)<r;let hit=tst(p);if(!hit&&pp){const mid=p.clone().lerp(pp,0.5);hit=tst(mid)}
-   if(hit){H.hitDone=true;const lv=H.act==='atk1'?H.charge:0,base=c.dmg[Math.min(lv,c.dmg.length-1)],weak=nm==='head',dmg=Math.round(base*(1+weapon.attack/100)*(weak?1.3:nm==='leg'?0.85:1)*rnd(0.95,1.05));
-    mDamage(dmg,nm);hitStop=c.stop[0]+c.stop[1]*lv;shake(0.08+0.06*lv);sparks(p,8+lv*4,weak);dmgNum(p,dmg,weak);sfx(lv>=2?'hitBig':'hit');return}}}}
+   if(hit){H.hitDone=true;const lv=H.act==='atk1'?H.charge:0;
+    dealWeaponHit(nm,p,c.dmg[Math.min(lv,c.dmg.length-1)],lv,c.stop);return}}}}
 function recordTip(){const sw=H.sword,o={};for(let z=0.3;z<=1.75;z+=0.18)o[Math.round(z*10)]=sw.localToWorld(V(0,0,z));H.prevTip=o}
 
 // ---------- 演出（粒・輪・剣の軌跡） ----------
@@ -956,7 +1117,7 @@ function updFx(dt){for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;f.upd(f
 let trailMesh;function initTrail(){const g=new T.BufferGeometry(),N=12;g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*2*3),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(N*2*4),4));
  const idx=[];for(let i=0;i<N-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(idx);
  trailMesh=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false}));trailMesh.frustumCulled=false;scene.add(trailMesh);H.trail=[];H.trailN=N}
-function updTrail(){const c=HC[H.act],on=c&&c.hit&&H.inHand&&H.t>=c.hit[0]-0.06&&H.t<=c.hit[1]+0.08&&!(c.hold!==undefined&&H.t<=c.hold+0.001&&!H.released&&H.chargeT>0);
+function updTrail(){const c=HC[H.act],on=weapon.type==='greatsword'&&c&&c.hit&&H.inHand&&H.t>=c.hit[0]-0.06&&H.t<=c.hit[1]+0.08&&!(c.hold!==undefined&&H.t<=c.hold+0.001&&!H.released&&H.chargeT>0);
  if(on){H.trail.unshift([H.sword.localToWorld(V(0,0,0.45)),H.sword.localToWorld(V(0,-0.05,1.75))]);if(H.trail.length>H.trailN)H.trail.length=H.trailN}else if(H.trail.length)H.trail.pop();
  const pa=trailMesh.geometry.attributes.position,ca=trailMesh.geometry.attributes.color,N=H.trailN,lv=H.act==='atk1'?H.charge:0,col=[[1,1,1],[1,0.95,0.6],[1,0.75,0.35],[1,0.45,0.3]][lv];
  for(let i=0;i<N;i++){const e=H.trail[Math.min(i,H.trail.length-1)];for(let k=0;k<2;k++){const p=e?e[k]:V(0,-99,0);pa.setXYZ(i*2+k,p.x,p.y,p.z);const a=e&&i<H.trail.length?(1-i/N)*(k?0.75:0.15):0;ca.setXYZW(i*2+k,col[0],col[1],col[2],a)}}
@@ -1021,21 +1182,23 @@ function buildWorld(){
  for(let i=0;i<14;i++){const a=rnd(0,Math.PI*2),r=rnd(220,380),g3=new T.Group();g3.position.set(Math.cos(a)*r,rnd(70,120),Math.sin(a)*r);for(let k=0;k<4;k++){const m=new T.Mesh(SPHL,new T.MeshBasicMaterial({color:0xffffff,fog:false}));m.position.set(k*9-13,rnd(-3,3),rnd(-4,4));m.scale.set(rnd(9,14),rnd(4,7),rnd(7,10));g3.add(m)}scene.add(g3)}}
 
 // ===== 入力（キーボード・パッド・タッチ） =====
-const K={},I={mx:0,my:0,dx:0,dz:0,atk:false,atkHeld:false,roll:false,sheathe:false,focus:false};let camYaw=0,camYawV=0,camPitch=0.3,DEV='key';
+const K={},I={mx:0,my:0,dx:0,dz:0,atk:false,atkHeld:false,roll:false,sheathe:false,focus:false,guard:false};let camYaw=0,camYawV=0,camPitch=0.3,DEV='key';
 addEventListener('keydown',e=>{if(!K[e.code])K['p'+e.code]=true;K[e.code]=true;audio();DEV='key';if(e.code==='Escape'){if(equipView){if(!equipView.busy)showEquipSlots(equipView.key)}else pause(!paused)}});addEventListener('keyup',e=>{K[e.code]=false});
 const prs=c=>{const v=K['p'+c];K['p'+c]=false;return v};
-let padPrev={};const TOUCH={stick:null,sx:0,sy:0,atk:false,atkP:false,roll:false,sh:false,fo:false};
+let padPrev={};const TOUCH={stick:null,sx:0,sy:0,atk:false,atkP:false,roll:false,sh:false,fo:false,guard:false};
 function readInput(){let mx=0,my=0;if(K.KeyA||K.ArrowLeft)mx-=1;if(K.KeyD||K.ArrowRight)mx+=1;if(K.KeyW||K.ArrowUp)my+=1;if(K.KeyS||K.ArrowDown)my-=1;
  let atk=prs('KeyJ')|prs('KeyZ'),held=K.KeyJ||K.KeyZ,roll=prs('KeyK')|prs('Space')|prs('ShiftLeft')|prs('ShiftRight'),sh=prs('KeyF'),fo=prs('KeyR');
+ let guard=K.KeyG||TOUCH.guard;
  if(K.KeyQ)camYawV+=2.4;if(K.KeyE)camYawV-=2.4;
  const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g&&g.connected):null;
  if(gp){const b=i=>gp.buttons[i]?.pressed,bp=i=>b(i)&&!padPrev[i];const ax=gp.axes;if(Math.hypot(ax[0],ax[1])>0.2){mx+=ax[0];my-=ax[1];DEV='pad'}
   if(Math.abs(ax[2])>0.15){camYawV-=ax[2]*2.6;DEV='pad'}if(Math.abs(ax[3])>0.15)camPitch=clamp(camPitch+ax[3]*1.2/60,0.02,0.95);
   if(bp(3)||bp(1)){atk=1;audio()}held=held||b(3)||b(1);if(bp(0))roll=1;if(bp(2))sh=1;if(bp(4)||bp(11))fo=1;if(bp(9))pause(!paused);
+  guard=guard||b(6);
   for(let i=0;i<17;i++)padPrev[i]=b(i);if([0,1,2,3].some(b))DEV='pad'}
  if(TOUCH.stick){mx+=TOUCH.sx;my-=TOUCH.sy}if(TOUCH.atkP){atk=1;TOUCH.atkP=false}held=held||TOUCH.atk;if(TOUCH.roll){roll=1;TOUCH.roll=false}if(TOUCH.sh){sh=1;TOUCH.sh=false}if(TOUCH.fo){fo=1;TOUCH.fo=false}
  const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
- const fx=Math.sin(camYaw),fz=Math.cos(camYaw);I.mx=mx;I.my=my;I.dx=fx*my-fz*mx;I.dz=fz*my+fx*mx;I.atk=!!atk;I.atkHeld=!!held;I.roll=!!roll;I.sheathe=!!sh;I.focus=!!fo}
+ const fx=Math.sin(camYaw),fz=Math.cos(camYaw);I.mx=mx;I.my=my;I.dx=fx*my-fz*mx;I.dz=fz*my+fx*mx;I.atk=!!atk;I.atkHeld=!!held;I.roll=!!roll;I.sheathe=!!sh;I.focus=!!fo;I.guard=!!guard}
 // 画面をなぞってカメラ（タッチはなぞる向きと逆に回す）
 {let drag=null;cv.addEventListener('pointerdown',e=>{audio();if(e.pointerType==='touch'){DEV='touch';$('tc').classList.add('on');if(e.clientX<innerWidth*0.45&&!TOUCH.stick){TOUCH.stick={id:e.pointerId,x:e.clientX,y:e.clientY};const s=$('stk');s.style.display='block';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';return}}
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,k:e.pointerType==='mouse'?1:-1}});
@@ -1043,8 +1206,9 @@ function readInput(){let mx=0,my=0;if(K.KeyA||K.ArrowLeft)mx-=1;if(K.KeyD||K.Arr
   if(drag&&e.pointerId===drag.id){camYaw+=(e.clientX-drag.x)*0.006*drag.k;camPitch=clamp(camPitch+(e.clientY-drag.y)*0.004,0.02,0.95);drag.x=e.clientX;drag.y=e.clientY}});
  const up=e=>{if(TOUCH.stick&&e.pointerId===TOUCH.stick.id){TOUCH.stick=null;TOUCH.sx=TOUCH.sy=0;$('stk').style.display='none'}if(drag&&e.pointerId===drag.id)drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
 function mkBtn(label,r,b,size,down,upf){const el=document.createElement('div');el.className='tb';el.textContent=label;Object.assign(el.style,{right:r+'px',bottom:b+'px',width:size+'px',height:size+'px'});
- el.addEventListener('pointerdown',e=>{e.preventDefault();audio();down()});el.addEventListener('pointerup',()=>upf&&upf());el.addEventListener('pointercancel',()=>upf&&upf());$('tc').appendChild(el)}
+ el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);audio();down()});el.addEventListener('pointerup',()=>upf&&upf());el.addEventListener('pointercancel',()=>upf&&upf());$('tc').appendChild(el)}
 mkBtn('攻撃',30,40,92,()=>{TOUCH.atk=true;TOUCH.atkP=true},()=>{TOUCH.atk=false});mkBtn('回避',140,30,70,()=>TOUCH.roll=true);mkBtn('納刀',40,150,62,()=>TOUCH.sh=true);mkBtn('注目',120,120,56,()=>TOUCH.fo=true);
+if(weaponType.guard)mkBtn('防御',183,112,60,()=>{TOUCH.guard=true},()=>{TOUCH.guard=false});
 const HELP={key:'移動 WASD／矢印　攻撃 J・Z（押し続けてため斬り）　回避 K・スペース・Shift　納刀 F　カメラ Q・E・ドラッグ／R でボスに注目',pad:'移動 左スティック　攻撃 △・○（押し続けてため斬り）　回避 ×　納刀 □　カメラ 右スティック／L1 でボスに注目',touch:'左側をなぞって移動　攻撃（押し続けてため斬り）・回避・納刀　画面をなぞってカメラ・注目ボタンでボスを追尾'};
 let paused=false;function pause(on){
  if(!on&&equipView?.busy)return;
@@ -1068,7 +1232,7 @@ function updCam(dt){camYaw+=camYawV*dt;camYawV=0;
 let camAim=null;
 
 // ===== 1フレーム =====
-function restart(){huntNumber++;hunterReset();bullReset();setAct(H,'loco',0.01);setAct(M,'wander',0.01);M.act='wander';msgT=0;$('msg').style.opacity=0;$('sub').style.opacity=0;H.bladeMat.emissive.set(0);camYaw=0}
+function restart(){huntNumber++;for(const shot of shots)scene.remove(shot.mesh);shots.length=0;hunterReset();bullReset();setAct(H,'loco',0.01);setAct(M,'wander',0.01);M.act='wander';msgT=0;$('msg').style.opacity=0;$('sub').style.opacity=0;H.bladeMat.emissive.set(0);camYaw=0}
 function updateAuthoredBoss(dt){
  if(!authoredBoss)return;
  const {project,rig}=authoredBoss;
@@ -1127,14 +1291,15 @@ function step(dt){readInput();
  H.o.updateMatrixWorld(true);M.o.updateMatrixWorld(true);
  updateAuthoredBoss(adt);
  // 左手で大剣の柄を握る
- if(H.inHand&&!['cover','down'].includes(H.act)&&!H.dead){const tg=H.sword.localToWorld(V(0,0,-0.2)),pole=H.J.chest.localToWorld(V(0.6,-0.5,-0.25));ik2(H.J.uArmL,H.J.fArmL,H.la||0.29,H.lf||0.26,tg,pole);H.J.handL.quaternion.identity();H.J.handL.updateMatrixWorld(true)}
- if(!hs)checkSwordHit();
+ if(weapon.type==='greatsword'&&H.inHand&&!['cover','down'].includes(H.act)&&!H.dead){const tg=H.sword.localToWorld(V(0,0,-0.2)),pole=H.J.chest.localToWorld(V(0.6,-0.5,-0.25));ik2(H.J.uArmL,H.J.fArmL,H.la||0.29,H.lf||0.26,tg,pole);H.J.handL.quaternion.identity();H.J.handL.updateMatrixWorld(true)}
+ if(!hs){checkSwordHit();updateShots(adt)}
  updTrail();updFx(dt);updCam(dt);updDmg(dt);
  // HUD
  $('hp').lastChild.style.width=H.hp/150*100+'%';H.hpR+=(H.hp-H.hpR)*Math.min(1,dt*2);$('hp').firstChild.style.width=H.hpR/150*100+'%';$('st').firstChild.style.width=H.st+'%';
  if(M.seen||M.aggro)$('name').style.opacity=1;
  const hv=V(H.x,2.1,H.z).project(cam);$('chg').style.left=(hv.x*0.5+0.5)*innerWidth+'px';$('chg').style.top=(-hv.y*0.5+0.5)*innerHeight+'px';
- $('help').textContent=HELP[DEV]||HELP.key}
+ $('help').textContent=(HELP[DEV]||HELP.key).replace('押し続けてため斬り',weaponType.bow?'長押しで狙い、離して射る':weaponType.charge?'長押しでためる':weaponType.holdFire?'長押しで連射':'')
+  .replace('（）','')+(weaponType.guard?({key:'　防御 G',pad:'　防御 L2',touch:'　防御ボタン'}[DEV]||''):'')}
 let last=performance.now(),acc=0;
 function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!window.HUNT_MANUAL)step(dt);
  if(paused&&H.sets&&Object.keys(H.sets).length>1){const fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),side=innerWidth>innerHeight?1.1:0;cam.position.set(H.x+fx*3.4-fz*side,1.3,H.z+fz*3.4+fx*side);cam.lookAt(H.x-fz*side,1.0,H.z+fx*side)}R.render(scene,cam);requestAnimationFrame(loop)}
@@ -1167,7 +1332,8 @@ if(selectedBoss){
 }else if(!/[?&]puppet/.test(location.search)){
  try{bb3=await buildSkinnedBull()}catch(error){console.error(error)}
 }
-hunterInit(hb);bullInit(bb3||buildBull());initTrail();$('ver').textContent='DOKADON 3D ver '+VER;$('ld').style.display='none';
+hunterInit(hb);bullInit(bb3||buildBull());initTrail();
+$('ver').textContent=(previewGear?'試用：'+previewGear.name:weapon.name)+'　ver '+VER;$('ld').style.display='none';
 setAct(H,'loco',0.01);
 window.HUNT={H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
 requestAnimationFrame(loop);

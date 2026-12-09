@@ -1,4 +1,6 @@
-import {bosses, materials, progress, materialText, canForge, forge, equipArmor, equipWeapon, currentWeapon, starterWeapon} from './progression.js';
+import {allEquipment, armorRecipe, armorSlots, bosses, canForge, currentWeapon, equipArmor,
+  equipWeapon, forge, materials, materialText, practiceWeapon, progress, starterWeapon,
+  weaponTypes} from './progression.js';
 
 const panel = document.getElementById('forge');
 const select = document.getElementById('forge-boss');
@@ -10,29 +12,41 @@ for (const [id, button] of Object.entries({meadow_bull:'暴角獣',stag_beetle:'
   select.add(new Option(button, id));
 }
 
+for (const [id,type] of Object.entries(weaponTypes)) select.add(new Option(type.name, 'weapon:'+id));
+for (const [id,label] of Object.entries(armorSlots)) select.add(new Option(label+'の防具','armor:'+id));
+const dropped = new Set(Object.values(bosses).flatMap(boss => boss.materials));
+
 function render() {
   const state = progress();
-  const {set, recipes, materials: loot} = bosses[select.value];
+  const boss = bosses[select.value];
+  const [kind,key] = select.value.split(':');
+  const recipes = boss ? boss.recipes : kind === 'weapon'
+    ? [practiceWeapon(key), ...allEquipment.filter(item => item.type === key)]
+    : allEquipment.filter(item => item.slot === key);
+  const loot = boss ? boss.materials : Object.keys(state.materials).filter(id => state.materials[id] > 0);
   const activeWeapon = currentWeapon(state);
   weapon.textContent = `装備中の武器：${activeWeapon.name}`;
-  stock.textContent = loot.map(id => `${materials[id].name} ×${state.materials[id] || 0}`).join('、');
+  stock.textContent = loot.map(id => `${materials[id].name} ×${state.materials[id] || 0}`).join('、') || '所持素材なし';
   const rows = recipes.map(recipe => {
     const row = document.createElement('li');
-    const owned = state.crafted[recipe.id];
+    const owned = recipe.practice || state.crafted[recipe.id];
     const isWeapon = recipe.slot === 'weapon';
-    const equipped = isWeapon ? activeWeapon.id === recipe.id : state.armor[recipe.slot] === set;
+    const equipped = isWeapon ? activeWeapon.id === recipe.id :
+      armorRecipe(state.armor[recipe.slot],recipe.slot)?.id === recipe.id;
     const name = document.createElement('strong');
     name.textContent = recipe.name;
     const detail = document.createElement('small');
-    detail.textContent = owned ? (isWeapon ? `攻撃 +${recipe.attack}` : `防御 ${recipe.defense}`) : materialText(recipe.cost);
+    detail.textContent = owned ? (isWeapon ? `攻撃 +${recipe.attack}` : `防御 ${recipe.defense}`)
+      : recipe.cost ? materialText(recipe.cost) : '作成レシピなし';
     const button = document.createElement('button');
-    button.textContent = equipped ? '装備中' : owned ? '装備' : canForge(state, recipe) ? '作る' : '素材不足';
+    button.textContent = equipped ? '装備中' : owned ? '装備' : canForge(state, recipe) ? '作る'
+      : !recipe.cost || Object.keys(recipe.cost).some(id => !dropped.has(id) && !state.materials[id]) ? '試用のみ' : '素材不足';
     button.disabled = equipped || (!owned && !canForge(state, recipe));
     button.onclick = async () => {
       button.disabled = true;
       try {
         if (owned) {
-          await (isWeapon ? equipWeapon(recipe.id) : equipArmor(recipe.slot,set));
+          await (isWeapon ? equipWeapon(recipe.id) : equipArmor(recipe.slot,recipe.id));
           status.textContent = `${recipe.name}を装備しました。`;
         } else {
           await forge(recipe.id);
@@ -43,7 +57,13 @@ function render() {
       }
       render();
     };
-    row.append(name, detail, button);
+    const preview = document.createElement('a');
+    preview.className = 'forge-preview';
+    preview.textContent = isWeapon ? '試し振り' : '試着';
+    const query = new URLSearchParams({previewGear:recipe.id});
+    if (boss && select.value !== 'meadow_bull') query.set('enemy',select.value);
+    preview.href = 'hunt3d.html?'+query;
+    row.append(name, detail, button, preview);
     return row;
   });
   items.replaceChildren(...rows);
