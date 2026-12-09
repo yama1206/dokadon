@@ -77,7 +77,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes} from './progression.js';
-const T=THREE,VER='0.29.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.30.0',$=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const requestedBoss=params.get('enemy');
 const selectedBoss=requestedBoss!=='meadow_bull'&&Object.hasOwn(bosses,requestedBoss)?requestedBoss:'';
@@ -85,6 +85,7 @@ const huntBoss=selectedBoss||'meadow_bull';
 const chargeBoss={
  boar:{height:2.03,hp:2100,windup:.75,dashSpeed:17,damage:35,chance:.78},
  rhino:{height:2.64,hp:2900,windup:1.18,dashSpeed:12,damage:50,chance:.68},
+ wolf:{height:2.30,hp:2700,windup:.64,dashSpeed:17,damage:38,chance:.76,pounce:.74},
 }[huntBoss];
 const previewGear=equipment(params.get('previewGear'));
 const huntProgress=progress(), weapon=previewGear?.slot==='weapon'?previewGear:currentWeapon(huntProgress);
@@ -991,7 +992,8 @@ function mDecide(){const dx=H.x-M.x,dz=H.z-M.z,d=Math.hypot(dx,dz),ang=wrapA(Mat
  if(H.dead){M.act='wander';return}
  if(M.rage&&!M.ragedRoar){M.ragedRoar=true;M.eyes.forEach(e=>{e.material.color.set(0xff3020);e.material.opacity=1});mStart('roar');return}
  if(Math.abs(ang)>0.55){mStart('turn',0.3);return}
- if(chargeBoss&&d>5&&r<chargeBoss.chance){mStart('cprep');return}
+ if(chargeBoss&&d>5&&(!chargeBoss.pounce||d<13)&&r<chargeBoss.chance){mStart('cprep');return}
+ if(chargeBoss?.pounce&&d>=13){mStart('walk',.3);return}
  if(d<8){if(r<0.45)mStart('butt');else if(r<0.8)mStart('stomp');else mStart('cprep')}
  else if(d<26){if(r<0.5)mStart('cprep');else if(r<0.8||d>12)mStart('walk',0.3);else mStart('stomp')}
  else{if(r<0.6)mStart('cprep');else mStart('walk',0.3)}}
@@ -1011,7 +1013,8 @@ function mUpdate(dt){const s=M.rage?1.2:1,dx=H.x-M.x,dz=H.z-M.z,d=Math.hypot(dx,
   if(Math.random()<dt*14)dust(M.o.localToWorld(V(rnd(-0.7,0.7),0,rnd(-1.5,1.5))),1,0.6);
   if(Math.random()<dt*6)sfx('step');
   if(!authoredBoss&&!M.hitDone&&M.dashT>0.1&&hitHunter([[V(0,M.midY,M.FZ+1.3),2.0],[V(0,M.midY,M.FZ*0.6),2.1],[V(0,M.midY,M.HZ*0.6),2.0]])){M.hitDone=true;hDamage(chargeBoss?.damage||42,'down',Math.sin(M.yaw)+Math.cos(M.yaw)*0.4*Math.sign(ang||1),Math.cos(M.yaw)-Math.sin(M.yaw)*0.4*Math.sign(ang||1))}
-  if(M.dashLeft<=0||M.dashT>3.2||Math.hypot(M.x,M.z)>46){mStart('brake',0.15)}break}
+  const pounce=chargeBoss?.pounce;
+  if((pounce?M.dashT>=pounce:M.dashLeft<=0||M.dashT>3.2)||Math.hypot(M.x,M.z)>46){mStart('brake',0.15)}break}
  case 'brake':{M.spd*=Math.exp(-dt*4);fwd(M.spd);if(Math.random()<dt*25)dust(M.o.localToWorld(V(rnd(-0.8,0.8),0,M.FZ)),1,0.9);sample(c,M.t,M.tmp);if(M.t>=c.dur)mIdle(0.6);break}
  case 'roar':{sample(c,M.t,M.tmp);if(M.t>=c.shout&&M.t<c.shoutEnd){const n=MRig.n*3;M.tmp[1*3+1]+=Math.sin(M.t*55)*0.06;M.tmp[0]+=Math.sin(M.t*41)*0.04;if(!M.ev.s){M.ev.s=1;sfx('roar');shake(0.25);
    if(d<24&&!hIframe()&&!H.dead&&H.act!=='down'){setAct(H,'cover',0.08);H.released=false;H.queued=null}}
@@ -1313,7 +1316,9 @@ function step(dt){readInput();
  }
  const hr=Math.hypot(H.x,H.z);if(hr>48){H.x*=48/hr;H.z*=48/hr}
  H.o.position.set(H.x,0,H.z);H.o.rotation.y=H.yaw;applyPose(H,H.pose);
- M.o.position.set(M.x,0,M.z);M.o.rotation.y=M.yaw;applyPose(M,M.pose);
+ const pounce=chargeBoss?.pounce;
+ const lift=pounce&&M.act==='dash'?.80*Math.sin(Math.PI*clamp(M.dashT/pounce,0,1)):0;
+ M.o.position.set(M.x,lift,M.z);M.o.rotation.y=M.yaw;applyPose(M,M.pose);
  H.o.updateMatrixWorld(true);M.o.updateMatrixWorld(true);
  updateAuthoredBoss(adt);
  // 左手で大剣の柄を握る

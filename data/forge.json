@@ -75,6 +75,11 @@
     "materials": ["rhino_horn", "rhino_plate"],
     "recipes": []
   },
+  "wolf": {
+    "set": "wolf",
+    "materials": ["wolf_pelt", "wolf_fang", "wolf_claw", "wolf_heart"],
+    "recipes": []
+  },
   "stag_beetle": {
     "set": "stag_beetle",
     "materials": [
