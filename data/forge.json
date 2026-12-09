@@ -1,0 +1,208 @@
+{
+  "meadow_bull": {
+    "set": "bull",
+    "materials": [
+      "bull_horn",
+      "bull_hide"
+    ],
+    "recipes": [
+      {
+        "id": "bull_helm",
+        "name": "暴角の兜",
+        "slot": "head",
+        "cost": {
+          "bull_hide": 2,
+          "bull_horn": 1
+        },
+        "defense": 11
+      },
+      {
+        "id": "bull_mail",
+        "name": "暴角の胴当て",
+        "slot": "body",
+        "cost": {
+          "bull_hide": 3
+        },
+        "defense": 11
+      },
+      {
+        "id": "bull_vambrace",
+        "name": "暴角の籠手",
+        "slot": "arm",
+        "cost": {
+          "bull_hide": 2,
+          "bull_horn": 1
+        },
+        "defense": 11
+      },
+      {
+        "id": "bull_faulds",
+        "name": "暴角の腰当て",
+        "slot": "waist",
+        "cost": {
+          "bull_hide": 2
+        },
+        "defense": 11
+      },
+      {
+        "id": "bull_greaves",
+        "name": "暴角の脚当て",
+        "slot": "leg",
+        "cost": {
+          "bull_hide": 2
+        },
+        "defense": 11
+      },
+      {
+        "id": "bull_gs",
+        "name": "暴角の大剣",
+        "slot": "weapon",
+        "cost": {
+          "bull_horn": 4,
+          "bull_hide": 3
+        },
+        "attack": 16
+      }
+    ]
+  },
+  "stag_beetle": {
+    "set": "stag_beetle",
+    "materials": [
+      "stag_shell",
+      "stag_mandible",
+      "hard_shell"
+    ],
+    "recipes": [
+      {
+        "id": "stag_helm",
+        "name": "大顎の兜",
+        "slot": "head",
+        "cost": {
+          "stag_shell": 2,
+          "stag_mandible": 1,
+          "hard_shell": 2
+        },
+        "defense": 12
+      },
+      {
+        "id": "stag_mail",
+        "name": "大顎の甲殻",
+        "slot": "body",
+        "cost": {
+          "stag_shell": 3,
+          "hard_shell": 2
+        },
+        "defense": 12
+      },
+      {
+        "id": "stag_vambrace",
+        "name": "大顎の肩甲",
+        "slot": "arm",
+        "cost": {
+          "stag_shell": 2,
+          "stag_mandible": 1
+        },
+        "defense": 12
+      },
+      {
+        "id": "stag_faulds",
+        "name": "大顎の腰甲",
+        "slot": "waist",
+        "cost": {
+          "stag_shell": 2,
+          "hard_shell": 1
+        },
+        "defense": 12
+      },
+      {
+        "id": "stag_greaves",
+        "name": "大顎の脚甲",
+        "slot": "leg",
+        "cost": {
+          "stag_shell": 2,
+          "hard_shell": 2
+        },
+        "defense": 12
+      },
+      {
+        "id": "stag_gs",
+        "name": "大顎の大剣",
+        "slot": "weapon",
+        "cost": {
+          "stag_shell": 4,
+          "stag_mandible": 3
+        },
+        "attack": 21
+      }
+    ]
+  },
+  "forest_rabbit": {
+    "set": "forest_rabbit",
+    "materials": [
+      "rabbit_fur",
+      "rabbit_tuft"
+    ],
+    "recipes": [
+      {
+        "id": "rabbit_helm",
+        "name": "跳ね耳の帽子",
+        "slot": "head",
+        "cost": {
+          "rabbit_fur": 2,
+          "rabbit_tuft": 2
+        },
+        "defense": 6
+      },
+      {
+        "id": "rabbit_mail",
+        "name": "綿毛の胴着",
+        "slot": "body",
+        "cost": {
+          "rabbit_fur": 3,
+          "rabbit_tuft": 2
+        },
+        "defense": 6
+      },
+      {
+        "id": "rabbit_vambrace",
+        "name": "ぽんぽんの手首飾り",
+        "slot": "arm",
+        "cost": {
+          "rabbit_fur": 2,
+          "rabbit_tuft": 1
+        },
+        "defense": 6
+      },
+      {
+        "id": "rabbit_faulds",
+        "name": "まるい尾の腰飾り",
+        "slot": "waist",
+        "cost": {
+          "rabbit_tuft": 2,
+          "rabbit_fur": 1
+        },
+        "defense": 6
+      },
+      {
+        "id": "rabbit_greaves",
+        "name": "跳ね足の脚甲",
+        "slot": "leg",
+        "cost": {
+          "rabbit_fur": 2,
+          "rabbit_tuft": 2
+        },
+        "defense": 6
+      },
+      {
+        "id": "rabbit_gs",
+        "name": "跳ね兎の大剣",
+        "slot": "weapon",
+        "cost": {
+          "rabbit_fur": 4,
+          "rabbit_tuft": 3
+        },
+        "attack": 16
+      }
+    ]
+  }
+}

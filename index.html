@@ -13,6 +13,13 @@ h2{font-size:1rem;margin:24px 0 10px;color:#d7b87c}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 a{display:block;padding:16px 20px;background:#272c21;border:1px solid #747a5d;border-radius:8px;color:inherit;text-decoration:none;font-weight:700}
 a:hover,a:focus-visible{background:#39432e;border-color:#f0cb80}
+#forge{margin-top:30px;border-top:1px solid #747a5d}
+#forge p{color:#dfd7c1}
+#forge-items li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid #4c5143}
+#forge-items small{grid-column:1;color:#dfd7c1}
+#forge-items button{grid-area:1/2/3/3;min-width:6em}
+button,select{font:inherit;padding:7px 10px;border:1px solid #747a5d;border-radius:5px;background:#272c21;color:inherit}
+button:disabled{opacity:.58}
 </style>
 </head>
 <body>
@@ -29,6 +36,16 @@ a:hover,a:focus-visible{background:#39432e;border-color:#f0cb80}
 <li><a href="hunt3d.html?enemy=forest_rabbit">古森の跳ね兎</a></li>
 </ul>
 </section>
+<section id="forge" hidden>
+<h2>鍛冶屋</h2>
+<label>討伐対象 <select id="forge-boss"></select></label>
+<p id="forge-stock"></p>
+<p id="forge-weapon"></p>
+<button id="forge-starter" type="button">鉄の大剣に戻す</button>
+<ul id="forge-items"></ul>
+<p id="forge-status" role="status"></p>
+</section>
 </main>
+<script type="module" src="forge.js"></script>
 </body>
 </html>

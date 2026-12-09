@@ -1,0 +1,3446 @@
+{
+  "source": "mondan fbd0a01",
+  "materials": {
+    "toxic_gland": {
+      "name": "毒腺",
+      "color": "#a0e040",
+      "desc": "毒蛙や花食いが持つ毒の袋。（腐毒の沼地）"
+    },
+    "toxic_gland__flower_dragon": {
+      "name": "毒花竜の毒腺",
+      "color": "#a0e040",
+      "desc": "古森の毒花竜から採れる毒腺。（緑風の森林）"
+    },
+    "leech_skin": {
+      "name": "ヒルの皮",
+      "color": "#8a3a3a",
+      "desc": "ぬるりと光る厚い皮。（腐毒の沼地）"
+    },
+    "swamp_moss": {
+      "name": "沼苔",
+      "color": "#4a8a5a",
+      "desc": "沼の底に生える柔らかい苔。（腐毒の沼地）"
+    },
+    "swamp_moss__hermit_crab": {
+      "name": "巨大ヤドカリの苔",
+      "color": "#4a8a5a",
+      "desc": "樹海の巨大ヤドカリから採れる沼苔。（緑風の森林）"
+    },
+    "poison_sac": {
+      "name": "毒袋",
+      "color": "#c0d050",
+      "desc": "膨張体が抱え込んだ毒の袋。（腐毒の沼地）"
+    },
+    "croc_scale": {
+      "name": "沼鰐の鱗",
+      "color": "#6a8a5a",
+      "desc": "硬い鱗。防具の素材にも向く。（腐毒の沼地）"
+    },
+    "parasite_core": {
+      "name": "寄生核",
+      "color": "#b080e0",
+      "desc": "寄生体の中心にある核。（腐毒の沼地）"
+    },
+    "hydra_scale": {
+      "name": "多頭竜の鱗",
+      "color": "#5a8a4a",
+      "desc": "ヒュドラの首を覆う鱗。稀少素材。（腐毒の沼地）"
+    },
+    "venom_shell": {
+      "name": "毒蟲の甲殻",
+      "color": "#8a5ac0",
+      "desc": "毒蟲王の硬い甲殻。稀少素材。（腐毒の沼地）"
+    },
+    "mud_whale_scale": {
+      "name": "泥鯨の鱗",
+      "color": "#9a8a6a",
+      "desc": "腐沼の泥鯨からだけ採れる厚い鱗。（腐毒の沼地）"
+    },
+    "flower_pollen": {
+      "name": "毒花竜の花粉",
+      "color": "#9a8a6a",
+      "desc": "古森の毒花竜からだけ採れる冥の花粉。（古森）"
+    },
+    "mire_giant_clay": {
+      "name": "沼巨人の泥塊",
+      "color": "#9a8a6a",
+      "desc": "腐敗の沼巨人からだけ採れる重い泥の塊。（腐毒の沼地）"
+    },
+    "giant_bat_membrane": {
+      "name": "大蝙蝠の被膜",
+      "color": "#9a8a6a",
+      "desc": "洞窟の大蝙蝠からだけ採れる丈夫な飛膜。（洞窟）"
+    },
+    "quake_horn": {
+      "name": "轟音竜の角",
+      "color": "#9a8a6a",
+      "desc": "地底の轟音竜からだけ採れる角。（地底）"
+    },
+    "venom_king_fang": {
+      "name": "毒蟲王の牙",
+      "color": "#9a8a6a",
+      "desc": "沼地の毒蟲王からだけ採れる毒の牙。（腐毒の沼地）"
+    },
+    "kama_mantis_spirit": {
+      "name": "大鎌蟷螂の霊玉",
+      "color": "#c8a8ff",
+      "desc": "草原の大鎌蟷螂からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "armadillo_spirit": {
+      "name": "巨躯アルマジロの霊玉",
+      "color": "#c8a8ff",
+      "desc": "草原の巨躯アルマジロからだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "flower_dragon_spirit": {
+      "name": "毒花竜の霊玉",
+      "color": "#c8a8ff",
+      "desc": "古森の毒花竜からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "hermit_crab_spirit": {
+      "name": "巨大ヤドカリの霊玉",
+      "color": "#c8a8ff",
+      "desc": "樹海の巨大ヤドカリからだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "mud_whale_spirit": {
+      "name": "泥鯨の霊玉",
+      "color": "#c8a8ff",
+      "desc": "腐沼の泥鯨からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "queen_bee_spirit": {
+      "name": "女王蜂の霊玉",
+      "color": "#c8a8ff",
+      "desc": "毒霧の女王蜂からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "twin_shark_spirit": {
+      "name": "大鮫の霊玉",
+      "color": "#c8a8ff",
+      "desc": "深淵の大鮫からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "mola_fish_spirit": {
+      "name": "巨大マンボウの霊玉",
+      "color": "#c8a8ff",
+      "desc": "蒼海の巨大マンボウからだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "quake_dragon_spirit": {
+      "name": "轟音竜の霊玉",
+      "color": "#c8a8ff",
+      "desc": "地底の轟音竜からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "scarab_spirit": {
+      "name": "大甲虫の霊玉",
+      "color": "#c8a8ff",
+      "desc": "灼熱の大甲虫からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "fire_phoenix_spirit": {
+      "name": "不死鳥の霊玉",
+      "color": "#c8a8ff",
+      "desc": "焦土の不死鳥からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "ice_bear_spirit": {
+      "name": "大白熊の霊玉",
+      "color": "#c8a8ff",
+      "desc": "氷河の大白熊からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "ice_unicorn_spirit": {
+      "name": "氷角獣の霊玉",
+      "color": "#c8a8ff",
+      "desc": "雪原の氷角獣からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "headless_knight_spirit": {
+      "name": "首狩り騎士の霊玉",
+      "color": "#c8a8ff",
+      "desc": "冥府の首狩り騎士からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "yomi_samurai_spirit": {
+      "name": "怨霊武者の霊玉",
+      "color": "#c8a8ff",
+      "desc": "黄泉の怨霊武者からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "giant_frog_spirit": {
+      "name": "大蛙の霊玉",
+      "color": "#c8a8ff",
+      "desc": "大蛙からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "bog_leech_spirit": {
+      "name": "吸血蛭の霊玉",
+      "color": "#c8a8ff",
+      "desc": "沼底の吸血蛭からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "deep_octopus_spirit": {
+      "name": "大蛸の霊玉",
+      "color": "#c8a8ff",
+      "desc": "深淵の大蛸からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "giant_bat_spirit": {
+      "name": "大蝙蝠の霊玉",
+      "color": "#c8a8ff",
+      "desc": "洞窟の大蝙蝠からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "crystal_scorpion_spirit": {
+      "name": "大蠍の霊玉",
+      "color": "#c8a8ff",
+      "desc": "晶毒の大蠍からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "crimson_serpent_spirit": {
+      "name": "大蛇の霊玉",
+      "color": "#c8a8ff",
+      "desc": "紅蓮の大蛇からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "fire_griffon_spirit": {
+      "name": "翼獅子の霊玉",
+      "color": "#c8a8ff",
+      "desc": "火口の翼獅子からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "eternal_beast_spirit": {
+      "name": "巨象の霊玉",
+      "color": "#c8a8ff",
+      "desc": "永久凍土の巨象からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "frost_cat_spirit": {
+      "name": "大山猫の霊玉",
+      "color": "#c8a8ff",
+      "desc": "白霜の大山猫からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "abyss_spider_spirit": {
+      "name": "大蜘蛛の霊玉",
+      "color": "#c8a8ff",
+      "desc": "冥府の大蜘蛛からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "ghost_moth_spirit": {
+      "name": "大蛾の霊玉",
+      "color": "#c8a8ff",
+      "desc": "死霊の大蛾からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "grave_rat_spirit": {
+      "name": "大鼠の霊玉",
+      "color": "#c8a8ff",
+      "desc": "墓穴の大鼠からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "wolf_spirit": {
+      "name": "古狼の霊玉",
+      "color": "#c8a8ff",
+      "desc": "古狼からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "meadow_bull_spirit": {
+      "name": "暴角獣の霊玉",
+      "color": "#c8a8ff",
+      "desc": "草原の暴角獣からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "salamander_spirit": {
+      "name": "大山椒魚の霊玉",
+      "color": "#c8a8ff",
+      "desc": "樹海の大山椒魚からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "rhino_spirit": {
+      "name": "鎧犀の霊玉",
+      "color": "#c8a8ff",
+      "desc": "草原の鎧犀からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "boar_spirit": {
+      "name": "大猪の霊玉",
+      "color": "#c8a8ff",
+      "desc": "轟牙の大猪からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "gale_bird_spirit": {
+      "name": "疾風怪鳥ゲイルホークの霊玉",
+      "color": "#c8a8ff",
+      "desc": "疾風怪鳥ゲイルホークからだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "rock_lizard_spirit": {
+      "name": "大蜥蜴の霊玉",
+      "color": "#c8a8ff",
+      "desc": "岩肌の大蜥蜴からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "hydra_spirit": {
+      "name": "多頭竜ヒュドラの霊玉",
+      "color": "#c8a8ff",
+      "desc": "腐沼の多頭竜ヒュドラからだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "venomKing_spirit": {
+      "name": "毒蟲王の霊玉",
+      "color": "#c8a8ff",
+      "desc": "沼地の毒蟲王からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "mireGiant_spirit": {
+      "name": "沼巨人の霊玉",
+      "color": "#c8a8ff",
+      "desc": "腐敗の沼巨人からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "aquarios_spirit": {
+      "name": "蒼海竜アクアリオスの霊玉",
+      "color": "#c8a8ff",
+      "desc": "蒼海竜アクアリオスからだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "turtle_spirit": {
+      "name": "大亀の霊玉",
+      "color": "#c8a8ff",
+      "desc": "水瀑の大亀からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "thunderEel_spirit": {
+      "name": "大鰻の霊玉",
+      "color": "#c8a8ff",
+      "desc": "雷鳴の大鰻からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "giantWorm_spirit": {
+      "name": "大蚯蚓の霊玉",
+      "color": "#c8a8ff",
+      "desc": "滝つぼの大蚯蚓からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "black_wolf_spirit": {
+      "name": "黒き古狼の霊玉",
+      "color": "#c8a8ff",
+      "desc": "黒き古狼からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "stag_beetle_spirit": {
+      "name": "大顎クワガタの霊玉",
+      "color": "#c8a8ff",
+      "desc": "古森の大顎クワガタからだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "forest_rabbit_spirit": {
+      "name": "跳ね兎の霊玉",
+      "color": "#c8a8ff",
+      "desc": "古森の跳ね兎からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "mole_spirit": {
+      "name": "土竜の霊玉",
+      "color": "#c8a8ff",
+      "desc": "結晶喰いの土竜からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "centipede_spirit": {
+      "name": "大百足の霊玉",
+      "color": "#c8a8ff",
+      "desc": "晶殻の大百足からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "grados_spirit": {
+      "name": "地底王グラドスの霊玉",
+      "color": "#c8a8ff",
+      "desc": "地底王グラドスからだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "volcano_dragon_spirit": {
+      "name": "炎獄竜ヴォルカノスの霊玉",
+      "color": "#c8a8ff",
+      "desc": "炎獄竜ヴォルカノスからだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "felgnas_spirit": {
+      "name": "魔獣フェルグナスの霊玉",
+      "color": "#c8a8ff",
+      "desc": "熔鉄の魔獣フェルグナスからだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "ice_deer_spirit": {
+      "name": "大鹿の霊玉",
+      "color": "#c8a8ff",
+      "desc": "氷冠の大鹿からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "frost_wyvern_spirit": {
+      "name": "永冬竜フロストレインの霊玉",
+      "color": "#c8a8ff",
+      "desc": "永冬竜フロストレインからだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "ice_ape_spirit": {
+      "name": "剛猿の霊玉",
+      "color": "#c8a8ff",
+      "desc": "氷嶺の剛猿からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "bone_dragon_spirit": {
+      "name": "骨竜の霊玉",
+      "color": "#c8a8ff",
+      "desc": "冥府の骨竜からだけ稀に採れる霊玉。そのボスの武器の強化に使う。"
+    },
+    "mire_core": {
+      "name": "沼巨人の泥核",
+      "color": "#8a7a4a",
+      "desc": "沼巨人の体の芯になる泥の塊。非常に稀少。（腐毒の沼地）"
+    },
+    "mire_core__quake_dragon": {
+      "name": "轟音竜の泥核",
+      "color": "#8a7a4a",
+      "desc": "地底の轟音竜から採れる沼巨人の泥核。（晶石の大洞窟）"
+    },
+    "water_scale": {
+      "name": "水棲の鱗",
+      "color": "#7ad8c0",
+      "desc": "水棲トカゲの青い鱗。（蒼流の水辺）"
+    },
+    "jelly_gel": {
+      "name": "泡沫の膠",
+      "color": "#c8e8ff",
+      "desc": "クラゲが抱える透明な膠。（蒼流の水辺）"
+    },
+    "ore_a": {
+      "name": "蒼晶鉱",
+      "color": "#7fd0ff",
+      "desc": "水を含んで青く光る結晶の鉱石。（蒼流の水辺）"
+    },
+    "ore_b": {
+      "name": "黒鉄鉱",
+      "color": "#5a5a6a",
+      "desc": "重く黒光りする鉄の鉱石。（蒼流の水辺）"
+    },
+    "piranha_tooth": {
+      "name": "川牙",
+      "color": "#f0e0d0",
+      "desc": "ピラニアの鋭い歯。（蒼流の水辺）"
+    },
+    "crab_shell": {
+      "name": "甲殻片",
+      "color": "#c08050",
+      "desc": "滝守の甲殻獣の硬い殻。（蒼流の水辺）"
+    },
+    "eel_sac": {
+      "name": "雷袋",
+      "color": "#ffe858",
+      "desc": "雷電ウナギが蓄える電気の袋。（蒼流の水辺）"
+    },
+    "spirit_essence": {
+      "name": "水霊の核",
+      "color": "#70c0e8",
+      "desc": "水霊の中心にある澄んだ核。（蒼流の水辺）"
+    },
+    "aqua_fin": {
+      "name": "蒼海の鰭",
+      "color": "#60c0f0",
+      "desc": "アクアリオスの大きな鰭。稀少素材。（蒼流の水辺）"
+    },
+    "shell_heart": {
+      "name": "大亀の甲羅片",
+      "color": "#7aa070",
+      "desc": "水瀑の大亀の甲羅のかけら。稀少素材。（蒼流の水辺）"
+    },
+    "thunder_core": {
+      "name": "雷鳴の核",
+      "color": "#ffe040",
+      "desc": "大鰻が雷を溜める核。非常に稀少。（蒼流の水辺）"
+    },
+    "aqua_horn": {
+      "name": "蒼海竜の角",
+      "color": "#4aa8e0",
+      "desc": "アクアリオスの頭に伸びる、水をまとった角。（蒼流の水辺）"
+    },
+    "turtle_moss": {
+      "name": "大亀の苔甲",
+      "color": "#5a8a5a",
+      "desc": "水瀑の大亀の甲羅に生えた、水を含む苔の層。（蒼流の水辺）"
+    },
+    "eel_skin": {
+      "name": "大鰻の帯電皮",
+      "color": "#d8c040",
+      "desc": "雷鳴の大鰻の、電気を帯びたぬめる皮。（蒼流の水辺）"
+    },
+    "worm_ring": {
+      "name": "大蚯蚓の環節",
+      "color": "#c08a8a",
+      "desc": "大蚯蚓の体をつなぐ、硬く弾む節。（蒼流の水辺）"
+    },
+    "giant_bat_fang": {
+      "name": "大蝙蝠の吸血牙",
+      "color": "#d8d0c0",
+      "desc": "洞窟の大蝙蝠の、細く鋭い吸血の牙。（晶石の大洞窟）"
+    },
+    "scarab_horn": {
+      "name": "大甲虫の灼角",
+      "color": "#e0703a",
+      "desc": "灼熱の大甲虫の、熱を帯びた大きな角。（灼熱の火山）"
+    },
+    "kubi_blade": {
+      "name": "首狩り騎士の錆刃",
+      "color": "#7a7a8a",
+      "desc": "首狩り騎士が振るう大剣の、錆びた刃の欠片。（忘却の地下墓地）"
+    },
+    "onry_mask": {
+      "name": "怨霊武者の鬼面",
+      "color": "#6a4a7a",
+      "desc": "黄泉の怨霊武者がつけていた、怨念のこもった面。（忘却の地下墓地）"
+    },
+    "moth_wing": {
+      "name": "大蛾の死霊翅",
+      "color": "#b8a8d8",
+      "desc": "死霊の大蛾の、透けるように薄い翅。（忘却の地下墓地）"
+    },
+    "moth_dust": {
+      "name": "大蛾の燐粉",
+      "color": "#d8d0f0",
+      "desc": "死霊の大蛾がまき散らす、青白く光る粉。（忘却の地下墓地）"
+    },
+    "rat_tooth": {
+      "name": "大鼠の墓掘り歯",
+      "color": "#d8c8a0",
+      "desc": "墓穴の大鼠の、石も削る前歯。（忘却の地下墓地）"
+    },
+    "rat_tail": {
+      "name": "大鼠の長い尾",
+      "color": "#8a7a6a",
+      "desc": "墓穴の大鼠の、むちのように長い尾。（忘却の地下墓地）"
+    },
+    "goblin_hide": {
+      "name": "ゴブリンの皮",
+      "color": "#8fb04a",
+      "desc": "ゴブリンからよく取れる丈夫な皮。"
+    },
+    "goblin_hide__hobgoblin": {
+      "name": "ホブゴブリンの皮",
+      "color": "#8fb04a",
+      "desc": "ホブゴブリンから採れるゴブリンの皮。（忘却の地下墓地）"
+    },
+    "scrap_iron": {
+      "name": "粗い鉄片",
+      "color": "#a8aeb8",
+      "desc": "ゴブリンなどから。武器の補強に。"
+    },
+    "scrap_iron__archer": {
+      "name": "骸骨弓兵の鉄片",
+      "color": "#a8aeb8",
+      "desc": "スケルトンアーチャーから採れる粗い鉄片。（忘却の地下墓地）"
+    },
+    "scrap_iron__skeleton": {
+      "name": "骸骨兵の鉄片",
+      "color": "#a8aeb8",
+      "desc": "骸骨兵から採れる粗い鉄片。（忘却の地下墓地）"
+    },
+    "old_bone": {
+      "name": "古びた骨",
+      "color": "#e8e0c8",
+      "desc": "スケルトンの骨。兜や薬の材料。"
+    },
+    "arrowhead": {
+      "name": "鋭い矢じり",
+      "color": "#9a9ab8",
+      "desc": "スケルトンアーチャーの矢じり。"
+    },
+    "wolf_pelt": {
+      "name": "古狼の毛皮",
+      "color": "#a08a70",
+      "desc": "古狼の分厚い毛皮。"
+    },
+    "wolf_fang": {
+      "name": "古狼の牙",
+      "color": "#f4f0dc",
+      "desc": "鋭く巨大な牙。"
+    },
+    "wolf_claw": {
+      "name": "古狼の爪",
+      "color": "#c8b8a0",
+      "desc": "岩をも裂く爪。"
+    },
+    "wolf_heart": {
+      "name": "古狼の心臓",
+      "color": "#e02848",
+      "desc": "今なお脈打つ心臓。稀少素材。"
+    },
+    "hard_iron": {
+      "name": "硬い鉄塊",
+      "color": "#7f8da0",
+      "desc": "ホブゴブリンが持つ重い鉄。（ステージ5）"
+    },
+    "dark_bone": {
+      "name": "黒ずんだ骨",
+      "color": "#8a8aa8",
+      "desc": "スケルトンスナイパーの骨。（ステージ5）"
+    },
+    "bwolf_pelt": {
+      "name": "黒狼の毛皮",
+      "color": "#4a4060",
+      "desc": "闇のように黒い毛皮。（ステージ5）"
+    },
+    "bwolf_fang": {
+      "name": "黒狼の牙",
+      "color": "#d8c8ff",
+      "desc": "紫に光る牙。（ステージ5）"
+    },
+    "reinforce_orb": {
+      "name": "強化玉",
+      "color": "#ffb040",
+      "desc": "ボス・宝箱・依頼から手に入る。防具の強化に使う。"
+    },
+    "enchant_orb": {
+      "name": "付与の玉（普通）",
+      "color": "#c890ff",
+      "desc": "防具に付与スキルを付ける玉（普通）。ステージ5以降のボス・宝箱・依頼から手に入る。"
+    },
+    "enchant_orb2": {
+      "name": "付与の玉（上質）",
+      "color": "#5fd35f",
+      "desc": "防具に付与スキルを付ける玉（上質）。ステージ7以降のボス・宝箱・依頼から手に入る。"
+    },
+    "enchant_orb3": {
+      "name": "付与の玉（最上）",
+      "color": "#ffb030",
+      "desc": "防具に付与スキルを付ける玉（最上）。ステージ8以降のボス・依頼から手に入る。"
+    },
+    "bull_horn": {
+      "name": "暴角獣の角",
+      "color": "#f0e6c8",
+      "desc": "草原の暴角獣の大きな角。（風渡る草原）"
+    },
+    "sanshou_hide": {
+      "name": "大山椒魚の皮",
+      "color": "#3a6a4a",
+      "desc": "ぬめりのある厚い皮。（緑風の森林）"
+    },
+    "sanshou_mucus": {
+      "name": "大山椒魚の粘液",
+      "color": "#8ee0d0",
+      "desc": "水のように澄んだ粘液。（緑風の森林）"
+    },
+    "rhino_horn": {
+      "name": "鎧犀の角",
+      "color": "#ece6d0",
+      "desc": "草原の鎧犀の硬い角。（風渡る草原）"
+    },
+    "rhino_plate": {
+      "name": "鎧犀の甲板",
+      "color": "#9aa0a8",
+      "desc": "背中を覆う分厚い甲板。（風渡る草原）"
+    },
+    "boar_tusk": {
+      "name": "猪の牙",
+      "color": "#f4ecd6",
+      "desc": "轟牙の大猪の鋭い牙。（風渡る草原）"
+    },
+    "boar_hide": {
+      "name": "猪の毛皮",
+      "color": "#6a4a34",
+      "desc": "硬くて粗い毛皮。（風渡る草原）"
+    },
+    "octo_sucker": {
+      "name": "大蛸の吸盤",
+      "color": "#6a9ad0",
+      "desc": "深い淵の大蛸の大きな吸盤。（蒼流の水辺）"
+    },
+    "scorp_claw": {
+      "name": "晶毒蠍の鋏殻",
+      "color": "#9a8ac8",
+      "desc": "晶毒の大蠍の硬い鋏の殻。（毒沼の大蠍）"
+    },
+    "mammoth_hide": {
+      "name": "巨象の厚皮",
+      "color": "#8a9aaa",
+      "desc": "永久凍土の巨象の分厚い皮。（永久凍土）"
+    },
+    "abyss_thread": {
+      "name": "冥蜘蛛の糸玉",
+      "color": "#7a6a9a",
+      "desc": "冥府の大蜘蛛が吐く糸の塊。（冥府）"
+    },
+    "kama_scythe": {
+      "name": "大鎌蟷螂の大鎌殻",
+      "color": "#8aaa4a",
+      "desc": "大鎌蟷螂の大鎌の殻。（風渡る草原）"
+    },
+    "armd_plate": {
+      "name": "大アルマジロの甲板",
+      "color": "#b0a070",
+      "desc": "大アルマジロの背中の甲板。（風渡る草原）"
+    },
+    "hana_petal": {
+      "name": "毒花竜の花弁",
+      "color": "#c070d0",
+      "desc": "毒花竜の冥花の花弁。（古森）"
+    },
+    "yado_shell": {
+      "name": "巨大ヤドカリの殻",
+      "color": "#d0a070",
+      "desc": "巨大ヤドカリの大きな殻。（樹海）"
+    },
+    "shark_fin": {
+      "name": "大鮫の背びれ",
+      "color": "#5a7aa0",
+      "desc": "深淵の大鮫の背びれ。（深淵）"
+    },
+    "mola_scale": {
+      "name": "蒼海マンボウの鱗板",
+      "color": "#90c0e0",
+      "desc": "蒼海の巨大マンボウの大きな鱗板。（蒼流の水辺）"
+    },
+    "shiro_pelt": {
+      "name": "白熊の白毛",
+      "color": "#f0f4ff",
+      "desc": "氷河の大白熊の厚い白毛。（氷雪地帯）"
+    },
+    "tsuno_horn": {
+      "name": "氷角獣の氷角",
+      "color": "#bfeaf8",
+      "desc": "雪原の氷角獣の角。（氷雪地帯）"
+    },
+    "kubi_armor": {
+      "name": "首狩り騎士の鎧片",
+      "color": "#5a5a6a",
+      "desc": "冥府の首狩り騎士の鎧の破片。（冥府）"
+    },
+    "onry_iron": {
+      "name": "怨霊武者の怨念鉄",
+      "color": "#4a5a7a",
+      "desc": "黄泉の怨霊武者の鎧に宿る鉄。（冥府）"
+    },
+    "toad_gland": {
+      "name": "大蛙の毒袋",
+      "color": "#7ac060",
+      "desc": "大蛙の喉にある大きな毒袋。（毒沼）"
+    },
+    "queen_jelly": {
+      "name": "女王蜂の王乳",
+      "color": "#f0d070",
+      "desc": "毒霧の女王蜂だけが作る王乳。稀少素材。（毒霧の沼）"
+    },
+    "worm_hide": {
+      "name": "大蚯蚓の皮",
+      "color": "#b07a8a",
+      "desc": "しなやかで粘りのある皮。（蒼流の水辺）"
+    },
+    "bull_hide": {
+      "name": "暴角獣の革",
+      "color": "#9a7a4a",
+      "desc": "分厚くて丈夫な革。（風渡る草原）"
+    },
+    "bwolf_core": {
+      "name": "黒狼の宝玉",
+      "color": "#b050ff",
+      "desc": "黒き古狼の力の源。稀少素材。（ステージ5）"
+    },
+    "gale_feather": {
+      "name": "疾風の羽根",
+      "color": "#a8d0f0",
+      "desc": "疾風怪鳥の風を切る羽根。（風渡る草原）"
+    },
+    "gale_talon": {
+      "name": "疾風の鉤爪",
+      "color": "#ffd060",
+      "desc": "獲物をつかむ鋭い鉤爪。稀少素材。（風渡る草原）"
+    },
+    "lizard_scale": {
+      "name": "大蜥蜴の鱗",
+      "color": "#8a9a5a",
+      "desc": "岩のように硬い大蜥蜴の鱗。（風渡る草原）"
+    },
+    "lizard_spine": {
+      "name": "大蜥蜴の背棘",
+      "color": "#e8d890",
+      "desc": "大蜥蜴の背中に並ぶ棘。稀少素材。（風渡る草原）"
+    },
+    "rabbit_fur": {
+      "name": "白うさぎの毛皮",
+      "color": "#f4eee8",
+      "desc": "ふかふかで温かい白い毛皮。（緑風の森林）"
+    },
+    "rabbit_tuft": {
+      "name": "うさぎの綿毛",
+      "color": "#fff8f0",
+      "desc": "ふわふわの綿毛。軽くて、ふれるととても心地よい。稀少素材。（緑風の森林）"
+    },
+    "flame_wing": {
+      "name": "炎翼竜の翼膜",
+      "color": "#ff9050",
+      "desc": "炎翼竜の熱を帯びた翼膜。（灼熱の火山）"
+    },
+    "flame_fang": {
+      "name": "炎竜の牙",
+      "color": "#fff0c0",
+      "desc": "炎翼竜の鋭い牙。（灼熱の火山）"
+    },
+    "blast_shell": {
+      "name": "爆炎甲虫の外殻",
+      "color": "#8a2a1a",
+      "desc": "爆炎の甲虫の赤黒い外殻。（灼熱の火山）"
+    },
+    "blast_sac": {
+      "name": "爆熱袋",
+      "color": "#ff6030",
+      "desc": "爆炎の甲虫の体内にある爆熱の袋。（灼熱の火山）"
+    },
+    "molten_armor": {
+      "name": "熔鉄獣の装甲",
+      "color": "#e89040",
+      "desc": "溶鉄の魔獣の溶けた鉄のような装甲。（灼熱の火山）"
+    },
+    "molten_horn": {
+      "name": "熔鉄の角",
+      "color": "#ffb050",
+      "desc": "溶鉄の魔獣の角。（灼熱の火山）"
+    },
+    "crater_shell": {
+      "name": "火口蠍の甲殻",
+      "color": "#c8703a",
+      "desc": "火口の大蠍の熱に耐える甲殻。（灼熱の火山）"
+    },
+    "hot_stinger": {
+      "name": "灼熱の尾針",
+      "color": "#ffd080",
+      "desc": "火口の大蠍の尾の針。（灼熱の火山）"
+    },
+    "hell_fang": {
+      "name": "炎獄竜の牙",
+      "color": "#ffe0a0",
+      "desc": "炎獄竜ヴォルカノスの牙。（灼熱の火山）"
+    },
+    "black_scale": {
+      "name": "炎獄竜の黒鱗",
+      "color": "#3a1a10",
+      "desc": "炎獄竜の黒く焼けた鱗。（灼熱の火山）"
+    },
+    "lava_dragon_core": {
+      "name": "溶岩の竜核",
+      "color": "#ff7a30",
+      "desc": "炎獄竜の心臓に宿る溶岩の核。非常に稀少。（灼熱の火山）"
+    },
+    "felg_horn": {
+      "name": "フェルグナスの熔鉄角",
+      "color": "#ffa040",
+      "desc": "熔鉄の魔獣フェルグナスの角。（灼熱の火山）"
+    },
+    "heat_crystal": {
+      "name": "熱核の結晶",
+      "color": "#ffd080",
+      "desc": "熔鉄の魔獣の体内で熱を溜める結晶。非常に稀少。（灼熱の火山）"
+    },
+    "ice_shell": {
+      "name": "氷晶甲殻",
+      "color": "#c8f0ff",
+      "desc": "氷晶甲虫の硬い氷の外殻。（氷雪地帯）"
+    },
+    "frozen_crystal": {
+      "name": "凍結結晶",
+      "color": "#9ae8ff",
+      "desc": "氷晶甲虫が体に蓄える凍った結晶。（氷雪地帯）"
+    },
+    "seal_fang": {
+      "name": "凍牙の牙",
+      "color": "#f8f8f0",
+      "desc": "凍牙アザラシの鋭い牙。（氷雪地帯）"
+    },
+    "snow_hide": {
+      "name": "雪獣の厚皮",
+      "color": "#e8f4f8",
+      "desc": "凍牙アザラシの厚い皮。（氷雪地帯）"
+    },
+    "ice_sickle": {
+      "name": "氷刃の鎌",
+      "color": "#e8fbff",
+      "desc": "氷刃カマキリの凍てつく鎌。（氷雪地帯）"
+    },
+    "frost_shell": {
+      "name": "凍虫の外殻",
+      "color": "#70c8d8",
+      "desc": "氷刃カマキリの薄く硬い外殻。（氷雪地帯）"
+    },
+    "snow_monkey_fur": {
+      "name": "雪猿の毛皮",
+      "color": "#c8c0b0",
+      "desc": "雪山の小猿の毛皮。（氷雪地帯）"
+    },
+    "monkey_claw": {
+      "name": "小猿の鋭爪",
+      "color": "#f0e0c8",
+      "desc": "雪山の小猿の鋭い爪。（氷雪地帯）"
+    },
+    "ice_antler": {
+      "name": "氷冠の大角",
+      "color": "#e8f8ff",
+      "desc": "氷冠の大鹿の大きな氷の角。（氷雪地帯）"
+    },
+    "silver_pelt": {
+      "name": "白銀の毛皮",
+      "color": "#dfeaf4",
+      "desc": "氷冠の大鹿の白く光る毛皮。（氷雪地帯）"
+    },
+    "frozen_heart": {
+      "name": "凍てつく心核",
+      "color": "#c8f0ff",
+      "desc": "氷冠の大鹿の心臓の核。非常に稀少。（氷雪地帯）"
+    },
+    "frost_fang": {
+      "name": "永冬竜の牙",
+      "color": "#e8f8ff",
+      "desc": "永冬竜フロストレインの牙。（氷雪地帯）"
+    },
+    "frost_scale": {
+      "name": "氷雪竜の鱗",
+      "color": "#c8f0ff",
+      "desc": "永冬竜の凍りついた鱗。（氷雪地帯）"
+    },
+    "eternal_core": {
+      "name": "永久凍核",
+      "color": "#9ae8ff",
+      "desc": "永冬竜の体内で何年も溶けない凍核。非常に稀少。（氷雪地帯）"
+    },
+    "ice_arm": {
+      "name": "氷嶺猿の剛腕",
+      "color": "#a8e8ff",
+      "desc": "氷嶺の剛猿の太い腕。（氷雪地帯）"
+    },
+    "white_pelt": {
+      "name": "白毛の豪皮",
+      "color": "#ffffff",
+      "desc": "氷嶺の剛猿の分厚い白い毛皮。（氷雪地帯）"
+    },
+    "mountain_core": {
+      "name": "凍山の獣核",
+      "color": "#c8f0ff",
+      "desc": "氷嶺の剛猿の胸にある獣の核。非常に稀少。（氷雪地帯）"
+    },
+    "fox_pelt": {
+      "name": "雪影ギツネの毛皮",
+      "color": "#f6f0ea",
+      "desc": "雪影ギツネのふわふわの毛皮。（氷雪地帯）"
+    },
+    "fox_fang": {
+      "name": "氷狐の牙",
+      "color": "#e8f4ff",
+      "desc": "雪影ギツネの小さな氷の牙。（氷雪地帯）"
+    },
+    "owl_feather": {
+      "name": "吹雪鳥の羽",
+      "color": "#e8dcc8",
+      "desc": "吹雪フクロウの柔らかな羽。（氷雪地帯）"
+    },
+    "owl_gem": {
+      "name": "氷結の眼晶",
+      "color": "#9ae8ff",
+      "desc": "吹雪フクロウの目に宿る氷の結晶。（氷雪地帯）"
+    },
+    "cave_wing": {
+      "name": "コウモリの翼膜",
+      "color": "#7a60a0",
+      "desc": "洞窟コウモリの薄くて丈夫な翼。（晶石の大洞窟）"
+    },
+    "cave_fang": {
+      "name": "鋭牙",
+      "color": "#f0f0e0",
+      "desc": "洞窟コウモリの鋭い牙。（晶石の大洞窟）"
+    },
+    "cave_fang__kama_mantis": {
+      "name": "大鎌蟷螂の鋭牙",
+      "color": "#f0f0e0",
+      "desc": "草原の大鎌蟷螂から採れる鋭牙。（風渡る草原）"
+    },
+    "rock_scale": {
+      "name": "岩殻の鱗",
+      "color": "#8a8e98",
+      "desc": "ロックワームの体をおおう硬い岩の板。（晶石の大洞窟）"
+    },
+    "rock_scale__fire_griffon": {
+      "name": "翼獅子の岩鱗",
+      "color": "#8a8e98",
+      "desc": "火口の翼獅子から採れる岩殻の鱗。（灼熱の火山）"
+    },
+    "rock_scale__armadillo": {
+      "name": "巨躯アルマジロの岩鱗",
+      "color": "#8a8e98",
+      "desc": "草原の巨躯アルマジロから採れる岩殻の鱗。（風渡る草原）"
+    },
+    "rock_tooth": {
+      "name": "岩虫の大あご",
+      "color": "#c8c0a8",
+      "desc": "ロックワームの太い大あご。稀少素材。（晶石の大洞窟）"
+    },
+    "spider_silk": {
+      "name": "鍾乳蜘蛛の糸",
+      "color": "#e8e8f8",
+      "desc": "鍾乳蜘蛛が張る、強い糸。（晶石の大洞窟）"
+    },
+    "spider_silk__abyss_spider": {
+      "name": "冥蜘蛛の糸",
+      "color": "#e8e8f8",
+      "desc": "冥府の大蜘蛛から採れる鍾乳蜘蛛の糸。（忘却の地下墓地）"
+    },
+    "spider_silk__fire_phoenix": {
+      "name": "不死鳥の炎糸",
+      "color": "#e8e8f8",
+      "desc": "焦土の不死鳥から採れる鍾乳蜘蛛の糸。（灼熱の火山）"
+    },
+    "spider_silk__flower_dragon": {
+      "name": "毒花竜の蔓糸",
+      "color": "#e8e8f8",
+      "desc": "古森の毒花竜から採れる鍾乳蜘蛛の糸。（緑風の森林）"
+    },
+    "spider_fang": {
+      "name": "蜘蛛の毒牙",
+      "color": "#a8c040",
+      "desc": "鍾乳蜘蛛の毒を持つ牙。稀少素材。（晶石の大洞窟）"
+    },
+    "crystal_shard": {
+      "name": "輝晶の欠片",
+      "color": "#9ae8ff",
+      "desc": "輝晶スライムがまとう結晶の欠片。（晶石の大洞窟）"
+    },
+    "crystal_shard__frost_cat": {
+      "name": "大山猫の輝晶",
+      "color": "#9ae8ff",
+      "desc": "白霜の大山猫から採れる輝晶の欠片。（氷雪地帯）"
+    },
+    "crystal_shard__ice_unicorn": {
+      "name": "氷角獣の輝晶",
+      "color": "#9ae8ff",
+      "desc": "雪原の氷角獣から採れる輝晶の欠片。（氷雪地帯）"
+    },
+    "crystal_shard__kama_mantis": {
+      "name": "大鎌蟷螂の輝晶",
+      "color": "#9ae8ff",
+      "desc": "草原の大鎌蟷螂から採れる輝晶の欠片。（風渡る草原）"
+    },
+    "crystal_core": {
+      "name": "結晶核",
+      "color": "#c8f0ff",
+      "desc": "輝晶スライムの体の中心にある核。稀少素材。（晶石の大洞窟）"
+    },
+    "mole_claw": {
+      "name": "土竜の爪",
+      "color": "#e8e0c8",
+      "desc": "結晶喰いの土竜の大きな爪。稀少素材。（晶石の大洞窟）"
+    },
+    "mole_crystal": {
+      "name": "土竜の結晶",
+      "color": "#9ae8ff",
+      "desc": "土竜が食べた結晶。非常に稀少。（晶石の大洞窟）"
+    },
+    "centi_shell": {
+      "name": "百足の甲殻",
+      "color": "#c86a4a",
+      "desc": "晶殻の大百足の硬い甲殻。（晶石の大洞窟）"
+    },
+    "centi_shell__crimson_serpent": {
+      "name": "大蛇の鱗殻",
+      "color": "#c86a4a",
+      "desc": "紅蓮の大蛇から採れる百足の甲殻。（灼熱の火山）"
+    },
+    "centi_shell__scarab": {
+      "name": "大甲虫の甲殻",
+      "color": "#c86a4a",
+      "desc": "灼熱の大甲虫から採れる百足の甲殻。（灼熱の火山）"
+    },
+    "centi_ember": {
+      "name": "晶炎の核",
+      "color": "#ffb070",
+      "desc": "大百足の体で燃える晶炎の核。非常に稀少。（晶石の大洞窟）"
+    },
+    "centi_ember__fire_griffon": {
+      "name": "翼獅子の炎核",
+      "color": "#ffb070",
+      "desc": "火口の翼獅子から採れる晶炎の核。（灼熱の火山）"
+    },
+    "centi_ember__crimson_serpent": {
+      "name": "大蛇の炎核",
+      "color": "#ffb070",
+      "desc": "紅蓮の大蛇から採れる晶炎の核。（灼熱の火山）"
+    },
+    "centi_ember__fire_phoenix": {
+      "name": "不死鳥の炎核",
+      "color": "#ffb070",
+      "desc": "焦土の不死鳥から採れる晶炎の核。（灼熱の火山）"
+    },
+    "grados_ore": {
+      "name": "地底鉱石",
+      "color": "#8a8a9a",
+      "desc": "地底王グラドスの体を作る鉱石。（晶石の大洞窟）"
+    },
+    "grados_core": {
+      "name": "王の核",
+      "color": "#c8f0ff",
+      "desc": "地底王の心臓となる核。非常に稀少。（晶石の大洞窟）"
+    },
+    "stag_mandible": {
+      "name": "大顎",
+      "color": "#c8a070",
+      "desc": "大顎クワガタの巨大なあご。稀少素材。（緑風の森林）"
+    },
+    "stag_shell": {
+      "name": "黒鋼の甲殻",
+      "color": "#5a4030",
+      "desc": "大顎クワガタの、鋼のように硬い甲殻。（緑風の森林）"
+    },
+    "goblin_string": {
+      "name": "ゴブリンの弓弦",
+      "color": "#c8b070",
+      "desc": "ゴブリン弓兵の弓に張られた弦。（風渡る草原）"
+    },
+    "beast_fang": {
+      "name": "獣の牙",
+      "color": "#ece4cc",
+      "desc": "森狼の鋭い牙。（緑風の森林）"
+    },
+    "beast_fang__frost_cat": {
+      "name": "大山猫の牙",
+      "color": "#ece4cc",
+      "desc": "白霜の大山猫から採れる獣の牙。（氷雪地帯）"
+    },
+    "beast_fang__eternal_beast": {
+      "name": "巨象の牙",
+      "color": "#ece4cc",
+      "desc": "永久凍土の巨象から採れる獣の牙。（氷雪地帯）"
+    },
+    "beast_fang__ice_unicorn": {
+      "name": "氷角獣の牙",
+      "color": "#ece4cc",
+      "desc": "雪原の氷角獣から採れる獣の牙。（氷雪地帯）"
+    },
+    "beast_fang__ice_bear": {
+      "name": "大白熊の牙",
+      "color": "#ece4cc",
+      "desc": "氷河の大白熊から採れる獣の牙。（氷雪地帯）"
+    },
+    "beast_hide": {
+      "name": "獣皮",
+      "color": "#9a7a52",
+      "desc": "森狼のしなやかな毛皮。（緑風の森林）"
+    },
+    "beast_hide__eternal_beast": {
+      "name": "巨象の厚皮",
+      "color": "#9a7a52",
+      "desc": "永久凍土の巨象から採れる獣皮。（氷雪地帯）"
+    },
+    "beast_hide__ice_bear": {
+      "name": "大白熊の毛皮",
+      "color": "#9a7a52",
+      "desc": "氷河の大白熊から採れる獣皮。（氷雪地帯）"
+    },
+    "slime_gel": {
+      "name": "スライムの粘液",
+      "color": "#6fe07a",
+      "desc": "グリーンスライムのぷるぷるした粘液。（風渡る草原）"
+    },
+    "slime_gel__deep_octopus": {
+      "name": "大蛸の粘液",
+      "color": "#6fe07a",
+      "desc": "深淵の大蛸から採れるスライムの粘液。（蒼流の水辺）"
+    },
+    "slime_gel__mola_fish": {
+      "name": "巨大マンボウの粘液",
+      "color": "#6fe07a",
+      "desc": "蒼海の巨大マンボウから採れるスライムの粘液。（蒼流の水辺）"
+    },
+    "slime_gel__bog_leech": {
+      "name": "吸血蛭の粘液",
+      "color": "#6fe07a",
+      "desc": "沼底の吸血蛭から採れるスライムの粘液。（腐毒の沼地）"
+    },
+    "slime_gel__mud_whale": {
+      "name": "泥鯨の粘液",
+      "color": "#6fe07a",
+      "desc": "腐沼の泥鯨から採れるスライムの粘液。（腐毒の沼地）"
+    },
+    "hard_shell": {
+      "name": "硬い甲殻",
+      "color": "#4a8a70",
+      "desc": "森甲虫の背中を覆う硬い甲殻。（緑風の森林）"
+    },
+    "hard_shell__crystal_scorpion": {
+      "name": "大蠍の硬殻",
+      "color": "#4a8a70",
+      "desc": "晶毒の大蠍から採れる硬い甲殻。（晶石の大洞窟）"
+    },
+    "hard_shell__deep_octopus": {
+      "name": "大蛸の硬殻",
+      "color": "#4a8a70",
+      "desc": "深淵の大蛸から採れる硬い甲殻。（蒼流の水辺）"
+    },
+    "hard_shell__mola_fish": {
+      "name": "巨大マンボウの硬殻",
+      "color": "#4a8a70",
+      "desc": "蒼海の巨大マンボウから採れる硬い甲殻。（蒼流の水辺）"
+    },
+    "hard_shell__twin_shark": {
+      "name": "大鮫の硬殻",
+      "color": "#4a8a70",
+      "desc": "深淵の大鮫から採れる硬い甲殻。（蒼流の水辺）"
+    },
+    "hard_shell__armadillo": {
+      "name": "巨躯アルマジロの硬殻",
+      "color": "#4a8a70",
+      "desc": "草原の巨躯アルマジロから採れる硬い甲殻。（風渡る草原）"
+    },
+    "poison_spore": {
+      "name": "毒胞子",
+      "color": "#a8c040",
+      "desc": "毒胞子キノコがまき散らす胞子。取り扱い注意。（緑風の森林・腐毒の沼地・晶石の大洞窟・灼熱の火山）"
+    },
+    "wood": {
+      "name": "木材",
+      "color": "#a0703a",
+      "desc": "古木の採取場で取れる丈夫な木材。（緑風の森林）"
+    },
+    "herb": {
+      "name": "薬草",
+      "color": "#58c060",
+      "desc": "古木の採取場に生える薬草。（風渡る草原・緑風の森林）"
+    },
+    "forest_mushroom": {
+      "name": "森のキノコ",
+      "color": "#d08a5a",
+      "desc": "古木の根元に生えるキノコ。（緑風の森林）"
+    },
+    "soul_shard": {
+      "name": "霊魂の欠片",
+      "color": "#9ad8ff",
+      "desc": "迷い霊が残した、淡く光る欠片。（忘却の地下墓地）"
+    },
+    "rotten_cloth": {
+      "name": "腐敗した布",
+      "color": "#7a7a58",
+      "desc": "墓守ゾンビがまとっていたぼろ布。（忘却の地下墓地）"
+    },
+    "cursed_iron": {
+      "name": "呪われた鉄片",
+      "color": "#6a5a8a",
+      "desc": "呪われた騎士の鎧のかけら。（忘却の地下墓地）"
+    },
+    "curse_powder": {
+      "name": "呪術の粉",
+      "color": "#b070d0",
+      "desc": "墓地の呪術師が使う怪しい粉。（忘却の地下墓地）"
+    },
+    "curse_powder__twin_shark": {
+      "name": "大鮫の呪粉",
+      "color": "#b070d0",
+      "desc": "深淵の大鮫から採れる呪術の粉。（蒼流の水辺）"
+    },
+    "seal_shard": {
+      "name": "封印片",
+      "color": "#d8c070",
+      "desc": "祭壇の封印が砕けたかけら。（忘却の地下墓地）"
+    },
+    "dragon_bone": {
+      "name": "骨竜の竜骨",
+      "color": "#e8e2d0",
+      "desc": "冥府の骨竜の巨大な骨。稀少素材。（忘却の地下墓地）"
+    },
+    "nether_core": {
+      "name": "冥府の霊核",
+      "color": "#7a50ff",
+      "desc": "骨竜を動かしていた霊核。非常に稀少。（忘却の地下墓地）"
+    }
+  },
+  "dropTables": {
+    "kama_mantis": {
+      "kama_mantis_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "kama_scythe": [
+        1.0,
+        1,
+        2
+      ],
+      "cave_fang__kama_mantis": [
+        0.9,
+        1,
+        2
+      ],
+      "crystal_shard__kama_mantis": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "armadillo": {
+      "armadillo_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "armd_plate": [
+        1.0,
+        1,
+        2
+      ],
+      "rock_scale__armadillo": [
+        0.9,
+        1,
+        2
+      ],
+      "hard_shell__armadillo": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "flower_dragon": {
+      "flower_dragon_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "flower_pollen": [
+        1.0,
+        1,
+        2
+      ],
+      "hana_petal": [
+        1.0,
+        1,
+        2
+      ],
+      "spider_silk__flower_dragon": [
+        0.9,
+        1,
+        2
+      ],
+      "toxic_gland__flower_dragon": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "hermit_crab": {
+      "hermit_crab_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "yado_shell": [
+        1.0,
+        1,
+        2
+      ],
+      "hard_shell": [
+        0.9,
+        1,
+        2
+      ],
+      "swamp_moss__hermit_crab": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "mud_whale": {
+      "mud_whale_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "mud_whale_scale": [
+        1.0,
+        1,
+        2
+      ],
+      "mire_core": [
+        0.9,
+        1,
+        2
+      ],
+      "slime_gel__mud_whale": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "queen_bee": {
+      "queen_bee_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "queen_jelly": [
+        1.0,
+        1,
+        2
+      ],
+      "poison_spore": [
+        0.9,
+        1,
+        2
+      ],
+      "toxic_gland": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "twin_shark": {
+      "twin_shark_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "shark_fin": [
+        1.0,
+        1,
+        2
+      ],
+      "hard_shell__twin_shark": [
+        0.9,
+        1,
+        2
+      ],
+      "curse_powder__twin_shark": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "mola_fish": {
+      "mola_fish_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "mola_scale": [
+        1.0,
+        1,
+        2
+      ],
+      "slime_gel__mola_fish": [
+        0.9,
+        1,
+        2
+      ],
+      "hard_shell__mola_fish": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "quake_dragon": {
+      "quake_dragon_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "quake_horn": [
+        1.0,
+        1,
+        2
+      ],
+      "rock_scale": [
+        0.9,
+        1,
+        2
+      ],
+      "mire_core__quake_dragon": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "scarab": {
+      "scarab_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "scarab_horn": [
+        1.0,
+        1,
+        2
+      ],
+      "centi_shell__scarab": [
+        0.9,
+        1,
+        2
+      ],
+      "poison_spore": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "fire_phoenix": {
+      "fire_phoenix_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "spider_silk__fire_phoenix": [
+        0.9,
+        1,
+        2
+      ],
+      "centi_ember__fire_phoenix": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "ice_bear": {
+      "ice_bear_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "shiro_pelt": [
+        1.0,
+        1,
+        2
+      ],
+      "beast_hide__ice_bear": [
+        0.9,
+        1,
+        2
+      ],
+      "beast_fang__ice_bear": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "ice_unicorn": {
+      "ice_unicorn_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "tsuno_horn": [
+        1.0,
+        1,
+        2
+      ],
+      "beast_fang__ice_unicorn": [
+        0.9,
+        1,
+        2
+      ],
+      "crystal_shard__ice_unicorn": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "headless_knight": {
+      "headless_knight_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "kubi_blade": [
+        1.0,
+        1,
+        2
+      ],
+      "kubi_armor": [
+        1.0,
+        1,
+        2
+      ],
+      "soul_shard": [
+        0.9,
+        1,
+        2
+      ],
+      "rotten_cloth": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "yomi_samurai": {
+      "yomi_samurai_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "onry_mask": [
+        1.0,
+        1,
+        2
+      ],
+      "onry_iron": [
+        1.0,
+        1,
+        2
+      ],
+      "soul_shard": [
+        0.9,
+        1,
+        2
+      ],
+      "cursed_iron": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "giant_frog": {
+      "giant_frog_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "toad_gland": [
+        1.0,
+        1,
+        2
+      ],
+      "toxic_gland": [
+        0.7,
+        1,
+        1
+      ],
+      "swamp_moss": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "bog_leech": {
+      "bog_leech_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "slime_gel__bog_leech": [
+        0.8,
+        1,
+        1
+      ],
+      "poison_spore": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "deep_octopus": {
+      "deep_octopus_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "octo_sucker": [
+        1.0,
+        1,
+        2
+      ],
+      "slime_gel__deep_octopus": [
+        0.8,
+        1,
+        2
+      ],
+      "hard_shell__deep_octopus": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "giant_bat": {
+      "giant_bat_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "giant_bat_fang": [
+        1.0,
+        1,
+        2
+      ],
+      "giant_bat_membrane": [
+        1.0,
+        1,
+        2
+      ],
+      "cave_wing": [
+        1.0,
+        1,
+        2
+      ],
+      "cave_fang": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "crystal_scorpion": {
+      "crystal_scorpion_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "scorp_claw": [
+        1.0,
+        1,
+        2
+      ],
+      "hard_shell__crystal_scorpion": [
+        0.9,
+        1,
+        2
+      ],
+      "poison_spore": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "crimson_serpent": {
+      "crimson_serpent_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "centi_ember__crimson_serpent": [
+        0.8,
+        1,
+        2
+      ],
+      "centi_shell__crimson_serpent": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "fire_griffon": {
+      "fire_griffon_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "centi_ember__fire_griffon": [
+        0.9,
+        1,
+        2
+      ],
+      "rock_scale__fire_griffon": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "eternal_beast": {
+      "eternal_beast_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "mammoth_hide": [
+        1.0,
+        1,
+        2
+      ],
+      "beast_hide__eternal_beast": [
+        0.9,
+        1,
+        2
+      ],
+      "beast_fang__eternal_beast": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "frost_cat": {
+      "frost_cat_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "beast_fang__frost_cat": [
+        0.8,
+        1,
+        1
+      ],
+      "crystal_shard__frost_cat": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "abyss_spider": {
+      "abyss_spider_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "abyss_thread": [
+        1.0,
+        1,
+        2
+      ],
+      "spider_silk__abyss_spider": [
+        1.0,
+        1,
+        2
+      ],
+      "curse_powder": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "ghost_moth": {
+      "ghost_moth_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "moth_wing": [
+        1.0,
+        1,
+        2
+      ],
+      "moth_dust": [
+        0.8,
+        1,
+        2
+      ],
+      "soul_shard": [
+        0.8,
+        1,
+        1
+      ],
+      "curse_powder": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "grave_rat": {
+      "grave_rat_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "rat_tooth": [
+        1.0,
+        1,
+        2
+      ],
+      "rat_tail": [
+        0.8,
+        1,
+        2
+      ],
+      "rotten_cloth": [
+        0.9,
+        1,
+        2
+      ],
+      "cursed_iron": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "water_lizard": {
+      "water_scale": [
+        0.7,
+        1,
+        2
+      ],
+      "jelly_gel": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    "jellyfish": {
+      "jelly_gel": [
+        0.7,
+        1,
+        1
+      ],
+      "water_scale": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    "piranha": {
+      "piranha_tooth": [
+        0.7,
+        1,
+        2
+      ],
+      "jelly_gel": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    "crab": {
+      "crab_shell": [
+        0.7,
+        1,
+        2
+      ],
+      "piranha_tooth": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    "eel": {
+      "eel_sac": [
+        0.7,
+        1,
+        1
+      ],
+      "water_scale": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    "water_spirit": {
+      "spirit_essence": [
+        0.5,
+        1,
+        1
+      ],
+      "jelly_gel": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "aquarios": {
+      "aquarios_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "aqua_horn": [
+        1.0,
+        1,
+        2
+      ],
+      "aqua_fin": [
+        1.0,
+        2,
+        3
+      ],
+      "water_scale": [
+        1.0,
+        2,
+        2
+      ],
+      "reinforce_orb": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    "turtle": {
+      "turtle_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "turtle_moss": [
+        1.0,
+        1,
+        2
+      ],
+      "shell_heart": [
+        1.0,
+        2,
+        3
+      ],
+      "crab_shell": [
+        1.0,
+        2,
+        2
+      ],
+      "reinforce_orb": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    "thunder_eel": {
+      "thunderEel_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "eel_skin": [
+        1.0,
+        1,
+        2
+      ],
+      "thunder_core": [
+        1.0,
+        1,
+        2
+      ],
+      "eel_sac": [
+        1.0,
+        2,
+        3
+      ],
+      "reinforce_orb": [
+        0.8,
+        1,
+        1
+      ]
+    },
+    "giant_worm": {
+      "giantWorm_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "worm_ring": [
+        1.0,
+        1,
+        2
+      ],
+      "worm_hide": [
+        1.0,
+        2,
+        3
+      ],
+      "eel_sac": [
+        1.0,
+        1,
+        2
+      ],
+      "jelly_gel": [
+        0.8,
+        1,
+        1
+      ],
+      "reinforce_orb": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    "poison_frog": {
+      "toxic_gland": [
+        0.7,
+        1,
+        1
+      ],
+      "swamp_moss": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "worker_bee": {
+      "poison_spore": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    "leech": {
+      "leech_skin": [
+        0.7,
+        1,
+        2
+      ],
+      "swamp_moss": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    "carnivore_plant": {
+      "swamp_moss": [
+        0.7,
+        1,
+        2
+      ],
+      "toxic_gland": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "bloater": {
+      "poison_sac": [
+        0.7,
+        1,
+        1
+      ],
+      "swamp_moss": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    "swamp_croc": {
+      "croc_scale": [
+        0.7,
+        1,
+        2
+      ],
+      "swamp_moss": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    "parasite": {
+      "parasite_core": [
+        0.5,
+        1,
+        1
+      ],
+      "toxic_gland": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "hydra": {
+      "hydra_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "hydra_scale": [
+        1.0,
+        2,
+        3
+      ],
+      "toxic_gland": [
+        1.0,
+        2,
+        2
+      ],
+      "reinforce_orb": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    "venom_king": {
+      "venomKing_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "venom_king_fang": [
+        1.0,
+        1,
+        2
+      ],
+      "venom_shell": [
+        1.0,
+        2,
+        3
+      ],
+      "toxic_gland": [
+        1.0,
+        2,
+        2
+      ],
+      "reinforce_orb": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    "mire_giant": {
+      "mireGiant_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "mire_giant_clay": [
+        1.0,
+        1,
+        2
+      ],
+      "mire_core": [
+        1.0,
+        1,
+        2
+      ],
+      "swamp_moss": [
+        1.0,
+        2,
+        3
+      ],
+      "reinforce_orb": [
+        0.8,
+        1,
+        1
+      ]
+    },
+    "goblin": {
+      "goblin_hide": [
+        0.75,
+        1,
+        2
+      ],
+      "scrap_iron": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "archer": {
+      "old_bone": [
+        0.75,
+        1,
+        2
+      ],
+      "arrowhead": [
+        0.45,
+        1,
+        1
+      ],
+      "scrap_iron__archer": [
+        0.2,
+        1,
+        1
+      ]
+    },
+    "wolf": {
+      "wolf_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "wolf_pelt": [
+        1.0,
+        2,
+        4
+      ],
+      "wolf_fang": [
+        1.0,
+        1,
+        2
+      ],
+      "wolf_claw": [
+        0.9,
+        1,
+        2
+      ],
+      "wolf_heart": [
+        0.25,
+        1,
+        1
+      ],
+      "reinforce_orb": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "hobgoblin": {
+      "hard_iron": [
+        0.7,
+        1,
+        2
+      ],
+      "goblin_hide__hobgoblin": [
+        0.5,
+        1,
+        2
+      ]
+    },
+    "sniper": {
+      "dark_bone": [
+        0.7,
+        1,
+        2
+      ],
+      "arrowhead": [
+        0.5,
+        1,
+        2
+      ]
+    },
+    "black_wolf": {
+      "black_wolf_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "bwolf_pelt": [
+        1.0,
+        2,
+        4
+      ],
+      "bwolf_fang": [
+        1.0,
+        1,
+        2
+      ],
+      "bwolf_core": [
+        0.3,
+        1,
+        1
+      ],
+      "reinforce_orb": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    "chest2": {
+      "reinforce_orb": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "goblin_archer": {
+      "goblin_string": [
+        0.7,
+        1,
+        1
+      ],
+      "goblin_hide": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "forest_wolf": {
+      "beast_hide": [
+        0.75,
+        1,
+        2
+      ],
+      "beast_fang": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    "hanayari": {
+      "hana_petal": [
+        0.75,
+        1,
+        2
+      ]
+    },
+    "mahibana": {
+      "herb": [
+        0.75,
+        1,
+        2
+      ]
+    },
+    "field_rat": {
+      "herb": [
+        0.5,
+        1,
+        1
+      ]
+    },
+    "wild_boar": {
+      "boar_hide": [
+        0.75,
+        1,
+        2
+      ]
+    },
+    "slime": {
+      "slime_gel": [
+        0.8,
+        1,
+        2
+      ]
+    },
+    "beetle": {
+      "hard_shell": [
+        0.75,
+        1,
+        2
+      ]
+    },
+    "mushroom": {
+      "poison_spore": [
+        0.75,
+        1,
+        2
+      ],
+      "forest_mushroom": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    "gather_wood": {
+      "wood": [
+        1.0,
+        1,
+        2
+      ],
+      "herb": [
+        0.2,
+        1,
+        1
+      ]
+    },
+    "gather_herb": {
+      "herb": [
+        1.0,
+        1,
+        2
+      ]
+    },
+    "gather_mush": {
+      "forest_mushroom": [
+        1.0,
+        1,
+        2
+      ],
+      "poison_spore": [
+        0.15,
+        1,
+        1
+      ]
+    },
+    "gather_ore_a": {
+      "ore_a": [
+        1.0,
+        1,
+        2
+      ],
+      "ore_b": [
+        0.2,
+        1,
+        1
+      ]
+    },
+    "gather_ore_b": {
+      "ore_b": [
+        1.0,
+        1,
+        2
+      ],
+      "ore_a": [
+        0.2,
+        1,
+        1
+      ]
+    },
+    "skeleton": {
+      "old_bone": [
+        0.75,
+        1,
+        2
+      ],
+      "scrap_iron__skeleton": [
+        0.2,
+        1,
+        1
+      ]
+    },
+    "wisp": {
+      "soul_shard": [
+        0.7,
+        1,
+        2
+      ]
+    },
+    "zombie": {
+      "rotten_cloth": [
+        0.75,
+        1,
+        2
+      ],
+      "old_bone": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    "cursed_knight": {
+      "cursed_iron": [
+        0.85,
+        1,
+        2
+      ],
+      "hard_iron": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "shaman": {
+      "curse_powder": [
+        0.75,
+        1,
+        2
+      ],
+      "seal_shard": [
+        0.45,
+        1,
+        1
+      ]
+    },
+    "bone_dragon": {
+      "bone_dragon_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "dragon_bone": [
+        1.0,
+        2,
+        3
+      ],
+      "nether_core": [
+        0.35,
+        1,
+        1
+      ],
+      "reinforce_orb": [
+        0.8,
+        1,
+        2
+      ],
+      "soul_shard": [
+        0.8,
+        1,
+        3
+      ],
+      "cursed_iron": [
+        0.6,
+        1,
+        2
+      ]
+    },
+    "salamander": {
+      "salamander_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "sanshou_hide": [
+        1.0,
+        2,
+        3
+      ],
+      "sanshou_mucus": [
+        1.0,
+        1,
+        2
+      ],
+      "reinforce_orb": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    "rhino": {
+      "rhino_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "rhino_horn": [
+        1.0,
+        1,
+        2
+      ],
+      "rhino_plate": [
+        1.0,
+        2,
+        3
+      ],
+      "reinforce_orb": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    "boar": {
+      "boar_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "boar_tusk": [
+        1.0,
+        1,
+        2
+      ],
+      "boar_hide": [
+        1.0,
+        2,
+        3
+      ],
+      "reinforce_orb": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    "gale_bird": {
+      "gale_bird_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "gale_feather": [
+        1.0,
+        2,
+        3
+      ],
+      "gale_talon": [
+        1.0,
+        1,
+        2
+      ],
+      "reinforce_orb": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    "rock_lizard": {
+      "rock_lizard_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "lizard_scale": [
+        1.0,
+        2,
+        3
+      ],
+      "lizard_spine": [
+        1.0,
+        1,
+        2
+      ],
+      "reinforce_orb": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    "forest_rabbit": {
+      "forest_rabbit_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "rabbit_fur": [
+        1.0,
+        2,
+        3
+      ],
+      "rabbit_tuft": [
+        1.0,
+        1,
+        2
+      ],
+      "reinforce_orb": [
+        0.7,
+        1,
+        1
+      ]
+    },
+    "fire_wyvern": {
+      "flame_wing": [
+        1.0,
+        1,
+        2
+      ],
+      "flame_fang": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "magma_beetle": {
+      "blast_shell": [
+        1.0,
+        1,
+        2
+      ],
+      "blast_sac": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "molten_beast": {
+      "molten_armor": [
+        1.0,
+        1,
+        2
+      ],
+      "molten_horn": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "scorpion": {
+      "crater_shell": [
+        1.0,
+        1,
+        2
+      ],
+      "hot_stinger": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "volcano_dragon": {
+      "volcano_dragon_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "hell_fang": [
+        1.0,
+        2,
+        3
+      ],
+      "black_scale": [
+        1.0,
+        1,
+        2
+      ],
+      "lava_dragon_core": [
+        0.25,
+        1,
+        1
+      ],
+      "reinforce_orb": [
+        0.7,
+        1,
+        1
+      ]
+    },
+    "felgnas": {
+      "felgnas_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "felg_horn": [
+        1.0,
+        2,
+        3
+      ],
+      "molten_armor": [
+        1.0,
+        1,
+        2
+      ],
+      "heat_crystal": [
+        0.25,
+        1,
+        1
+      ],
+      "reinforce_orb": [
+        0.7,
+        1,
+        1
+      ]
+    },
+    "ice_beetle": {
+      "ice_shell": [
+        1.0,
+        1,
+        2
+      ],
+      "frozen_crystal": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "ice_seal": {
+      "seal_fang": [
+        1.0,
+        1,
+        2
+      ],
+      "snow_hide": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "ice_mantis": {
+      "ice_sickle": [
+        1.0,
+        1,
+        2
+      ],
+      "frost_shell": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "snow_monkey": {
+      "snow_monkey_fur": [
+        1.0,
+        1,
+        2
+      ],
+      "monkey_claw": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "ice_deer": {
+      "ice_deer_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "ice_antler": [
+        1.0,
+        2,
+        3
+      ],
+      "silver_pelt": [
+        1.0,
+        1,
+        2
+      ],
+      "frozen_heart": [
+        0.25,
+        1,
+        1
+      ],
+      "reinforce_orb": [
+        0.7,
+        1,
+        1
+      ]
+    },
+    "frost_wyvern": {
+      "frost_wyvern_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "frost_fang": [
+        1.0,
+        2,
+        3
+      ],
+      "frost_scale": [
+        1.0,
+        1,
+        2
+      ],
+      "eternal_core": [
+        0.25,
+        1,
+        1
+      ],
+      "reinforce_orb": [
+        0.7,
+        1,
+        1
+      ]
+    },
+    "ice_ape": {
+      "ice_ape_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "ice_arm": [
+        1.0,
+        2,
+        3
+      ],
+      "white_pelt": [
+        1.0,
+        1,
+        2
+      ],
+      "mountain_core": [
+        0.25,
+        1,
+        1
+      ],
+      "reinforce_orb": [
+        0.7,
+        1,
+        1
+      ]
+    },
+    "snow_owl": {
+      "owl_feather": [
+        1.0,
+        1,
+        2
+      ],
+      "owl_gem": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "snow_fox": {
+      "fox_pelt": [
+        1.0,
+        1,
+        2
+      ],
+      "fox_fang": [
+        0.4,
+        1,
+        1
+      ]
+    },
+    "cave_bat": {
+      "cave_wing": [
+        1.0,
+        1,
+        2
+      ],
+      "cave_fang": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    "rock_shell": {
+      "rock_scale": [
+        1.0,
+        1,
+        2
+      ],
+      "rock_tooth": [
+        0.35,
+        1,
+        1
+      ]
+    },
+    "cave_spider": {
+      "spider_silk": [
+        1.0,
+        1,
+        2
+      ],
+      "spider_fang": [
+        0.35,
+        1,
+        1
+      ]
+    },
+    "crystal_slime": {
+      "crystal_shard": [
+        1.0,
+        1,
+        2
+      ],
+      "crystal_core": [
+        0.3,
+        1,
+        1
+      ]
+    },
+    "mole": {
+      "mole_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "mole_claw": [
+        1.0,
+        2,
+        3
+      ],
+      "crystal_shard": [
+        1.0,
+        2,
+        3
+      ],
+      "mole_crystal": [
+        0.25,
+        1,
+        1
+      ],
+      "reinforce_orb": [
+        0.7,
+        1,
+        1
+      ]
+    },
+    "centipede": {
+      "centipede_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "centi_shell": [
+        1.0,
+        2,
+        3
+      ],
+      "centi_ember": [
+        0.25,
+        1,
+        1
+      ],
+      "reinforce_orb": [
+        0.7,
+        1,
+        1
+      ]
+    },
+    "grados": {
+      "grados_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "grados_ore": [
+        1.0,
+        2,
+        3
+      ],
+      "grados_core": [
+        0.3,
+        1,
+        1
+      ],
+      "reinforce_orb": [
+        0.7,
+        1,
+        1
+      ]
+    },
+    "stag_beetle": {
+      "stag_beetle_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "stag_shell": [
+        1.0,
+        2,
+        3
+      ],
+      "stag_mandible": [
+        1.0,
+        1,
+        2
+      ],
+      "hard_shell": [
+        0.8,
+        1,
+        2
+      ],
+      "reinforce_orb": [
+        0.7,
+        1,
+        1
+      ]
+    },
+    "meadow_bull": {
+      "meadow_bull_spirit": [
+        0.1,
+        1,
+        1
+      ],
+      "bull_horn": [
+        1.0,
+        1,
+        2
+      ],
+      "bull_hide": [
+        1.0,
+        2,
+        3
+      ],
+      "reinforce_orb": [
+        0.6,
+        1,
+        1
+      ]
+    },
+    "chest": {
+      "reinforce_orb": [
+        0.3,
+        1,
+        1
+      ]
+    }
+  },
+  "enemies": {
+    "kama_mantis": {
+      "name": "草原の大鎌蟷螂",
+      "table": "kama_mantis"
+    },
+    "armadillo": {
+      "name": "草原の巨躯アルマジロ",
+      "table": "armadillo"
+    },
+    "flower_dragon": {
+      "name": "古森の毒花竜",
+      "table": "flower_dragon"
+    },
+    "hermit_crab": {
+      "name": "樹海の巨大ヤドカリ",
+      "table": "hermit_crab"
+    },
+    "mud_whale": {
+      "name": "腐沼の泥鯨",
+      "table": "mud_whale"
+    },
+    "queen_bee": {
+      "name": "毒霧の女王蜂",
+      "table": "queen_bee"
+    },
+    "twin_shark": {
+      "name": "深淵の大鮫",
+      "table": "twin_shark"
+    },
+    "mola_fish": {
+      "name": "蒼海の巨大マンボウ",
+      "table": "mola_fish"
+    },
+    "quake_dragon": {
+      "name": "地底の轟音竜",
+      "table": "quake_dragon"
+    },
+    "scarab": {
+      "name": "灼熱の大甲虫",
+      "table": "scarab"
+    },
+    "fire_phoenix": {
+      "name": "焦土の不死鳥",
+      "table": "fire_phoenix"
+    },
+    "ice_bear": {
+      "name": "氷河の大白熊",
+      "table": "ice_bear"
+    },
+    "ice_unicorn": {
+      "name": "雪原の氷角獣",
+      "table": "ice_unicorn"
+    },
+    "headless_knight": {
+      "name": "冥府の首狩り騎士",
+      "table": "headless_knight"
+    },
+    "yomi_samurai": {
+      "name": "黄泉の怨霊武者",
+      "table": "yomi_samurai"
+    },
+    "giant_frog": {
+      "name": "大蛙",
+      "table": "giant_frog"
+    },
+    "bog_leech": {
+      "name": "沼底の吸血蛭",
+      "table": "bog_leech"
+    },
+    "deep_octopus": {
+      "name": "深淵の大蛸",
+      "table": "deep_octopus"
+    },
+    "giant_bat": {
+      "name": "洞窟の大蝙蝠",
+      "table": "giant_bat"
+    },
+    "crystal_scorpion": {
+      "name": "晶毒の大蠍",
+      "table": "crystal_scorpion"
+    },
+    "crimson_serpent": {
+      "name": "紅蓮の大蛇",
+      "table": "crimson_serpent"
+    },
+    "fire_griffon": {
+      "name": "火口の翼獅子",
+      "table": "fire_griffon"
+    },
+    "eternal_beast": {
+      "name": "永久凍土の巨象",
+      "table": "eternal_beast"
+    },
+    "frost_cat": {
+      "name": "白霜の大山猫",
+      "table": "frost_cat"
+    },
+    "abyss_spider": {
+      "name": "冥府の大蜘蛛",
+      "table": "abyss_spider"
+    },
+    "ghost_moth": {
+      "name": "死霊の大蛾",
+      "table": "ghost_moth"
+    },
+    "grave_rat": {
+      "name": "墓穴の大鼠",
+      "table": "grave_rat"
+    },
+    "goblin": {
+      "name": "ゴブリン",
+      "table": "goblin"
+    },
+    "field_rat": {
+      "name": "フィールドラット",
+      "table": "field_rat"
+    },
+    "archer": {
+      "name": "スケルトンアーチャー",
+      "table": "archer"
+    },
+    "wolf": {
+      "name": "古狼",
+      "table": "wolf"
+    },
+    "meadow_bull": {
+      "name": "草原の暴角獣",
+      "table": "meadow_bull"
+    },
+    "salamander": {
+      "name": "樹海の大山椒魚",
+      "table": "salamander"
+    },
+    "rhino": {
+      "name": "草原の鎧犀",
+      "table": "rhino"
+    },
+    "boar": {
+      "name": "轟牙の大猪",
+      "table": "boar"
+    },
+    "gale_bird": {
+      "name": "疾風怪鳥ゲイルホーク",
+      "table": "gale_bird"
+    },
+    "rock_lizard": {
+      "name": "岩肌の大蜥蜴",
+      "table": "rock_lizard"
+    },
+    "poison_frog": {
+      "name": "毒沼ガエル",
+      "table": "poison_frog"
+    },
+    "leech": {
+      "name": "血吸いヒル",
+      "table": "leech"
+    },
+    "carnivore_plant": {
+      "name": "花食いの食虫花",
+      "table": "carnivore_plant"
+    },
+    "bloater": {
+      "name": "腐沼の膨張体",
+      "table": "bloater"
+    },
+    "swamp_croc": {
+      "name": "沼喰いワニ",
+      "table": "swamp_croc"
+    },
+    "parasite": {
+      "name": "腐菌の寄生体",
+      "table": "parasite"
+    },
+    "hydra": {
+      "name": "腐沼の多頭竜ヒュドラ",
+      "table": "hydra"
+    },
+    "venomKing": {
+      "name": "沼地の毒蟲王",
+      "table": "venom_king"
+    },
+    "mireGiant": {
+      "name": "腐敗の沼巨人",
+      "table": "mire_giant"
+    },
+    "water_lizard": {
+      "name": "水棲トカゲ",
+      "table": "water_lizard"
+    },
+    "jellyfish": {
+      "name": "泡沫クラゲ",
+      "table": "jellyfish"
+    },
+    "piranha": {
+      "name": "川牙ピラニア",
+      "table": "piranha"
+    },
+    "crab": {
+      "name": "滝守の甲殻獣",
+      "table": "crab"
+    },
+    "eel": {
+      "name": "雷電ウナギ",
+      "table": "eel"
+    },
+    "water_spirit": {
+      "name": "水霊",
+      "table": "water_spirit"
+    },
+    "aquarios": {
+      "name": "蒼海竜アクアリオス",
+      "table": "aquarios"
+    },
+    "turtle": {
+      "name": "水瀑の大亀",
+      "table": "turtle"
+    },
+    "thunderEel": {
+      "name": "雷鳴の大鰻",
+      "table": "thunder_eel"
+    },
+    "giantWorm": {
+      "name": "滝つぼの大蚯蚓",
+      "table": "giant_worm"
+    },
+    "hobgoblin": {
+      "name": "ホブゴブリン",
+      "table": "hobgoblin"
+    },
+    "sniper": {
+      "name": "スケルトンスナイパー",
+      "table": "sniper"
+    },
+    "black_wolf": {
+      "name": "黒き古狼",
+      "table": "black_wolf"
+    },
+    "goblin_archer": {
+      "name": "ゴブリン弓兵",
+      "table": "goblin_archer"
+    },
+    "forest_wolf": {
+      "name": "森狼",
+      "table": "forest_wolf"
+    },
+    "wild_boar": {
+      "name": "ワイルドボア",
+      "table": "wild_boar"
+    },
+    "hanayari": {
+      "name": "ハナヤリ",
+      "table": "hanayari"
+    },
+    "mahibana": {
+      "name": "マヒバナ",
+      "table": "mahibana"
+    },
+    "slime": {
+      "name": "グリーンスライム",
+      "table": "slime"
+    },
+    "beetle": {
+      "name": "森甲虫",
+      "table": "beetle"
+    },
+    "mushroom": {
+      "name": "毒胞子キノコ",
+      "table": "mushroom"
+    },
+    "stag_beetle": {
+      "name": "古森の大顎クワガタ",
+      "table": "stag_beetle"
+    },
+    "forest_rabbit": {
+      "name": "古森の跳ね兎",
+      "table": "forest_rabbit"
+    },
+    "worker_bee": {
+      "name": "働き蜂",
+      "table": "worker_bee"
+    },
+    "cave_bat": {
+      "name": "洞窟コウモリ",
+      "table": "cave_bat"
+    },
+    "rock_shell": {
+      "name": "ロックワーム",
+      "table": "rock_shell"
+    },
+    "cave_spider": {
+      "name": "鍾乳蜘蛛",
+      "table": "cave_spider"
+    },
+    "crystal_slime": {
+      "name": "輝晶スライム",
+      "table": "crystal_slime"
+    },
+    "skeleton": {
+      "name": "骸骨兵",
+      "table": "skeleton"
+    },
+    "wisp": {
+      "name": "迷い霊",
+      "table": "wisp"
+    },
+    "zombie": {
+      "name": "墓守ゾンビ",
+      "table": "zombie"
+    },
+    "cursed_knight": {
+      "name": "呪われた騎士",
+      "table": "cursed_knight"
+    },
+    "shaman": {
+      "name": "墓地の呪術師",
+      "table": "shaman"
+    },
+    "mole": {
+      "name": "結晶喰いの土竜",
+      "table": "mole"
+    },
+    "centipede": {
+      "name": "晶殻の大百足",
+      "table": "centipede"
+    },
+    "grados": {
+      "name": "地底王の最後の怒り！",
+      "table": "grados"
+    },
+    "fire_wyvern": {
+      "name": "炎翼竜",
+      "table": "fire_wyvern"
+    },
+    "magma_beetle": {
+      "name": "爆炎の甲虫",
+      "table": "magma_beetle"
+    },
+    "molten_beast": {
+      "name": "溶鉄の魔獣",
+      "table": "molten_beast"
+    },
+    "scorpion": {
+      "name": "火口の大蠍",
+      "table": "scorpion"
+    },
+    "volcano_dragon": {
+      "name": "炎獄竜ヴォルカノス",
+      "table": "volcano_dragon"
+    },
+    "felgnas": {
+      "name": "熔鉄の魔獣フェルグナス",
+      "table": "felgnas"
+    },
+    "ice_beetle": {
+      "name": "氷晶甲虫",
+      "table": "ice_beetle"
+    },
+    "snow_owl": {
+      "name": "吹雪フクロウ",
+      "table": "snow_owl"
+    },
+    "ice_seal": {
+      "name": "凍牙アザラシ",
+      "table": "ice_seal"
+    },
+    "ice_mantis": {
+      "name": "氷刃カマキリ",
+      "table": "ice_mantis"
+    },
+    "snow_fox": {
+      "name": "雪影ギツネ",
+      "table": "snow_fox"
+    },
+    "snow_monkey": {
+      "name": "雪山の小猿",
+      "table": "snow_monkey"
+    },
+    "ice_deer": {
+      "name": "氷冠の大鹿",
+      "table": "ice_deer"
+    },
+    "frost_wyvern": {
+      "name": "永冬竜フロストレイン",
+      "table": "frost_wyvern"
+    },
+    "ice_ape": {
+      "name": "氷嶺の剛猿",
+      "table": "ice_ape"
+    },
+    "bone_dragon": {
+      "name": "冥府の骨竜",
+      "table": "bone_dragon"
+    }
+  }
+}
