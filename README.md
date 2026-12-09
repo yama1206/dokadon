@@ -18,4 +18,20 @@
 
 素材とドロップ表の出典はモンダン `fbd0a01` です。`data/mondan-materials.json` には素材の定義・ドロップ表・敵とドロップ表の対応を収録しています。`data/forge.json` は現在の3D戦闘で使うレシピを定義します。
 
+## モンダンの装備データ
+
+`data/mondan-equipment.json` には武器種の特徴、武器・防具の性能、シリーズ効果、鍛冶レシピを元のIDで収録しています。
+
+| 調べたい項目 | 参照先 |
+|---|---|
+| 武器種の性能と武器一覧 | `weaponTypes[種別ID]` と `indexes.weaponsByType[種別ID]` |
+| ボスに対応する武器 | `indexes.weaponsByBoss[敵ID]` |
+| 部位ごとの防具とシリーズ | `indexes.armorBySlot[部位ID]`、`armorSets[シリーズID]` |
+| 装備に必要な素材 | `indexes.recipesByEquipment[装備ID]` から `recipes[レシピID].cost` |
+| 素材を使う装備 | `indexes.recipesByMaterial[素材ID]` から `recipes[レシピID].out.id` |
+
+たとえば `stag_gs` のレシピは `r_stag_gs` です。必要素材の `stag_shell` と `stag_mandible` は、素材カタログで名前とドロップ元を確認できます。防具部位の `arms`・`legs` はモンダンのIDで、3D鍛冶側の `arm`・`leg` に対応します。
+
+武器種のリーチはモンダンの2D座標での値です。3D版の距離やアニメーションに合わせて調整してから、`data/forge.json` に実装対象を登録します。装備カタログは `node tools/import-mondan-equipment.mjs <モンダンのリポジトリ>` で、指定リポジトリのコミット済みデータから再生成できます。
+
 ローカルで遊ぶ場合は、リポジトリのルートで `python -m http.server 8000` を実行し、ブラウザーで `http://localhost:8000/` を開きます。
