@@ -1,0 +1,98 @@
+const PROTOCOL = 1;
+const PREFIX = 'dokadon3d-room-';
+const PEER_LIBS = [
+  'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
+  'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js',
+];
+
+async function peerLibrary() {
+  if(window.Peer)return window.Peer;
+  for(const url of PEER_LIBS){
+    await new Promise(resolve=>{
+      const script=document.createElement('script');
+      const timeout=setTimeout(()=>{script.remove();resolve()},8000);
+      script.src=url;script.onload=script.onerror=()=>{clearTimeout(timeout);resolve()};
+      document.head.append(script);
+    });
+    if(window.Peer)return window.Peer;
+  }
+  throw new Error('通信ライブラリを読み込めませんでした。');
+}
+
+function opening(peer) {
+  return new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>reject(new Error('接続の仲介サーバーに接続できません。')),12000);
+    peer.once('open',()=>{clearTimeout(timeout);resolve()});
+    peer.once('error',()=>{clearTimeout(timeout);reject(new Error('接続の仲介サーバーでエラーが発生しました。'))});
+  });
+}
+
+function endpoint(id,send) {
+  const messages=new Set(), left=new Set(), disconnected=new Set();
+  return {
+    id,send,
+    onMessage: fn=>{messages.add(fn);return ()=>messages.delete(fn)},
+    onLeave: fn=>{left.add(fn);return ()=>left.delete(fn)},
+    onDisconnect: fn=>{disconnected.add(fn);return ()=>disconnected.delete(fn)},
+    message: (sender,value)=>{for(const fn of messages)fn(sender,value)},
+    leave: sender=>{for(const fn of left)fn(sender)},
+    disconnect: ()=>{for(const fn of disconnected)fn()},
+  };
+}
+
+async function hostRoom(Peer,bossId) {
+  const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1_000_000).padStart(6,'0');
+  const peer=new Peer(PREFIX+code,{debug:0});
+  try{await opening(peer)}catch(error){peer.destroy();throw error}
+  const links=new Map();
+  const transport=endpoint('p1',message=>{for(const conn of links.values())if(conn.open)conn.send(message)});
+  peer.on('connection',conn=>{
+    conn.on('open',()=>{
+      const id=['p2','p3','p4','p5'].find(candidate=>!links.has(candidate));
+      if(conn.metadata?.version!==PROTOCOL||!id){
+        conn.send({type:'rejected',reason:id?'ゲームのバージョンが異なります。':'部屋が満員です。'});
+        setTimeout(()=>conn.close(),300);
+        return;
+      }
+      links.set(id,conn);
+      const remove=()=>{
+        if(links.get(id)!==conn)return;
+        links.delete(id);transport.leave(id);
+      };
+      conn.on('data',message=>transport.message(id,message));
+      conn.on('close',remove);conn.on('error',remove);
+      conn.send({type:'welcome',id,bossId,version:PROTOCOL});
+    });
+  });
+  return {transport,bossId,code,close:()=>peer.destroy()};
+}
+
+async function guestRoom(Peer,code) {
+  if(!/^[0-9]{6}$/.test(code))throw new Error('部屋コードは数字6桁です。');
+  const peer=new Peer({debug:0});
+  try{
+    await opening(peer);
+    const conn=peer.connect(PREFIX+code,{reliable:true,serialization:'json',metadata:{version:PROTOCOL}});
+    return await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error('部屋に接続できません。コードとホストの状態を確認してください。')),15000);
+      let transport;
+      const fail=message=>{clearTimeout(timer);if(transport)transport.disconnect();else reject(new Error(message))};
+      peer.on('error',()=>fail('部屋が見つからないか、通信が切断されました。'));
+      conn.on('error',()=>fail('ホストに接続できませんでした。'));
+      conn.on('close',()=>fail('ホストとの接続が切断されました。'));
+      conn.on('data',message=>{
+        if(transport){transport.message('p1',message);return}
+        if(message?.type==='rejected'){fail(message.reason);return}
+        if(message?.type!=='welcome'||message.version!==PROTOCOL||!/^p[2-5]$/.test(message.id))return;
+        clearTimeout(timer);
+        transport=endpoint(message.id,data=>{if(conn.open)conn.send(data)});
+        resolve({transport,bossId:message.bossId,code,close:()=>peer.destroy()});
+      });
+    });
+  }catch(error){peer.destroy();throw error}
+}
+
+export async function createPeerRoom(mode,code,bossId) {
+  const Peer=await peerLibrary();
+  return mode==='host'?hostRoom(Peer,bossId):guestRoom(Peer,code);
+}

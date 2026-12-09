@@ -21,6 +21,9 @@ a:hover,a:focus-visible{background:#39432e;border-color:#f0cb80}
 #forge-items .forge-preview{grid-area:1/3/3/4;align-content:center;padding:6px 8px;font-size:.88rem;white-space:nowrap}
 button,select{font:inherit;padding:7px 10px;border:1px solid #747a5d;border-radius:5px;background:#272c21;color:inherit}
 button:disabled{opacity:.58}
+#rooms{margin-top:30px;border-top:1px solid #747a5d}
+#rooms form{margin-top:10px}
+#room-code{font:inherit;width:7em;padding:7px;border-radius:5px;border:1px solid #747a5d}
 </style>
 </head>
 <body>
@@ -59,7 +62,16 @@ button:disabled{opacity:.58}
 <ul id="forge-items"></ul>
 <p id="forge-status" role="status"></p>
 </section>
+<section id="rooms">
+<h2>マルチプレイ</h2>
+<p><label>ボス <select id="room-boss"></select></label>
+<button type="button" id="room-host">部屋を作る</button>
+<button type="button" id="room-mock">1画面で同期テスト</button></p>
+<form id="room-join"><label>6桁の部屋コード <input id="room-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+<button type="submit">参加</button></form>
+</section>
 </main>
 <script type="module" src="forge.js"></script>
+<script type="module" src="room-lobby.js"></script>
 </body>
 </html>
