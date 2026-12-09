@@ -9,7 +9,7 @@ const status = document.getElementById('forge-status');
 const stock = document.getElementById('forge-stock');
 const weapon = document.getElementById('forge-weapon');
 for (const [id, button] of Object.entries({meadow_bull:'暴角獣',boar:'轟牙の大猪',rhino:'草原の鎧犀',
-  wolf:'古狼',stag_beetle:'大顎クワガタ',forest_rabbit:'跳ね兎'})) {
+  wolf:'古狼',stag_beetle:'大顎クワガタ',forest_rabbit:'跳ね兎',giant_frog:'毒ガエル'})) {
   select.add(new Option(button, id));
 }
 

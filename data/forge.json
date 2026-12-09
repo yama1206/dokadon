@@ -151,6 +151,11 @@
       }
     ]
   },
+  "giant_frog": {
+    "set": "swamp_frog",
+    "materials": ["toad_gland", "toxic_gland", "swamp_moss"],
+    "recipes": []
+  },
   "forest_rabbit": {
     "set": "forest_rabbit",
     "materials": [

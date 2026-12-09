@@ -15,7 +15,7 @@ export const materials = {...mondan.materials, ...gear.extraMaterials};
 export const weaponTypes = gear.weaponTypes;
 export const armorSlots = {head:'頭', body:'胴', arm:'腕', waist:'腰', leg:'脚'};
 const modelSets = {
-  bull:'bull', wolf:'wolf', boar:'boar', stag:'stag_beetle', frog:'swamp_frog', rabbit:'forest_rabbit',
+  bull:'bull', wolf:'wolf', boar:'boar', stag:'stag_beetle', toad:'swamp_frog', rabbit:'forest_rabbit',
   rhino:'rhino', hydra:'hydra', venom:'venom_king', turtle:'turtle', eel:'thunder_eel',
   aqua:'sea_dragon', centi:'centipede', grados:'crystal_king', mole:'mole', felg:'felgnas',
   serpent:'crimson_serpent', dragon:'volcano_dragon', wyv:'frost_wyvern',
