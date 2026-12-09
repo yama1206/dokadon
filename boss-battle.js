@@ -2,6 +2,10 @@ const HOST = 'p1';
 const HUNTER_RADIUS = .4;
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
+export function activeAttackArea(area,elapsed){
+  return elapsed>=(area.from??0)&&elapsed<(area.until??Infinity);
+}
+
 export function attackAreaContains(area, x, z, progress, hunterRadius = HUNTER_RADIUS) {
   const traveling = area.kind === 'lane';
   const cx = traveling ? area.x + (area.endX-area.x)*progress : area.x;
@@ -114,7 +118,7 @@ export class LocalBattlePlayer {
     if(key===this.lastHit)return;
     const {x,z,hp}=this.state();
     const progress=clamp(elapsed/attack.active,0,1);
-    const area=attack.areas.find(part=>attackAreaContains(part,x,z,progress));
+    const area=attack.areas.find(part=>activeAttackArea(part,elapsed)&&attackAreaContains(part,x,z,progress));
     if(hp>0&&area&&this.hit(attack,area,progress)){
       this.lastHit=key;
       if(this.transport.id!==HOST)this.sendState();

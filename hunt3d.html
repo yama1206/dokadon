@@ -80,9 +80,9 @@ import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes} from './progression.js';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js';
-import {bossAttackPlan,isBossAttack} from './boss-attacks.js';
+import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
-const T=THREE,VER='0.34.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.35.0',$=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const mode=params.get('mode'), mockMode=mode==='mock', online=mode==='host'||mode==='guest';
 let room;
@@ -101,6 +101,7 @@ if(online){
 const requestedBoss=room?.bossId||params.get('enemy');
 const selectedBoss=requestedBoss!=='meadow_bull'&&Object.hasOwn(bosses,requestedBoss)?requestedBoss:'';
 const huntBoss=selectedBoss||'meadow_bull';
+const grasslandBoss=grassland[huntBoss];
 const chargeBoss={
  boar:{height:2.03,hp:2100,windup:.75,dashSpeed:17,damage:35,chance:.78},
  rhino:{height:2.64,hp:2900,windup:1.18,dashSpeed:12,damage:50,chance:.68},
@@ -899,6 +900,7 @@ function buildBull(){const o=new T.Group(),pivot=joint('pivot',o,0,1.55,-1.6),bo
 const MB={neck:[0.25,0,0],head:[-0.05,0,0],tail1:[-0.95,0,0],tail2:[-0.3,0,0]};
 let MCL={};
 function mkBullClips(rig){const B=MB;
+ if(grasslandBoss)makeGrasslandClips(rig,B,grasslandBoss.tempo);
  if(mushroomBoss){
   MCL.sporeCast=clip(rig,B,[[0,{}],[.48,{_r:[-.24,0,.13]}],[.76,{_r:[.15,0,-.14]}],[1.66,{}]]);
   MCL.capSlam=clip(rig,B,[[0,{}],[.38,{_r:[-.33,0,0]}],
@@ -935,6 +937,32 @@ function mkBullClips(rig){const B=MB;
   [0.6,{neck:[0.3,-0.45,0],head:[0.1,-0.3,-0.3],jaw:[0.3,0,0],fLR:[0.6,0,0],fLL:[0.2,0,0],_r:[-0.2,-0.2,0.04]},'io'],[1.4,{}]]);
  const fold={neck:[0.85,0,0],head:[0.35,0,0],jaw:[0.25,0,0],fUL:[-1.35,0,0.1],fLL:[2.4,0,0],fUR:[-1.35,0,-0.1],fLR:[2.4,0,0],bUL:[1.0,0,0.15],bLL:[-2.2,0,0],bUR:[1.0,0,-0.15],bLR:[-2.2,0,0],tail1:[-1.3,0,0]};
  MCL.die=clip(rig,B,[[0,{}],[0.5,{neck:[-0.5,0,0],head:[-0.2,0,0],jaw:[0.8,0,0],_r:[0,0,-0.15]},'out'],[1.4,Object.assign({},fold,{_r:[-1.3,0,0.06]}),'in2'],[1.6,Object.assign({},fold,{_r:[-1.22,0,0.05]})],[3,Object.assign({},fold,{_r:[-1.25,0,0.05]})]])}
+function makeGrasslandClips(rig,base,tempo){
+ const animated=(keys,impact,extra={})=>clip(rig,base,
+  keys.map(([time,...pose])=>[time*tempo,...pose]),{impact:impact*tempo,...extra});
+ MCL.headLift=animated([[0,{}],
+  [.47,{neck:[.48,0,0],head:[.29,0,0],fUL:[.25,0,0],fUR:[.25,0,0],_r:[-.21,0,.11]},'out'],
+  [.66,{neck:[-.18,0,0],head:[-.32,0,0],_r:[.06,.35,-.19]},'in2'],
+  [.83,{neck:[-.46,0,0],head:[-.25,0,0],_r:[.12,.52,-.22]}],
+  [1.29,{}]],.62,{move:[[.57*tempo,.84*tempo,1.15]]});
+ MCL.rearKick=animated([[0,{}],
+  [.44,{neck:[.25,0,0],fUL:[.31,0,0],fUR:[.31,0,0],bUL:[-.79,0,0],bUR:[-.79,0,0],_r:[-.16,0,.21]}],
+  [.68,{neck:[.32,0,0],bUL:[1.01,0,0],bUR:[1.01,0,0],bLL:[-.26,0,0],bLR:[-.26,0,0],_r:[.07,0,.31]},'in2'],
+  [.87,{bUL:[.18,0,0],bUR:[.18,0,0],_r:[-.09,0,.16]}],[1.27,{}]],.60);
+ MCL.leapSlam=animated([[0,{}],
+  [.43,{fUL:[-.30,0,0],fUR:[-.30,0,0],bUL:[.48,0,0],bUR:[.48,0,0],_r:[-.29,0,0]}],
+  [.76,{fUL:[-.56,0,0],fUR:[-.56,0,0],fLL:[.70,0,0],fLR:[.70,0,0],_r:[1.03,0,-.10]},'out'],
+  [1.07,{neck:[.34,0,0],_r:[-.12,0,.05]},'in2'],
+  [1.25,{neck:[.30,0,0],_r:[-.16,0,.03]}],[1.78,{}]],1.07);
+ MCL.shockFan=animated([[0,{}],
+  [.48,{neck:[-.10,0,0],head:[-.25,0,0],fUL:[-.46,0,0],fUR:[-.46,0,0],_r:[.13,0,-.13]}],
+  [.80,{neck:[.37,0,0],fUL:[.26,0,0],fUR:[.26,0,0],_r:[-.20,0,.12]},'in2'],
+  [1.06,{neck:[.18,0,0],_r:[-.06,0,.04]}],[1.70,{}]],.80,{beat:.24*tempo});
+ MCL.sideCheck=animated([[0,{}],
+  [.39,{neck:[.16,0,0],fUL:[.24,0,.12],fUR:[.24,0,-.12],_r:[-.18,0,0]}],
+  [.64,{neck:[.23,0,0],fUL:[-.22,0,0],fUR:[-.22,0,0],_r:[.11,0,0]},'in2'],
+  [.89,{_r:[-.07,0,0]}],[1.27,{}]],.57,{shift:[.45*tempo,.75*tempo]});
+}
 function bullGait(out,ph,amp,kind){ // kind:'walk'|'gallop'
  const g=kind==='gallop',offs=g?{fUL:0,fUR:0.12,bUL:0.5,bUR:0.62}:{fUL:0,bUR:0.02,fUR:0.5,bUL:0.52},o=Object.assign({},MB);
  for(const [u,l,f] of [['fUL','fLL',1],['fUR','fLR',1],['bUL','bLL',0],['bUR','bLR',0]]){const q=(ph+offs[u])*Math.PI*2,s=Math.sin(q),c=Math.cos(q);
@@ -1076,7 +1104,7 @@ async function buildSkinnedBull(model=null){
 // ---------- 暴角獣のAI ----------
 const M={};
 function bullInit(b){Object.assign(M,{FZ:1.45,HZ:-1.55,LX:0.72,midY:2.0,midZ:0,bodyR:1.35,headZ:0.55},b);if(b.skinned){MB.neck=[0,0,0];MB.head=[0,0,0];MB.tail1=[0,0,0];MB.tail2=[0,0,0]}MRig=M.rig;scene.add(M.o);M.o.scale.setScalar(1.25);mkBullClips(M.rig);M.pose=P(M.rig,MB);M.prev=P(M.rig,MB);M.tmp=P(M.rig,MB);M.eyes=[];M.o.traverse(m=>{if(m.name==='eye')M.eyes.push(m)});bullReset()}
-function bullReset(){const hp=chargeBoss?.hp||2600;Object.assign(M,{x:0,z:12,yaw:Math.PI,hp,maxHp:hp,act:'wander',t:0,ph:0,spd:0,wait:0,aggro:false,rage:false,headDmg:0,anyDmg:0,blendT:1,blendDur:0.1,wx:rnd(-20,20),wz:rnd(0,25),hitDone:false,ev:{},seen:false,dead:false,deadT:0,poisonCooldown:0});M.ragedRoar=false;M.eyes?.forEach(e=>{e.material.color.set(0xffd040);e.material.opacity=M.skinned?0:1})}
+function bullReset(){const hp=chargeBoss?.hp||2600;Object.assign(M,{x:0,z:12,yaw:Math.PI,hp,maxHp:hp,act:'wander',t:0,ph:0,spd:0,wait:0,aggro:false,rage:false,headDmg:0,anyDmg:0,blendT:1,blendDur:0.1,wx:rnd(-20,20),wz:rnd(-15,30),hitDone:false,ev:{},seen:false,dead:false,deadT:0,poisonCooldown:0,lastPattern:''});M.ragedRoar=false;M.eyes?.forEach(e=>{e.material.color.set(0xffd040);e.material.opacity=M.skinned?0:1})}
 function mStart(a,blend=0.25){
  if(!authority)return;
  if(isBossAttack(a)){
@@ -1084,7 +1112,7 @@ function mStart(a,blend=0.25){
   if(!target||authority.attack)return;
   const plan=bossAttackPlan(a,huntBoss,M,target,MCL,chargeBoss,CAP_SLAM_RADIUS);
   if(!authority.start(plan,target))return;
-  M.yaw=plan.yaw;M.spd=0;
+  M.yaw=plan.yaw;M.spd=0;M.lastPattern=a;
  }else if(['die','flinch','knockdown'].includes(a))authority.cancel();
  setAct(M,a,blend);
 }
@@ -1094,6 +1122,7 @@ function mDecide(){
  if(!target){M.act='wander';return}
  const dx=target.x-M.x,dz=target.z-M.z,d=Math.hypot(dx,dz),ang=wrapA(Math.atan2(dx,dz)-M.yaw),r=Math.random();
  if(M.rage&&!M.ragedRoar){M.ragedRoar=true;M.eyes.forEach(e=>{e.material.color.set(0xff3020);e.material.opacity=1});mStart('roar');return}
+ if(grasslandBoss){mStart(grasslandAttack(huntBoss,d,ang,M.lastPattern,()=>r));return}
  if(mushroomBoss){
   if(d<4.65){mStart('capSlam');return}
   if(d<21&&M.poisonCooldown<=0){mStart('sporeCast');return}
@@ -1123,6 +1152,39 @@ function mUpdate(dt){
  const fwd=(v)=>{M.x+=Math.sin(M.yaw)*v*dt;M.z+=Math.cos(M.yaw)*v*dt};
  if(M.dead){M.deadT+=dt;sample(MCL.die,M.t,M.tmp);blendOut(M,M.tmp,dt);return}
  switch(M.act){
+ case 'headLift':
+ case 'rearKick':
+ case 'leapSlam':
+ case 'shockFan':
+ case 'sideCheck':{
+  sample(c,M.t,M.tmp);
+  moveClip(M,c,dt*s);
+  const attack=authority.attack;
+  if(M.act==='sideCheck'&&attack?.attackId==='sideCheck'){
+   const [start,end]=c.shift;
+   const move=EASE.sio(clamp((M.t-start)/(end-start),0,1));
+   const prev=EASE.sio(clamp((M.t-dt*s-start)/(end-start),0,1));
+   const offset=(move-prev)*attack.side*1.45;
+   M.x+=Math.cos(M.yaw)*offset;M.z-=Math.sin(M.yaw)*offset;
+  }
+  if(M.t>=c.impact&&!M.ev.impact){
+   M.ev.impact=true;
+   sfx(M.act==='leapSlam'||M.act==='shockFan'?'stomp':'swing1');
+   if(M.act==='leapSlam'){
+    const center=V(M.x,0,M.z);
+    ring(center,'wave',attack?.areas[0].radius||4.45);dust(center,8,1.6);
+   }
+  }
+  if(M.act==='shockFan'&&attack?.attackId==='shockFan'){
+   for(const [i,area] of attack.areas.entries()){
+    if(M.t<c.impact+c.beat*i||M.ev['pulse'+i])continue;
+    M.ev['pulse'+i]=true;
+    ring(V(area.x,0,area.z),'wave',area.radius);dust(V(area.x,0,area.z),4,area.radius*.45);
+   }
+  }
+  if(M.t>=c.dur)mIdle(.47);
+  break;
+ }
  case 'sporeCast':{
   if(!M.ev.pool){
    M.ev.pool=true;M.poisonCooldown=5.5;
@@ -1620,7 +1682,9 @@ function step(dt){readInput();
  if(H.act!=='atk1'||H.t>HC.atk1.hit[1])if(H.charge&&!(H.act==='atk1')){H.charge=0;H.bladeMat.emissive.set(0)}
  if(H.act!=='atk1'&&H.bladeMat.emissive.r>0&&!H.charge)H.bladeMat.emissive.set(0);
  // ハンターと暴角獣の体を重ねない
- const blockers=authoredBoss||mushroomBoss
+ const encounter=authority||snapshot;
+ const charging=encounter?.phase==='attack'&&encounter.attack?.attackId==='cprep';
+ const blockers=charging?[]:authoredBoss||mushroomBoss
   ? mSpheres().filter(([part,p,r])=>part==='body'&&p.y-r<1.6).map(([,p,r])=>[p,r+.35])
   : [M.FZ,(M.FZ+M.HZ)/2,M.HZ].map(z=>[M.o.localToWorld(V(0,0,z)),M.bodyR*1.1*1.25+.35]);
  for(const [p,r] of blockers){

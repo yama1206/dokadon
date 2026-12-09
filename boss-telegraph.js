@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {activeAttackArea} from './boss-battle.js';
 
 export class BossTelegraph {
   constructor(scene) {
@@ -72,10 +73,11 @@ export class BossTelegraph {
       points.needsUpdate=true;
       this.line.frustumCulled=false;
     }
-    const progress=THREE.MathUtils.clamp((attack.elapsed-attack.windup)/attack.active,0,1);
+    const elapsed=attack.elapsed-attack.windup;
+    const progress=THREE.MathUtils.clamp(elapsed/attack.active,0,1);
     for(const {area,mesh,active} of this.shapes){
-      mesh.visible=telegraph;
-      active.visible=attacking;
+      mesh.visible=telegraph||attacking&&elapsed<(area.from??0);
+      active.visible=attacking&&activeAttackArea(area,elapsed);
       const lane=area.kind==='lane';
       active.position.set(lane?THREE.MathUtils.lerp(area.x,area.endX,progress):area.x,.104,
         lane?THREE.MathUtils.lerp(area.z,area.endZ,progress):area.z);
