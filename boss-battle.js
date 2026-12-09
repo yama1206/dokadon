@@ -35,10 +35,12 @@ export class MockBattleBus {
 }
 
 export class BossAuthority {
-  constructor(transport, onStrike) {
+  constructor(transport, onStrike, {playerLimit=49,targetLimit=Infinity}={}) {
     if (transport.id!==HOST) throw new Error('Only the room host can run the boss authority');
     this.transport=transport;
     this.players=new Map();
+    this.playerLimit=playerLimit;
+    this.targetLimit=targetLimit;
     this.strikeTimes=new Map();
     this.clock=0;
     this.serial=0;
@@ -58,13 +60,13 @@ export class BossAuthority {
 
   updatePlayer(id,player) {
     if(!player||![player.x,player.z,player.hp,player.yaw].every(Number.isFinite))return;
-    this.players.set(id,{id,x:clamp(player.x,-49,49),z:clamp(player.z,-49,49),hp:clamp(player.hp,0,150),
+    this.players.set(id,{id,x:clamp(player.x,-this.playerLimit,this.playerLimit),z:clamp(player.z,-this.playerLimit,this.playerLimit),hp:clamp(player.hp,0,150),
       yaw:player.yaw,dead:player.hp<=0});
   }
 
   target(x,z,locked=true) {
     if(locked&&this.attack)return this.attack.target;
-    const live=[...this.players.values()].filter(player=>!player.dead);
+    const live=[...this.players.values()].filter(player=>!player.dead&&Math.hypot(player.x,player.z)<=this.targetLimit);
     return live.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)||a.id.localeCompare(b.id))[0];
   }
 

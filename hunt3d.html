@@ -64,7 +64,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 <div id="hud">
  <div class="bar" id="hp"><b></b><i></i></div><div class="bar" id="st"><i></i></div>
  <div id="name">草原の暴角獣</div><div id="msg"></div><div id="sub"></div><div id="chg"></div>
- <div id="help"></div><div id="ver"></div>
+ <div id="field-location" hidden style="position:absolute;top:53px;left:16px;color:#f6e6bf;text-shadow:0 1px 4px #000"></div><div id="help"></div><div id="ver"></div>
  <button id="back">メニュー</button>
 </div>
 <div id="tc"><div id="stk"><i></i></div></div>
@@ -83,6 +83,7 @@ import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js'
 import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
 const T=THREE,VER='0.35.0',$=id=>document.getElementById(id);
+import {buildMeadow, MEADOW_LIMIT, MEADOW_HUNT_LIMIT, meadowHeight, meadowRegion} from './meadow.js';
 const params=new URLSearchParams(location.search);
 const mode=params.get('mode'), mockMode=mode==='mock', online=mode==='host'||mode==='guest';
 let room;
@@ -102,6 +103,20 @@ const requestedBoss=room?.bossId||params.get('enemy');
 const selectedBoss=requestedBoss!=='meadow_bull'&&Object.hasOwn(bosses,requestedBoss)?requestedBoss:'';
 const huntBoss=selectedBoss||'meadow_bull';
 const grasslandBoss=grassland[huntBoss];
+const playerLimit=grasslandBoss?MEADOW_LIMIT:48;
+const groundY=grasslandBoss?meadowHeight:()=>0;
+let fieldObstacles=[];
+function keepInField(player){
+ for(const obstacle of fieldObstacles){
+  const dx=player.x-obstacle.x,dz=player.z-obstacle.z;
+  const distance=Math.hypot(dx,dz),clearance=obstacle.radius+.35;
+  if(distance>=clearance)continue;
+  player.x=obstacle.x+(distance?dx/distance:1)*clearance;
+  player.z=obstacle.z+(distance?dz/distance:0)*clearance;
+ }
+ const radius=Math.hypot(player.x,player.z);
+ if(radius>playerLimit){player.x*=playerLimit/radius;player.z*=playerLimit/radius}
+}
 const chargeBoss={
  boar:{height:2.03,hp:2100,windup:.75,dashSpeed:17,damage:35,chance:.78},
  rhino:{height:2.64,hp:2900,windup:1.18,dashSpeed:12,damage:50,chance:.68},
@@ -1318,13 +1333,13 @@ function alternateAttack(c,spheres){
    const yaw=H.yaw+(i-(count-1)*.5)*.09;
    const direction=V(Math.sin(yaw),0,Math.cos(yaw));
    const mesh=new T.Mesh(weaponType.bow?arrowGeometry:throwingGeometry,H.bladeMat);
-   mesh.position.copy(V(H.x,1.30,H.z).addScaledVector(direction,.47));
+   mesh.position.copy(V(H.x,H.o.position.y+1.30,H.z).addScaledVector(direction,.47));
    mesh.rotation.y=yaw;scene.add(mesh);
    shots.push({mesh,direction,left:weaponType.bow?22:14,damage:c.dmg[0]*scale/count,level,stop:c.stop});
   }
   return;
  }
- const forward=V(Math.sin(H.yaw),0,Math.cos(H.yaw)), origin=V(H.x,1.22,H.z);
+ const forward=V(Math.sin(H.yaw),0,Math.cos(H.yaw)), origin=V(H.x,H.o.position.y+1.22,H.z);
  const reach=weaponType.range/47, width=weaponType.arc/2;
  for(const [part,center,radius] of spheres){
   const delta=center.clone().sub(origin), depth=delta.dot(forward);
@@ -1347,7 +1362,7 @@ function updateShots(dt){
   if(hit&&!M.dead)dealWeaponHit(hit[0],hit[1],shot.damage,shot.level,shot.stop);
   start.addScaledVector(shot.direction,step);
   shot.left-=step;
-  if(hit||shot.left<=0||M.dead){scene.remove(shot.mesh);shots.splice(i,1)}
+  if(hit||shot.left<=0||M.dead||start.y<=groundY(start.x,start.z)){scene.remove(shot.mesh);shots.splice(i,1)}
  }
 }
 function checkSwordHit(){const c=HC[H.act];if(!c||!c.hit||H.hitDone||!H.inHand||M.dead)return;if(H.t<c.hit[0]||H.t>c.hit[1])return;
@@ -1415,6 +1430,8 @@ function buildWorld(){
  const hemi=new T.HemisphereLight(0xe6f2ff,0x5d7a3c,1.25);scene.add(hemi);
  const sun=new T.DirectionalLight(0xfff0d8,2.3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-22;sc.right=22;sc.top=22;sc.bottom=-22;sc.near=1;sc.far=140;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.03;
  scene.add(sun);scene.add(sun.target);scene.userData.sun=sun;
+ if(grasslandBoss)fieldObstacles=buildMeadow(scene,gtex);
+ else{
  // 地面の模様
  const gc=document.createElement('canvas');gc.width=gc.height=256;const g=gc.getContext('2d');g.fillStyle='#6fa64a';g.fillRect(0,0,256,256);
  for(let i=0;i<900;i++){g.fillStyle=['#78b050','#64983f','#80b858','#5d8f3a'][i%4];const x=Math.random()*256,y=Math.random()*256;g.beginPath();g.ellipse(x,y,rnd(2,7),rnd(1,3),rnd(0,3),0,7);g.fill()}
@@ -1435,6 +1452,7 @@ function buildWorld(){
  // 岩
  for(let i=0;i<34;i++){const g2=new T.SphereGeometry(1,7,5),p=g2.attributes.position;for(let k=0;k<p.count;k++)p.setXYZ(k,p.getX(k)*rnd(0.8,1.15),p.getY(k)*rnd(0.7,1.1),p.getZ(k)*rnd(0.8,1.15));g2.computeVertexNormals();
   const a=rnd(0,Math.PI*2),r=i<12?rnd(20,44):rnd(50,140),big=i>=12,s=big?rnd(1.5,5):rnd(0.4,1.1);part(scene,g2,[0x9a9488,0x8a8478,0xa8a092][i%3],[Math.cos(a)*r,s*0.35,Math.sin(a)*r],[s*rnd(1,1.6),s,s*rnd(1,1.4)],[0,rnd(0,6),0],0.05)}
+ }
  // 遠くの山・雲
  for(let i=0;i<16;i++){const a=i/16*Math.PI*2+rnd(-0.1,0.1),r=rnd(300,380),h=rnd(50,110),m=new T.Mesh(new T.ConeGeometry(rnd(60,100),h,7),toon([0x5f8f7a,0x6f9a86,0x56806e][i%3]));m.position.set(Math.cos(a)*r,h/2-2,Math.sin(a)*r);scene.add(m)}
  for(let i=0;i<14;i++){const a=rnd(0,Math.PI*2),r=rnd(220,380),g3=new T.Group();g3.position.set(Math.cos(a)*r,rnd(70,120),Math.sin(a)*r);for(let k=0;k<4;k++){const m=new T.Mesh(SPHL,new T.MeshBasicMaterial({color:0xffffff,fog:false}));m.position.set(k*9-13,rnd(-3,3),rnd(-4,4));m.scale.set(rnd(9,14),rnd(4,7),rnd(7,10));g3.add(m)}scene.add(g3)}}
@@ -1481,12 +1499,12 @@ $('back').onclick=()=>pause(true);$('pzc').onclick=()=>pause(false);$('pzr').onc
 const camT=V(0,1.5,0);let camDist=6.5;
 function updCam(dt){camYaw+=camYawV*dt;camYawV=0;
  if(I.focus&&!M.dead)camAim=Math.atan2(M.x-H.x,M.z-H.z);if(camAim!==null){const d=wrapA(camAim-camYaw);camYaw+=d*Math.min(1,dt*8);if(Math.abs(d)<0.02)camAim=null}
- const tgt=V(H.x,1.45,H.z);camT.lerp(tgt,Math.min(1,dt*9));const near=Math.hypot(M.x-H.x,M.z-H.z)<26&&!M.dead;camDist+=((near?7.8:6.3)-camDist)*Math.min(1,dt*2);
+ const tgt=V(H.x,H.o.position.y+1.45,H.z);camT.lerp(tgt,Math.min(1,dt*9));const near=Math.hypot(M.x-H.x,M.z-H.z)<26&&!M.dead;camDist+=((near?7.8:6.3)-camDist)*Math.min(1,dt*2);
  const cp=Math.cos(camPitch),sp=Math.sin(camPitch);cam.position.set(camT.x-Math.sin(camYaw)*camDist*cp,camT.y+camDist*sp+0.6,camT.z-Math.cos(camYaw)*camDist*cp);
- if(cam.position.y<0.5)cam.position.y=0.5;
+ cam.position.y=Math.max(cam.position.y,groundY(cam.position.x,cam.position.z)+.5);
  if(shakeA>0.001){cam.position.x+=rnd(-1,1)*shakeA*0.4;cam.position.y+=rnd(-1,1)*shakeA*0.4;shakeA*=Math.exp(-dt*9)}
  cam.lookAt(camT.x,camT.y+0.35,camT.z);
- const sun=scene.userData.sun;sun.position.set(H.x-25,45,H.z-18);sun.target.position.set(H.x,0,H.z);scene.userData.sky.position.copy(cam.position)}
+ const sun=scene.userData.sun;sun.position.set(H.x-25,H.o.position.y+45,H.z-18);sun.target.position.set(H.x,H.o.position.y,H.z);scene.userData.sky.position.copy(cam.position)}
 let camAim=null;
 
 // ===== 1フレーム =====
@@ -1545,13 +1563,14 @@ function syncRemoteHunters(players){
    const body=new T.Mesh(remoteBody,mat),head=new T.Mesh(remoteHead,mat);
    body.position.y=.69;head.position.y=1.57;model.add(body,head);scene.add(model);remoteHunters.set(player.id,model);
   }
-  model.position.set(player.x,0,player.z);
+  model.position.set(player.x,groundY(player.x,player.z),player.z);
   model.rotation.set(0,player.yaw,player.dead?Math.PI/2:0);
  }
 }
 
 function localPlayerState(){return {x:H.x,z:H.z,hp:H.hp,yaw:H.yaw}}
 function showLocalHit(attack,area,progress){
+ if(grasslandBoss&&Math.hypot(H.x,H.z)>MEADOW_HUNT_LIMIT)return false;
  if(attack.kind==='roar'){
   if(hIframe()||H.act==='down')return false;
   setAct(H,'cover',.08);H.released=false;H.queued=null;
@@ -1598,6 +1617,7 @@ function initBattleSync(){
    mockGuest=new LocalBattlePlayer(mockTransport,{
     state:()=>mockState,
     hit:attack=>{
+     if(grasslandBoss&&Math.hypot(mockState.x,mockState.z)>MEADOW_HUNT_LIMIT)return false;
      if(mockState.dodge>0&&attack.kind!=='poison')return false;
      mockState.hp=Math.max(0,mockState.hp-attack.damage);
      return true;
@@ -1608,10 +1628,10 @@ function initBattleSync(){
  if(transport.id==='p1'){
   authority=new BossAuthority(transport,(from,message)=>{
    const player=authority.players.get(from);
-   if(M.dead||player.dead||Math.hypot(player.x-M.x,player.z-M.z)>(message.ranged?29:8))return false;
+   if(M.dead||player.dead||grasslandBoss&&Math.hypot(player.x,player.z)>MEADOW_HUNT_LIMIT||Math.hypot(player.x-M.x,player.z-M.z)>(message.ranged?29:8))return false;
    mDamage(message.damage,message.part==='head'?'head':'body');
    return true;
-  });
+  },grasslandBoss?{playerLimit:MEADOW_LIMIT,targetLimit:MEADOW_HUNT_LIMIT}:undefined);
  }
  localBattle=new LocalBattlePlayer(transport,{state:localPlayerState,hit:showLocalHit,onSnapshot:presentSnapshot});
  transport.onDisconnect(()=>{
@@ -1635,8 +1655,10 @@ function stepMockGuest(dt){
   if(prs('Enter'))mockState.dodge=.40;
   if(x||z)mockState.yaw=Math.atan2(x,z);
   const speed=mockState.dodge>0?10:4.8, norm=Math.hypot(x,z)||1;
-  mockState.x=clamp(mockState.x+x/norm*speed*dt,-40,40);
-  mockState.z=clamp(mockState.z+z/norm*speed*dt,-40,40);
+  mockState.x+=x/norm*speed*dt;
+  mockState.z+=z/norm*speed*dt;
+  if(grasslandBoss)keepInField(mockState);
+  else{mockState.x=clamp(mockState.x,-40,40);mockState.z=clamp(mockState.z,-40,40)}
  }
  mockState.dodge=Math.max(0,mockState.dodge-dt);
  mockGuest.sendState();
@@ -1674,7 +1696,7 @@ function step(dt){readInput();
  if(authority&&(M.dead&&M.deadT>3||H.dead>2.5&&[...authority.players.values()].every(player=>player.dead))&&I.atk)restart();
  const hs=hitStop>0;if(hs)hitStop-=dt;const adt=hs?dt*0.02:dt;
  if(H.inHand)recordTip();
- hUpdate(adt,I);stepMockGuest(adt);
+ hUpdate(adt,I);keepInField(H);stepMockGuest(adt);
  if(authority){
   authority.updatePlayer(transport.id,localPlayerState());
   authority.step(adt);mUpdate(adt);
@@ -1691,8 +1713,8 @@ function step(dt){readInput();
   const dx=H.x-p.x,dz=H.z-p.z,d=Math.hypot(dx,dz);
   if(d<r&&!M.dead){H.x=p.x+(d?dx/d:1)*r;H.z=p.z+(d?dz/d:0)*r}
  }
- const hr=Math.hypot(H.x,H.z);if(hr>48){H.x*=48/hr;H.z*=48/hr}
- H.o.position.set(H.x,0,H.z);H.o.rotation.y=H.yaw;applyPose(H,H.pose);
+ keepInField(H);
+ H.o.position.set(H.x,groundY(H.x,H.z),H.z);H.o.rotation.y=H.yaw;applyPose(H,H.pose);
  const pounce=chargeBoss?.pounce;
  const lift=authority?(pounce&&M.act==='dash'?.80*Math.sin(Math.PI*clamp(M.dashT/pounce,0,1)):0):(snapshot?.boss.y??0);
  M.o.position.set(M.x,lift,M.z);M.o.rotation.y=M.yaw;applyPose(M,M.pose);
@@ -1706,12 +1728,17 @@ function step(dt){readInput();
  // HUD
  $('hp').lastChild.style.width=H.hp/150*100+'%';H.hpR+=(H.hp-H.hpR)*Math.min(1,dt*2);$('hp').firstChild.style.width=H.hpR/150*100+'%';$('st').firstChild.style.width=H.st+'%';
  if(M.seen||M.aggro)$('name').style.opacity=1;
- const hv=V(H.x,2.1,H.z).project(cam);$('chg').style.left=(hv.x*0.5+0.5)*innerWidth+'px';$('chg').style.top=(-hv.y*0.5+0.5)*innerHeight+'px';
+ if(grasslandBoss){
+  const label=$('field-location'), region=meadowRegion(H.x,H.z);
+  if(label.textContent!==region)label.textContent=region;
+  label.hidden=false;
+ }
+ const hv=V(H.x,H.o.position.y+2.1,H.z).project(cam);$('chg').style.left=(hv.x*0.5+0.5)*innerWidth+'px';$('chg').style.top=(-hv.y*0.5+0.5)*innerHeight+'px';
  $('help').textContent=(HELP[DEV]||HELP.key).replace('押し続けてため斬り',weaponType.bow?'長押しで狙い、離して射る':weaponType.charge?'長押しでためる':weaponType.holdFire?'長押しで連射':'')
   .replace('（）','')+(weaponType.guard?({key:'　防御 G',pad:'　防御 L2',touch:'　防御ボタン'}[DEV]||''):'')}
 let last=performance.now(),acc=0;
 function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!window.HUNT_MANUAL)step(dt);
- if(paused&&H.sets&&Object.keys(H.sets).length>1){const fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),side=innerWidth>innerHeight?1.1:0;cam.position.set(H.x+fx*3.4-fz*side,1.3,H.z+fz*3.4+fx*side);cam.lookAt(H.x-fz*side,1.0,H.z+fx*side)}R.render(scene,cam);requestAnimationFrame(loop)}
+ if(paused&&H.sets&&Object.keys(H.sets).length>1){const fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),side=innerWidth>innerHeight?1.1:0;cam.position.set(H.x+fx*3.4-fz*side,H.o.position.y+1.3,H.z+fz*3.4+fx*side);cam.lookAt(H.x-fz*side,H.o.position.y+1.0,H.z+fx*side)}R.render(scene,cam);requestAnimationFrame(loop)}
 buildWorld();
 let hb=buildHunter();
 if(!/[?&]puppet/.test(location.search))try{hb=await buildSkinnedHunter(hb.sword,hb.bladeMat)}catch(e){console.error('3Dモデルの読み込みに失敗',e)}
