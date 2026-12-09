@@ -60,3 +60,14 @@ canvas{display:block;width:100%;border-radius:8px;border:1px solid var(--line)}
 #props-list button{margin-left:8px}
 @media(max-width:900px){.workspace{display:block}nav{display:flex;flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:7px 9px}nav a{padding:10px}.armor-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:380px){.formgrid{grid-template-columns:minmax(0,1fr)}.fit-values{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.weapon-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px}
+@media(max-width:740px){.weapon-grid{grid-template-columns:minmax(0,1fr)}}
+#weapon-viewport{width:100%;height:clamp(300px,55vh,600px);touch-action:none;background:#222928}
+#weapon-adjust h2,.weapon-save,#weapon-keys{margin-top:12px}
+.fit-number-field{min-width:0;display:grid;gap:5px}
+.fit-number-stepper{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:3px}
+.fit-number-stepper button{padding:0;min-height:42px;font-size:1.1rem}
+.fit-number-stepper input[type=number]{appearance:textfield;padding-inline:4px;text-align:center}
+.fit-number-stepper input::-webkit-inner-spin-button,.fit-number-stepper input::-webkit-outer-spin-button{appearance:none;margin:0}
+.fit-number-stepper button{touch-action:manipulation}

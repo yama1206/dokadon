@@ -65,7 +65,45 @@
 </div>
 </div>
 </section>
-<section id="weapon" class="screen" hidden><h1>武器工房</h1><div class="panel">未実装。武器の生成と握り位置調整。</div></section>
+<section id="weapon" class="screen" hidden>
+<h1>武器工房</h1>
+<form class="panel" id="weapon-generator">
+<div class="formgrid">
+<label>武器名<input name="weapon" maxlength="80" required></label>
+<label>正面<input name="front" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+<label>側面（左から）<input name="side" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label>背面<input name="back" type="file" accept="image/png,image/jpeg,image/webp"></label>
+</div>
+<p class="hint">正面だけでも生成できます。三面図を使う場合は、同じ武器を同じ上下方向と縮尺で描き、刃先を上、柄を下にそろえてください。背景は透過または白を推奨します。</p>
+<button type="submit" class="primary">武器を生成</button>
+</form>
+<div class="preview-grid weapon-grid">
+<div class="panel preview-view">
+<canvas id="weapon-viewport" aria-label="武器の装着プレビュー" hidden></canvas>
+<div class="actions preview-tools" id="weapon-camera" hidden>
+<button type="button" data-weapon-angle="0">正面</button><button type="button" data-weapon-angle="1.5707963">側面</button><button type="button" data-weapon-zoom=".72">拡大</button><button type="button" data-weapon-zoom="1.39">縮小</button>
+</div>
+</div>
+<div class="panel">
+<label>生成済みの武器<select id="weapon-model"></select></label>
+<div id="weapon-adjust" hidden>
+<h2>握り位置</h2>
+<div id="weapon-grip" class="formgrid"></div>
+<h2>動きを作る</h2>
+<p class="hint">時間と関節を選んで角度を調整し、ポーズを記録します。別の時間にもポーズを記録すると、間の動きをつないで再生します。</p>
+<div class="formgrid">
+<label>時間（秒）<input id="weapon-time" type="number" min="0" max="10" step=".01" value="0"></label>
+<label>動かす関節<select id="weapon-joint"></select></label>
+</div>
+<div id="weapon-angles" class="formgrid"></div>
+<div class="actions"><button id="weapon-key-add" type="button">この時間にポーズを記録</button><button id="weapon-play" type="button">再生</button></div>
+<label>記録済みのポーズ<select id="weapon-keys"></select></label>
+<div class="actions"><button id="weapon-key-remove" type="button">ポーズを削除</button></div>
+<div class="actions weapon-save"><a id="weapon-glb" class="button" download>GLBを保存</a><button class="primary" id="weapon-save" type="button">握りと動きを保存</button><button id="weapon-motion-export" type="button">動きをJSONで保存</button></div>
+</div>
+</div>
+</div>
+</section>
 <section id="monster" class="screen" hidden><h1>モンスター工房</h1><div class="panel">未実装。モデル生成、ボーン設定、アニメーション編集。</div></section>
 <section id="stage" class="screen" hidden>
 <h1>ステージ工房</h1>
@@ -99,6 +137,7 @@
 <section id="data" class="screen" hidden><h1>データ編集</h1><div class="panel">未実装。装備性能、モンスター性能、ドロップ素材。</div></section>
 <section id="history" class="screen" hidden><h1>生成履歴</h1><div id="jobs"></div></section>
 <section id="settings" class="screen" hidden><h1>設定</h1><div class="panel"><p>生成エンジン　Hunyuan3D 2.1 / ComfyUI</p><p id="resources"></p><p>防具はGPUで1件ずつ生成します。実行中のジョブを中断して再開すると、その部位は最初から生成します。実行中にStudioを閉じた場合は、再起動後にComfyUIの履歴から進捗を取得します。</p><p>標準はこのPC内から接続します。スマートフォン接続は認証付きのプライベートネットワーク設定が必要です。</p></div></section>
+
 </main>
 </div>
 </body>

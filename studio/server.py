@@ -52,7 +52,7 @@ def records():
         return sorted((read(path) for path in JOBS.glob('*/job.json')), key=lambda row: row['created'])
 
 
-def insert_jobs(payload):
+def insert_jobs(payload, *, model_part=None):
     rows = payload['parts']
     if not isinstance(rows, list) or not 1 <= len(rows) <= len(PARTS):
         raise ValueError('部位を選択してください')
@@ -61,15 +61,15 @@ def insert_jobs(payload):
     if not 0 <= seed <= 4294967295:
         raise ValueError('シードは0〜4294967295です')
     mode = payload.get('mode', 'hunyuan')
-    if mode not in ('hunyuan', 'silhouette'):
+    if mode not in ('hunyuan', 'silhouette', 'multiview'):
         raise ValueError('形状の作り方が無効です')
     batch = uuid4().hex
     prepared = []
     for row in rows:
         part = row['part']
-        if part not in PARTS or 'front' not in row['views']:
+        if part not in ((model_part,) if model_part else PARTS) or 'front' not in row['views']:
             raise ValueError('部位と正面画像を指定してください')
-        if mode == 'silhouette' and set(row['views']) != set(VIEWS):
+        if mode in ('silhouette', 'multiview') and set(row['views']) != set(VIEWS):
             raise ValueError('三面図の輪郭で生成するには各部位に正面・側面・背面が必要です')
         images = {}
         for view, spec in row['views'].items():
@@ -90,7 +90,7 @@ def insert_jobs(payload):
             folder.mkdir()
             for view, (image, box) in images.items():
                 crop(image, box, folder / (view + '.png'))
-            fit = deepcopy(BULL[part]['fit'])
+            fit = {} if model_part else deepcopy(BULL[part]['fit'])
             fit.pop('coversFace', None)
             job = dict(id=key, batch=batch, part=part, name=label, created=time.time(), status='queued',
                        seed=seed, low=bool(payload.get('low')), attempt=1, fit=fit, attempts=[], views=list(images),
@@ -101,12 +101,63 @@ def insert_jobs(payload):
     return [job for _, job in inserted]
 
 
+def queue_weapon(data):
+    name = data.get('name')
+    if not isinstance(name, str) or not 1 <= len(name.strip()) <= 80:
+        raise ValueError('武器名は1〜80文字で入力してください')
+    name = name.strip()
+    images = data.get('images')
+    if isinstance(images, list) and len(images) in (1, 3):
+        images = dict(zip(VIEWS, images))
+    if not isinstance(images, dict) or set(images) not in ({'front'}, set(VIEWS)):
+        raise ValueError('正面1枚、または正面・側面・背面をすべて指定してください')
+    views = {view: {'image': identifier(images[view]), 'box': [0, 0, 1, 1]}
+             for view in VIEWS if view in images}
+    if any(not (ASSETS / (spec['image'] + '.png')).is_file() for spec in views.values()):
+        raise ValueError('画像をアップロードし直してください')
+    mode = 'multiview' if len(views) == 3 else 'hunyuan'
+    return insert_jobs({'name': name, 'mode': mode, 'parts': [{'part': 'weapon', 'views': views}]},
+                       model_part='weapon')[0]
+
+
+WEAPON_JOINTS = {'hips', 'spine', 'chest', 'neck', 'head', 'uArmL', 'fArmL', 'handL',
+                 'uArmR', 'fArmR', 'handR', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'}
+
+
+def save_weapon_settings(job, payload):
+    grip = payload.get('grip')
+    frames = payload.get('frames')
+    def bounded(value, minimum, maximum):
+        return type(value) in (int, float) and minimum <= value <= maximum
+    if (not isinstance(grip, list) or len(grip) != 9 or
+            not all(bounded(n, -2, 2) for n in grip[:3]) or
+            not all(bounded(n, -360, 360) for n in grip[3:6]) or
+            not all(bounded(n, .05, 5) for n in grip[6:])):
+        raise ValueError('握り位置の設定を確認してください')
+    if not isinstance(frames, list) or len(frames) > 60:
+        raise ValueError('ポーズは60件までです')
+    previous = -1
+    for frame in frames:
+        if not isinstance(frame, dict):
+            raise ValueError('ポーズの形式を確認してください')
+        seconds, joints = frame.get('time'), frame.get('joints')
+        if not bounded(seconds, 0, 10) or seconds <= previous or not isinstance(joints, dict) or not joints.keys() <= WEAPON_JOINTS:
+            raise ValueError('ポーズの時間と関節を確認してください')
+        for angles in joints.values():
+            if not isinstance(angles, list) or len(angles) != 3 or not all(bounded(n, -180, 180) for n in angles):
+                raise ValueError('関節の角度を確認してください')
+        previous = seconds
+    job['weaponSettings'] = {'grip': grip, 'frames': frames}
+
+
 def update_job(key, action, payload):
     path = JOBS / identifier(key) / 'job.json'
     with LOCK:
         job = read(path)
         state = job['status']
-        if action == 'pause' and state == 'queued':
+        if action == 'weapon-settings' and state == 'done' and job['part'] == 'weapon':
+            save_weapon_settings(job, payload)
+        elif action == 'pause' and state == 'queued':
             job['status'] = 'paused'
         elif action == 'pause' and state == 'running' and job.get('prompt') and not job.get('pauseRequested'):
             prompt = job['prompt']
@@ -328,7 +379,7 @@ class Handler(BaseHTTPRequestHandler):
                 except OSError:
                     online, busy = False, 0
                 return self.json(dict(online=online, busy=busy, gpu=sample()))
-            if path in ('/', '/app.js', '/preview.js', '/style.css'):
+            if path in ('/', '/app.js', '/preview.js', '/weapon.js', '/fit-controls.js', '/style.css'):
                 return self.file(SITE / ('index.html' if path == '/' else path[1:]))
             if path == '/assets/sample.png':
                 return self.file(SOURCE / 'parts/bull_triview_alpha.png')
@@ -364,11 +415,13 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get_content_type() != 'application/json':
                 raise ValueError('送信形式が無効です')
             data = json.loads(self.rfile.read(length))
+            if path == '/api/weapons':
+                return self.json(queue_weapon(data), 201)
             if path == '/api/jobs':
                 return self.json(insert_jobs(data), 201)
             if path == '/api/stages':
                 return self.json(save_stage(data))
-            match = re.fullmatch(r'/api/jobs/([a-f0-9]{32})/(pause|resume|retry|fit)', path)
+            match = re.fullmatch(r'/api/jobs/([a-f0-9]{32})/(pause|resume|retry|fit|weapon-settings)', path)
             if match:
                 return self.json(update_job(*match.groups(), data))
             self.json({'error': '操作が見つかりません'}, 404)

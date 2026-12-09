@@ -57,6 +57,7 @@ function navigate() {
     else link.removeAttribute('aria-current');
   });
   if (id === 'history') renderHistory();
+  if (id === 'weapon') weaponPanel.then(panel => panel.refresh(jobs)).catch(error => notice(error.message));
 }
 addEventListener('hashchange', navigate);
 
@@ -273,9 +274,9 @@ function renderHistory() {
   $('jobs').replaceChildren(...[...jobs].reverse().map(job => {
     const card = element('article');
     card.className = 'job';
-    card.append(element('strong', job.name + ' / ' + parts[job.part] + ' — ' + states[job.status]));
+    card.append(element('strong', job.name + ' / ' + (job.part === 'weapon' ? '武器' : parts[job.part]) + ' — ' + states[job.status]));
     card.append(element('p', new Date(job.created * 1000).toLocaleString('ja-JP') + '　'
-      + (job.mode === 'silhouette' ? '三面図の輪郭' : 'Hunyuan3D 2.1') + '　' + metric(job)));
+      + (job.mode === 'multiview' ? 'Hunyuan3D 三面図' : job.mode === 'silhouette' ? '三面図の輪郭' : 'Hunyuan3D 2.1') + '　' + metric(job)));
     if (job.error || job.connectionError) card.append(element('p', job.error || job.connectionError));
     const actions = element('div');
     actions.className = 'actions';
@@ -291,7 +292,13 @@ function renderHistory() {
       if (!job.low && job.mode !== 'silhouette') change('低VRAMで再試行', 'retry', { low: true });
     }
     if (job.status === 'done') {
-      actions.append(actionButton('装着して確認', async () => {
+      if (job.part === 'weapon') actions.append(actionButton('握りと動きを調整', async () => {
+        location.hash = 'weapon';
+        const panel = await weaponPanel;
+        panel.refresh(jobs);
+        await panel.open(job.id);
+      }));
+      else actions.append(actionButton('装着して確認', async () => {
         location.hash = 'armor';
         $('finished').value = job.id;
         await showArmor(job.id);
@@ -323,8 +330,9 @@ function renderHistory() {
 
 async function refreshJobs() {
   jobs = await api('/api/jobs');
+  if (!$('weapon').hidden) (await weaponPanel).refresh(jobs);
   const id = $('finished').value;
-  $('finished').replaceChildren(element('option', '生成結果を選択', ''), ...jobs.filter(job => job.status === 'done')
+  $('finished').replaceChildren(element('option', '生成結果を選択', ''), ...jobs.filter(job => job.status === 'done' && job.part !== 'weapon')
     .reverse().map(job => element('option', job.name + ' / ' + parts[job.part], job.id)));
   if ([...$('finished').options].some(option => option.value === id)) $('finished').value = id;
   else if (selected) {
@@ -599,6 +607,7 @@ stageForm.onsubmit = handle(async event => {
   notice('ステージ案を保存しました。');
 });
 
+const weaponPanel = import('/weapon.js').then(module => module.setupWeapon({ $, api, handle, notice, refreshJobs, download }));
 navigate();
 handle(async () => {
   sample = await api('/api/sample');

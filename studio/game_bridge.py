@@ -32,5 +32,5 @@ def rig_source():
           else hLoco(pose,dt);
           applyPose(character,pose);
         }""",
-        'export { makeRig, mkHunterClips, animateRig, fitHunterPart, loadTex, projMat, hunterLining, P, STAND };',
+        'export { makeRig, mkHunterClips, animateRig, applyPose, fitHunterPart, loadTex, projMat, hunterLining, P, STAND };',
     ])

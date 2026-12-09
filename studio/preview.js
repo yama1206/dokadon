@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { GLTFLoader } from '/lib/jsm/loaders/GLTFLoader.js';
-import { makeRig, mkHunterClips, animateRig, fitHunterPart, loadTex, projMat, hunterLining, P, STAND } from '/game-rig.js';
+import { makeRig, mkHunterClips, animateRig, applyPose, fitHunterPart, loadTex, projMat, hunterLining, P, STAND } from '/game-rig.js';
 
 const defaultTransform = [0, 0, 0, 0, 0, 0, 1, 1, 1];
 
@@ -118,6 +118,7 @@ export async function makePreview(canvas) {
   const worn = new Map();
   let current, revision = 0, azimuth = 0.25, elevation = 0.05, range = 4.1;
   let drag, mode = 'idle', seconds = 0;
+  let heldWeapon, motionPose, weaponRevision = 0;
   canvas.addEventListener('pointerdown', event => {
     canvas.setPointerCapture(event.pointerId);
     drag = [event.clientX, event.clientY];
@@ -183,7 +184,16 @@ export async function makePreview(canvas) {
     requestAnimationFrame(render);
     if (!canvas.clientWidth || !canvas.clientHeight || document.hidden) return;
     seconds += dt;
-    animateRig(rig, mode, seconds, dt, pose);
+    if (motionPose) {
+      applyPose(rig, pose);
+      for (const [name, angles] of Object.entries(motionPose())) {
+        const joint = rig.J[name];
+        if (!joint) continue;
+        joint.rotation.x += T.MathUtils.degToRad(angles[0]);
+        joint.rotation.y += T.MathUtils.degToRad(angles[1]);
+        joint.rotation.z += T.MathUtils.degToRad(angles[2]);
+      }
+    } else animateRig(rig, mode, seconds, dt, pose);
     camera.position.set(
       Math.sin(azimuth) * range * Math.cos(elevation),
       target.y + Math.sin(elevation) * range,
@@ -201,7 +211,60 @@ export async function makePreview(canvas) {
   }
   render();
 
+  function grip(values) {
+    if (!heldWeapon) return;
+    heldWeapon.position.fromArray(values);
+    heldWeapon.rotation.set(...values.slice(3, 6).map(T.MathUtils.degToRad));
+    heldWeapon.scale.fromArray(values, 6);
+  }
+
+  function clearWeapon() {
+    weaponRevision++;
+    if (!heldWeapon) return;
+    heldWeapon.removeFromParent();
+    dispose(heldWeapon);
+    heldWeapon = null;
+    delete canvas.dataset.weapon;
+  }
+
   return {
+    grip,
+    motionPose(source) {
+      motionPose = source;
+      if (source) pose.set(P(rig.rig, STAND));
+    },
+    clearWeapon,
+    async loadWeapon(job, values) {
+      const ticket = ++weaponRevision;
+      const { model, mesh, geo } = await geometryModel('/jobs/' + job.id + '/armor.glb?attempt=' + job.attempt);
+      const material = mesh.material;
+      mesh.material = new T.MeshBasicMaterial();
+      dispose(model);
+      if (ticket !== weaponRevision) {
+        dispose(new T.Mesh(geo, material));
+        return;
+      }
+      geo.computeBoundingBox();
+      const bounds = geo.boundingBox;
+      const center = bounds.getCenter(new T.Vector3());
+      const size = bounds.getSize(new T.Vector3());
+      const axes = ['x', 'y', 'z'];
+      const longest = axes.reduce((a, b) => size[a] >= size[b] ? a : b);
+      if (!(size[longest] > 0)) {
+        dispose(new T.Mesh(geo, material));
+        throw new Error('武器の形状を読み込めません');
+      }
+      center[longest] = bounds.min[longest] + size[longest] * .18;
+      geo.translate(-center.x, -center.y, -center.z);
+      const scale = .92 / size[longest];
+      geo.scale(scale, scale, scale);
+      clearWeapon();
+      heldWeapon = new T.Mesh(geo, material);
+      rig.J.handR.add(heldWeapon);
+      grip(values);
+      canvas.dataset.weapon = job.id;
+    },
+    zoom(value) { range = Math.min(9, Math.max(1.2, range * value)); },
     pose(value) { mode = value; seconds = 0; },
     angle(value) { azimuth = value; elevation = 0.05; },
     transform,

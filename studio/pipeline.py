@@ -15,7 +15,7 @@ import trimesh
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools/armor3d'))
-from generate import Comfy, SOURCE, WORKFLOW, prep, reference
+from generate import Comfy, SOURCE, WORKFLOW, multiview_reference, prep, reference
 from pack import project_texture
 
 VIEWS = ('front', 'side', 'back')
@@ -61,20 +61,42 @@ def sample():
     return usage
 
 
-def prepare_graph(folder, job):
+def generation_inputs(folder, job):
     graph = json.loads(WORKFLOW.read_text(encoding='utf-8'))
     graph['7']['inputs'].update(steps=24 if job['low'] else 30, seed=job['seed'])
     graph['8']['inputs'].update(octree_resolution=192 if job['low'] else 256)
     graph['10']['inputs'].update(target_face_count=3500, placement_mode='midpoint')
+    if job.get('mode') != 'multiview':
+        return graph, {'2': prep(armor_reference(folder / 'front.png'))}
+
+    graph['1']['inputs']['ckpt_name'] = 'hunyuan3d-dit-v2-mv_fp16.safetensors'
+    graph['7']['inputs'].update(steps=20, cfg=7.5)
+    graph['10']['inputs'].update(target_face_count=4500)
+    images = {}
+    conditions = {}
+    for view, node, encoder, slot in (
+        ('front', '2', '3', 'front'), ('side', '2b', '3b', 'left'), ('back', '2c', '3c', 'back'),
+    ):
+        images[node] = prep(multiview_reference(folder / (view + '.png')))
+        graph[node] = {'class_type': 'LoadImage', 'inputs': {'image': 'input.png'}}
+        graph[encoder] = {'class_type': 'CLIPVisionEncode', 'inputs': {
+            'clip_vision': ['1', 1], 'image': [node, 0], 'crop': 'none',
+        }}
+        conditions[slot] = [encoder, 0]
+    graph['4'] = {'class_type': 'Hunyuan3Dv2ConditioningMultiView', 'inputs': conditions}
+    return graph, images
+
+
+def prepare_graph(folder, job, graph, images):
     graph['12']['inputs']['filename_prefix'] = 'dokadon-studio/' + folder.name
-    name = f'studio-{folder.name}-{job["attempt"]}.png'
-    boundary = uuid4().hex
-    header = (f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="{name}"'
-              '\r\nContent-Type: image/png\r\n\r\n').encode()
-    image = armor_reference(folder / 'front.png')
-    body = header + prep(image) + f'\r\n--{boundary}--\r\n'.encode()
-    uploaded = json.loads(COMFY.request('/upload/image', body, {'Content-Type': f'multipart/form-data; boundary={boundary}'}))
-    graph['2']['inputs']['image'] = uploaded['name']
+    for node, image in images.items():
+        name = f'studio-{folder.name}-{job["attempt"]}-{node}.png'
+        boundary = uuid4().hex
+        header = (f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="{name}"'
+                  '\r\nContent-Type: image/png\r\n\r\n').encode()
+        body = header + image + f'\r\n--{boundary}--\r\n'.encode()
+        uploaded = json.loads(COMFY.request('/upload/image', body, {'Content-Type': f'multipart/form-data; boundary={boundary}'}))
+        graph[node]['inputs']['image'] = uploaded['name']
     return graph
 
 
@@ -84,7 +106,7 @@ def armor_reference(path, box=None):
     return reference(path, box, use_alpha=has_alpha)
 
 
-def texture_glb(folder):
+def texture_glb(folder, *, multiview=False):
     mesh = trimesh.load(folder / 'raw.glb', force='mesh', process=False)
     size = mesh.extents
     if not len(mesh.faces) or min(size) <= 0:
@@ -96,7 +118,7 @@ def texture_glb(folder):
         if not image.exists():
             continue
         target = folder / (view + '.webp')
-        project_texture(image, None, target, 256, read_reference=armor_reference)
+        project_texture(image, None, target, 256, read_reference=multiview_reference if multiview else armor_reference)
         with Image.open(target) as tex:
             atlas.paste(tex.resize((252, 252), Image.Resampling.LANCZOS), (len(available) * 256 + 2, 130))
         available.append(view)
@@ -153,7 +175,8 @@ def execute(folder, job, update):
         queue = COMFY.data('/queue')
         if queue['queue_running'] or queue['queue_pending']:
             return False
-        graph = prepare_graph(folder, job)
+        graph, images = generation_inputs(folder, job)
+        graph = prepare_graph(folder, job, graph, images)
         prompt = COMFY.data('/prompt', {'prompt': graph})['prompt_id']
         update(prompt=prompt, status='running', samples=[], started=time.time(), connectionError=None)
     prompt = job['prompt']
@@ -193,5 +216,5 @@ def execute(folder, job, update):
     start = timestamps.get('execution_start')
     end = timestamps.get('execution_success')
     seconds = (end - start) / 1000 if start and end else round(time.monotonic() - started, 1)
-    update(triangles=texture_glb(folder), seconds=seconds, status='done', pauseRequested=False, connectionError=None)
+    update(triangles=texture_glb(folder, multiview=job.get('mode') == 'multiview'), seconds=seconds, status='done', pauseRequested=False, connectionError=None)
     return True
