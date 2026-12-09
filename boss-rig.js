@@ -1,0 +1,139 @@
+import * as THREE from 'three';
+import { GLTFLoader } from './lib/jsm/loaders/GLTFLoader.js';
+
+const rad = Math.PI / 180;
+const vec = values => new THREE.Vector3(...values);
+const loader = new GLTFLoader();
+
+function angleAt(keys, time) {
+  if (!keys?.length) return 0;
+  const end = keys.findIndex(key => key[0] >= time);
+  if (end < 0) return keys.at(-1)[1];
+  if (end === 0) return keys[0][1];
+  const [a, x] = keys[end-1], [b, y] = keys[end];
+  const t = (time-a)/(b-a);
+  return x + (y-x)*t*t*(3-2*t);
+}
+
+export async function loadBossRig(project, modelURL, guides = false) {
+  const root = new THREE.Group();
+  root.position.y = project.ground;
+  const nodes = new Map();
+  const gapLines = new THREE.Group();
+  const next = new THREE.Quaternion();
+  const support = new THREE.Box3();
+  const parentScale = new THREE.Vector3();
+  let lift = 0;
+  for (const part of project.parts) {
+    const joint = new THREE.Group(), holder = new THREE.Group();
+    joint.position.copy(vec(part.position).add(vec(part.pivot)));
+    holder.position.copy(vec(part.offset).sub(vec(part.pivot)));
+    holder.rotation.set(...part.rotation.map(v => v*rad));
+    joint.add(holder);
+    const axis = vec(part.axis).normalize();
+    const marker = guides ? new THREE.AxesHelper(.24) : null;
+    if (marker) joint.add(marker);
+    nodes.set(part.id, { part, joint, holder, axis, marker });
+  }
+  for (const { part, joint } of nodes.values()) {
+    const parent = nodes.get(part.parent);
+    if (parent) joint.position.sub(vec(parent.part.pivot));
+    (parent?.joint || root).add(joint);
+  }
+  await Promise.all(Array.from(nodes.values(), async entry => {
+    const { part, holder } = entry;
+    const url = modelURL(part);
+    if (!url && !guides) return;
+    const model = url ? (await loader.loadAsync(url)).scene : new THREE.Mesh(
+      new THREE.SphereGeometry(.5, 16, 10), new THREE.MeshStandardMaterial({
+        color: part.role === 'head' ? 0xbd834d : 0x61829e, wireframe: true,
+      }));
+    const bounds = new THREE.Box3().setFromObject(model, true);
+    const size = bounds.getSize(new THREE.Vector3());
+    if (bounds.isEmpty()) return;
+    const centered = new THREE.Group(), scaled = new THREE.Group();
+    centered.position.copy(bounds.getCenter(new THREE.Vector3()).negate());
+    centered.add(model);
+    scaled.add(centered);
+    scaled.scale.set(...part.size.map((v, i) => v / Math.max(.0001, size.getComponent(i)) * (i === 0 && part.mirror ? -1 : 1)));
+    model.traverse(child => { if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; } });
+    holder.add(scaled);
+    entry.mesh = scaled;
+    const half = vec(part.size).multiplyScalar(.5);
+    entry.box = new THREE.Box3(half.clone().negate(),half);
+  }));
+  root.add(gapLines);
+
+  function drawGaps() {
+    for (const child of [...gapLines.children]) {
+      gapLines.remove(child);
+      child.geometry.dispose();
+      child.material.dispose();
+    }
+    root.updateWorldMatrix(true, true);
+    for (const { part, mesh, joint } of nodes.values()) {
+      const parent = nodes.get(part.parent);
+      if (!parent?.mesh || !mesh) continue;
+      const a = new THREE.Box3().setFromObject(parent.mesh), b = new THREE.Box3().setFromObject(mesh);
+      if (a.intersectsBox(b)) continue;
+      const pivot = joint.getWorldPosition(new THREE.Vector3());
+      const endpoints = [a, b].map(box => root.worldToLocal(box.clampPoint(pivot, new THREE.Vector3())));
+      gapLines.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(endpoints),
+        new THREE.LineBasicMaterial({color: 0xff674e})));
+    }
+    return gapLines.children.length;
+  }
+
+  function apply(clip, time, loop = false, blend = 1) {
+    const t = clip ? (loop ? time % clip.duration : Math.min(time, clip.duration)) : 0;
+    lift += (angleAt(clip?.lift, t) - lift) * blend;
+    for (const [id, { part, axis, joint, holder }] of nodes) {
+      holder.visible = !part.flightWing || clip?.flight === true;
+      const angle = Math.min(part.limits[1], Math.max(part.limits[0], angleAt(clip?.tracks?.[id], t)));
+      next.setFromAxisAngle(axis, angle*rad);
+      joint.quaternion.slerp(next, blend);
+    }
+  }
+
+  function plantFeet(active, wholeBody = false) {
+    root.position.y = project.ground + lift;
+    if (!active) return;
+    root.updateWorldMatrix(true,true);
+    let floor = Infinity;
+    for (const {part,holder,box} of nodes.values()) {
+      if ((wholeBody || part.role === 'foot') && box) floor = Math.min(floor,support.copy(box).applyMatrix4(holder.matrixWorld).min.y);
+    }
+    if (!Number.isFinite(floor)) return;
+    const scale = root.parent?.getWorldScale(parentScale).y || 1;
+    const origin = root.parent?.matrixWorld.elements[13] || 0;
+    root.position.y += lift - (floor-origin)/scale;
+  }
+
+  function bounds() {
+    root.updateWorldMatrix(true, true);
+    const box = new THREE.Box3();
+    for (const {mesh} of nodes.values()) if (mesh) box.expandByObject(mesh, true);
+    return box;
+  }
+
+  function point(id, offset) {
+    return nodes.get(id)?.joint.localToWorld(vec(offset));
+  }
+
+  return {root, nodes, apply, plantFeet, bounds, point, drawGaps, gapLines};
+}
+
+export function disposeBossRig(rig) {
+  const textures = new Set();
+  rig.root.traverse(node => {
+    node.geometry?.dispose();
+    const materials = Array.isArray(node.material) ? node.material : [node.material];
+    for (const material of materials) {
+      if (!material) continue;
+      for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
+      material.dispose();
+    }
+  });
+  for (const texture of textures) texture.dispose();
+  rig.root.removeFromParent();
+}

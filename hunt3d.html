@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>ドカドン 本物の3D（試作）</title>
+<title>DOKADON 3D</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -75,7 +75,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const T=THREE,VER='0.23.1',$=id=>document.getElementById(id);
+const T=THREE,VER='0.26.0',$=id=>document.getElementById(id);
+const requestedBoss=new URLSearchParams(location.search).get('enemy');
+const selectedBoss=['stag_beetle','forest_rabbit'].includes(requestedBoss)?requestedBoss:'';
+let authoredBoss=null;
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
@@ -848,7 +851,7 @@ function mUpdate(dt){const s=M.rage?1.2:1,dx=H.x-M.x,dz=H.z-M.z,d=Math.hypot(dx,
  case 'dash':{M.dashT+=dt;if(M.dashT<0.45)turnTo(toP,1.6);M.spd=Math.min(14*s,M.spd+dt*30);fwd(M.spd);M.dashLeft-=M.spd*dt;M.ph+=M.spd*dt/7.5;M.tmp.set(bullGait(null,M.ph,1,'gallop'));
   if(Math.random()<dt*14)dust(M.o.localToWorld(V(rnd(-0.7,0.7),0,rnd(-1.5,1.5))),1,0.6);
   if(Math.random()<dt*6)sfx('step');
-  if(!M.hitDone&&M.dashT>0.1&&hitHunter([[V(0,M.midY,M.FZ+1.3),2.0],[V(0,M.midY,M.FZ*0.6),2.1],[V(0,M.midY,M.HZ*0.6),2.0]])){M.hitDone=true;hDamage(42,'down',Math.sin(M.yaw)+Math.cos(M.yaw)*0.4*Math.sign(ang||1),Math.cos(M.yaw)-Math.sin(M.yaw)*0.4*Math.sign(ang||1))}
+  if(!authoredBoss&&!M.hitDone&&M.dashT>0.1&&hitHunter([[V(0,M.midY,M.FZ+1.3),2.0],[V(0,M.midY,M.FZ*0.6),2.1],[V(0,M.midY,M.HZ*0.6),2.0]])){M.hitDone=true;hDamage(42,'down',Math.sin(M.yaw)+Math.cos(M.yaw)*0.4*Math.sign(ang||1),Math.cos(M.yaw)-Math.sin(M.yaw)*0.4*Math.sign(ang||1))}
   if(M.dashLeft<=0||M.dashT>3.2||Math.hypot(M.x,M.z)>46){mStart('brake',0.15)}break}
  case 'brake':{M.spd*=Math.exp(-dt*4);fwd(M.spd);if(Math.random()<dt*25)dust(M.o.localToWorld(V(rnd(-0.8,0.8),0,M.FZ)),1,0.9);sample(c,M.t,M.tmp);if(M.t>=c.dur)mIdle(0.6);break}
  case 'roar':{sample(c,M.t,M.tmp);if(M.t>=c.shout&&M.t<c.shoutEnd){const n=MRig.n*3;M.tmp[1*3+1]+=Math.sin(M.t*55)*0.06;M.tmp[0]+=Math.sin(M.t*41)*0.04;if(!M.ev.s){M.ev.s=1;sfx('roar');shake(0.25);
@@ -856,12 +859,13 @@ function mUpdate(dt){const s=M.rage?1.2:1,dx=H.x-M.x,dz=H.z-M.z,d=Math.hypot(dx,
   if(Math.floor(M.t*3)!==M.ev.r){M.ev.r=Math.floor(M.t*3);ring(M.J.head.localToWorld(V(0,0,1)),'roar')}shake(0.06)}
   if(M.t>=c.dur){M.seen=true;mIdle(0.3)}break}
  case 'stomp':{if(M.t<0.5)turnTo(toP,1.5);sample(c,M.t,M.tmp);if(M.t>=c.slam&&!M.ev.slam){M.ev.slam=1;const p=M.o.localToWorld(V(0,0,M.FZ+0.3));sfx('stomp');shake(0.5);ring(p,'wave');dust(p,14,1.6);
-   const hd=Math.hypot(H.x-p.x,H.z-p.z);if(hd<6.2)hDamage(hd<2.8?40:28,'down',H.x-p.x,H.z-p.z)}
+   const hd=Math.hypot(H.x-p.x,H.z-p.z);if(!authoredBoss&&hd<6.2)hDamage(hd<2.8?40:28,'down',H.x-p.x,H.z-p.z)}
   if(M.t>=c.dur)mIdle(0.7);break}
  case 'butt':{if(M.t<0.4)turnTo(toP,2.0);sample(c,M.t,M.tmp);moveClip(M,c,dt*s);if(!M.ev.w&&M.t>0.5){M.ev.w=1;sfx('swing1')}
-  if(!M.hitDone&&M.t>=c.hit[0]&&M.t<=c.hit[1]){const hp=M.J.head.localToWorld(V(0,0.4,0.8));if(sphHit(hp,2.2)){M.hitDone=true;const rx=Math.cos(M.yaw),rz=-Math.sin(M.yaw);hDamage(30,'down',-rx+Math.sin(M.yaw)*0.5,-rz+Math.cos(M.yaw)*0.5)}}
+  if(!authoredBoss&&!M.hitDone&&M.t>=c.hit[0]&&M.t<=c.hit[1]){const hp=M.J.head.localToWorld(V(0,0.4,0.8));if(sphHit(hp,2.2)){M.hitDone=true;const rx=Math.cos(M.yaw),rz=-Math.sin(M.yaw);hDamage(30,'down',-rx+Math.sin(M.yaw)*0.5,-rz+Math.cos(M.yaw)*0.5)}}
   if(M.t>=c.dur)mIdle(0.5);break}
  case 'flinch':{sample(c,M.t,M.tmp);if(M.t>=c.dur)mIdle(0.2);break}
+ case 'knockdown':{if(M.t>=authoredBoss.project.clips.fall.duration)mIdle(0.7);break}
  }
  blendOut(M,M.tmp,dt);
  // 押し出し
@@ -874,10 +878,20 @@ function hitHunter(list){for(const [lp,r] of list){const p=M.o.localToWorld(lp.c
 function mDamage(dmg,part){if(M.dead)return;M.hp-=dmg;M.aggro=true;if(M.act==='wander')mStart('roar',0.2);
  if(part==='head')M.headDmg+=dmg;M.anyDmg+=dmg;if(M.hp<M.maxHp*0.5)M.rage=true;
  if(M.hp<=0){M.dead=true;mStart('die',0.2);sfx('roar');setTimeout(()=>showMsg('狩猟完了！','攻撃ボタンでもう一度'),2200);return}
- if((M.headDmg>380||M.anyDmg>700)&&!['roar','flinch'].includes(M.act)){M.headDmg=0;M.anyDmg=0;mStart('flinch',0.08);sfx('roarS')}}
+ if((M.headDmg>380||M.anyDmg>700)&&!['roar','flinch','knockdown'].includes(M.act)){
+  const fall=authoredBoss?.project.clips.fall&&M.headDmg>380;
+  M.headDmg=0;M.anyDmg=0;mStart(fall?'knockdown':'flinch',0.08);sfx('roarS')
+ }}
 // 暴角獣の当たり判定（体の球）
 function MHBf(){return [['head',null,V(0,0,M.headZ),M.bodyR*0.75],['neck',null,V(0,0,0.4),M.bodyR*0.7],['body',null,V(0,0.2,M.FZ-M.midZ),M.bodyR],['body',null,V(0,0,0),M.bodyR*1.05],['body',null,V(0,0,M.HZ-M.midZ),M.bodyR],['leg','fLL',V(0,-0.3,0),0.5],['leg','fLR',V(0,-0.3,0),0.5],['leg','bLL',V(0,-0.3,0),0.5],['leg','bLR',V(0,-0.3,0),0.5]]}
-function mSpheres(){const out=[];for(const [nm,j,lp,r] of MHBf()){const jo=j?M.J[j]:nm==='head'?M.J.head:nm==='neck'?M.J.neck:M.J.torso;out.push([nm,jo.localToWorld(lp.clone()),r*1.25])}return out}
+function mSpheres(){
+ if(authoredBoss){
+  const {project,rig}=authoredBoss;
+  return project.parts.filter(part=>part.radius>0).map(part=>[
+   part.role==='head'?'head':part.role==='leg'||part.role==='foot'?'leg':'body',
+   rig.point(part.id,part.offset.map((value,i)=>value-part.pivot[i])),part.radius*1.25]);
+ }
+ const out=[];for(const [nm,j,lp,r] of MHBf()){const jo=j?M.J[j]:nm==='head'?M.J.head:nm==='neck'?M.J.neck:M.J.torso;out.push([nm,jo.localToWorld(lp.clone()),r*1.25])}return out}
 
 // ===== 当たった瞬間：ヒットストップ・火花・ダメージ数字 =====
 let hitStop=0,shakeA=0;
@@ -994,7 +1008,7 @@ function readInput(){let mx=0,my=0;if(K.KeyA||K.ArrowLeft)mx-=1;if(K.KeyD||K.Arr
 function mkBtn(label,r,b,size,down,upf){const el=document.createElement('div');el.className='tb';el.textContent=label;Object.assign(el.style,{right:r+'px',bottom:b+'px',width:size+'px',height:size+'px'});
  el.addEventListener('pointerdown',e=>{e.preventDefault();audio();down()});el.addEventListener('pointerup',()=>upf&&upf());el.addEventListener('pointercancel',()=>upf&&upf());$('tc').appendChild(el)}
 mkBtn('攻撃',30,40,92,()=>{TOUCH.atk=true;TOUCH.atkP=true},()=>{TOUCH.atk=false});mkBtn('回避',140,30,70,()=>TOUCH.roll=true);mkBtn('納刀',40,150,62,()=>TOUCH.sh=true);mkBtn('注目',120,120,56,()=>TOUCH.fo=true);
-const HELP={key:'移動 WASD／矢印　攻撃 J・Z（押し続けてため斬り）　回避 K・スペース・Shift　納刀 F　カメラ Q・E・ドラッグ／R で暴角獣へ',pad:'移動 左スティック　攻撃 △・○（押し続けてため斬り）　回避 ×　納刀 □　カメラ 右スティック／L1 で暴角獣へ',touch:'左側をなぞって移動　攻撃（押し続けてため斬り）・回避・納刀　画面をなぞってカメラ・注目で暴角獣へ'};
+const HELP={key:'移動 WASD／矢印　攻撃 J・Z（押し続けてため斬り）　回避 K・スペース・Shift　納刀 F　カメラ Q・E・ドラッグ／R でボスに注目',pad:'移動 左スティック　攻撃 △・○（押し続けてため斬り）　回避 ×　納刀 □　カメラ 右スティック／L1 でボスに注目',touch:'左側をなぞって移動　攻撃（押し続けてため斬り）・回避・納刀　画面をなぞってカメラ・注目ボタンでボスを追尾'};
 let paused=false;function pause(on){
  if(!on&&equipView?.busy)return;
  paused=on;
@@ -1018,6 +1032,42 @@ let camAim=null;
 
 // ===== 1フレーム =====
 function restart(){hunterReset();bullReset();setAct(H,'loco',0.01);setAct(M,'wander',0.01);M.act='wander';msgT=0;$('msg').style.opacity=0;$('sub').style.opacity=0;H.bladeMat.emissive.set(0);camYaw=0}
+function updateAuthoredBoss(dt){
+ if(!authoredBoss)return;
+ const {project,rig}=authoredBoss;
+ const names={wander:'walk',walk:'walk',dash:'run',idle:'idle',turn:'turn',
+  cprep:project.clips.takeoff?'takeoff':'attack',brake:project.clips.land?'land':'idle',
+  roar:'roar',stomp:'attack',butt:'attack',flinch:'flinch',knockdown:'fall',die:'defeat'};
+ const rest=project.clips.idle?.duration||1;
+ const breathing=M.act==='idle'&&M.t>=rest&&project.clips.breath;
+ const clip=(breathing||project.clips[names[M.act]])||project.clips.idle;
+ const locomotion=['wander','walk','dash','turn'].includes(M.act);
+ const time=locomotion ? M.ph*(clip?.duration||1) : M.t-(breathing?rest:0);
+ const nativeDuration=MCL[M.act]?.dur;
+ const clipTime=nativeDuration&&clip ? time/nativeDuration*clip.duration : time;
+ rig.apply(clip,clipTime,locomotion||M.act==='idle',Math.min(1,dt*22));
+ const down=M.act==='knockdown'||M.act==='die';
+ rig.plantFeet(locomotion||down,down);
+ if(!clip)return;
+ const eventsLoop=locomotion||M.act==='idle';
+ const eventTime=eventsLoop ? clipTime%clip.duration : clipTime;
+ const cycle=eventsLoop ? Math.floor(clipTime/clip.duration) : 0;
+ for(const [i,event] of clip.events.entries()){
+  const key='studio-'+i;
+  if(M.ev[key]===cycle||eventTime<event.time)continue;
+  const point=rig.point(event.part,event.offset);
+  if(event.kind==='hit'){
+   if(M.dead||(M.act==='dash'&&M.hitDone)||M.act==='cprep'||eventTime>event.time+event.length||!sphHit(point,event.radius*1.25))continue;
+   if(!hDamage(event.damage,'down',H.x-point.x,H.z-point.z))continue;
+   if(M.act==='dash')M.hitDone=true;
+  }else if(event.kind==='dust'){
+   dust(point,8,event.radius);
+  }else{
+   ring(point,event.kind);
+  }
+  M.ev[key]=cycle;
+ }
+}
 function step(dt){readInput();
  if(paused)return;
  if((H.dead&&H.dead>2.5)||(M.dead&&M.deadT>3)){if(I.atk)restart()}
@@ -1027,11 +1077,18 @@ function step(dt){readInput();
  if(H.act!=='atk1'||H.t>HC.atk1.hit[1])if(H.charge&&!(H.act==='atk1')){H.charge=0;H.bladeMat.emissive.set(0)}
  if(H.act!=='atk1'&&H.bladeMat.emissive.r>0&&!H.charge)H.bladeMat.emissive.set(0);
  // ハンターと暴角獣の体を重ねない
- for(const lz of[M.FZ,(M.FZ+M.HZ)/2,M.HZ]){const p=M.o.localToWorld(V(0,0,lz)),dx=H.x-p.x,dz=H.z-p.z,d=Math.hypot(dx,dz),r=M.bodyR*1.1*1.25+0.35;if(d<r&&!M.dead){H.x=p.x+dx/(d||1)*r;H.z=p.z+dz/(d||1)*r}}
+ const blockers=authoredBoss
+  ? mSpheres().filter(([part,p,r])=>part==='body'&&p.y-r<1.6).map(([,p,r])=>[p,r+.35])
+  : [M.FZ,(M.FZ+M.HZ)/2,M.HZ].map(z=>[M.o.localToWorld(V(0,0,z)),M.bodyR*1.1*1.25+.35]);
+ for(const [p,r] of blockers){
+  const dx=H.x-p.x,dz=H.z-p.z,d=Math.hypot(dx,dz);
+  if(d<r&&!M.dead){H.x=p.x+(d?dx/d:1)*r;H.z=p.z+(d?dz/d:0)*r}
+ }
  const hr=Math.hypot(H.x,H.z);if(hr>48){H.x*=48/hr;H.z*=48/hr}
  H.o.position.set(H.x,0,H.z);H.o.rotation.y=H.yaw;applyPose(H,H.pose);
  M.o.position.set(M.x,0,M.z);M.o.rotation.y=M.yaw;applyPose(M,M.pose);
  H.o.updateMatrixWorld(true);M.o.updateMatrixWorld(true);
+ updateAuthoredBoss(adt);
  // 左手で大剣の柄を握る
  if(H.inHand&&!['cover','down'].includes(H.act)&&!H.dead){const tg=H.sword.localToWorld(V(0,0,-0.2)),pole=H.J.chest.localToWorld(V(0.6,-0.5,-0.25));ik2(H.J.uArmL,H.J.fArmL,H.la||0.29,H.lf||0.26,tg,pole);H.J.handL.quaternion.identity();H.J.handL.updateMatrixWorld(true)}
  if(!hs)checkSwordHit();
@@ -1047,8 +1104,33 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!window.H
 buildWorld();
 let hb=buildHunter();
 if(!/[?&]puppet/.test(location.search))try{hb=await buildSkinnedHunter(hb.sword,hb.bladeMat)}catch(e){console.error('3Dモデルの読み込みに失敗',e)}
-let bb3=null;if(!/[?&]puppet/.test(location.search))try{bb3=await buildSkinnedBull()}catch(e){console.error('暴角獣の3Dの読み込みに失敗',e)}
-hunterInit(hb);bullInit(bb3||buildBull());initTrail();$('ver').textContent='本物の3D（試作）ver '+VER;$('ld').style.display='none';
+let bb3=null;
+if(selectedBoss){
+ const manifest=new URL('./img/3d/bosses/'+selectedBoss+'/boss.json',location.href);
+ try{
+  const response=await fetch(manifest);
+  if(!response.ok)throw new Error('Boss manifest: '+response.status);
+  const project=await response.json();
+  if(project.version!==1||project.enemy!==selectedBoss)throw new Error('Invalid boss manifest');
+  const {loadBossRig}=await import('./boss-rig.js');
+  const rig=await loadBossRig(project,part=>part.model?new URL(part.model,manifest).href:null);
+  bb3=buildBull();
+  for(const child of bb3.o.children)child.visible=false;
+  bb3.o.add(rig.root);
+  authoredBoss={project,rig};
+  $('name').textContent=project.name;
+ }catch(error){
+  $('ld').textContent='\u30dc\u30b9\u3092\u8aad\u307f\u8fbc\u3081\u307e\u305b\u3093\u3067\u3057\u305f\u3002';
+  const back=document.createElement('a');
+  back.href='index.html';
+  back.textContent='\u30dc\u30b9\u9078\u629e\u306b\u623b\u308b';
+  $('ld').append(' ',back);
+  throw error;
+ }
+}else if(!/[?&]puppet/.test(location.search)){
+ try{bb3=await buildSkinnedBull()}catch(error){console.error(error)}
+}
+hunterInit(hb);bullInit(bb3||buildBull());initTrail();$('ver').textContent='DOKADON 3D ver '+VER;$('ld').style.display='none';
 setAct(H,'loco',0.01);
 window.HUNT={H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
 requestAnimationFrame(loop);
