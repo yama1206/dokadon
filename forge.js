@@ -8,7 +8,8 @@ const items = document.getElementById('forge-items');
 const status = document.getElementById('forge-status');
 const stock = document.getElementById('forge-stock');
 const weapon = document.getElementById('forge-weapon');
-for (const [id, button] of Object.entries({meadow_bull:'暴角獣',stag_beetle:'大顎クワガタ',forest_rabbit:'跳ね兎'})) {
+for (const [id, button] of Object.entries({meadow_bull:'暴角獣',boar:'轟牙の大猪',rhino:'草原の鎧犀',
+  stag_beetle:'大顎クワガタ',forest_rabbit:'跳ね兎'})) {
   select.add(new Option(button, id));
 }
 
@@ -20,7 +21,8 @@ function render() {
   const state = progress();
   const boss = bosses[select.value];
   const [kind,key] = select.value.split(':');
-  const recipes = boss ? boss.recipes : kind === 'weapon'
+  const recipes = boss ? (boss.recipes.length ? boss.recipes :
+    allEquipment.filter(item => item.boss === select.value || item.modelSet === boss.set)) : kind === 'weapon'
     ? [practiceWeapon(key), ...allEquipment.filter(item => item.type === key)]
     : allEquipment.filter(item => item.slot === key);
   const loot = boss ? boss.materials : Object.keys(state.materials).filter(id => state.materials[id] > 0);

@@ -65,6 +65,16 @@
       }
     ]
   },
+  "boar": {
+    "set": "boar",
+    "materials": ["boar_tusk", "boar_hide"],
+    "recipes": []
+  },
+  "rhino": {
+    "set": "rhino",
+    "materials": ["rhino_horn", "rhino_plate"],
+    "recipes": []
+  },
   "stag_beetle": {
     "set": "stag_beetle",
     "materials": [

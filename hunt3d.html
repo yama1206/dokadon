@@ -75,13 +75,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {allEquipment, awardHunt, materialText, progress, armorRecipe, equipArmor,
+import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes} from './progression.js';
-const T=THREE,VER='0.28.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.29.0',$=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const requestedBoss=params.get('enemy');
-const selectedBoss=['stag_beetle','forest_rabbit'].includes(requestedBoss)?requestedBoss:'';
+const selectedBoss=requestedBoss!=='meadow_bull'&&Object.hasOwn(bosses,requestedBoss)?requestedBoss:'';
 const huntBoss=selectedBoss||'meadow_bull';
+const chargeBoss={
+ boar:{height:2.03,hp:2100,windup:.75,dashSpeed:17,damage:35,chance:.78},
+ rhino:{height:2.64,hp:2900,windup:1.18,dashSpeed:12,damage:50,chance:.68},
+}[huntBoss];
 const previewGear=equipment(params.get('previewGear'));
 const huntProgress=progress(), weapon=previewGear?.slot==='weapon'?previewGear:currentWeapon(huntProgress);
 const weaponType=weaponTypes[weapon.type], ranged=Boolean(weaponType.bow||weaponType.shuriken);
@@ -892,12 +896,19 @@ let MRig;
 
 // ===== 暴角獣の本物の3D（Hunyuan3Dの形を四つ足の骨組みに付ける） =====
 const BULL3D={glb:'img/3d/src/bull_raw.glb',img:'img/3d/src/bull_front.png',face:'img/3d/src/bull_face.png',viewYaw:-45,height:3.0};
-async function buildSkinnedBull(){
+async function buildSkinnedBull(model=null){
  const {GLTFLoader}=await import('./lib/jsm/loaders/GLTFLoader.js');
- const [gl,IM,IFc]=await Promise.all([new GLTFLoader().loadAsync(BULL3D.glb+QV),loadImg(BULL3D.img+QV),loadImg(BULL3D.face+QV)]);
- let src=null;gl.scene.updateMatrixWorld(true);gl.scene.traverse(m=>{if(m.isMesh&&!src){src=m.geometry.clone();src.applyMatrix4(m.matrixWorld)}});
- const geo=new T.BufferGeometry();geo.setAttribute('position',src.attributes.position.clone());if(src.index)geo.setIndex(src.index.clone());geo.computeVertexNormals();
+ const loader=new GLTFLoader();
+ const [gl,IM,IFc]=await Promise.all([loader.loadAsync(model||BULL3D.glb+QV),
+  model?null:loadImg(BULL3D.img+QV),model?null:loadImg(BULL3D.face+QV)]);
+ let source=null;
+ gl.scene.updateMatrixWorld(true);
+ gl.scene.traverse(mesh=>{if(mesh.isMesh&&!source)source=mesh});
+ if(!source)throw new Error('ボスの形状がありません');
+ const geo=source.geometry.clone().applyMatrix4(source.matrixWorld);
+ if(!geo.hasAttribute('normal'))geo.computeVertexNormals();
  const pos=geo.attributes.position,nor=geo.attributes.normal,n=pos.count;
+ if(!model){
  // 色：絵を描いたときの向き（斜め45度）から投影。裏側は反対側の同じ場所の色（左右同じ毛並み）
  const a=BULL3D.viewYaw*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),rx=(x,z)=>ca*x+sa*z,rz=(x,z)=>-sa*x+ca*z;
  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<n;i++){const X=rx(pos.getX(i),pos.getZ(i)),Y=pos.getY(i);if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
@@ -913,21 +924,34 @@ async function buildSkinnedBull(){
   if(!(vis[i]&&fz>-0.1)&&visM[i])z=-z;else if(!vis[i]&&!visM[i]){x=0;z=0}
   const X=rx(x,z),px=ib.x0+(X-x0)/(x1-x0)*(ib.x1-ib.x0),py=ib.y1-(y-y0)/(y1-y0)*(ib.y1-ib.y0);uvF[i*2]=px/IM.w;uvF[i*2+1]=1-py/IM.h}
  geo.setAttribute('uvB',new T.BufferAttribute(uvF,2));
- // 頭を+zへ、足の裏を0、高さをそろえる
- geo.rotateY(-Math.PI/2);geo.computeBoundingBox();let bb=geo.boundingBox;const k=BULL3D.height/(bb.max.y-bb.min.y),cx=(bb.max.x+bb.min.x)/2,cz=(bb.max.z+bb.min.z)/2;
- for(let i=0;i<n;i++)pos.setXYZ(i,(pos.getX(i)-cx)*k,(pos.getY(i)-bb.min.y)*k,(pos.getZ(i)-cz)*k);geo.computeVertexNormals();geo.computeBoundingBox();bb=geo.boundingBox;
+ geo.rotateY(-Math.PI/2);
+ }
+ // 足の裏を0、高さをそろえる
+ geo.computeBoundingBox();let bb=geo.boundingBox;const k=(chargeBoss?.height||BULL3D.height)/(bb.max.y-bb.min.y),cx=(bb.max.x+bb.min.x)/2,cz=(bb.max.z+bb.min.z)/2;
+ for(let i=0;i<n;i++)pos.setXYZ(i,(pos.getX(i)-cx)*k,(pos.getY(i)-bb.min.y)*k,(pos.getZ(i)-cz)*k);geo.computeBoundingBox();bb=geo.boundingBox;
  // 目印を形から測る：4本の足・腹・背・頭・尻尾
  const Hh=bb.max.y,feet={fL:[],fR:[],bL:[],bR:[]};let zMid=0;
  for(let i=0;i<n;i++)if(pos.getY(i)<Hh*0.12)zMid+=pos.getZ(i);
  let cnt=0;for(let i=0;i<n;i++)if(pos.getY(i)<Hh*0.12)cnt++;zMid/=cnt||1;
  for(let i=0;i<n;i++){const y=pos.getY(i);if(y>=Hh*0.12)continue;const x=pos.getX(i),z=pos.getZ(i);feet[(z>zMid?'f':'b')+(x>0?'L':'R')].push([x,z])}
  const avg=a2=>{let x=0,z=0;for(const p of a2){x+=p[0];z+=p[1]}return [x/(a2.length||1),z/(a2.length||1)]},F={};for(const kk in feet)F[kk]=avg(feet[kk]);
+ if(model){
+  const width=bb.max.x-bb.min.x,length=bb.max.z-bb.min.z;
+  for(const key of Object.keys(feet)){
+   if(feet[key].length<4)F[key]=[(key.endsWith('L')?1:-1)*width*.23,(key.startsWith('f')?1:-1)*length*.26];
+  }
+  if(Math.min(F.fL[1],F.fR[1])-Math.max(F.bL[1],F.bR[1])<length*.15){
+   for(const key of Object.keys(feet))F[key][1]=(key.startsWith('f')?1:-1)*length*.26;
+  }
+ }
  const FZ=(F.fL[1]+F.fR[1])/2,HZ=(F.bL[1]+F.bR[1])/2,LX=(Math.abs(F.fL[0])+Math.abs(F.fR[0])+Math.abs(F.bL[0])+Math.abs(F.bR[0]))/4;
  let belly=Hh,top=0;for(let i=0;i<n;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);if(Math.abs(x)<LX*0.4&&z>HZ+0.3&&z<FZ-0.3){if(y<belly)belly=y;if(y>top)top=y}}
+ if(model&&top-belly<Hh*.18){belly=Hh*.41;top=Hh*.78}
  const midY=(belly+top)/2,midZ=(FZ+HZ)/2,legTop=belly+(top-belly)*0.22;
  let hz=0,hy=0,hc=0;const zmax=bb.max.z,zmin=bb.min.z;for(let i=0;i<n;i++){const z=pos.getZ(i),y=pos.getY(i);if(z>zmax-1.0&&y<Hh*0.8&&Math.abs(pos.getX(i))<0.5){hz+=z;hy+=y;hc++}}hz/=hc||1;hy/=hc||1;
+ if(model&&!hc){hz=zmax*.86;hy=Hh*.62;}
  // 真正面の絵：正面を向いた面（顔・胸・前脚）はこちらを貼る
- {const fb2=imgBox(IFc),uvf=new Float32Array(n*2),w2=new Float32Array(n),ia=geo.index?geo.index.array:[...Array(n).keys()],PX=new Float32Array(n),PY=new Float32Array(n),PZ=new Float32Array(n);geo.computeVertexNormals();const nr=geo.attributes.normal;
+ if(!model){const fb2=imgBox(IFc),uvf=new Float32Array(n*2),w2=new Float32Array(n),ia=geo.index?geo.index.array:[...Array(n).keys()],PX=new Float32Array(n),PY=new Float32Array(n),PZ=new Float32Array(n);geo.computeVertexNormals();const nr=geo.attributes.normal;
   for(let i=0;i<n;i++){PX[i]=pos.getX(i);PY[i]=pos.getY(i);PZ[i]=pos.getZ(i)}const vf=visible(n,ia,PX,PY,PZ,400,0.04);
   for(let i=0;i<n;i++){const px=fb2.x0+(PX[i]-bb.min.x)/(bb.max.x-bb.min.x)*(fb2.x1-fb2.x0),py=fb2.y1-PY[i]/(bb.max.y)*(fb2.y1-fb2.y0);uvf[i*2]=px/IFc.w;uvf[i*2+1]=1-py/IFc.h;
    w2[i]=vf[i]?clamp((nr.getZ(i)-0.25)/0.35,0,1):0}
@@ -951,8 +975,9 @@ async function buildSkinnedBull(){
    let d=dseg(nm);if(nm==='torso')d*=0.55;c.push([j,d])});
   c.sort((x,y)=>x[1]-y[1]);let sum=0;const tp=c.slice(0,3).map(([j,d])=>{const w=1/Math.pow(Math.max(d,0.03),4);sum+=w;return [j,w]});tp.forEach(([j,w],q)=>{bi[i*4+q]=j;bw[i*4+q]=w/sum})}
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(bi,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(bw,4));
- const skel=new T.Skeleton(bones),sm=new T.SkinnedMesh(geo,projMat(await loadTex(BULL3D.face.replace('.png','_fill.jpg')+QV),await loadTex(BULL3D.img.replace('.png','_fill.jpg')+QV)));sm.castShadow=true;sm.frustumCulled=false;o.add(sm);sm.bind(skel,sm.matrixWorld);
- const ol=new T.SkinnedMesh(geo,olMat(0.025));ol.frustumCulled=false;o.add(ol);ol.bind(skel,sm.matrixWorld);
+ const material=model?source.material:projMat(await loadTex(BULL3D.face.replace('.png','_fill.jpg')+QV),await loadTex(BULL3D.img.replace('.png','_fill.jpg')+QV));
+ const skel=new T.Skeleton(bones),sm=new T.SkinnedMesh(geo,material);sm.castShadow=true;sm.frustumCulled=false;o.add(sm);sm.bind(skel,sm.matrixWorld);
+ if(!model){const ol=new T.SkinnedMesh(geo,olMat(0.025));ol.frustumCulled=false;o.add(ol);ol.bind(skel,sm.matrixWorld);}
  // 目（怒ると赤く光る）
  const eyes=[];for(const x of[-1,1]){const e=new T.Mesh(SPH,new T.MeshBasicMaterial({color:0xffd040,transparent:true,opacity:0}));e.name='eye';e.scale.setScalar(0.06);e.position.set(x*0.42,0.12,0.25);J.head.add(e);eyes.push(e)}
  return {o,pivot,body,J,rig:{J,names:MN,n:MN.length},bx:-pv[0],by:-pv[1],bz:-pv[2],skinned:true,FZ,HZ,LX,midY,midZ,bodyR:(top-belly)*0.62,headZ:hz-W.head.z}}
@@ -960,12 +985,13 @@ async function buildSkinnedBull(){
 // ---------- 暴角獣のAI ----------
 const M={};
 function bullInit(b){Object.assign(M,{FZ:1.45,HZ:-1.55,LX:0.72,midY:2.0,midZ:0,bodyR:1.35,headZ:0.55},b);if(b.skinned){MB.neck=[0,0,0];MB.head=[0,0,0];MB.tail1=[0,0,0];MB.tail2=[0,0,0]}MRig=M.rig;scene.add(M.o);M.o.scale.setScalar(1.25);mkBullClips(M.rig);M.pose=P(M.rig,MB);M.prev=P(M.rig,MB);M.tmp=P(M.rig,MB);M.eyes=[];M.o.traverse(m=>{if(m.name==='eye')M.eyes.push(m)});bullReset()}
-function bullReset(){Object.assign(M,{x:0,z:12,yaw:Math.PI,hp:2600,maxHp:2600,act:'wander',t:0,ph:0,spd:0,wait:0,aggro:false,rage:false,headDmg:0,anyDmg:0,blendT:1,blendDur:0.1,wx:rnd(-20,20),wz:rnd(0,25),hitDone:false,ev:{},seen:false,dead:false,deadT:0});M.ragedRoar=false;M.eyes?.forEach(e=>{e.material.color.set(0xffd040);e.material.opacity=M.skinned?0:1})}
+function bullReset(){const hp=chargeBoss?.hp||2600;Object.assign(M,{x:0,z:12,yaw:Math.PI,hp,maxHp:hp,act:'wander',t:0,ph:0,spd:0,wait:0,aggro:false,rage:false,headDmg:0,anyDmg:0,blendT:1,blendDur:0.1,wx:rnd(-20,20),wz:rnd(0,25),hitDone:false,ev:{},seen:false,dead:false,deadT:0});M.ragedRoar=false;M.eyes?.forEach(e=>{e.material.color.set(0xffd040);e.material.opacity=M.skinned?0:1})}
 function mStart(a,blend=0.25){setAct(M,a,blend);M.hitDone=false}
 function mDecide(){const dx=H.x-M.x,dz=H.z-M.z,d=Math.hypot(dx,dz),ang=wrapA(Math.atan2(dx,dz)-M.yaw),r=Math.random();
  if(H.dead){M.act='wander';return}
  if(M.rage&&!M.ragedRoar){M.ragedRoar=true;M.eyes.forEach(e=>{e.material.color.set(0xff3020);e.material.opacity=1});mStart('roar');return}
  if(Math.abs(ang)>0.55){mStart('turn',0.3);return}
+ if(chargeBoss&&d>5&&r<chargeBoss.chance){mStart('cprep');return}
  if(d<8){if(r<0.45)mStart('butt');else if(r<0.8)mStart('stomp');else mStart('cprep')}
  else if(d<26){if(r<0.5)mStart('cprep');else if(r<0.8||d>12)mStart('walk',0.3);else mStart('stomp')}
  else{if(r<0.6)mStart('cprep');else mStart('walk',0.3)}}
@@ -979,12 +1005,12 @@ function mUpdate(dt){const s=M.rage?1.2:1,dx=H.x-M.x,dz=H.z-M.z,d=Math.hypot(dx,
  case 'idle':{M.spd*=Math.exp(-dt*6);fwd(M.spd);M.ph+=M.spd*dt/3.6;const tm=performance.now()/1000;const o=bullGait(null,M.ph,Math.min(1,M.spd/2),'walk');const n=MRig.n*3;o[n]+=Math.sin(tm*1.8)*0.03;o[1*3+1]=Math.sin(tm*0.9)*0.15;M.tmp.set(o);if(M.t>M.wait)mDecide();break}
  case 'turn':{const st=turnTo(toP,(M.rage?2.4:1.8));M.ph+=Math.abs(st)*0.9;M.tmp.set(bullGait(null,M.ph,0.7,'walk'));if(Math.abs(wrapA(toP-M.yaw))<0.2||M.t>2.5)mDecide();break}
  case 'walk':{turnTo(toP,1.3);M.spd+=(3.6*s-M.spd)*dt*3;fwd(M.spd);M.ph+=M.spd*dt/3.6;M.tmp.set(bullGait(null,M.ph,1,'walk'));if(d<7.5||M.t>3.2)mDecide();break}
- case 'cprep':{turnTo(toP,2.2);sample(c,M.t,M.tmp);for(const k of c.scrape)if(M.t>=k&&!M.ev[k]){M.ev[k]=1;dust(M.o.localToWorld(V(-M.LX,0,M.FZ)),4,0.7);sfx('scrape')}
-  if(M.t>=c.dur){M.dashLeft=d+10;M.dashT=0;setAct(M,'dash',0.15);M.spd=4;sfx('roarS')}break}
- case 'dash':{M.dashT+=dt;if(M.dashT<0.45)turnTo(toP,1.6);M.spd=Math.min(14*s,M.spd+dt*30);fwd(M.spd);M.dashLeft-=M.spd*dt;M.ph+=M.spd*dt/7.5;M.tmp.set(bullGait(null,M.ph,1,'gallop'));
+ case 'cprep':{turnTo(toP,2.2);const prepTime=M.t/(chargeBoss?.windup||1);sample(c,prepTime,M.tmp);for(const k of c.scrape)if(prepTime>=k&&!M.ev[k]){M.ev[k]=1;dust(M.o.localToWorld(V(-M.LX,0,M.FZ)),4,0.7);sfx('scrape')}
+  if(prepTime>=c.dur){M.dashLeft=d+10;M.dashT=0;setAct(M,'dash',0.15);M.spd=4;sfx('roarS')}break}
+ case 'dash':{M.dashT+=dt;if(M.dashT<0.45)turnTo(toP,1.6);M.spd=Math.min((chargeBoss?.dashSpeed||14)*s,M.spd+dt*30);fwd(M.spd);M.dashLeft-=M.spd*dt;M.ph+=M.spd*dt/7.5;M.tmp.set(bullGait(null,M.ph,1,'gallop'));
   if(Math.random()<dt*14)dust(M.o.localToWorld(V(rnd(-0.7,0.7),0,rnd(-1.5,1.5))),1,0.6);
   if(Math.random()<dt*6)sfx('step');
-  if(!authoredBoss&&!M.hitDone&&M.dashT>0.1&&hitHunter([[V(0,M.midY,M.FZ+1.3),2.0],[V(0,M.midY,M.FZ*0.6),2.1],[V(0,M.midY,M.HZ*0.6),2.0]])){M.hitDone=true;hDamage(42,'down',Math.sin(M.yaw)+Math.cos(M.yaw)*0.4*Math.sign(ang||1),Math.cos(M.yaw)-Math.sin(M.yaw)*0.4*Math.sign(ang||1))}
+  if(!authoredBoss&&!M.hitDone&&M.dashT>0.1&&hitHunter([[V(0,M.midY,M.FZ+1.3),2.0],[V(0,M.midY,M.FZ*0.6),2.1],[V(0,M.midY,M.HZ*0.6),2.0]])){M.hitDone=true;hDamage(chargeBoss?.damage||42,'down',Math.sin(M.yaw)+Math.cos(M.yaw)*0.4*Math.sign(ang||1),Math.cos(M.yaw)-Math.sin(M.yaw)*0.4*Math.sign(ang||1))}
   if(M.dashLeft<=0||M.dashT>3.2||Math.hypot(M.x,M.z)>46){mStart('brake',0.15)}break}
  case 'brake':{M.spd*=Math.exp(-dt*4);fwd(M.spd);if(Math.random()<dt*25)dust(M.o.localToWorld(V(rnd(-0.8,0.8),0,M.FZ)),1,0.9);sample(c,M.t,M.tmp);if(M.t>=c.dur)mIdle(0.6);break}
  case 'roar':{sample(c,M.t,M.tmp);if(M.t>=c.shout&&M.t<c.shoutEnd){const n=MRig.n*3;M.tmp[1*3+1]+=Math.sin(M.t*55)*0.06;M.tmp[0]+=Math.sin(M.t*41)*0.04;if(!M.ev.s){M.ev.s=1;sfx('roar');shake(0.25);
@@ -1314,12 +1340,17 @@ if(selectedBoss){
   if(!response.ok)throw new Error('Boss manifest: '+response.status);
   const project=await response.json();
   if(project.version!==1||project.enemy!==selectedBoss)throw new Error('Invalid boss manifest');
-  const {loadBossRig}=await import('./boss-rig.js');
-  const rig=await loadBossRig(project,part=>part.model?new URL(part.model,manifest).href:null);
-  bb3=buildBull();
-  for(const child of bb3.o.children)child.visible=false;
-  bb3.o.add(rig.root);
-  authoredBoss={project,rig};
+  if(project.skinnedModel){
+   if(!/^[a-z0-9_]+.glb$/.test(project.skinnedModel))throw new Error('Invalid boss model name');
+   bb3=await buildSkinnedBull(new URL(project.skinnedModel,manifest).href);
+  }else{
+   const {loadBossRig}=await import('./boss-rig.js');
+   const rig=await loadBossRig(project,part=>part.model?new URL(part.model,manifest).href:null);
+   bb3=buildBull();
+   for(const child of bb3.o.children)child.visible=false;
+   bb3.o.add(rig.root);
+   authoredBoss={project,rig};
+  }
   $('name').textContent=project.name;
  }catch(error){
   $('ld').textContent='\u30dc\u30b9\u3092\u8aad\u307f\u8fbc\u3081\u307e\u305b\u3093\u3067\u3057\u305f\u3002';
