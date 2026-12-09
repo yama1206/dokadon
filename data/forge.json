@@ -162,6 +162,13 @@
     "equipment": ["mire_lance", "croc_tachi", "croc_helm", "croc_mail", "croc_vambrace", "croc_faulds", "croc_greaves"],
     "recipes": []
   },
+  "mushroom": {
+    "set": "mushroom",
+    "materials": ["poison_spore", "forest_mushroom"],
+    "guaranteedMaterial": "poison_spore",
+    "equipment": ["beetle_hammer", "scorp_helm", "scorp_mail", "scorp_vambrace", "scorp_greaves", "hachi_shuriken", "syaku_dual", "syaku_hammer"],
+    "recipes": []
+  },
   "forest_rabbit": {
     "set": "forest_rabbit",
     "materials": [

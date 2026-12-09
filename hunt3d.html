@@ -77,7 +77,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes} from './progression.js';
-const T=THREE,VER='0.32.1',$=id=>document.getElementById(id);
+const T=THREE,VER='0.33.0',$=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const requestedBoss=params.get('enemy');
 const selectedBoss=requestedBoss!=='meadow_bull'&&Object.hasOwn(bosses,requestedBoss)?requestedBoss:'';
@@ -88,9 +88,12 @@ const chargeBoss={
  wolf:{height:2.30,hp:2700,windup:.64,dashSpeed:17,damage:38,chance:.76,pounce:.74},
  giant_frog:{height:1.91,hp:3150,windup:.85,dashSpeed:13,damage:36,chance:.67,pounce:.83},
  swamp_croc:{height:1.45,hp:3250},
+ mushroom:{height:3.08,hp:3700},
 }[huntBoss];
 const poisonFrog=huntBoss==='giant_frog';
 const swampCroc=huntBoss==='swamp_croc';
+const mushroomBoss=huntBoss==='mushroom';
+const CAP_SLAM_RADIUS=4.45;
 const previewGear=equipment(params.get('previewGear'));
 const huntProgress=progress(), weapon=previewGear?.slot==='weapon'?previewGear:currentWeapon(huntProgress);
 const weaponType=weaponTypes[weapon.type], ranged=Boolean(weaponType.bow||weaponType.shuriken);
@@ -874,6 +877,12 @@ function buildBull(){const o=new T.Group(),pivot=joint('pivot',o,0,1.55,-1.6),bo
 const MB={neck:[0.25,0,0],head:[-0.05,0,0],tail1:[-0.95,0,0],tail2:[-0.3,0,0]};
 let MCL={};
 function mkBullClips(rig){const B=MB;
+ if(mushroomBoss){
+  MCL.sporeCast=clip(rig,B,[[0,{}],[.48,{_r:[-.24,0,.13]}],[.76,{_r:[.15,0,-.14]}],[1.66,{}]]);
+  MCL.capSlam=clip(rig,B,[[0,{}],[.38,{_r:[-.33,0,0]}],
+   [.78,{_r:[1.23,0,-.09]},'out'],[1.04,{_r:[0,0,0]},'in2'],
+   [1.18,{_r:[0,0,.04]}],[1.78,{}]],{slam:1.04});
+ }
  if(swampCroc){
   MCL.crocBite=clip(rig,B,[[0,{}],
    [.46,{neck:[-.18,0,0],head:[-.10,0,0],jaw:[.71,0,0],_r:[-.11,-.22,0]},'out'],
@@ -949,6 +958,15 @@ async function buildSkinnedBull(model=null){
  // 足の裏を0、高さをそろえる
  geo.computeBoundingBox();let bb=geo.boundingBox;const k=(chargeBoss?.height||BULL3D.height)/(bb.max.y-bb.min.y),cx=(bb.max.x+bb.min.x)/2,cz=(bb.max.z+bb.min.z)/2;
  for(let i=0;i<n;i++)pos.setXYZ(i,(pos.getX(i)-cx)*k,(pos.getY(i)-bb.min.y)*k,(pos.getZ(i)-cz)*k);geo.computeBoundingBox();bb=geo.boundingBox;
+ if(mushroomBoss){
+  const boss=buildBull();
+  boss.pivot.position.set(0,0,0);
+  for(const child of boss.body.children)child.visible=false;
+  const mesh=new T.Mesh(geo,source.material);
+  mesh.name='mushroomBody';mesh.castShadow=true;mesh.receiveShadow=true;boss.body.add(mesh);
+  const size=bb.getSize(V());
+  return {...boss,bx:0,by:0,bz:0,midY:size.y*.54,midZ:0,bodyR:Math.min(size.x,size.z)*.38,skinned:true};
+ }
  // 目印を形から測る：4本の足・腹・背・頭・尻尾
  const Hh=bb.max.y,feet={fL:[],fR:[],bL:[],bR:[]};let zMid=0;
  for(let i=0;i<n;i++)if(pos.getY(i)<Hh*0.12)zMid+=pos.getZ(i);
@@ -1041,6 +1059,11 @@ function mStart(a,blend=0.25){setAct(M,a,blend);M.hitDone=false}
 function mDecide(){const dx=H.x-M.x,dz=H.z-M.z,d=Math.hypot(dx,dz),ang=wrapA(Math.atan2(dx,dz)-M.yaw),r=Math.random();
  if(H.dead){M.act='wander';return}
  if(M.rage&&!M.ragedRoar){M.ragedRoar=true;M.eyes.forEach(e=>{e.material.color.set(0xff3020);e.material.opacity=1});mStart('roar');return}
+ if(mushroomBoss){
+  if(d<4.65){mStart('capSlam');return}
+  if(d<21&&M.poisonCooldown<=0){mStart('sporeCast');return}
+  mStart('walk',.35);return;
+ }
  if(swampCroc){
   if(d<10&&Math.abs(ang)>1.0){mStart('crocSweep');return}
   if(Math.abs(ang)>.55){mStart('turn',.3);return}
@@ -1060,6 +1083,32 @@ function mUpdate(dt){const s=M.rage?1.2:1,dx=H.x-M.x,dz=H.z-M.z,d=Math.hypot(dx,
  const fwd=(v)=>{M.x+=Math.sin(M.yaw)*v*dt;M.z+=Math.cos(M.yaw)*v*dt};
  if(M.dead){M.deadT+=dt;sample(MCL.die,M.t,M.tmp);blendOut(M,M.tmp,dt);return}
  switch(M.act){
+ case 'sporeCast':{
+  if(!M.ev.pool){
+   M.ev.pool=true;M.poisonCooldown=5.5;
+   const dx=Math.cos(toP)*4.0,dz=-Math.sin(toP)*4.0;
+   for(const side of [-1,0,1])addPoisonPool(H.x+dx*side,H.z+dz*side,1.88,true);
+  }
+  turnTo(toP,1);sample(c,M.t,M.tmp);
+  if(M.t>=c.dur)mIdle(.52);
+  break;
+ }
+ case 'capSlam':{
+  sample(c,M.t,M.tmp);
+  if(!M.ev.warning){
+   M.ev.warning=true;
+   ring(V(M.x,0,M.z),'slamWarning',CAP_SLAM_RADIUS,c.slam/s);
+  }
+  if(M.t>=c.slam&&!M.ev.slam){
+   M.ev.slam=true;
+   const center=V(M.x,0,M.z);
+   dust(center,16,CAP_SLAM_RADIUS*.66);ring(center,'wave',CAP_SLAM_RADIUS);
+   shake(.46);sfx('stomp');
+   if(d<CAP_SLAM_RADIUS)hDamage(47,'down',dx,dz);
+  }
+  if(M.t>=c.dur)mIdle(.76);
+  break;
+ }
  case 'crocBite':
  case 'crocSweep':{
   const bite=M.act==='crocBite';
@@ -1127,6 +1176,10 @@ async function finishHunt(){
 // 暴角獣の当たり判定（体の球）
 function MHBf(){return [['head',null,V(0,0,M.headZ),M.bodyR*0.75],['neck',null,V(0,0,0.4),M.bodyR*0.7],['body',null,V(0,0.2,M.FZ-M.midZ),M.bodyR],['body',null,V(0,0,0),M.bodyR*1.05],['body',null,V(0,0,M.HZ-M.midZ),M.bodyR],['leg','fLL',V(0,-0.3,0),0.5],['leg','fLR',V(0,-0.3,0),0.5],['leg','bLL',V(0,-0.3,0),0.5],['leg','bLR',V(0,-0.3,0),0.5]]}
 function mSpheres(){
+ if(mushroomBoss)return [
+  ['head',M.body.localToWorld(V(0,2.23,0)),M.bodyR*1.38],
+  ['body',M.body.localToWorld(V(0,.88,0)),M.bodyR*.96],
+ ];
  if(authoredBoss){
   const {project,rig}=authoredBoss;
   return project.parts.filter(part=>part.radius>0).map(part=>[
@@ -1223,12 +1276,12 @@ function recordTip(){const sw=H.sword,o={};for(let z=0.3;z<=1.75;z+=0.18)o[Math.
 const FX=[];const fxGeoS=new T.SphereGeometry(1,8,6),ringG=new T.RingGeometry(0.85,1,48).rotateX(-Math.PI/2),roarG=new T.SphereGeometry(1,24,16);
 const poisonPools=[],poisonSurface=new T.CircleGeometry(1,36).rotateX(-Math.PI/2);
 const POISON_RADIUS=2.8,POISON_WARNING=.87,POISON_LIFETIME=4.25;
-function addPoisonPool(x,z){
- const material=new T.MeshBasicMaterial({color:0xc4be38,opacity:.75,transparent:true,depthWrite:false,side:T.DoubleSide});
+function addPoisonPool(x,z,radius=POISON_RADIUS,spores=false){
+ const material=new T.MeshBasicMaterial({color:spores?0xf3ce55:0xc4be38,opacity:.75,transparent:true,depthWrite:false,side:T.DoubleSide});
  const mesh=new T.Mesh(ringG,material);
- mesh.scale.setScalar(POISON_RADIUS);
+ mesh.scale.setScalar(radius);
  mesh.position.set(x,.085,z);scene.add(mesh);
- poisonPools.push({mesh,age:0,tick:0,active:false});
+ poisonPools.push({mesh,radius,spores,age:0,tick:0,active:false});
 }
 function removePoisonPool(i){
  const [{mesh}]=poisonPools.splice(i,1);
@@ -1240,12 +1293,12 @@ function updatePoison(dt){
   pool.age+=dt;
   if(M.dead||pool.age>=POISON_LIFETIME){removePoisonPool(i);continue}
   if(!pool.active&&pool.age>=POISON_WARNING){
-   pool.active=true;mesh.geometry=poisonSurface;mesh.material.color.setHex(0x93ad26);
+   pool.active=true;mesh.geometry=poisonSurface;mesh.material.color.setHex(pool.spores?0xad69cf:0x93ad26);
   }
   if(!pool.active){mesh.material.opacity=.62+.25*Math.sin(pool.age*19);continue}
   mesh.material.opacity=.48+.12*Math.sin(pool.age*5);
   pool.tick=Math.max(0,pool.tick-dt);
-  if(pool.tick<=0&&Math.hypot(H.x-mesh.position.x,H.z-mesh.position.z)<POISON_RADIUS){
+  if(pool.tick<=0&&Math.hypot(H.x-mesh.position.x,H.z-mesh.position.z)<pool.radius){
    if(hDamage(6,'poison',0,1)){pool.tick=.68;dmgNum(V(H.x,1.2,H.z),6,false)}
   }
  }
@@ -1256,7 +1309,15 @@ function sparks(p,n,weak){for(let i=0;i<n;i++){const m=new T.Mesh(fxGeoS,new T.M
  const fl=new T.Mesh(fxGeoS,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.9}));fl.position.copy(p);addFx(fl,0.12,f=>{f.mesh.scale.setScalar(0.2+f.t*6);f.mesh.material.opacity=0.9*(1-f.t/f.life)})}
 function dust(p,n,sz){for(let i=0;i<n;i++){const m=new T.Mesh(fxGeoS,new T.MeshToonMaterial({color:0xcbb896,gradientMap:gtex,transparent:true,opacity:0.8,depthWrite:false}));m.position.set(p.x+rnd(-0.5,0.5)*sz,0.3*sz,p.z+rnd(-0.5,0.5)*sz);
   const v=V(rnd(-1,1),rnd(0.3,1),rnd(-1,1)).multiplyScalar(sz*1.6),s0=rnd(0.25,0.5)*sz;addFx(m,rnd(0.6,1.0),(f,dt)=>{f.mesh.position.addScaledVector(v,dt);v.multiplyScalar(0.94);f.mesh.scale.setScalar(s0*(1+f.t*1.8));f.mesh.material.opacity=0.8*(1-f.t/f.life)})}}
-function ring(p,kind){if(kind==='wave'){const m=new T.Mesh(ringG,new T.MeshBasicMaterial({color:0xfff0c8,transparent:true,opacity:0.9,depthWrite:false,side:T.DoubleSide}));m.position.set(p.x,0.08,p.z);addFx(m,0.45,f=>{const u=f.t/f.life;m.scale.setScalar(0.5+u*7.5);m.material.opacity=0.9*(1-u)})}
+function ring(p,kind,radius=8,warningTime=1){
+ if(kind==='slamWarning'){
+  const mesh=new T.Mesh(ringG,new T.MeshBasicMaterial({color:0xeeaa46,transparent:true,opacity:.64,depthWrite:false,side:T.DoubleSide}));
+  mesh.position.set(p.x,.092,p.z);mesh.scale.setScalar(radius);
+  addFx(mesh,warningTime,f=>{
+   if(M.act!=='capSlam')f.t=f.life;
+   mesh.material.opacity=.60+.22*Math.sin(f.t*18);
+  });
+ }else if(kind==='wave'){const m=new T.Mesh(ringG,new T.MeshBasicMaterial({color:0xfff0c8,transparent:true,opacity:0.9,depthWrite:false,side:T.DoubleSide}));m.position.set(p.x,0.08,p.z);addFx(m,0.45,f=>{const u=f.t/f.life;m.scale.setScalar(.5+u*(radius-.5));m.material.opacity=0.9*(1-u)})}
  else{const m=new T.Mesh(roarG,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.25,depthWrite:false,side:T.BackSide}));m.position.copy(p);addFx(m,0.5,f=>{const u=f.t/f.life;m.scale.setScalar(1+u*9);m.material.opacity=0.28*(1-u)})}}
 function updFx(dt){for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;f.upd(f,dt);if(f.t>=f.life){scene.remove(f.mesh);f.mesh.material.dispose();FX.splice(i,1)}}}
 // 剣の軌跡
@@ -1427,7 +1488,7 @@ function step(dt){readInput();
  if(H.act!=='atk1'||H.t>HC.atk1.hit[1])if(H.charge&&!(H.act==='atk1')){H.charge=0;H.bladeMat.emissive.set(0)}
  if(H.act!=='atk1'&&H.bladeMat.emissive.r>0&&!H.charge)H.bladeMat.emissive.set(0);
  // ハンターと暴角獣の体を重ねない
- const blockers=authoredBoss
+ const blockers=authoredBoss||mushroomBoss
   ? mSpheres().filter(([part,p,r])=>part==='body'&&p.y-r<1.6).map(([,p,r])=>[p,r+.35])
   : [M.FZ,(M.FZ+M.HZ)/2,M.HZ].map(z=>[M.o.localToWorld(V(0,0,z)),M.bodyR*1.1*1.25+.35]);
  for(const [p,r] of blockers){

@@ -72,14 +72,20 @@ export function materialText(items) {
 
 export function awardHunt(enemy, random = Math.random) {
   const table = mondan.dropTables[mondan.enemies[enemy].table];
+  const boss = bosses[enemy];
   return change(state => {
     const gained = {};
-    for (const id of bosses[enemy].materials) {
+    for (const id of boss.materials) {
       const [chance, min, max] = table[id];
       if (random() >= chance) continue;
       const quantity = min + Math.floor(random()*(max-min+1));
       gained[id] = quantity;
       state.materials[id] = (state.materials[id] || 0) + quantity;
+    }
+    const guaranteed = boss.guaranteedMaterial;
+    if (guaranteed && !gained[guaranteed]) {
+      gained[guaranteed] = table[guaranteed][1];
+      state.materials[guaranteed] = (state.materials[guaranteed] || 0) + gained[guaranteed];
     }
     return gained;
   });
