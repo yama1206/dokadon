@@ -82,8 +82,9 @@ import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, eq
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js';
 import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
-const T=THREE,VER='0.35.0',$=id=>document.getElementById(id);
 import {buildMeadow, MEADOW_LIMIT, MEADOW_HUNT_LIMIT, meadowHeight, meadowRegion} from './meadow.js';
+import {buildStageOneWeapon} from './weapon-models.js';
+const T=THREE,VER='0.36.0',$=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const mode=params.get('mode'), mockMode=mode==='mock', online=mode==='host'||mode==='guest';
 let room;
@@ -220,13 +221,16 @@ function buildHunter(){const o=new T.Group(),pivot=joint('pivot',o,0,0.6,0),body
  const tip=new T.Mesh(new T.CylinderGeometry(0,0.13,0.3,3),bm);tip.rotation.set(Math.PI/2,0,Math.PI/2);tip.scale.set(1,1,0.27);tip.position.set(0,-0.03,1.6);tip.castShadow=true;sw.add(tip);
  tip.add(new T.Mesh(tip.geometry,olMat(0.05)));
  for(let i=0;i<4;i++)part(sw,SPHL,C.iron,[0.02,0.08,0.4+i*0.3],[0.02,0.02,0.02],null,0);
- if(weapon.type!=='greatsword')fitPracticeWeapon(sw,bm);
+ const model=buildStageOneWeapon(weapon.id,bm,gtex);
+ if(model){
+  sw.children.forEach(child=>{child.visible=false});
+  sw.add(model);
+ }else if(weapon.type!=='greatsword')fitPracticeWeapon(sw,bm);
  else if(weapon.attack)fitForgedBlade(sw,bm,weapon.id);
  return {o,pivot,body,J,sword:sw,bladeMat:bm,rig:{J,names:HN,n:HN.length},bx:0,by:-0.6,bz:0}}
 
 function fitForgedBlade(sword,material,id){
  const profiles={
-  bull_gs:{color:0xd8ac69,points:[[-.10,.13],[-.17,.69],[-.14,1.27],[.02,1.73],[.20,1.33],[.17,.80],[.11,.13]]},
   stag_gs:{color:0xa28a6e,points:[[-.09,.13],[-.17,.52],[-.19,1.05],[-.12,1.49],[.09,1.74],[.17,1.41],[.11,1.25],[.23,1.02],[.13,.89],[.21,.65],[.12,.13]]},
   rabbit_gs:{color:0xc3dbe1,points:[[-.09,.13],[-.14,.55],[-.11,1.23],[-.025,1.74],[.15,1.46],[.20,1.01],[.15,.52],[.08,.13]]},
  };

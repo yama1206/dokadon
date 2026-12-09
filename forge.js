@@ -22,9 +22,10 @@ function render() {
   const state = progress();
   const boss = bosses[select.value];
   const [kind,key] = select.value.split(':');
-  const recipes = boss ? (boss.recipes.length ? boss.recipes :
-    allEquipment.filter(item => item.boss === select.value || item.modelSet === boss.set ||
-      boss.equipment?.includes(item.id))) : kind === 'weapon'
+  const recipes = boss ? allEquipment.filter(item => boss.recipes.length
+    ? boss.recipes.some(recipe => recipe.id === item.id) || (item.slot === 'weapon' && item.boss === select.value)
+    : item.boss === select.value || item.modelSet === boss.set || boss.equipment?.includes(item.id))
+    : kind === 'weapon'
     ? [practiceWeapon(key), ...allEquipment.filter(item => item.type === key)]
     : allEquipment.filter(item => item.slot === key);
   const loot = boss ? boss.materials : Object.keys(state.materials).filter(id => state.materials[id] > 0);
