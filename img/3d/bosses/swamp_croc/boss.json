@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "enemy": "swamp_croc",
+  "name": "沼喰いワニ",
+  "skinnedModel": "swamp_croc.glb"
+}

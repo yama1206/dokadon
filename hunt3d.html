@@ -77,7 +77,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes} from './progression.js';
-const T=THREE,VER='0.31.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.32.0',$=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const requestedBoss=params.get('enemy');
 const selectedBoss=requestedBoss!=='meadow_bull'&&Object.hasOwn(bosses,requestedBoss)?requestedBoss:'';
@@ -87,8 +87,10 @@ const chargeBoss={
  rhino:{height:2.64,hp:2900,windup:1.18,dashSpeed:12,damage:50,chance:.68},
  wolf:{height:2.30,hp:2700,windup:.64,dashSpeed:17,damage:38,chance:.76,pounce:.74},
  giant_frog:{height:1.91,hp:3150,windup:.85,dashSpeed:13,damage:36,chance:.67,pounce:.83},
+ swamp_croc:{height:1.45,hp:3250},
 }[huntBoss];
 const poisonFrog=huntBoss==='giant_frog';
+const swampCroc=huntBoss==='swamp_croc';
 const previewGear=equipment(params.get('previewGear'));
 const huntProgress=progress(), weapon=previewGear?.slot==='weapon'?previewGear:currentWeapon(huntProgress);
 const weaponType=weaponTypes[weapon.type], ranged=Boolean(weaponType.bow||weaponType.shuriken);
@@ -872,6 +874,17 @@ function buildBull(){const o=new T.Group(),pivot=joint('pivot',o,0,1.55,-1.6),bo
 const MB={neck:[0.25,0,0],head:[-0.05,0,0],tail1:[-0.95,0,0],tail2:[-0.3,0,0]};
 let MCL={};
 function mkBullClips(rig){const B=MB;
+ if(swampCroc){
+  MCL.crocBite=clip(rig,B,[[0,{}],
+   [.46,{neck:[-.18,0,0],head:[-.10,0,0],jaw:[.49,0,0],_r:[-.11,-.22,0]},'out'],
+   [.62,{head:[.12,0,0],jaw:[.03,0,0],_r:[-.08,.30,0]},'in2'],
+   [1.18,{}]],{hit:[.54,.73],move:[[.43,.66,1.65]]});
+  MCL.crocSweep=clip(rig,B,[[0,{}],
+   [.53,{neck:[0,-.24,0],tail1:[0,.62,0],tail2:[0,.32,0]},'out'],
+   [.74,{neck:[0,.20,0],tail1:[0,-.83,0],tail2:[0,-.40,0]},'in2'],
+   [.92,{tail1:[0,-.62,0],tail2:[0,-.31,0]},'out'],
+   [1.40,{}]],{hit:[.55,.92]});
+ }
  MCL.roar=clip(rig,B,[[0,{}],[0.5,{neck:[-0.05,0,0],head:[0.35,0,0],jaw:[0.15,0,0],_r:[0.06,0,0],fUL:[0.15,0,0],fUR:[0.15,0,0]},'out'],
   [0.75,{neck:[-0.7,0,0],head:[-0.35,0,0],jaw:[0.85,0,0],tail1:[-0.2,0,0],_r:[-0.1,0,-0.1],bUL:[0.1,0,0],bUR:[0.1,0,0],fUL:[-0.15,0,0.12],fUR:[-0.15,0,-0.12]},'out2'],
   [2.0,{neck:[-0.65,0,0],head:[-0.3,0,0],jaw:[0.9,0,0],tail1:[-0.1,0,0],_r:[-0.1,0,-0.1],bUL:[0.1,0,0],bUR:[0.1,0,0],fUL:[-0.15,0,0.12],fUR:[-0.15,0,-0.12]}],[2.5,{}]],{shout:0.7,shoutEnd:2.0});
@@ -968,7 +981,13 @@ async function buildSkinnedBull(model=null){
  put('torso',body,[0,midY,midZ]);
  const neckW=[0,Math.max(midY,hy)+0.1,FZ-0.15];put('neck',J.torso,neckW);put('head',J.neck,[0,hy+0.05,hz-0.25]);put('jaw',J.head,[0,hy-0.35,hz]);
  for(const [u,l,f] of [['fUL','fLL','fL'],['fUR','fLR','fR'],['bUL','bLL','bL'],['bUR','bLR','bR']]){put(u,J.torso,[F[f][0],legTop,F[f][1]]);put(l,J[u],[F[f][0],legTop*0.48,F[f][1]])}
- put('tail1',J.torso,[0,top-(top-belly)*0.25,zmin+0.45]);put('tail2',J.tail1,[0,top-(top-belly)*0.6,zmin+0.15]);
+ if(swampCroc){
+  const rootZ=HZ-.23, midTailZ=(rootZ+zmin)*.5;
+  put('tail1',J.torso,[0,top*.52,rootZ]);
+  put('tail2',J.tail1,[0,top*.43,midTailZ]);
+ }else{
+  put('tail1',J.torso,[0,top-(top-belly)*0.25,zmin+0.45]);put('tail2',J.tail1,[0,top-(top-belly)*0.6,zmin+0.15]);
+ }
  o.updateMatrixWorld(true);
  const seg={torso:[V(0,midY,HZ-0.2),V(0,midY,FZ+0.1)],neck:[W.neck.clone(),W.head.clone()],head:[W.head.clone(),V(0,hy,zmax)],jaw:[W.jaw.clone(),W.jaw.clone()],tail1:[W.tail1.clone(),W.tail2.clone()],tail2:[W.tail2.clone(),V(0,belly,zmin)]};
  for(const [u,l] of [['fUL','fLL'],['fUR','fLR'],['bUL','bLL'],['bUR','bLR']]){seg[u]=[W[u].clone(),W[l].clone()];seg[l]=[W[l].clone(),V(W[l].x,0,W[l].z)]}
@@ -979,6 +998,9 @@ async function buildSkinnedBull(model=null){
    if(leg){const front=nm[0]==='f',left=nm[2]==='L';if(p.y>legTop+0.15||(front?p.z<midZ:p.z>midZ)||(left?p.x<-0.05:p.x>0.05))return}
    if((nm==='neck'||nm==='head')&&p.z<FZ-0.3)return;if(nm.startsWith('tail')&&p.z>HZ-0.15)return;
    let d=dseg(nm);if(nm==='torso')d*=0.55;c.push([j,d])});
+  if(swampCroc&&p.z>W.head.z+.04&&p.y<hy-.03){
+   c.push([BN.indexOf('jaw'), Math.max(.025, dseg('jaw')*.22)]);
+  }
   c.sort((x,y)=>x[1]-y[1]);let sum=0;const tp=c.slice(0,3).map(([j,d])=>{const w=1/Math.pow(Math.max(d,0.03),4);sum+=w;return [j,w]});tp.forEach(([j,w],q)=>{bi[i*4+q]=j;bw[i*4+q]=w/sum})}
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(bi,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(bw,4));
  const material=model?source.material:projMat(await loadTex(BULL3D.face.replace('.png','_fill.jpg')+QV),await loadTex(BULL3D.img.replace('.png','_fill.jpg')+QV));
@@ -986,7 +1008,7 @@ async function buildSkinnedBull(model=null){
  if(!model){const ol=new T.SkinnedMesh(geo,olMat(0.025));ol.frustumCulled=false;o.add(ol);ol.bind(skel,sm.matrixWorld);}
  // 目（怒ると赤く光る）
  const eyes=[];for(const x of[-1,1]){const e=new T.Mesh(SPH,new T.MeshBasicMaterial({color:0xffd040,transparent:true,opacity:0}));e.name='eye';e.scale.setScalar(0.06);e.position.set(x*0.42,0.12,0.25);J.head.add(e);eyes.push(e)}
- return {o,pivot,body,J,rig:{J,names:MN,n:MN.length},bx:-pv[0],by:-pv[1],bz:-pv[2],skinned:true,FZ,HZ,LX,midY,midZ,bodyR:(top-belly)*0.62,headZ:hz-W.head.z}}
+ return {o,pivot,body,J,rig:{J,names:MN,n:MN.length},bx:-pv[0],by:-pv[1],bz:-pv[2],skinned:true,FZ,HZ,LX,midY,midZ,bodyR:(top-belly)*0.62,headZ:hz-W.head.z,tailTip:W.tail2.z-zmin}}
 
 // ---------- 暴角獣のAI ----------
 const M={};
@@ -996,6 +1018,12 @@ function mStart(a,blend=0.25){setAct(M,a,blend);M.hitDone=false}
 function mDecide(){const dx=H.x-M.x,dz=H.z-M.z,d=Math.hypot(dx,dz),ang=wrapA(Math.atan2(dx,dz)-M.yaw),r=Math.random();
  if(H.dead){M.act='wander';return}
  if(M.rage&&!M.ragedRoar){M.ragedRoar=true;M.eyes.forEach(e=>{e.material.color.set(0xff3020);e.material.opacity=1});mStart('roar');return}
+ if(swampCroc){
+  if(d<10&&Math.abs(ang)>1.0){mStart('crocSweep');return}
+  if(Math.abs(ang)>.55){mStart('turn',.3);return}
+  if(d<10){mStart('crocBite');return}
+  mStart('walk',.3);return;
+ }
  if(Math.abs(ang)>0.55){mStart('turn',0.3);return}
  if(poisonFrog&&M.poisonCooldown<=0&&d<18&&r<.66){mStart('poison');return}
  if(chargeBoss&&d>5&&(!chargeBoss.pounce||d<13)&&r<chargeBoss.chance){mStart('cprep');return}
@@ -1009,6 +1037,15 @@ function mUpdate(dt){const s=M.rage?1.2:1,dx=H.x-M.x,dz=H.z-M.z,d=Math.hypot(dx,
  const fwd=(v)=>{M.x+=Math.sin(M.yaw)*v*dt;M.z+=Math.cos(M.yaw)*v*dt};
  if(M.dead){M.deadT+=dt;sample(MCL.die,M.t,M.tmp);blendOut(M,M.tmp,dt);return}
  switch(M.act){
+ case 'crocBite':
+ case 'crocSweep':{
+  const bite=M.act==='crocBite';
+  if(bite&&M.t<.43)turnTo(toP,1.30);
+  sample(c,M.t,M.tmp);moveClip(M,c,dt*s);
+  if(M.t>=c.hit[0]&&!M.ev.swing){M.ev.swing=true;sfx('swing1')}
+  if(M.t>=c.dur)mIdle(bite?.52:.66);
+  break;
+ }
  case 'poison':{
   if(!M.ev.pool){M.ev.pool=1;M.poisonCooldown=6.4;addPoisonPool(H.x,H.z)}
   turnTo(toP,.8);sample(MCL.stomp,M.t*1.48,M.tmp);
@@ -1073,7 +1110,22 @@ function mSpheres(){
    part.role==='head'?'head':part.role==='leg'||part.role==='foot'?'leg':'body',
    rig.point(part.id,part.offset.map((value,i)=>value-part.pivot[i])),part.radius*1.25]);
  }
- const out=[];for(const [nm,j,lp,r] of MHBf()){const jo=j?M.J[j]:nm==='head'?M.J.head:nm==='neck'?M.J.neck:M.J.torso;out.push([nm,jo.localToWorld(lp.clone()),r*1.25])}return out}
+ const out=[];for(const [nm,j,lp,r] of MHBf()){const jo=j?M.J[j]:nm==='head'?M.J.head:nm==='neck'?M.J.neck:M.J.torso;out.push([nm,jo.localToWorld(lp.clone()),r*1.25])}
+ if(swampCroc)out.push(['tail',M.J.tail2.localToWorld(V(0,0,-M.tailTip*.2)),.68]);
+ return out;
+}
+
+function updateCrocAttack(){
+ const bite=M.act==='crocBite', sweep=M.act==='crocSweep';
+ if(!swampCroc||M.dead||M.hitDone||(!bite&&!sweep))return;
+ const [start,end]=MCL[M.act].hit;
+ if(M.t<start||M.t>end)return;
+ const centers=bite?[M.J.head.localToWorld(V(0,-.09,M.headZ+.36))]
+  :[M.J.tail2.localToWorld(V(0,0,0)),M.J.tail2.localToWorld(V(0,0,-M.tailTip*.52)),
+    M.J.tail2.localToWorld(V(0,0,-M.tailTip*.93))];
+ const target=centers.find(point=>sphHit(point,bite?1.02:.90));
+ if(target)M.hitDone=hDamage(bite?43:35,'down',H.x-target.x,H.z-target.z);
+}
 
 // ===== 当たった瞬間：ヒットストップ・火花・ダメージ数字 =====
 let hitStop=0,shakeA=0;
@@ -1365,6 +1417,7 @@ function step(dt){readInput();
  const lift=pounce&&M.act==='dash'?.80*Math.sin(Math.PI*clamp(M.dashT/pounce,0,1)):0;
  M.o.position.set(M.x,lift,M.z);M.o.rotation.y=M.yaw;applyPose(M,M.pose);
  H.o.updateMatrixWorld(true);M.o.updateMatrixWorld(true);
+ updateCrocAttack();
  updateAuthoredBoss(adt);
  // 左手で大剣の柄を握る
  if(weapon.type==='greatsword'&&H.inHand&&!['cover','down'].includes(H.act)&&!H.dead){const tg=H.sword.localToWorld(V(0,0,-0.2)),pole=H.J.chest.localToWorld(V(0.6,-0.5,-0.25));ik2(H.J.uArmL,H.J.fArmL,H.la||0.29,H.lf||0.26,tg,pole);H.J.handL.quaternion.identity();H.J.handL.updateMatrixWorld(true)}

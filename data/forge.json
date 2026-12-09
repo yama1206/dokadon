@@ -156,6 +156,12 @@
     "materials": ["toad_gland", "toxic_gland", "swamp_moss"],
     "recipes": []
   },
+  "swamp_croc": {
+    "set": "swamp_croc",
+    "materials": ["croc_scale", "swamp_moss"],
+    "equipment": ["mire_lance", "croc_tachi", "croc_helm", "croc_mail", "croc_vambrace", "croc_faulds", "croc_greaves"],
+    "recipes": []
+  },
   "forest_rabbit": {
     "set": "forest_rabbit",
     "materials": [
