@@ -53,7 +53,8 @@ export function progress() {
   let stored;
   try { stored = JSON.parse(localStorage.getItem(saveKey)); } catch {}
   return { materials: stored?.materials || {}, crafted: stored?.crafted || {},
-    armor: stored?.armor || {}, weapon: stored?.weapon || starterWeapon.id };
+    armor: stored?.armor || {}, weapon: stored?.weapon || starterWeapon.id,
+    money: stored?.money ?? 300, items: stored?.items || {potion: 2} };
 }
 
 async function change(update) {
@@ -127,4 +128,32 @@ export function equipWeapon(id) {
 export function currentWeapon(state) {
   const weapon = available.get(state.weapon);
   return weapon?.slot === 'weapon' && (weapon.practice || state.crafted[state.weapon]) ? weapon : starterWeapon;
+}
+
+// ===== 村：お金（文）と道具 =====
+export const shopItems = {
+  potion: {name:'回復薬', price:60, max:10, heal:50, text:'体力を50回復する。狩りの中で納刀して飲む。'},
+};
+export const huntRewardMoney = {meadow_bull:400, boar:420, rhino:480, wolf:600, stag_beetle:620,
+  forest_rabbit:580, giant_frog:800, swamp_croc:840, mushroom:900};
+export function awardMoney(enemy) {
+  const gain = huntRewardMoney[enemy] || 300;
+  return change(state => { state.money += gain; return gain; });
+}
+export function buyItem(id) {
+  const item = shopItems[id];
+  return change(state => {
+    const have = state.items[id] || 0;
+    if (have >= item.max) throw new Error(`${item.name}はこれ以上持てません。`);
+    if (state.money < item.price) throw new Error('お金が足りません。');
+    state.money -= item.price;
+    state.items[id] = have + 1;
+  });
+}
+export function useItem(id) {
+  return change(state => {
+    if (!(state.items[id] > 0)) return false;
+    state.items[id]--;
+    return true;
+  });
 }
