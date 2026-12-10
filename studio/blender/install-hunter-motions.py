@@ -33,6 +33,8 @@ SOURCES = {
     'hammer-charge': '戦槌/Great Sword Casting.fbx',
     'hammer-combo': '戦槌/Two Hand Club Combo.fbx',
     'spear-shield-idle': '盾槍/Sword And Shield Block Idle.fbx',
+    'spear-torch-stab': '盾槍/Standing Torch Melee Attack Stab.fbx',
+    'bow-shoot': '弓/Shooting Arrow.fbx',
 }
 
 
