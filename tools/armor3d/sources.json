@@ -6346,28 +6346,30 @@
             ],
             "outlineSize": 0
           },
-          "front": "parts/felgnas_stage6.jpg",
+          "front": "parts/felgnas_remake_alpha.png",
           "frontBox": [
-            0.004687,
-            0.100821,
-            0.203125,
-            0.369285
+            0.00088183,
+            0.0026455,
+            0.10846561,
+            0.28968254
           ],
-          "side": "parts/felgnas_stage6.jpg",
+          "side": "parts/felgnas_remake_alpha.png",
           "sideBox": [
-            0.010937,
-            0.370457,
-            0.201563,
-            0.649472
+            0.00088183,
+            0.33597884,
+            0.10141093,
+            0.63492063
           ],
-          "back": "parts/felgnas_stage6.jpg",
+          "back": "parts/felgnas_remake_alpha.png",
           "backBox": [
-            0.003906,
-            0.655334,
-            0.205469,
-            0.947245
+            0.00088183,
+            0.66931217,
+            0.11022928,
+            0.98544974
           ],
-          "preserveTips": true
+          "preserveTips": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/felgnas_head.glb"
         },
         "body": {
           "fit": {
@@ -6390,27 +6392,29 @@
             0.191,
             0.176
           ],
-          "front": "parts/felgnas_stage6.jpg",
+          "front": "parts/felgnas_remake_alpha.png",
           "frontBox": [
-            0.205469,
-            0.111372,
-            0.371875,
-            0.36694
+            0.11199295,
+            0.0026455,
+            0.20238095,
+            0.27513228
           ],
-          "side": "parts/felgnas_stage6.jpg",
+          "side": "parts/felgnas_remake_alpha.png",
           "sideBox": [
-            0.20625,
-            0.372802,
-            0.359375,
-            0.652989
+            0.11199295,
+            0.33597884,
+            0.19444444,
+            0.64153439
           ],
-          "back": "parts/felgnas_stage6.jpg",
+          "back": "parts/felgnas_remake_alpha.png",
           "backBox": [
-            0.203125,
-            0.669402,
-            0.374219,
-            0.937866
-          ]
+            0.11199295,
+            0.66931217,
+            0.20502646,
+            0.9537037
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/felgnas_body.glb"
         },
         "upperArmL": {
           "fit": {
@@ -6431,27 +6435,29 @@
             "frontOffset": 0.016,
             "outerOffset": 0.024
           },
-          "front": "parts/felgnas_stage6.jpg",
+          "front": "parts/felgnas_remake_alpha.png",
           "frontBox": [
-            0.453125,
-            0.12544,
-            0.51875,
-            0.322392
+            0.22310406,
+            0.0026455,
+            0.25793651,
+            0.19708995
           ],
-          "side": "parts/felgnas_stage6.jpg",
+          "side": "parts/felgnas_remake_alpha.png",
           "sideBox": [
-            0.378125,
-            0.370457,
-            0.49375,
-            0.618992
+            0.22310406,
+            0.33597884,
+            0.28262787,
+            0.6031746
           ],
-          "back": "parts/felgnas_stage6.jpg",
+          "back": "parts/felgnas_remake_alpha.png",
           "backBox": [
-            0.375781,
-            0.68347,
-            0.452344,
-            0.882767
-          ]
+            0.22310406,
+            0.66931217,
+            0.26322751,
+            0.87301587
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/felgnas_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
@@ -6470,29 +6476,31 @@
               0.74
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": -0.024
           },
-          "front": "parts/felgnas_stage6.jpg",
+          "front": "parts/felgnas_remake_alpha.png",
           "frontBox": [
-            0.374219,
-            0.12544,
-            0.449219,
-            0.322392
+            0.33421517,
+            0.0026455,
+            0.37389771,
+            0.19708995
           ],
-          "side": "parts/felgnas_stage6.jpg",
+          "side": "parts/felgnas_remake_alpha.png",
           "sideBox": [
-            0.378125,
-            0.370457,
-            0.49375,
-            0.618992
+            0.33421517,
+            0.33597884,
+            0.39373898,
+            0.6031746
           ],
-          "back": "parts/felgnas_stage6.jpg",
+          "back": "parts/felgnas_remake_alpha.png",
           "backBox": [
-            0.453125,
-            0.68347,
-            0.517969,
-            0.882767
-          ]
+            0.33421517,
+            0.66931217,
+            0.37037037,
+            0.87301587
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/felgnas_upperArmR.glb"
         },
         "armL": {
           "fit": {
@@ -6513,27 +6521,29 @@
             ],
             "outerOffset": 0.009
           },
-          "front": "parts/felgnas_stage6.jpg",
+          "front": "parts/felgnas_remake_alpha.png",
           "frontBox": [
-            0.586719,
-            0.123095,
-            0.650781,
-            0.358734
+            0.44532628,
+            0.0026455,
+            0.48059965,
+            0.25396825
           ],
-          "side": "parts/felgnas_stage6.jpg",
+          "side": "parts/felgnas_remake_alpha.png",
           "sideBox": [
-            0.509375,
-            0.37163,
-            0.635938,
-            0.650645
+            0.44532628,
+            0.33597884,
+            0.51146384,
+            0.63756614
           ],
-          "back": "parts/felgnas_stage6.jpg",
+          "back": "parts/felgnas_remake_alpha.png",
           "backBox": [
-            0.519531,
-            0.66823,
-            0.585938,
-            0.935522
-          ]
+            0.44532628,
+            0.66931217,
+            0.48104056,
+            0.95502646
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/felgnas_armL.glb"
         },
         "armR": {
           "fit": {
@@ -6552,29 +6562,31 @@
               0.25,
               0.74
             ],
-            "outerOffset": 0.009
+            "outerOffset": -0.009
           },
-          "front": "parts/felgnas_stage6.jpg",
+          "front": "parts/felgnas_remake_alpha.png",
           "frontBox": [
-            0.519531,
-            0.123095,
-            0.585938,
-            0.358734
+            0.55643739,
+            0.0026455,
+            0.59259259,
+            0.25529101
           ],
-          "side": "parts/felgnas_stage6.jpg",
+          "side": "parts/felgnas_remake_alpha.png",
           "sideBox": [
-            0.509375,
-            0.37163,
-            0.635938,
-            0.650645
+            0.55643739,
+            0.33597884,
+            0.62257496,
+            0.63756614
           ],
-          "back": "parts/felgnas_stage6.jpg",
+          "back": "parts/felgnas_remake_alpha.png",
           "backBox": [
-            0.586719,
-            0.66823,
-            0.651563,
-            0.935522
-          ]
+            0.55643739,
+            0.66931217,
+            0.59126984,
+            0.95502646
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/felgnas_armR.glb"
         },
         "waist": {
           "fit": {
@@ -6590,29 +6602,32 @@
             "sideBlend": [
               0.25,
               0.74
-            ]
+            ],
+            "waistFollow": 0.81
           },
-          "front": "parts/felgnas_stage6.jpg",
+          "front": "parts/felgnas_remake_alpha.png",
           "frontBox": [
-            0.652344,
-            0.123095,
-            0.836719,
-            0.349355
+            0.6675485,
+            0.0026455,
+            0.76763668,
+            0.23809524
           ],
-          "side": "parts/felgnas_stage6.jpg",
+          "side": "parts/felgnas_remake_alpha.png",
           "sideBox": [
-            0.655469,
-            0.375147,
-            0.807813,
-            0.645955
+            0.6675485,
+            0.33597884,
+            0.74823633,
+            0.62566138
           ],
-          "back": "parts/felgnas_stage6.jpg",
+          "back": "parts/felgnas_remake_alpha.png",
           "backBox": [
-            0.651563,
-            0.670574,
-            0.835938,
-            0.920281
-          ]
+            0.6675485,
+            0.66931217,
+            0.76940035,
+            0.92857143
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/felgnas_waist.glb"
         },
         "legL": {
           "fit": {
@@ -6632,28 +6647,30 @@
               0.74
             ]
           },
-          "front": "parts/felgnas_stage6.jpg",
+          "front": "parts/felgnas_remake_alpha.png",
           "frontBox": [
-            0.914062,
-            0.106682,
-            0.989844,
-            0.350528
+            0.77865961,
+            0.0026455,
+            0.81790123,
+            0.25925926
           ],
-          "side": "parts/felgnas_stage6.jpg",
+          "side": "parts/felgnas_remake_alpha.png",
           "sideBox": [
-            0.825,
-            0.368113,
-            0.971094,
-            0.645955
+            0.77865961,
+            0.33597884,
+            0.85537919,
+            0.64285714
           ],
-          "back": "parts/felgnas_stage6.jpg",
+          "back": "parts/felgnas_remake_alpha.png",
           "backBox": [
-            0.835156,
-            0.66823,
-            0.913281,
-            0.933177
+            0.77865961,
+            0.66931217,
+            0.82142857,
+            0.9510582
           ],
-          "bootToe": true
+          "bootToe": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/felgnas_legL.glb"
         },
         "legR": {
           "fit": {
@@ -6673,28 +6690,30 @@
               0.74
             ]
           },
-          "front": "parts/felgnas_stage6.jpg",
+          "front": "parts/felgnas_remake_alpha.png",
           "frontBox": [
-            0.840625,
-            0.106682,
-            0.913281,
-            0.350528
+            0.88977072,
+            0.0026455,
+            0.92901235,
+            0.25925926
           ],
-          "side": "parts/felgnas_stage6.jpg",
+          "side": "parts/felgnas_remake_alpha.png",
           "sideBox": [
-            0.825,
-            0.368113,
-            0.971094,
-            0.645955
+            0.88977072,
+            0.33597884,
+            0.9664903,
+            0.64285714
           ],
-          "back": "parts/felgnas_stage6.jpg",
+          "back": "parts/felgnas_remake_alpha.png",
           "backBox": [
-            0.914062,
-            0.66823,
-            0.99375,
-            0.933177
+            0.88977072,
+            0.66931217,
+            0.93165785,
+            0.95238095
           ],
-          "bootToe": true
+          "bootToe": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/felgnas_legR.glb"
         }
       }
     },
@@ -6718,27 +6737,29 @@
             ],
             "outlineSize": 0
           },
-          "front": "parts/crimson_serpent_stage6.jpg",
+          "front": "parts/crimson_serpent_remake_alpha.png",
           "frontBox": [
-            0.003125,
-            0.093787,
-            0.189062,
-            0.370457
+            0.0008547,
+            0.0025641,
+            0.10042735,
+            0.29487179
           ],
-          "side": "parts/crimson_serpent_stage6.jpg",
+          "side": "parts/crimson_serpent_remake_alpha.png",
           "sideBox": [
-            0.010937,
-            0.375147,
-            0.185938,
-            0.6483
+            0.0008547,
+            0.33589744,
+            0.09102564,
+            0.62820513
           ],
-          "back": "parts/crimson_serpent_stage6.jpg",
+          "back": "parts/crimson_serpent_remake_alpha.png",
           "backBox": [
-            0.003125,
-            0.662368,
-            0.189062,
-            0.968347
-          ]
+            0.0008547,
+            0.66923077,
+            0.10042735,
+            0.9974359
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crimson_serpent_head.glb"
         },
         "body": {
           "fit": {
@@ -6761,27 +6782,29 @@
             0.191,
             0.176
           ],
-          "front": "parts/crimson_serpent_stage6.jpg",
+          "front": "parts/crimson_serpent_remake_alpha.png",
           "frontBox": [
-            0.189062,
-            0.096131,
-            0.359375,
-            0.373974
+            0.11196581,
+            0.0025641,
+            0.20213675,
+            0.29487179
           ],
-          "side": "parts/crimson_serpent_stage6.jpg",
+          "side": "parts/crimson_serpent_remake_alpha.png",
           "sideBox": [
-            0.196875,
-            0.375147,
-            0.346875,
-            0.66823
+            0.11196581,
+            0.33589744,
+            0.18888889,
+            0.64487179
           ],
-          "back": "parts/crimson_serpent_stage6.jpg",
+          "back": "parts/crimson_serpent_remake_alpha.png",
           "backBox": [
-            0.189062,
-            0.670574,
-            0.359375,
-            0.960141
-          ]
+            0.11196581,
+            0.66923077,
+            0.2025641,
+            0.97435897
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crimson_serpent_body.glb"
         },
         "upperArmL": {
           "fit": {
@@ -6802,27 +6825,29 @@
             "frontOffset": 0.016,
             "outerOffset": 0.024
           },
-          "front": "parts/crimson_serpent_stage6.jpg",
+          "front": "parts/crimson_serpent_remake_alpha.png",
           "frontBox": [
-            0.440625,
-            0.112544,
-            0.521094,
-            0.330598
+            0.22307692,
+            0.0025641,
+            0.26452991,
+            0.22435897
           ],
-          "side": "parts/crimson_serpent_stage6.jpg",
+          "side": "parts/crimson_serpent_remake_alpha.png",
           "sideBox": [
-            0.375,
-            0.376319,
-            0.490625,
-            0.621336
+            0.22307692,
+            0.33589744,
+            0.28247863,
+            0.59230769
           ],
-          "back": "parts/crimson_serpent_stage6.jpg",
+          "back": "parts/crimson_serpent_remake_alpha.png",
           "backBox": [
-            0.360156,
-            0.677608,
-            0.439844,
-            0.898007
-          ]
+            0.22307692,
+            0.66923077,
+            0.26282051,
+            0.89358974
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crimson_serpent_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
@@ -6841,29 +6866,31 @@
               0.74
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": -0.024
           },
-          "front": "parts/crimson_serpent_stage6.jpg",
+          "front": "parts/crimson_serpent_remake_alpha.png",
           "frontBox": [
-            0.359375,
-            0.112544,
-            0.440625,
-            0.330598
+            0.33418803,
+            0.0025641,
+            0.37521368,
+            0.22307692
           ],
-          "side": "parts/crimson_serpent_stage6.jpg",
+          "side": "parts/crimson_serpent_remake_alpha.png",
           "sideBox": [
-            0.375,
-            0.376319,
-            0.490625,
-            0.621336
+            0.33418803,
+            0.33589744,
+            0.39358974,
+            0.59230769
           ],
-          "back": "parts/crimson_serpent_stage6.jpg",
+          "back": "parts/crimson_serpent_remake_alpha.png",
           "backBox": [
-            0.44375,
-            0.677608,
-            0.514844,
-            0.898007
-          ]
+            0.33418803,
+            0.66923077,
+            0.37179487,
+            0.89230769
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crimson_serpent_upperArmR.glb"
         },
         "armL": {
           "fit": {
@@ -6884,27 +6911,29 @@
             ],
             "outerOffset": 0.009
           },
-          "front": "parts/crimson_serpent_stage6.jpg",
+          "front": "parts/crimson_serpent_remake_alpha.png",
           "frontBox": [
-            0.599219,
-            0.110199,
-            0.66875,
-            0.365768
+            0.44529915,
+            0.0025641,
+            0.47991453,
+            0.27051282
           ],
-          "side": "parts/crimson_serpent_stage6.jpg",
+          "side": "parts/crimson_serpent_remake_alpha.png",
           "sideBox": [
-            0.505469,
-            0.379836,
-            0.659375,
-            0.650645
+            0.44529915,
+            0.33589744,
+            0.52393162,
+            0.61794872
           ],
-          "back": "parts/crimson_serpent_stage6.jpg",
+          "back": "parts/crimson_serpent_remake_alpha.png",
           "backBox": [
-            0.521875,
-            0.678781,
-            0.592187,
-            0.958968
-          ]
+            0.44529915,
+            0.66923077,
+            0.48034188,
+            0.96282051
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crimson_serpent_armL.glb"
         },
         "armR": {
           "fit": {
@@ -6923,29 +6952,31 @@
               0.25,
               0.74
             ],
-            "outerOffset": 0.009
+            "outerOffset": -0.009
           },
-          "front": "parts/crimson_serpent_stage6.jpg",
+          "front": "parts/crimson_serpent_remake_alpha.png",
           "frontBox": [
-            0.525781,
-            0.110199,
-            0.597656,
-            0.364596
+            0.55641026,
+            0.0025641,
+            0.59230769,
+            0.26923077
           ],
-          "side": "parts/crimson_serpent_stage6.jpg",
+          "side": "parts/crimson_serpent_remake_alpha.png",
           "sideBox": [
-            0.505469,
-            0.379836,
-            0.659375,
-            0.650645
+            0.55641026,
+            0.33589744,
+            0.63504274,
+            0.61794872
           ],
-          "back": "parts/crimson_serpent_stage6.jpg",
+          "back": "parts/crimson_serpent_remake_alpha.png",
           "backBox": [
-            0.592187,
-            0.678781,
-            0.664844,
-            0.958968
-          ]
+            0.55641026,
+            0.66923077,
+            0.59188034,
+            0.96282051
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crimson_serpent_armR.glb"
         },
         "waist": {
           "fit": {
@@ -6961,29 +6992,32 @@
             "sideBlend": [
               0.25,
               0.74
-            ]
+            ],
+            "waistFollow": 0.81
           },
-          "front": "parts/crimson_serpent_stage6.jpg",
+          "front": "parts/crimson_serpent_remake_alpha.png",
           "frontBox": [
-            0.66875,
-            0.111372,
-            0.853125,
-            0.36694
+            0.66752137,
+            0.0025641,
+            0.76538462,
+            0.26923077
           ],
-          "side": "parts/crimson_serpent_stage6.jpg",
+          "side": "parts/crimson_serpent_remake_alpha.png",
           "sideBox": [
-            0.672656,
-            0.379836,
-            0.835938,
-            0.6483
+            0.66752137,
+            0.33589744,
+            0.7525641,
+            0.61923077
           ],
-          "back": "parts/crimson_serpent_stage6.jpg",
+          "back": "parts/crimson_serpent_remake_alpha.png",
           "backBox": [
-            0.665625,
-            0.674091,
-            0.85,
-            0.950762
-          ]
+            0.66752137,
+            0.66923077,
+            0.76752137,
+            0.95769231
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crimson_serpent_waist.glb"
         },
         "legL": {
           "fit": {
@@ -7003,28 +7037,30 @@
               0.74
             ]
           },
-          "front": "parts/crimson_serpent_stage6.jpg",
+          "front": "parts/crimson_serpent_remake_alpha.png",
           "frontBox": [
-            0.925,
-            0.099648,
-            0.995313,
-            0.356389
+            0.77863248,
+            0.0025641,
+            0.81367521,
+            0.26923077
           ],
-          "side": "parts/crimson_serpent_stage6.jpg",
+          "side": "parts/crimson_serpent_remake_alpha.png",
           "sideBox": [
-            0.842969,
-            0.376319,
-            0.99375,
-            0.645955
+            0.77863248,
+            0.33589744,
+            0.85683761,
+            0.61923077
           ],
-          "back": "parts/crimson_serpent_stage6.jpg",
+          "back": "parts/crimson_serpent_remake_alpha.png",
           "backBox": [
-            0.851562,
-            0.671747,
-            0.922656,
-            0.953107
+            0.77863248,
+            0.66923077,
+            0.81324786,
+            0.96282051
           ],
-          "bootToe": true
+          "bootToe": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crimson_serpent_legL.glb"
         },
         "legR": {
           "fit": {
@@ -7044,28 +7080,30 @@
               0.74
             ]
           },
-          "front": "parts/crimson_serpent_stage6.jpg",
+          "front": "parts/crimson_serpent_remake_alpha.png",
           "frontBox": [
-            0.854688,
-            0.099648,
-            0.924219,
-            0.356389
+            0.88974359,
+            0.0025641,
+            0.92478632,
+            0.26923077
           ],
-          "side": "parts/crimson_serpent_stage6.jpg",
+          "side": "parts/crimson_serpent_remake_alpha.png",
           "sideBox": [
-            0.842969,
-            0.376319,
-            0.99375,
-            0.645955
+            0.88974359,
+            0.33589744,
+            0.96794872,
+            0.61923077
           ],
-          "back": "parts/crimson_serpent_stage6.jpg",
+          "back": "parts/crimson_serpent_remake_alpha.png",
           "backBox": [
-            0.923438,
-            0.671747,
-            0.994531,
-            0.953107
+            0.88974359,
+            0.66923077,
+            0.92478632,
+            0.96282051
           ],
-          "bootToe": true
+          "bootToe": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/crimson_serpent_legR.glb"
         }
       }
     },
@@ -7089,27 +7127,29 @@
             ],
             "outlineSize": 0
           },
-          "front": "parts/volcano_dragon_stage6.jpg",
+          "front": "parts/volcano_dragon_remake_alpha.png",
           "frontBox": [
-            0.008594,
-            0.079719,
-            0.179688,
-            0.342321
+            0.00090703,
+            0.00272109,
+            0.0952381,
+            0.29931973
           ],
-          "side": "parts/volcano_dragon_stage6.jpg",
+          "side": "parts/volcano_dragon_remake_alpha.png",
           "sideBox": [
-            0.008594,
-            0.350528,
-            0.184375,
-            0.62837
+            0.00090703,
+            0.33605442,
+            0.09977324,
+            0.64761905
           ],
-          "back": "parts/volcano_dragon_stage6.jpg",
+          "back": "parts/volcano_dragon_remake_alpha.png",
           "backBox": [
-            0.009375,
-            0.634232,
-            0.180469,
-            0.920281
-          ]
+            0.00090703,
+            0.66938776,
+            0.09614512,
+            0.99319728
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/volcano_dragon_head.glb"
         },
         "body": {
           "fit": {
@@ -7132,27 +7172,29 @@
             0.191,
             0.176
           ],
-          "front": "parts/volcano_dragon_stage6.jpg",
+          "front": "parts/volcano_dragon_remake_alpha.png",
           "frontBox": [
-            0.18125,
-            0.080891,
-            0.361719,
-            0.335287
+            0.11201814,
+            0.00272109,
+            0.21451247,
+            0.28979592
           ],
-          "side": "parts/volcano_dragon_stage6.jpg",
+          "side": "parts/volcano_dragon_remake_alpha.png",
           "sideBox": [
-            0.192969,
-            0.343494,
-            0.357812,
-            0.63306
+            0.11201814,
+            0.33605442,
+            0.20408163,
+            0.66394558
           ],
-          "back": "parts/volcano_dragon_stage6.jpg",
+          "back": "parts/volcano_dragon_remake_alpha.png",
           "backBox": [
-            0.175781,
-            0.638921,
-            0.361719,
-            0.923798
-          ]
+            0.11201814,
+            0.66938776,
+            0.21814059,
+            0.98231293
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/volcano_dragon_body.glb"
         },
         "upperArmL": {
           "fit": {
@@ -7173,27 +7215,29 @@
             "frontOffset": 0.016,
             "outerOffset": 0.024
           },
-          "front": "parts/volcano_dragon_stage6.jpg",
+          "front": "parts/volcano_dragon_remake_alpha.png",
           "frontBox": [
-            0.440625,
-            0.082063,
-            0.513281,
-            0.321219
+            0.22312925,
+            0.00272109,
+            0.261678,
+            0.26938776
           ],
-          "side": "parts/volcano_dragon_stage6.jpg",
+          "side": "parts/volcano_dragon_remake_alpha.png",
           "sideBox": [
-            0.366406,
-            0.352872,
-            0.496875,
-            0.611958
+            0.22312925,
+            0.33605442,
+            0.29342404,
+            0.62585034
           ],
-          "back": "parts/volcano_dragon_stage6.jpg",
+          "back": "parts/volcano_dragon_remake_alpha.png",
           "backBox": [
-            0.360938,
-            0.644783,
-            0.439063,
-            0.895662
-          ]
+            0.22312925,
+            0.66938776,
+            0.26303855,
+            0.94421769
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/volcano_dragon_upperArmL.glb"
         },
         "upperArmR": {
           "fit": {
@@ -7212,29 +7256,31 @@
               0.74
             ],
             "frontOffset": 0.016,
-            "outerOffset": 0.024
+            "outerOffset": -0.024
           },
-          "front": "parts/volcano_dragon_stage6.jpg",
+          "front": "parts/volcano_dragon_remake_alpha.png",
           "frontBox": [
-            0.363281,
-            0.082063,
-            0.439063,
-            0.320047
+            0.33424036,
+            0.00272109,
+            0.37324263,
+            0.2707483
           ],
-          "side": "parts/volcano_dragon_stage6.jpg",
+          "side": "parts/volcano_dragon_remake_alpha.png",
           "sideBox": [
-            0.366406,
-            0.352872,
-            0.496875,
-            0.611958
+            0.33424036,
+            0.33605442,
+            0.40453515,
+            0.62585034
           ],
-          "back": "parts/volcano_dragon_stage6.jpg",
+          "back": "parts/volcano_dragon_remake_alpha.png",
           "backBox": [
-            0.440625,
-            0.644783,
-            0.514062,
-            0.895662
-          ]
+            0.33424036,
+            0.66938776,
+            0.37278912,
+            0.94285714
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/volcano_dragon_upperArmR.glb"
         },
         "armL": {
           "fit": {
@@ -7255,27 +7301,29 @@
             ],
             "outerOffset": 0.009
           },
-          "front": "parts/volcano_dragon_stage6.jpg",
+          "front": "parts/volcano_dragon_remake_alpha.png",
           "frontBox": [
-            0.595313,
-            0.083236,
-            0.670312,
-            0.339977
+            0.44535147,
+            0.00272109,
+            0.48526077,
+            0.29115646
           ],
-          "side": "parts/volcano_dragon_stage6.jpg",
+          "side": "parts/volcano_dragon_remake_alpha.png",
           "sideBox": [
-            0.50625,
-            0.350528,
-            0.670312,
-            0.627198
+            0.44535147,
+            0.33605442,
+            0.53605442,
+            0.64217687
           ],
-          "back": "parts/volcano_dragon_stage6.jpg",
+          "back": "parts/volcano_dragon_remake_alpha.png",
           "backBox": [
-            0.522656,
-            0.642438,
-            0.594531,
-            0.922626
-          ]
+            0.44535147,
+            0.66938776,
+            0.48526077,
+            0.98367347
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/volcano_dragon_armL.glb"
         },
         "armR": {
           "fit": {
@@ -7294,29 +7342,31 @@
               0.25,
               0.74
             ],
-            "outerOffset": 0.009
+            "outerOffset": -0.009
           },
-          "front": "parts/volcano_dragon_stage6.jpg",
+          "front": "parts/volcano_dragon_remake_alpha.png",
           "frontBox": [
-            0.520312,
-            0.083236,
-            0.594531,
-            0.339977
+            0.55646259,
+            0.00272109,
+            0.59637188,
+            0.29251701
           ],
-          "side": "parts/volcano_dragon_stage6.jpg",
+          "side": "parts/volcano_dragon_remake_alpha.png",
           "sideBox": [
-            0.50625,
-            0.350528,
-            0.670312,
-            0.627198
+            0.55646259,
+            0.33605442,
+            0.64716553,
+            0.64217687
           ],
-          "back": "parts/volcano_dragon_stage6.jpg",
+          "back": "parts/volcano_dragon_remake_alpha.png",
           "backBox": [
-            0.597656,
-            0.642438,
-            0.66875,
-            0.922626
-          ]
+            0.55646259,
+            0.66938776,
+            0.59591837,
+            0.98503401
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/volcano_dragon_armR.glb"
         },
         "waist": {
           "fit": {
@@ -7332,29 +7382,32 @@
             "sideBlend": [
               0.25,
               0.74
-            ]
+            ],
+            "waistFollow": 0.81
           },
-          "front": "parts/volcano_dragon_stage6.jpg",
+          "front": "parts/volcano_dragon_remake_alpha.png",
           "frontBox": [
-            0.671094,
-            0.082063,
-            0.844531,
-            0.342321
+            0.6675737,
+            0.00272109,
+            0.76417234,
+            0.29115646
           ],
-          "side": "parts/volcano_dragon_stage6.jpg",
+          "side": "parts/volcano_dragon_remake_alpha.png",
           "sideBox": [
-            0.68125,
-            0.354045,
-            0.838281,
-            0.638921
+            0.6675737,
+            0.33605442,
+            0.75328798,
+            0.65170068
           ],
-          "back": "parts/volcano_dragon_stage6.jpg",
+          "back": "parts/volcano_dragon_remake_alpha.png",
           "backBox": [
-            0.671875,
-            0.641266,
-            0.844531,
-            0.923798
-          ]
+            0.6675737,
+            0.66938776,
+            0.76190476,
+            0.98231293
+          ],
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/volcano_dragon_waist.glb"
         },
         "legL": {
           "fit": {
@@ -7374,28 +7427,30 @@
               0.74
             ]
           },
-          "front": "parts/volcano_dragon_stage6.jpg",
+          "front": "parts/volcano_dragon_remake_alpha.png",
           "frontBox": [
-            0.924219,
-            0.077374,
-            0.994531,
-            0.332943
+            0.77868481,
+            0.00272109,
+            0.81632653,
+            0.28571429
           ],
-          "side": "parts/volcano_dragon_stage6.jpg",
+          "side": "parts/volcano_dragon_remake_alpha.png",
           "sideBox": [
-            0.844531,
-            0.3517,
-            0.995313,
-            0.630715
+            0.77868481,
+            0.33605442,
+            0.861678,
+            0.65034014
           ],
-          "back": "parts/volcano_dragon_stage6.jpg",
+          "back": "parts/volcano_dragon_remake_alpha.png",
           "backBox": [
-            0.853125,
-            0.635404,
-            0.924219,
-            0.916764
+            0.77868481,
+            0.66938776,
+            0.81632653,
+            0.98231293
           ],
-          "bootToe": true
+          "bootToe": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/volcano_dragon_legL.glb"
         },
         "legR": {
           "fit": {
@@ -7415,774 +7470,30 @@
               0.74
             ]
           },
-          "front": "parts/volcano_dragon_stage6.jpg",
+          "front": "parts/volcano_dragon_remake_alpha.png",
           "frontBox": [
-            0.853125,
-            0.077374,
-            0.924219,
-            0.33177
+            0.88979592,
+            0.00272109,
+            0.92743764,
+            0.28707483
           ],
-          "side": "parts/volcano_dragon_stage6.jpg",
+          "side": "parts/volcano_dragon_remake_alpha.png",
           "sideBox": [
-            0.844531,
-            0.3517,
-            0.995313,
-            0.630715
+            0.88979592,
+            0.33605442,
+            0.97278912,
+            0.65034014
           ],
-          "back": "parts/volcano_dragon_stage6.jpg",
+          "back": "parts/volcano_dragon_remake_alpha.png",
           "backBox": [
-            0.924219,
-            0.635404,
-            0.994531,
-            0.916764
+            0.88979592,
+            0.66938776,
+            0.92743764,
+            0.98095238
           ],
-          "bootToe": true
-        }
-      }
-    },
-    "ice_ape": {
-      "label": "氷嶺の剛猿",
-      "parts": {
-        "head": {
-          "fit": {
-            "bounds": [
-              0.433,
-              0.399,
-              0.456,
-              0,
-              1.742,
-              -0.008
-            ],
-            "sideTexture": true,
-            "sideBlend": [
-              0.24,
-              0.72
-            ],
-            "outlineSize": 0,
-            "frontMask": true
-          },
-          "front": "parts/ice_ape_stage7.jpg",
-          "frontBox": [
-            0.00625,
-            0.089097,
-            0.191406,
-            0.352872
-          ],
-          "side": "parts/ice_ape_stage7.jpg",
-          "sideBox": [
-            0.00625,
-            0.357562,
-            0.198437,
-            0.629543
-          ],
-          "back": "parts/ice_ape_stage7.jpg",
-          "backBox": [
-            0.00625,
-            0.63306,
-            0.189062,
-            0.935522
-          ],
-          "preserveTips": "profile"
-        },
-        "body": {
-          "fit": {
-            "bounds": [
-              0.561,
-              0.52,
-              0.434,
-              0,
-              1.321,
-              -0.014
-            ],
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ],
-            "shoulderLift": 0.018
-          },
-          "collarOpening": [
-            0.191,
-            0.176
-          ],
-          "front": "parts/ice_ape_stage7.jpg",
-          "frontBox": [
-            0.196875,
-            0.096131,
-            0.360156,
-            0.365768
-          ],
-          "side": "parts/ice_ape_stage7.jpg",
-          "sideBox": [
-            0.207031,
-            0.365768,
-            0.353125,
-            0.63306
-          ],
-          "back": "parts/ice_ape_stage7.jpg",
-          "backBox": [
-            0.1875,
-            0.644783,
-            0.360938,
-            0.930832
-          ]
-        },
-        "upperArmL": {
-          "fit": {
-            "bounds": [
-              0.213,
-              0.239,
-              0.244,
-              0,
-              0,
-              0
-            ],
-            "upperOffset": 0.109,
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ],
-            "frontOffset": 0.016,
-            "outerOffset": 0.016
-          },
-          "front": "parts/ice_ape_stage7.jpg",
-          "frontBox": [
-            0.439844,
-            0.110199,
-            0.514844,
-            0.322392
-          ],
-          "side": "parts/ice_ape_stage7.jpg",
-          "sideBox": [
-            0.374219,
-            0.365768,
-            0.496875,
-            0.600234
-          ],
-          "back": "parts/ice_ape_stage7.jpg",
-          "backBox": [
-            0.359375,
-            0.656506,
-            0.439063,
-            0.89449
-          ]
-        },
-        "upperArmR": {
-          "fit": {
-            "bounds": [
-              0.213,
-              0.239,
-              0.244,
-              0,
-              0,
-              0
-            ],
-            "upperOffset": 0.109,
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ],
-            "frontOffset": 0.016,
-            "outerOffset": 0.016
-          },
-          "front": "parts/ice_ape_stage7.jpg",
-          "frontBox": [
-            0.361719,
-            0.110199,
-            0.438281,
-            0.322392
-          ],
-          "side": "parts/ice_ape_stage7.jpg",
-          "sideBox": [
-            0.374219,
-            0.365768,
-            0.496875,
-            0.600234
-          ],
-          "back": "parts/ice_ape_stage7.jpg",
-          "backBox": [
-            0.439063,
-            0.656506,
-            0.511719,
-            0.89449
-          ]
-        },
-        "armL": {
-          "fit": {
-            "bounds": [
-              0.208,
-              0.478,
-              0.222,
-              0,
-              0,
-              0
-            ],
-            "wristOffset": -0.065,
-            "straighten": true,
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ],
-            "outerOffset": 0.028
-          },
-          "front": "parts/ice_ape_stage7.jpg",
-          "frontBox": [
-            0.589844,
-            0.106682,
-            0.655469,
-            0.350528
-          ],
-          "side": "parts/ice_ape_stage7.jpg",
-          "sideBox": [
-            0.5125,
-            0.365768,
-            0.65625,
-            0.63306
-          ],
-          "back": "parts/ice_ape_stage7.jpg",
-          "backBox": [
-            0.508594,
-            0.651817,
-            0.584375,
-            0.906213
-          ]
-        },
-        "armR": {
-          "fit": {
-            "bounds": [
-              0.208,
-              0.478,
-              0.222,
-              0,
-              0,
-              0
-            ],
-            "wristOffset": -0.065,
-            "straighten": true,
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ],
-            "outerOffset": 0.028
-          },
-          "front": "parts/ice_ape_stage7.jpg",
-          "frontBox": [
-            0.523438,
-            0.106682,
-            0.589063,
-            0.350528
-          ],
-          "side": "parts/ice_ape_stage7.jpg",
-          "sideBox": [
-            0.5125,
-            0.365768,
-            0.65625,
-            0.63306
-          ],
-          "back": "parts/ice_ape_stage7.jpg",
-          "backBox": [
-            0.583594,
-            0.651817,
-            0.657031,
-            0.906213
-          ]
-        },
-        "waist": {
-          "fit": {
-            "bounds": [
-              0.511,
-              0.525,
-              0.478,
-              0,
-              0.858,
-              -0.02
-            ],
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ]
-          },
-          "front": "parts/ice_ape_stage7.jpg",
-          "frontBox": [
-            0.664062,
-            0.098476,
-            0.842187,
-            0.3517
-          ],
-          "side": "parts/ice_ape_stage7.jpg",
-          "sideBox": [
-            0.670312,
-            0.363423,
-            0.826562,
-            0.631887
-          ],
-          "back": "parts/ice_ape_stage7.jpg",
-          "backBox": [
-            0.65625,
-            0.647128,
-            0.842187,
-            0.937866
-          ]
-        },
-        "legL": {
-          "fit": {
-            "bounds": [
-              0.232,
-              0.644,
-              0.34,
-              0,
-              0.324,
-              -0.038
-            ],
-            "legSpread": 0.018,
-            "liningHeight": 0.55,
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ]
-          },
-          "front": "parts/ice_ape_stage7.jpg",
-          "frontBox": [
-            0.917969,
-            0.094959,
-            0.992188,
-            0.3517
-          ],
-          "side": "parts/ice_ape_stage7.jpg",
-          "sideBox": [
-            0.832031,
-            0.362251,
-            0.989844,
-            0.623681
-          ],
-          "back": "parts/ice_ape_stage7.jpg",
-          "backBox": [
-            0.840625,
-            0.651817,
-            0.917188,
-            0.908558
-          ],
-          "bootToe": true
-        },
-        "legR": {
-          "fit": {
-            "bounds": [
-              0.232,
-              0.644,
-              0.34,
-              0,
-              0.324,
-              -0.038
-            ],
-            "legSpread": 0.018,
-            "liningHeight": 0.55,
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ]
-          },
-          "front": "parts/ice_ape_stage7.jpg",
-          "frontBox": [
-            0.844531,
-            0.094959,
-            0.917188,
-            0.3517
-          ],
-          "side": "parts/ice_ape_stage7.jpg",
-          "sideBox": [
-            0.832031,
-            0.362251,
-            0.989844,
-            0.623681
-          ],
-          "back": "parts/ice_ape_stage7.jpg",
-          "backBox": [
-            0.917969,
-            0.651817,
-            0.994531,
-            0.908558
-          ],
-          "bootToe": true
-        }
-      }
-    },
-    "ice_deer": {
-      "label": "氷冠の大鹿",
-      "parts": {
-        "head": {
-          "fit": {
-            "bounds": [
-              0.411,
-              0.408,
-              0.426,
-              0,
-              1.747,
-              -0.012
-            ],
-            "sideTexture": true,
-            "sideBlend": [
-              0.29,
-              0.76
-            ],
-            "outlineSize": 0,
-            "frontMask": true
-          },
-          "front": "parts/ice_deer_stage7.jpg",
-          "frontBox": [
-            0.009375,
-            0.09027,
-            0.185156,
-            0.364596
-          ],
-          "side": "parts/ice_deer_stage7.jpg",
-          "sideBox": [
-            0.008594,
-            0.356389,
-            0.179688,
-            0.645955
-          ],
-          "back": "parts/ice_deer_stage7.jpg",
-          "backBox": [
-            0.00625,
-            0.644783,
-            0.183594,
-            0.956624
-          ],
-          "preserveTips": "profile"
-        },
-        "body": {
-          "fit": {
-            "bounds": [
-              0.542,
-              0.506,
-              0.423,
-              0,
-              1.322,
-              -0.014
-            ],
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ],
-            "shoulderLift": 0.025
-          },
-          "collarOpening": [
-            0.191,
-            0.176
-          ],
-          "front": "parts/ice_deer_stage7.jpg",
-          "frontBox": [
-            0.190625,
-            0.099648,
-            0.351562,
-            0.365768
-          ],
-          "side": "parts/ice_deer_stage7.jpg",
-          "sideBox": [
-            0.19375,
-            0.369285,
-            0.332031,
-            0.647128
-          ],
-          "back": "parts/ice_deer_stage7.jpg",
-          "backBox": [
-            0.188281,
-            0.656506,
-            0.352344,
-            0.939039
-          ]
-        },
-        "upperArmL": {
-          "fit": {
-            "bounds": [
-              0.213,
-              0.226,
-              0.244,
-              0,
-              0,
-              0
-            ],
-            "upperOffset": 0.105,
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ],
-            "frontOffset": 0.016,
-            "outerOffset": 0.016
-          },
-          "front": "parts/ice_deer_stage7.jpg",
-          "frontBox": [
-            0.436719,
-            0.112544,
-            0.511719,
-            0.3517
-          ],
-          "side": "parts/ice_deer_stage7.jpg",
-          "sideBox": [
-            0.363281,
-            0.381008,
-            0.478906,
-            0.631887
-          ],
-          "back": "parts/ice_deer_stage7.jpg",
-          "backBox": [
-            0.354687,
-            0.674091,
-            0.436719,
-            0.930832
-          ]
-        },
-        "upperArmR": {
-          "fit": {
-            "bounds": [
-              0.213,
-              0.226,
-              0.244,
-              0,
-              0,
-              0
-            ],
-            "upperOffset": 0.105,
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ],
-            "frontOffset": 0.016,
-            "outerOffset": 0.016
-          },
-          "front": "parts/ice_deer_stage7.jpg",
-          "frontBox": [
-            0.358594,
-            0.112544,
-            0.434375,
-            0.3517
-          ],
-          "side": "parts/ice_deer_stage7.jpg",
-          "sideBox": [
-            0.363281,
-            0.381008,
-            0.478906,
-            0.631887
-          ],
-          "back": "parts/ice_deer_stage7.jpg",
-          "backBox": [
-            0.438281,
-            0.674091,
-            0.515625,
-            0.930832
-          ]
-        },
-        "armL": {
-          "fit": {
-            "bounds": [
-              0.204,
-              0.478,
-              0.222,
-              0,
-              0,
-              0
-            ],
-            "wristOffset": -0.072,
-            "straighten": true,
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ],
-            "outerOffset": 0.032
-          },
-          "front": "parts/ice_deer_stage7.jpg",
-          "frontBox": [
-            0.589844,
-            0.109027,
-            0.661719,
-            0.354045
-          ],
-          "side": "parts/ice_deer_stage7.jpg",
-          "sideBox": [
-            0.501563,
-            0.378664,
-            0.64375,
-            0.642438
-          ],
-          "back": "parts/ice_deer_stage7.jpg",
-          "backBox": [
-            0.517188,
-            0.665885,
-            0.5875,
-            0.939039
-          ]
-        },
-        "armR": {
-          "fit": {
-            "bounds": [
-              0.204,
-              0.478,
-              0.222,
-              0,
-              0,
-              0
-            ],
-            "wristOffset": -0.072,
-            "straighten": true,
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ],
-            "outerOffset": 0.032
-          },
-          "front": "parts/ice_deer_stage7.jpg",
-          "frontBox": [
-            0.51875,
-            0.109027,
-            0.5875,
-            0.352872
-          ],
-          "side": "parts/ice_deer_stage7.jpg",
-          "sideBox": [
-            0.501563,
-            0.378664,
-            0.64375,
-            0.642438
-          ],
-          "back": "parts/ice_deer_stage7.jpg",
-          "backBox": [
-            0.588281,
-            0.665885,
-            0.660937,
-            0.939039
-          ]
-        },
-        "waist": {
-          "fit": {
-            "bounds": [
-              0.511,
-              0.525,
-              0.478,
-              0,
-              0.858,
-              -0.02
-            ],
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ]
-          },
-          "front": "parts/ice_deer_stage7.jpg",
-          "frontBox": [
-            0.6625,
-            0.103165,
-            0.845313,
-            0.361079
-          ],
-          "side": "parts/ice_deer_stage7.jpg",
-          "sideBox": [
-            0.667969,
-            0.373974,
-            0.822656,
-            0.647128
-          ],
-          "back": "parts/ice_deer_stage7.jpg",
-          "backBox": [
-            0.658594,
-            0.655334,
-            0.842969,
-            0.939039
-          ]
-        },
-        "legL": {
-          "fit": {
-            "bounds": [
-              0.224,
-              0.644,
-              0.324,
-              0,
-              0.324,
-              -0.038
-            ],
-            "legSpread": 0.018,
-            "liningHeight": 0.55,
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ]
-          },
-          "front": "parts/ice_deer_stage7.jpg",
-          "frontBox": [
-            0.916406,
-            0.107855,
-            0.990625,
-            0.352872
-          ],
-          "side": "parts/ice_deer_stage7.jpg",
-          "sideBox": [
-            0.828125,
-            0.379836,
-            0.971094,
-            0.63306
-          ],
-          "back": "parts/ice_deer_stage7.jpg",
-          "backBox": [
-            0.839844,
-            0.665885,
-            0.917188,
-            0.92966
-          ],
-          "bootToe": true
-        },
-        "legR": {
-          "fit": {
-            "bounds": [
-              0.224,
-              0.644,
-              0.324,
-              0,
-              0.324,
-              -0.038
-            ],
-            "legSpread": 0.018,
-            "liningHeight": 0.55,
-            "sideTexture": true,
-            "sideBlend": [
-              0.25,
-              0.74
-            ]
-          },
-          "front": "parts/ice_deer_stage7.jpg",
-          "frontBox": [
-            0.84375,
-            0.107855,
-            0.914844,
-            0.352872
-          ],
-          "side": "parts/ice_deer_stage7.jpg",
-          "sideBox": [
-            0.828125,
-            0.379836,
-            0.971094,
-            0.63306
-          ],
-          "back": "parts/ice_deer_stage7.jpg",
-          "backBox": [
-            0.917188,
-            0.665885,
-            0.991406,
-            0.92966
-          ],
-          "bootToe": true
+          "bootToe": true,
+          "sourceAlpha": true,
+          "generatedMesh": "src/armor_2mv/volcano_dragon_legR.glb"
         }
       }
     },
