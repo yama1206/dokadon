@@ -100,7 +100,7 @@ import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-atta
 import {BossTelegraph} from './boss-telegraph.js';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-const T=THREE,VER='0.37.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.38.0',$=id=>document.getElementById(id);
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
@@ -322,7 +322,16 @@ function mkHunterClips(rig){const G=GUARD;
   fade:[{spine:[-.2,0,0],uArmR:[-2.2,0,-.2]},{spine:[.4,.6,0],uArmR:[-1.1,0,-.3],thighR:[-.6,0,0],shinR:[.7,0,0],_r:[-.2,.2,0]}],
   pose:[{chest:[-.2,0,0],uArmR:[-2,0,-.6],uArmL:[-2,0,.6]},{chest:[.1,0,0],uArmR:[-.8,0,-.9],uArmL:[-.8,0,.9]}],
  };
- for(const [id,m] of Object.entries(MOVESET.moves)){
+ const CAP={greatsword:.85,tachi:.45,hammer:.6,lance:.42,sword:.32,dual:.28,bow:.5,shuriken:.3}[weapon.type]||.4;
+ for(const [id,m0] of Object.entries(MOVESET.moves)){
+  // もんだんモーションの速さが不自然にならないよう、当たりまでの時間をモーションに合わせて伸ばす
+  let m=m0;
+  if(m0.motion&&(m0.hit||m0.hits)){
+   const sp=m0.hits?[m0.hits[0][0],m0.hits.at(-1)[1]]:m0.hit,mid=(sp[0]+sp[1])/2,[,st,ct]=m0.motion;
+   const k=Math.max(1,Math.min((ct-st)/1.15,CAP)/mid);
+   if(k>1.01){const sc=v=>v*k;m={...m0,dur:sc(m0.dur),hit:m0.hit?.map(sc),hits:m0.hits?.map(w=>w.map(sc)),win:m0.win&&sc(m0.win),cancel:m0.cancel&&sc(m0.cancel),
+    hold:m0.hold&&{...m0.hold,at:sc(m0.hold.at)},move:m0.move?.map(([a,b,d])=>[sc(a),sc(b),d]),guardFrames:m0.guardFrames?.map(sc)}}
+  }
   const span=m.hits?[m.hits[0][0],m.hits.at(-1)[1]]:m.hit||[m.dur*.4,m.dur*.6];
   const t1=Math.max(.05,Math.min(m.hold?.at??span[0]*.7,span[0]-.03)),t2=Math.max(t1+.04,(span[0]+span[1])/2);
   const [raised,strike]=STYLE[m.style]||STYLE.over;
@@ -876,10 +885,29 @@ function holdSword(inHand){
  for(const [blade,hand,side] of [[H.sword,H.J.handR,1],[H.offhand,H.J.handL,-1]]){
   if(!blade)continue;
   blade.scale.set(1,1,1);blade.position.set(0,0,0);blade.quaternion.identity();
-  if(inHand){hand.add(blade);blade.position.set(0,H.skinned?-.06:-.05,.01);blade.scale.set(1/hand.scale.x,1/hand.scale.y,1/hand.scale.z)}
+  if(inHand){
+   // 手の骨は形を整えるため縦に縮めてある。間に「握り」をはさんで縮みを打ち消し、武器を回しても形がゆがまないようにする
+   const key=side>0?'gripR':'gripL',grip=H[key]||(H[key]=new T.Group());
+   hand.add(grip);grip.position.set(0,H.skinned?-.06:-.05,.01);grip.scale.set(1/hand.scale.x,1/hand.scale.y,1/hand.scale.z);
+   grip.add(blade)}
   else{H.J.chest.add(blade);blade.applyMatrix4(SW_BACK);blade.position.x+=side<0?-.20:0}
  }
  H.inHand=inHand;
+}
+// もんだんモーション中は、両手で握る向きに武器をそろえる（右手から左手への向きの逆が刃の向き）
+const TWO_HAND={greatsword:true,tachi:true};
+const GRIP_DEFAULT={greatsword:[.72,-.1,.66],tachi:[.72,-.1,.66],hammer:[.75,-.3,-.45]};
+function alignGrip(authored,dt){
+ const blade=H.sword;if(!H.inHand||!H.skinned||blade.parent!==H.gripR)return;
+ H.gripDir??=V(...(GRIP_DEFAULT[weapon.type]||[0,0,1])).normalize();
+ let target=V(0,0,1);
+ if(authored&&TWO_HAND[weapon.type]){
+  const r=H.J.handR.getWorldPosition(V()),l=H.J.handL.getWorldPosition(V());
+  if(r.distanceTo(l)<.3){const q=H.J.handR.getWorldQuaternion(new T.Quaternion()).invert();H.gripDir.lerp(r.sub(l).normalize().applyQuaternion(q),Math.min(1,dt*14)).normalize()}
+  target=H.gripDir;
+ }else if(authored&&weapon.type==='lance'&&H.act.startsWith('atk_'))target=V(1,0,0);
+ const goal=new T.Quaternion().setFromUnitVectors(V(0,0,1),target.clone().normalize());
+ blade.quaternion.slerp(goal,Math.min(1,dt*(authored?18:10)));
 }
 function hLoco(out,dt){const drawn=H.drawn,mx=drawn?2.6:6.4,w=clamp(H.spd/mx,0,1),tm=performance.now()/1000;
  const br=Math.sin(tm*2.2)*0.025,base=drawn?GUARD:STAND;
@@ -949,7 +977,10 @@ function hUpdate(dt,I){const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
   const btn=pressedBtn(I);
   if(I.roll&&H.st>=20)hStart(MOVESET.hop&&H.drawn?'hop':'roll');
   else if(btn==='r2'&&MOVESET.r2==='demon')toggleDemon();
-  else if(btn&&!(btn==='r2'&&MOVESET.r2==='guard')){const id=pickMove(MOVESET.start,btn);if(id)hStart('atk_'+id)}
+  else if(btn&&!(btn==='r2'&&MOVESET.r2==='guard')){const id=pickMove(MOVESET.start,btn);
+   // 抜刀攻撃：背中から抜くモーションを見せてから技へ
+   if(id&&!H.drawn&&!ranged&&H.motionAssets?.[hunterMotionProfile(H).draw]){hStart('draw');H.queued=btn}
+   else if(id)hStart('atk_'+id)}
   else if(weaponType.holdFire&&I.r2Held&&MOVESET.start.r2)hStart('atk_'+MOVESET.start.r2);
   else if(I.sheathe){if(H.drawn){H.demon=false;hStart('sheathe')}else if(H.motionAssets?.[hunterMotionProfile(H).draw])hStart('draw')}return}
  H.spd=0;const t0=H.t;let rate=H.demon&&H.act.startsWith('atk')?1.15:1;
@@ -1862,8 +1893,7 @@ function step(dt){readInput(dt);
  H.o.position.set(H.x,0,H.z);H.o.rotation.y=H.yaw;applyPose(H,H.pose);
  H.body.quaternion.identity();
  const authoredHunter=H.motionPlayer.apply(H,I,H.motionAssets||{},HC,adt);
- // 槍：突きのモーション中は穂先を前へ向ける
- if(H.inHand&&weapon.type==='lance')H.sword.rotation.set(0,H.act.startsWith('atk_')&&authoredHunter?Math.PI/2:0,0);
+ H.o.updateMatrixWorld(true);alignGrip(authoredHunter,adt);
  const pounce=chargeBoss?.pounce;
  const lift=authority?(pounce&&M.act==='dash'?.80*Math.sin(Math.PI*clamp(M.dashT/pounce,0,1)):0):(snapshot?.boss.y??0);
  M.o.position.set(M.x,lift,M.z);M.o.rotation.y=M.yaw;applyPose(M,M.pose);
