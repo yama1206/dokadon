@@ -148,7 +148,7 @@ path(0,-40,0,-10,4.5);path(10,2,16,4,4);path(-10,2,-16,4,4);path(0,10,0,16,5);
 
 // ---------- 主な施設 ----------
 // ギルド集会所（2階建て、正面に石段と掲示板とのぼり）
-const guild=building({x:0,z:22,w:15,d:9,h:3.3,rise:2.6,ov:1.3,base:1.1,upper:true,noren:'集会所',norenColor:'#7a1e1e',sign:'ギルド集会所'});
+const guild=building({x:0,z:22,w:15,d:9,h:3.3,rise:2.6,ov:1.3,base:1.1,upper:true,noren:'集会所',norenColor:'#7a1e1e',sign:'集会所'});
 for(let k=0;k<4;k++){const hh=(k+1)*0.275;bx(root,6,hh,0.5,M.stone,[0,hh/2,17.3-0.25-(3-k)*0.5],null,1.2,0.015)}block(0,16.3,3.1,1.05,0);
 // 掲示板
 const board=new T.Group();board.position.set(-5.2,0,13.6);board.rotation.y=0.25;root.add(board);
@@ -158,8 +158,7 @@ eave(board,3.8,0.6,3.3,0.35,0,-1);eave(board,3.8,0.6,3.3,0.35,0,1);
 pillar(-5.2,13.6,1.9);
 // のぼり旗
 const flags=[];
-for(const [fx,txt] of [[-8.6,'狩'],[8.6,'猟']]){bx(root,0.12,6.5,0.12,M.beam,[fx,3.25,14.6],null,1,0.01);const ft=textTex(txt+'猟祭'.slice(0,0),{w:128,h:512,bg:'#9a2418',fg:'#f8e8c8',size:96,border:'#e8c060'});
- const fm=new T.MeshToonMaterial({map:ft,gradientMap:gtex,side:T.DoubleSide});const fg=new T.PlaneGeometry(0.9,3.4,1,8).translate(0.47,0,0);const f=new T.Mesh(fg,fm);f.rotation.y=Math.PI;f.position.set(fx-0.06*Math.sign(fx),4.4,14.6);if(fx<0)f.scale.x=-1;f.castShadow=true;scene.add(f);flags.push(f);pillar(fx,14.6,0.3)}
+// （のぼり旗はなし）
 
 // 鍛冶屋（正面が開いた工房。奥に炉）
 const smith=building({x:20,z:4,rot:Math.PI/2,w:10,d:8,h:3.4,rise:2.2,ov:1.2,base:0.35,front:'open',sign:'鍛冶屋'});
@@ -206,16 +205,7 @@ const lanternSpots=[];for(const [lx,lz] of [[-3.2,-17],[3.2,-17],[-3.2,-23],[3.2
 function bench(x,z,ry){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;root.add(g);bx(g,2.4,0.1,0.6,M.plank,[0,0.48,0],null,2,0.012);for(const s of [-1,1])bx(g,0.12,0.45,0.5,M.beam,[s*1.0,0.22,0],null,1,0.01);
  const r=add(g,new T.PlaneGeometry(1.6,0.6),M.red,[0,0.535,0],[-Math.PI/2,0,0],null,0);block(x,z,1.3,0.45,ry)}
 bench(-5.5,-3.5,0.9);bench(5.5,-3.5,-0.9);bench(-6,4.5,-0.6);
-// 提灯の綱（広場の上をわたす）
-const poles=[[-10.5,8],[10.5,8],[-10.5,-7],[10.5,-7]];for(const [px,pz] of poles){bx(root,0.2,6.6,0.2,M.beam,[px,3.3,pz],null,1,0.012);pillar(px,pz,0.3)}
-const lanternMat=new T.MeshBasicMaterial({map:cvs(128,128,(g,w,h)=>{g.fillStyle='#e8502a';g.fillRect(0,0,w,h);const gr=g.createRadialGradient(64,64,8,64,64,70);gr.addColorStop(0,'rgba(255,230,150,.9)');gr.addColorStop(1,'rgba(200,40,20,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='rgba(90,20,10,.5)';for(let y=8;y<h;y+=14)g.fillRect(0,y,w,2);g.fillStyle='#2a1008';g.font=`bold 52px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText('祭',64,66)})});
-const lanternGeo=new T.SphereGeometry(1,12,10);
-function rope(a,b,sag,n){const pts=[];for(let i=0;i<=16;i++){const u=i/16;pts.push(V(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u-Math.sin(Math.PI*u)*sag,a[2]+(b[2]-a[2])*u))}
- const c=new T.CatmullRomCurve3(pts);const m=new T.Mesh(new T.TubeGeometry(c,24,0.025,4),M.dark);root.add(m);m.userData.ol=0;
- const out=[];for(let i=1;i<=n;i++){const p=c.getPointAt(i/(n+1));const l=new T.Mesh(lanternGeo,lanternMat);l.scale.set(0.22,0.3,0.22);l.position.copy(p).y-=0.32;scene.add(l);out.push(l);const cap=new T.Mesh(CYL8,M.dark);cap.scale.set(0.15,0.06,0.15);cap.position.y=1.0;l.add(cap)}return out}
-const hanging=[...rope([-10.5,6.4,8],[10.5,6.4,8],1.1,7),...rope([-10.5,6.4,-7],[10.5,6.4,-7],1.1,7),...rope([-10.5,6.4,8],[-5,7.8,17.5],0.5,3),...rope([10.5,6.4,8],[5,7.8,17.5],0.5,3)];
-// 入口わきの赤提灯
-for(const g0 of [guild]){for(const s of [-1,1]){const p=toWorld(g0,s*1.9,g0.userData.fy+2.7,-g0.userData.d/2-0.4);const l=new T.Mesh(lanternGeo,lanternMat);l.scale.set(0.3,0.42,0.3);l.position.copy(p);scene.add(l);hanging.push(l)}}
+const hanging=[];
 
 // ---------- 足湯（湯けむり） ----------
 const bath=new T.Group();bath.position.set(10.5,0,14.5);root.add(bath);
@@ -332,11 +322,11 @@ bake();
 
 // ---------- 施設（話しかける場所） ----------
 const SPOTS=[
- {id:'guild',name:'ギルド集会所',verb:'依頼を受ける',x:0,z:14.2,r:3.4,spawn:[0,11.5,Math.PI]},
+ {id:'guild',name:'集会所',verb:'依頼を受ける',x:0,z:14.2,r:3.4,spawn:[0,11.5,Math.PI]},
  {id:'guild',name:'クエスト掲示板',verb:'依頼を見る',x:-5.2,z:12.2,r:2.6},
  {id:'smith',name:'鍛冶屋',verb:'武器・防具を作る',x:smithPos.x-1.6,z:smithPos.z,r:3.0,spawn:[12,4,-Math.PI/2]},
  {id:'shop',name:'よろず屋',verb:'道具を買う',x:shopPos.x+2.6,z:shopPos.z,r:3.0,spawn:[-12,4,Math.PI/2]},
- {id:'gate',name:'村の門',verb:'（狩りへはギルドで依頼を受けてね）',x:0,z:-26,r:3.2,spawn:[0,-20,0]},
+ {id:'gate',name:'村の門',verb:'（狩りへは集会所で依頼を受けてね）',x:0,z:-26,r:3.2,spawn:[0,-20,0]},
 ];
 
 // ---------- 当たり判定（ハンターを押し戻す） ----------

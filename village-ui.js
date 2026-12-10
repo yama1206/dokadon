@@ -58,7 +58,7 @@ export function createVillageUI({spots,exitPointer,ver}){
  function guild(){const s=progress();let html='<div class="vbody">';
   for(const [stage,list] of QUESTS){html+=`<h3>${stage}</h3>`;for(const [id,name] of list){const ok=Boolean(bosses[id]);
    html+=`<div class="row"><strong>狩猟：${name}</strong><small>報酬金 ${huntRewardMoney[id]}文 ＋ 素材</small><button type="button" data-hunt="${id}" ${ok?'':'disabled'}>受注して出発</button></div>`}}
-  show(html+'</div>'+foot('依頼を受けると、そのまま狩り場へ向かいます'),'ギルド集会所',`所持金 ${s.money}文`);
+  show(html+'</div>'+foot('依頼を受けると、そのまま狩り場へ向かいます'),'集会所',`所持金 ${s.money}文`);
   box.querySelector('[data-hunt]')?.setAttribute('data-first','');
   box.querySelectorAll('[data-hunt]').forEach(b=>b.onclick=()=>{const q=new URLSearchParams({from:'village'});if(b.dataset.hunt!=='meadow_bull')q.set('enemy',b.dataset.hunt);
    b.textContent='出発！';location.href='hunt3d.html?'+q})}
@@ -79,7 +79,7 @@ export function createVillageUI({spots,exitPointer,ver}){
   box.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);focusFirst()}
  function close(){if(!open)return;const was=open;open=null;panel.style.display='none';box.innerHTML='';
   if(was==='smith'){const s=progress();if(JSON.stringify([s.weapon,s.armor])!==smithBefore){say('装備を替えました。');location.href='hunt3d.html?village=smith'}}}
- function enter(spot){if(spot.id==='gate'){say('狩りに出るときは、ギルド集会所で依頼を受けてね');return}
+ function enter(spot){if(spot.id==='gate'){say('狩りに出るときは、集会所で依頼を受けてね');return}
   open=spot.id;({guild,shop,smith})[spot.id]()}
 
  // パッド・キーボードでの選択
