@@ -54,7 +54,7 @@ export function progress() {
   try { stored = JSON.parse(localStorage.getItem(saveKey)); } catch {}
   return { materials: stored?.materials || {}, crafted: stored?.crafted || {},
     armor: stored?.armor || {}, weapon: stored?.weapon || starterWeapon.id,
-    money: stored?.money ?? 300, items: stored?.items || {potion: 2} };
+    money: stored?.money ?? 300, items: stored?.items || {potion: 2}, box: stored?.box || {} };
 }
 
 async function change(update) {
@@ -144,10 +144,11 @@ export function buyItem(id) {
   const item = shopItems[id];
   return change(state => {
     const have = state.items[id] || 0;
-    if (have >= item.max) throw new Error(`${item.name}はこれ以上持てません。`);
     if (state.money < item.price) throw new Error('お金が足りません。');
     state.money -= item.price;
-    state.items[id] = have + 1;
+    // ポーチがいっぱいならアイテムボックスへ
+    if (have < item.max) { state.items[id] = have + 1; return 'pouch'; }
+    state.box[id] = (state.box[id] || 0) + 1; return 'box';
   });
 }
 export function useItem(id) {
@@ -156,4 +157,20 @@ export function useItem(id) {
     state.items[id]--;
     return true;
   });
+}
+
+// アイテムボックス ⇔ ポーチ（持っていく道具）
+export function moveItem(id, toPouch, count = 1) {
+  const item = shopItems[id];
+  return change(state => {
+    const pouch = state.items[id] || 0, box = state.box[id] || 0;
+    const n = toPouch ? Math.min(count, box, item.max - pouch) : Math.min(count, pouch);
+    if (n <= 0) throw new Error(toPouch ? 'これ以上持てません。' : 'ポーチにありません。');
+    state.items[id] = pouch + (toPouch ? n : -n);
+    state.box[id] = box + (toPouch ? -n : n);
+    return n;
+  });
+}
+export function ownedEquipment(state = progress()) {
+  return allEquipment.filter(item => state.crafted[item.id]);
 }

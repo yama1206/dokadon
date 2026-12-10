@@ -40,8 +40,8 @@ function endpoint(id,send) {
   };
 }
 
-async function hostRoom(Peer,bossId) {
-  const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1_000_000).padStart(6,'0');
+async function hostRoom(Peer,bossId,fixedCode) {
+  const code=/^[0-9]{6}$/.test(fixedCode||'')?fixedCode:String(crypto.getRandomValues(new Uint32Array(1))[0]%1_000_000).padStart(6,'0');
   const peer=new Peer(PREFIX+code,{debug:0});
   try{await opening(peer)}catch(error){peer.destroy();throw error}
   const links=new Map();
@@ -92,7 +92,43 @@ async function guestRoom(Peer,code) {
   }catch(error){peer.destroy();throw error}
 }
 
-export async function createPeerRoom(mode,code,bossId) {
+export async function createPeerRoom(mode,code,bossId,{retry=0}={}) {
+  if(mode==='lhost'||mode==='lguest')return localRoom(mode,code,bossId);
   const Peer=await peerLibrary();
-  return mode==='host'?hostRoom(Peer,bossId):guestRoom(Peer,code);
+  // 村と狩り場を行き来するときは、相手の準備ができるまで少し待ってつなぎ直す
+  const until=Date.now()+retry*1000;
+  for(;;){
+    try{return mode==='host'?await hostRoom(Peer,bossId,code):await guestRoom(Peer,code)}
+    catch(error){if(Date.now()>until)throw error;await new Promise(r=>setTimeout(r,1500))}
+  }
+}
+
+// 同じブラウザの別タブどうしで試すための部屋（BroadcastChannel）
+function localRoom(mode,code,bossId) {
+  code=/^[0-9]{6}$/.test(code||'')?code:String(Math.floor(Math.random()*1e6)).padStart(6,'0');
+  const ch=new BroadcastChannel(PREFIX+code);
+  if(mode==='lhost'){
+    const members=new Set();
+    const transport=endpoint('p1',data=>ch.postMessage({from:'p1',data}));
+    ch.onmessage=({data:m})=>{
+      if(m.hello){const id=['p2','p3','p4','p5'].find(c=>!members.has(c));if(!id)return;members.add(id);ch.postMessage({welcome:m.hello,id,bossId});return}
+      if(m.bye){members.delete(m.bye);transport.leave(m.bye);return}
+      if(m.from&&m.from!=='p1'&&!m.to)transport.message(m.from,m.data);
+    };
+    addEventListener('pagehide',()=>ch.postMessage({hostgone:true}));
+    return Promise.resolve({transport,bossId,code,close:()=>{ch.postMessage({hostgone:true});ch.close()}});
+  }
+  return new Promise((resolve,reject)=>{
+    const nonce=Math.random().toString(36).slice(2);let transport;
+    const timer=setTimeout(()=>reject(new Error('部屋に接続できません。')),5000);
+    ch.onmessage=({data:m})=>{
+      if(m.welcome===nonce){clearTimeout(timer);const id=m.id;transport=endpoint(id,data=>ch.postMessage({from:id,data}));
+        addEventListener('pagehide',()=>ch.postMessage({bye:id}));
+        resolve({transport,bossId:m.bossId,code,close:()=>{ch.postMessage({bye:id});ch.close()}});return}
+      if(!transport)return;
+      if(m.hostgone){transport.disconnect();return}
+      if(m.from==='p1')transport.message('p1',m.data);
+    };
+    ch.postMessage({hello:nonce});
+  });
 }

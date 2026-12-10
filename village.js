@@ -352,6 +352,15 @@ function bake(){root.updateMatrixWorld(true);const groups=new Map();const kill=[
   for(const g of geos){P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);U.set(g.attributes.uv.array,o*2);o+=g.attributes.position.count}
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(P,3));geo.setAttribute('normal',new T.BufferAttribute(N,3));geo.setAttribute('uv',new T.BufferAttribute(U,2));geo.computeBoundingSphere();
   const mesh=new T.Mesh(geo,mat);mesh.castShadow=!(mat.isMeshBasicMaterial);mesh.receiveShadow=true;root.add(mesh);if(ol>0)mesh.add(new T.Mesh(geo,olMat(ol)))}}
+// アイテムボックス（集会所の前・装備と道具の出し入れ）
+const boxPos=V(5.6,0,12.6);
+{const g=new T.Group();g.position.set(boxPos.x,groundY(boxPos.x,boxPos.z),boxPos.z);g.rotation.y=Math.PI+0.35;root.add(g);
+ bx(g,1.7,0.78,1.0,M.wood2,[0,0.42,0],null,1);bx(g,1.78,0.1,1.08,M.dark,[0,0.06,0]);
+ const lid=bx(g,1.76,0.22,1.06,M.wood2,[0,0.92,0],null,1);
+ for(const x of [-0.84,0.84])bx(g,0.08,0.98,1.1,M.iron,[x,0.52,0]);for(const x of [-0.42,0.42])bx(g,0.06,1.0,1.1,M.iron,[x,0.52,0]);
+ bx(g,0.26,0.3,0.06,M.iron,[0,0.72,0.53]);bx(g,0.12,0.12,0.04,M.glow,[0,0.68,0.565],null,0,0);
+ const cl=bx(g,1.2,0.04,0.8,M.cloth,[0.1,1.05,0],[0,0.2,0]);
+ bx(g,0.5,0.32,0.4,M.straw,[1.25,0.16,0.1],[0,0.3,0]);block(boxPos.x,boxPos.z,0.95,0.7,-(Math.PI+0.35))}
 bake();
 
 // ---------- 施設（話しかける場所） ----------
@@ -360,6 +369,7 @@ const SPOTS=[
  {id:'guild',name:'クエスト掲示板',verb:'依頼を見る',x:-5.2,z:12.2,r:2.6},
  {id:'smith',name:'鍛冶屋',verb:'武器・防具を作る',x:smithPos.x-1.6,z:smithPos.z,r:3.0,spawn:[12,4,-Math.PI/2]},
  {id:'shop',name:'よろず屋',verb:'道具を買う',x:shopPos.x+2.6,z:shopPos.z,r:3.0,spawn:[-12,4,Math.PI/2]},
+ {id:'box',name:'アイテムボックス',verb:'装備・持ち物を替える',x:boxPos.x,z:boxPos.z-1.2,r:2.2,spawn:[boxPos.x-0.4,boxPos.z-2.6,0]},
  {id:'gate',name:'村の門',verb:'（狩りへは集会所で依頼を受けてね）',x:0,z:-26,r:3.2,spawn:[0,-20,0]},
 ];
 

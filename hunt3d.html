@@ -103,21 +103,23 @@ import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-atta
 import {BossTelegraph} from './boss-telegraph.js';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-const T=THREE,VER='0.44.2',$=id=>document.getElementById(id);
+const T=THREE,VER='0.45.0',$=id=>document.getElementById(id);
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
 if(bossInspect)document.body.classList.add('boss-inspect');
 const params=new URLSearchParams(location.search);
-const mode=params.get('mode'), mockMode=mode==='mock', online=mode==='host'||mode==='guest';
+const mode=params.get('mode'), mockMode=mode==='mock', online=['host','guest','lhost','lguest'].includes(mode);
 // 拠点の村（?village）。狩りは村のギルドから from=village で始まり、終わると村へ戻る
-const VILLAGE=params.has('village')&&!online&&!mockMode, FROM_VILLAGE=params.get('from')==='village';let VIL=null,VUI=null;
+const VILLAGE=params.has('village')&&!online&&!mockMode, FROM_VILLAGE=params.get('from')==='village';let VIL=null,VUI=null,VNET=null;
+// 狩りから村へ戻る（部屋でつながっていたら、同じ部屋に戻る）
+function villageURL(){const q=new URLSearchParams({village:'guild'});if(online&&FROM_VILLAGE){q.set('room',{host:'host',guest:'guest',lhost:'lhost',lguest:'lguest'}[mode]);q.set('code',params.get('code'))}return 'hunt3d.html?'+q}
 let room;
 if(online){
  $('ld').textContent='ルームに接続中…';
  try{
   const {createPeerRoom}=await import('./peer-battle.js');
-  room=await createPeerRoom(mode,params.get('code'),params.get('enemy')||'meadow_bull');
+  room=await createPeerRoom(mode,params.get('code'),params.get('enemy')||'meadow_bull',{retry:params.get('from')==='village'?(mode.endsWith('host')?15:30):0});
   addEventListener('pagehide',()=>room.close(),{once:true});
  }catch(error){
   $('ld').textContent=error.message+' ';
@@ -704,12 +706,12 @@ function makeHunterRig(){
  const skel=new T.Skeleton(HN.map(nm=>J[nm]));
  return {o,pivot,body,J,seg,skel};
 }
-async function buildSkinnedHunter(sword,bladeMat){
+async function buildSkinnedHunter(sword,bladeMat,equipOverride){
  const {GLTFLoader}=await import('./lib/jsm/loaders/GLTFLoader.js');
  const {o,pivot,body,J,seg,skel}=makeHunterRig();
  const response=await fetch('img/3d/hunter/catalog.json'+QV);
  if(!response.ok)throw new Error('防具一覧を読み込めません');
- const {sets}=await response.json(),loader=new GLTFLoader(),active={},revision={},equip=readHunterEquip();
+ const {sets}=await response.json(),loader=new GLTFLoader(),active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
  const base=await loadHunterPart(loader,'base','base',{},seg,skel,o);
  // Show exposed sections of the undersuit when checking armor fits.
  if(new URLSearchParams(location.search).get('fit')==='pink'){
@@ -1469,7 +1471,7 @@ async function finishHunt(){
  catch(error){console.error(error);reward='素材を保存できませんでした。'}
  if(!previewGear)try{reward+='　報酬金 '+await awardMoney(huntBoss)+'文'}catch(error){console.error(error)}
  setTimeout(()=>{if(hunt===huntNumber)showMsg('狩猟完了！',reward+(FROM_VILLAGE?'　まもなく村へ戻ります':''))},1800);
- if(FROM_VILLAGE)setTimeout(()=>{if(hunt===huntNumber)location.href='hunt3d.html?village=guild'},11000);
+ if(FROM_VILLAGE)setTimeout(()=>{if(hunt===huntNumber)location.href=villageURL()},11000);
 }
 // 暴角獣の当たり判定（体の球）
 function MHBf(){return [['head',null,V(0,0,M.headZ),M.bodyR*0.75],['neck',null,V(0,0,0.4),M.bodyR*0.7],['body',null,V(0,0.2,M.FZ-M.midZ),M.bodyR],['body',null,V(0,0,0),M.bodyR*1.05],['body',null,V(0,0,M.HZ-M.midZ),M.bodyR],['leg','fLL',V(0,-0.3,0),0.5],['leg','fLR',V(0,-0.3,0),0.5],['leg','bLL',V(0,-0.3,0),0.5],['leg','bLR',V(0,-0.3,0),0.5]]}
@@ -1708,7 +1710,7 @@ let paused=false;function pause(on){
  if(!on){if(equipView)showEquipSlots();$('back').focus({preventScroll:true})}
  else ($('eq').querySelector('button')??$('pzc')).focus({preventScroll:true});
 }
-$('back').onclick=()=>pause(true);$('pzc').onclick=()=>pause(false);$('pzr').onclick=()=>{restart();pause(false)};$('pzt').onclick=()=>{location.href='index.html'};$('pzv').onclick=()=>{location.href='hunt3d.html?village=guild'};
+$('back').onclick=()=>pause(true);$('pzc').onclick=()=>pause(false);$('pzr').onclick=()=>{restart();pause(false)};$('pzt').onclick=()=>{location.href='index.html'};$('pzv').onclick=()=>{location.href=villageURL()};
 
 // ===== カメラ =====
 const camT=V(0,1.5,0);let camDist=6.5;
@@ -1850,6 +1852,7 @@ function initBattleSync(){
  }
  localBattle=new LocalBattlePlayer(transport,{state:localPlayerState,hit:showLocalHit,onSnapshot:presentSnapshot});
  transport.onDisconnect(()=>{
+  if(FROM_VILLAGE){location.href=villageURL();return}
   roomDisconnected=true;
   $('ld').hidden=false;$('ld').style.display='flex';$('ld').textContent='ホストとの接続が切断されました。 ';
   const back=document.createElement('a');back.href='index.html';back.textContent='タイトルに戻る';$('ld').append(back);
@@ -1903,11 +1906,28 @@ function syncBattle(dt){
  }
 }
 
+// ===== 村のマルチプレイ：自分の姿を送る・仲間の姿を作る =====
+const r3=v=>Math.round(v*1000)/1000;
+function captureHunter(){const q=[];for(const nm of HN){const o=H.J[nm].quaternion;q.push(r3(o.x),r3(o.y),r3(o.z),r3(o.w))}
+ const b=H.body.position,bq=H.body.quaternion;return {x:r3(H.x),z:r3(H.z),yaw:r3(H.yaw),b:[r3(b.x),r3(b.y),r3(b.z),r3(bq.x),r3(bq.y),r3(bq.z),r3(bq.w),r3(H.pivot.rotation.x)],q,eq:H.equip||{}}}
+function labelSprite(text){const c=document.createElement('canvas');c.width=128;c.height=48;const g=c.getContext('2d');g.fillStyle='#2a1a10cc';g.beginPath();g.roundRect(4,4,120,40,10);g.fill();g.strokeStyle='#d8b060';g.lineWidth=3;g.stroke();
+ g.fillStyle='#f6e2b0';g.font='bold 26px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,64,26);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
+ const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(.6,.225,1);s.renderOrder=5;return s}
+async function buildRemoteHunter(eq,id){const valid={};for(const [slot] of SLOTS)valid[slot]=typeof eq?.[slot]==='string'?eq[slot]:'none';
+ const hb=buildHunter(),r=await buildSkinnedHunter(hb.sword,hb.bladeMat,valid);
+ r.J.handR.scale.set(.95,.5,.95);r.J.handL.scale.set(.95,.5,.95);r.J.chest.add(r.sword);r.sword.applyMatrix4(SW_BACK);
+ r.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});const label=labelSprite(String(id).toUpperCase());label.position.y=2.25;r.o.add(label);scene.add(r.o);
+ const qa=new T.Quaternion(),qb=new T.Quaternion();let first=true;
+ return {apply(s,dt){if(!s||!Array.isArray(s.q))return;const k=first?1:Math.min(1,dt*14);first=false;
+   r.o.position.x+=(s.x-r.o.position.x)*k;r.o.position.z+=(s.z-r.o.position.z)*k;r.o.rotation.y+=Math.atan2(Math.sin(s.yaw-r.o.rotation.y),Math.cos(s.yaw-r.o.rotation.y))*k;
+   const b=s.b||[];r.body.position.lerp(V(b[0]||0,b[1]||0,b[2]||0),k);qa.set(b[3]||0,b[4]||0,b[5]||0,b[6]??1);r.body.quaternion.slerp(qa,k);r.pivot.rotation.x+=((b[7]||0)-r.pivot.rotation.x)*k;
+   HN.forEach((nm,i)=>{qb.fromArray(s.q,i*4);if(Number.isFinite(qb.w))r.J[nm].quaternion.slerp(qb.normalize(),k)})},
+  dispose(){scene.remove(r.o);for(const list of Object.values(r.active||{}))list.forEach(a=>a.dispose());r.base?.dispose()}}}
 const NO_INPUT={mx:0,my:0,dx:0,dz:0,atk:false,atkHeld:false,tri:false,cir:false,both:false,r2:false,triHeld:false,cirHeld:false,r2Held:false,l2Held:false,r1Held:false,roll:false,sheathe:false,focus:false,guard:false,item:false};
 function villageInput(dt){
  const busy=VUI.busy(),talk=!busy&&(I.roll||I.sheathe);
  if(busy)Object.assign(I,NO_INPUT);else Object.assign(I,{atk:false,atkHeld:false,tri:false,cir:false,both:false,r2:false,triHeld:false,cirHeld:false,r2Held:false,l2Held:false,roll:false,sheathe:false,focus:false,guard:false,item:false});
- VUI.update(dt,H,talk,DEV);VIL.update(dt,H)}
+ VUI.update(dt,H,talk,DEV);VIL.update(dt,H);VNET?.update(dt)}
 // 回復薬：納刀中に□（V・回復ボタン）。飲む間は歩きが遅く、攻撃を受けると中断
 function drinkStep(dt){
  if(I.item&&!H.drawn&&!H.dead&&H.act==='loco'&&!(H.drinkT>0)&&H.potions>0){H.drinkT=1.1;H.potions--;useItem('potion').catch(console.error);sfx('charge1')}
@@ -1915,7 +1935,7 @@ function drinkStep(dt){
   H.drinkT-=dt;if(H.drinkT<=0){const heal=shopItems.potion.heal;H.hp=Math.min(150,H.hp+heal);H.hpR=Math.max(H.hpR,H.hp);dmgNum(V(H.x,2.0,H.z),'+'+heal,false,'h');sfx('charge2')}}
  $('pot').textContent='回復薬 ×'+(H.potions||0)+(H.drinkT>0?'　ごくごく…':'')}
 function step(dt){readInput(dt);
- if(roomDisconnected||paused&&!online)return;
+ if(roomDisconnected||paused&&!online){if(VILLAGE)VNET?.update(dt);return}
  if(VILLAGE&&VUI)villageInput(dt);
  if(!VILLAGE)drinkStep(dt);
  if(paused)Object.assign(I,{mx:0,my:0,dx:0,dz:0,atk:false,atkHeld:false,tri:false,cir:false,both:false,r2:false,triHeld:false,cirHeld:false,r2Held:false,l2Held:false,r1Held:false,roll:false,sheathe:false,focus:false,guard:false});
@@ -1960,6 +1980,7 @@ function step(dt){readInput(dt);
  $('hp').lastChild.style.width=H.hp/150*100+'%';H.hpR+=(H.hp-H.hpR)*Math.min(1,dt*2);$('hp').firstChild.style.width=H.hpR/150*100+'%';$('st').firstChild.style.width=H.st+'%';
  if(M.seen||M.aggro)$('name').style.opacity=1;
  const hv=V(H.x,2.1,H.z).project(cam);$('chg').style.left=(hv.x*0.5+0.5)*innerWidth+'px';$('chg').style.top=(-hv.y*0.5+0.5)*innerHeight+'px';
+ if(FROM_VILLAGE&&H.dead>6&&!H.leaving){H.leaving=true;showMsg('力尽きました…','村へ戻ります');setTimeout(()=>{location.href=villageURL()},2500)}
  $('help').textContent=VILLAGE?VUI.help(DEV):controlHelp(weapon.type,DEV)+(H.demon?'　【鬼人化中】':'')+(H.chargeCarry?'　溜め段階 '+H.chargeCarry:'')}
 let last=performance.now(),acc=0;
 function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!window.HUNT_MANUAL)step(dt);
@@ -2002,7 +2023,9 @@ function previewBoss(boss){
 }
 
 if(VILLAGE){document.body.classList.add('village');const [{buildVillage},{createVillageUI}]=await Promise.all([import('./village.js?v='+VER),import('./village-ui.js?v='+VER)]);
- VIL=buildVillage({T,scene,gtex,olMat,ver:VER,hunterKit:{makeHunterRig,loadHunterPart,HN,SK,loadHunterMotions,createHunterMotionPlayer}});VUI=createVillageUI({spots:VIL.spots,exitPointer:()=>document.exitPointerLock?.(),ver:VER})}
+ VIL=buildVillage({T,scene,gtex,olMat,ver:VER,hunterKit:{makeHunterRig,loadHunterPart,HN,SK,loadHunterMotions,createHunterMotionPlayer}});const {createVillageNet}=await import('./village-net.js?v='+VER);
+ VNET=createVillageNet({capture:captureHunter,buildRemote:buildRemoteHunter,onChange:()=>VUI?.refresh(),toast:t=>VUI?.say(t)});
+ VUI=createVillageUI({spots:VIL.spots,exitPointer:()=>document.exitPointerLock?.(),ver:VER,net:VNET,applyArmor:applyEquip})}
 else buildWorld();
 let customBoss=null;
 if(trialBossId){
@@ -2060,10 +2083,11 @@ hunterInit(hb);bullInit(bb3||buildBull());initTrail();
 if(VILLAGE){M.o.visible=false;M.dead=true;M.x=999;M.z=999;$('pzr').hidden=true;$('pzv').hidden=true;
  const at=VIL.spots.find(s=>s.id===params.get('village')&&s.spawn)||VIL.spots.find(s=>s.id==='gate');const [sx,sz,sy]=at.spawn;H.x=sx;H.z=sz;H.yaw=sy;camYaw=sy}
 else initBattleSync();
+if(VILLAGE&&/^(l?host|l?guest)$/.test(params.get('room')||'')&&/^[0-9]{6}$/.test(params.get('code')||''))VNET.resume(params.get('room'),params.get('code'));
 H.potions=progress().items.potion||0;
 $('ver').textContent=(previewGear?'試用：'+previewGear.name:weapon.name)+'　ver '+VER;$('ld').style.display='none';
 setAct(H,'loco',0.01);
-window.HUNT={H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
+window.HUNT={get VNET(){return VNET},get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
 requestAnimationFrame(loop);
 }
 }
