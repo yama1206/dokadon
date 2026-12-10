@@ -100,7 +100,7 @@ import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-atta
 import {BossTelegraph} from './boss-telegraph.js';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-const T=THREE,VER='0.40.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.41.0',$=id=>document.getElementById(id);
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
@@ -335,7 +335,17 @@ function mkHunterClips(rig){const G=GUARD;
   const span=m.hits?[m.hits[0][0],m.hits.at(-1)[1]]:m.hit||[m.dur*.4,m.dur*.6];
   const t1=Math.max(.05,Math.min(m.hold?.at??span[0]*.7,span[0]-.03)),t2=Math.max(t1+.04,(span[0]+span[1])/2);
   const [raised,strike]=STYLE[m.style]||STYLE.over;
-  HC['atk_'+id]=clip(rig,G,[[0,{}],[t1,raised,'out'],[t2,strike,'in2'],[Math.max(m.dur,t2+.1),{}]],{
+  let keys=[[0,{}],[t1,raised,'out'],[t2,strike,'in2'],[Math.max(m.dur,t2+.1),{}]];
+  if(m.style==='charge'){
+   // ため斬り：大剣を真上に振りかぶって止め、真下へまっすぐ振り下ろす
+   const up={spine:[-.25,0,0],chest:[-.15,0,0],head:[.25,0,0],uArmR:[-2.9,0,-.1],fArmR:[-.5,0,0],handR:[.5,0,0],thighL:[-.35,0,.1],shinL:[.35,0,0],thighR:[.3,0,-.1],shinR:[.15,0,0],_r:[-.08,0,0]};
+   const top={...up,spine:[-.28,0,0],chest:[-.17,0,0],uArmR:[-2.95,0,-.1],handR:[.55,0,0],thighL:[-.38,0,.1],shinL:[.4,0,0],_r:[-.1,0,0]};
+   const down={spine:[.55,0,0],chest:[.3,0,0],head:[-.5,0,0],uArmR:[-1,0,-.1],fArmR:[-.2,0,0],handR:[.6,0,0],thighL:[-.85,0,.1],shinL:[.95,0,0],footL:[-.1,0,0],thighR:[.55,0,-.1],shinR:[.3,0,0],_r:[-.3,0,0]};
+   const low={...down,spine:[.62,0,0],chest:[.32,0,0],head:[-.55,0,0],uArmR:[-.9,0,-.1],fArmR:[-.15,0,0],handR:[.72,0,0],thighL:[-.9,0,.1],shinL:[1,0,0],_r:[-.32,0,0]};
+   const hold=m.hold?.at??span[0]*.85;
+   keys=[[0,{}],[hold*.9,up,'out'],[hold,top],[span[0]+.04,down,'in'],[Math.min(m.dur-.15,span[1]+.22),low,'out'],[m.dur,{}]];
+  }
+  HC['atk_'+id]=clip(rig,G,keys,{
    id,hold:m.hold?.at,holdBtn:m.hold?.btn,holdMotion:m.hold?.motion,hit:m.hit||(m.hits?span:undefined),hits:m.hits,
    win:[m.win??m.dur*.7,m.dur],cancel:m.cancel??m.dur*.7,move:m.move||[],next:m.next||{},
    dmg:m.dmgs||[Math.round(100*weaponType.power*(m.dmg??1))],stop:weapon.type==='greatsword'?[.09,.04]:[ranged?.035:.055,.025],
