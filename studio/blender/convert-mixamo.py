@@ -1,4 +1,9 @@
-"""Transfer one Mixamo FBX action to the DOKADON rig and export a motion GLB."""
+"""Transfer one Mixamo FBX action to the DOKADON rig and export a motion GLB.
+
+The rig's bind T-pose has the arms twisted 90 degrees from Mixamo's palms-down T-pose.
+The game removes that twist when it loads hunter motions (untwistArms in
+lib/jsm/dokadon/hunter-motions.js), so keep this output unchanged.
+"""
 import math
 from pathlib import Path
 import re

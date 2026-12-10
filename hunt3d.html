@@ -103,7 +103,7 @@ import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-atta
 import {BossTelegraph} from './boss-telegraph.js';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-const T=THREE,VER='0.42.1',$=id=>document.getElementById(id);
+const T=THREE,VER='0.43.0',$=id=>document.getElementById(id);
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
@@ -932,7 +932,7 @@ function alignGrip(authored,dt){
   const z=target.clone().normalize(),y=H.gripEdge.clone().addScaledVector(z,-H.gripEdge.dot(z)).normalize().negate(),x=V().crossVectors(y,z).normalize();
   const goalE=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));
   blade.quaternion.slerp(goalE,Math.min(1,dt*18));return;
- }else if(authored&&weapon.type==='lance'&&H.act.startsWith('atk_'))target=V(1,0,0);
+ }
  const goal=new T.Quaternion().setFromUnitVectors(V(0,0,1),target.clone().normalize());
  blade.quaternion.slerp(goal,Math.min(1,dt*(authored?18:10)));
 }
