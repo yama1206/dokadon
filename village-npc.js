@@ -59,10 +59,13 @@ export function poseVillager(v,kind,time,dt){const J=v.J;const s=Math.sin(time*1
  const set=(nm,x,y,z)=>J[nm].rotation.set(x,y,z);
  set('spine',s,0,0);set('chest',s*0.5,0,0);
  set('thighL',0,0,0.04);set('thighR',0,0,-0.04);set('shinL',0,0,0);set('shinR',0,0,0);
- if(kind==='smith'){const ph=(time*1.1)%1;let up;if(ph<0.72)up=T_ease(ph/0.72);else up=1-Math.pow((ph-0.72)/0.28,2);
-  const a=-0.55-1.9*up;set('uArmR',a,0,-0.15);set('fArmR',-0.5-0.5*up,0,0);set('handR',0.3,0,0);
-  set('uArmL',-0.55,0,0.35);set('fArmL',-1.0,0,0);set('spine',0.12-0.08*up,0,0);set('head',0.25,0,0);
-  return ph<0.72?0:(ph+dt*1.1>=1?1:0)}
+ if(kind==='smith'){// 低い腰掛けに座り、目の前の低い金床を右手の槌で叩く。左手は火ばさみで鉄を押さえる
+  const ph=(time*0.9)%1;let up;if(ph<0.15)up=0;else if(ph<0.72)up=T_ease((ph-0.15)/0.57);else up=1-Math.pow((ph-0.72)/0.28,2);
+  set('thighL',-1.45,0,0.12);set('thighR',-1.45,0,-0.12);set('shinL',1.5,0,0);set('shinR',1.5,0,0);set('footL',-0.05,0,0);set('footR',-0.05,0,0);
+  set('spine',0.28,0,0);set('chest',0.12-0.1*up,0,0);set('head',0.35-0.15*up,0,0);
+  set('uArmR',-(SMITH.armDown+(SMITH.armUp-SMITH.armDown)*up),0,-0.12);set('fArmR',-(SMITH.foreDown+(SMITH.foreUp-SMITH.foreDown)*up),0,0);set('handR',SMITH.wrist,0,0);
+  set('uArmL',-0.75,0,0.22);set('fArmL',-0.75,0,-0.25);set('handL',0.2,0,0);
+  return ph<0.72?0:(ph+dt*0.9>=1?1:0)}
  if(kind==='bow'){// 手を前で重ねて静かに立つ
   set('uArmL',-0.28,0,0.22);set('fArmL',-1.05,0,-0.55);set('uArmR',-0.28,0,-0.22);set('fArmR',-1.05,0,0.55);return 0}
  // 元気に立つ（ときどき手を振る）
@@ -70,4 +73,5 @@ export function poseVillager(v,kind,time,dt){const J=v.J;const s=Math.sin(time*1
  set('uArmL',0,0,0.12);set('fArmL',-0.25,0,0);
  if(wave){set('uArmR',0,0,-2.5);set('fArmR',0,0,-0.3+wave)}else{set('uArmR',0,0,-0.12);set('fArmR',-0.25,0,0)}
  return 0}
+export const SMITH={armDown:0.55,armUp:1.95,foreDown:0.55,foreUp:1.25,wrist:0.35,drop:0.47};
 function T_ease(u){return u*u*(3-2*u)}

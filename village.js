@@ -165,7 +165,7 @@ const smith=building({x:20,z:4,rot:Math.PI/2,w:10,d:8,h:3.4,rise:2.2,ov:1.2,base
 const forgeG=new T.Group();smith.add(forgeG);forgeG.position.set(-2.2,0.35,1.6);
 bx(forgeG,2.4,2.0,2.0,M.stone,[0,1.0,0],null,1.2,0.02);add(forgeG,new T.PlaneGeometry(1.0,0.7),M.coal,[0,0.9,-1.01],[0,Math.PI,0],null,0);
 bx(forgeG,1.0,5.6,1.0,M.stone,[0,4.8,0.3],null,1.2,0.02);
-const anvil=new T.Group();smith.add(anvil);anvil.position.set(1.2,0.35,-3.1);bx(anvil,0.5,0.6,0.5,M.beam,[0,0.3,0],null,1,0.015);bx(anvil,0.9,0.3,0.4,M.iron,[0,0.75,0],null,1,0.015);
+const anvil=new T.Group();smith.add(anvil);anvil.position.set(1.2,0.35,-3.1);
 // 武器掛け
 for(let i=0;i<4;i++){const sw=add(smith,new T.BoxGeometry(0.08,1.6,0.22),M.iron,[2.8+i*0.4-0.6,0.35+1.6,3.6],[0,0,0.05],null,0.012)}
 bx(smith,2.4,0.12,0.2,M.beam,[2.8,0.35+2.5,3.7],null,1,0.01);
@@ -285,14 +285,37 @@ const smithPos=toWorld(smith,1.2,0,-2.3),shopPos=toWorld(shop,0,0,-2.3),guildPos
 const NPC=[villager({x:smithPos.x,z:smithPos.z,y:0.35,ry:Math.PI/2,kimono:0x4a3a30,obi:0x2a1a12,band:true,hammer:true}),
  villager({x:shopPos.x,z:shopPos.z,y:0.35,ry:-Math.PI/2,kimono:0x5a7ab0,obi:0xd8a040,bun:true}),
  villager({x:guildPos.x,z:guildPos.z,y:0,ry:0,kimono:0xc85a6a,obi:0xf0d890,bun:true})];
-const anvilTop=toWorld(anvil,0,0.95,0);
+let anvilTop=toWorld(anvil,0,0.95,0);
+// 親方：腰掛けと低い金床。槌を手に握らせ、振り下ろしたときの槌の位置に金床の上面を合わせる
+const forgeWork=[];
+function seatSmith(v,pose){const fy=0.35,S=v.SMITH;v.o.position.y=fy-S.drop;
+ // 槌：柄は手のひらを通って前へ、頭は柄の先で下を向く
+ const hm=new T.Group();v.J.handR.add(hm);hm.position.set(0,-0.07,0.0);
+ const hh=new T.Mesh(CYL8,M.beam);hh.scale.set(.022,.46,.022);hh.rotation.x=Math.PI/2;hh.position.z=0.17;hm.add(hh);
+ const hd=new T.Mesh(new T.BoxGeometry(.11,.2,.13),M.iron);hd.position.set(0,-0.03,0.38);hm.add(hd);v.hammerHead=hd;
+ // 振り下ろした瞬間の姿勢で槌の頭の位置を測る
+ v.o.updateMatrixWorld(true);pose(v,'smith',(0.999)/0.9,0);v.o.updateMatrixWorld(true);
+ const hit=hd.localToWorld(V(0,-0.1,0));const base=v.o.position.clone();
+ const top=Math.max(fy+0.25,hit.y),ax=hit.x,az=hit.z;
+ const g=new T.Group();g.position.set(ax,fy,az);scene.add(g);
+ const stump=top-fy-0.16;const st=new T.Mesh(new T.CylinderGeometry(.24,.28,stump,10),M.wood2);st.position.y=stump/2;g.add(st);
+ const iron=new T.Mesh(new T.BoxGeometry(.5,.16,.24),M.iron);iron.position.y=stump+0.08;g.add(iron);
+ const horn=new T.Mesh(new T.ConeGeometry(.08,.22,8),M.iron);horn.rotation.z=Math.PI/2;horn.position.set(-.35,stump+0.1,0);g.add(horn);
+ const bar=new T.Mesh(new T.BoxGeometry(.32,.035,.05),new T.MeshBasicMaterial({color:0xff9a40}));bar.position.set(.05,stump+0.175,0);g.add(bar);v.bar=bar;
+ for(const m of [st,iron,horn]){m.castShadow=true;m.add(new T.Mesh(m.geometry,olMat(0.012)))}
+ // 腰掛け
+ const seat=new T.Mesh(new T.CylinderGeometry(.22,.25,0.4,10),M.wood2);seat.position.set(base.x,fy+0.2,base.z-0.05);seat.castShadow=true;scene.add(seat);seat.add(new T.Mesh(seat.geometry,olMat(0.012)));
+ anvilTop=V(ax,top+0.02,az);forgeWork.push(g,seat);v.anvil=g}
+const _m4=new T.Matrix4(),_q=new T.Quaternion(),_q2=new T.Quaternion(),_e=V(),_up=V(0,1,0);
+function gaze(head,target){head.parent.updateMatrixWorld(true);head.updateMatrixWorld(true);head.getWorldPosition(_e);
+ _m4.lookAt(target,_e,_up);_q.setFromRotationMatrix(_m4);head.parent.getWorldQuaternion(_q2);head.quaternion.copy(_q2.invert().multiply(_q))}
 // 絵から作った3Dの村人が読みこめたら、仮の村人と入れ替える
 const NPC3D=[];
-if(ctx.hunterKit)import('./village-npc.js'+(ctx.ver?'?v='+ctx.ver:'')).then(({loadVillager,poseVillager})=>{
- const specs=[['smith',0,{scale:1.0,face:-Math.PI/2,kind:'smith'}],['shop',1,{scale:0.9,face:Math.PI/2,kind:'cheer'}],['guild',2,{scale:0.92,face:Math.PI,kind:'bow'}]];
- for(const [id,i,o] of specs)loadVillager(ctx,id,o).then(v=>{const old=NPC[i];old.g.visible=false;
+if(ctx.hunterKit)import('./village-npc.js'+(ctx.ver?'?v='+ctx.ver:'')).then(({loadVillager,poseVillager,SMITH})=>{
+ const specs=[['smith',0,{scale:1.0,face:0,kind:'smith'}],['shop',1,{scale:0.9,face:Math.PI/2,kind:'cheer'}],['guild',2,{scale:0.92,face:Math.PI,kind:'bow'}]];
+ for(const [id,i,o] of specs)loadVillager(ctx,id,o).then(v=>{v.SMITH=SMITH;const old=NPC[i];old.g.visible=false;
   v.o.position.copy(old.g.position);v.o.rotation.y=o.face;scene.add(v.o);v.kind=o.kind;v.pose=poseVillager;v.face=o.face;
-  if(o.kind==='smith'){const hm=new T.Group();v.J.handR.add(hm);hm.position.set(0,-0.12,0);const hh=new T.Mesh(CYL8,M.beam);hh.scale.set(.025,.42,.025);hh.position.z=0.12;hh.rotation.x=Math.PI/2;hm.add(hh);const hd=new T.Mesh(new T.BoxGeometry(.12,.12,.22),M.iron);hd.position.z=0.34;hd.rotation.y=Math.PI/2;hm.add(hd)}
+  if(o.kind==='smith')seatSmith(v,poseVillager);
   NPC3D[i]=v}).catch(e=>console.warn('村人の3Dを読み込めません',id,e))});
 
 // ---------- 小物（樽・木箱・俵・薪・桶） ----------
@@ -355,6 +378,7 @@ function update(dt,H){time+=dt;updParticles(dt,time);
  for(const [i,l] of hanging.entries())l.rotation.z=Math.sin(time*1.4+i)*0.06;
  // 親方の槌（2拍に1回たたく）
  for(const [i,v] of NPC3D.entries()){if(!v)continue;if(v.pose(v,v.kind,time,dt)&&i===0)strikeT=0.25;
+  if(v.kind==='smith'){gaze(v.J.head,anvilTop);continue}// 親方は打つところだけを見る
   const look=H?Math.atan2(H.x-v.o.position.x,H.z-v.o.position.z):0,near=H&&Math.hypot(H.x-v.o.position.x,H.z-v.o.position.z)<5;
   const want=near?Math.atan2(Math.sin(look-v.face),Math.cos(look-v.face)):0;v.hy=(v.hy||0)+(Math.max(-0.9,Math.min(0.9,want))-(v.hy||0))*Math.min(1,dt*4);v.J.head.rotation.y=v.hy}
  const sm=NPC[0],ph=(time*1.3)%1;sm.arms[1].rotation.x=ph<.7?-2.4*Math.sin(ph/.7*Math.PI/2):-2.4*(1-(ph-.7)/.3);sm.arms[1].rotation.x=-sm.arms[1].rotation.x*0.9-0.2;
