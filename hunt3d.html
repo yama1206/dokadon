@@ -103,7 +103,7 @@ import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-atta
 import {BossTelegraph} from './boss-telegraph.js';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-const T=THREE,VER='0.44.1',$=id=>document.getElementById(id);
+const T=THREE,VER='0.44.2',$=id=>document.getElementById(id);
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');

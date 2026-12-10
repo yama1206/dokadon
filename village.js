@@ -290,8 +290,11 @@ let anvilTop=toWorld(anvil,0,0.95,0);
 const forgeWork=[];
 function seatSmith(v,pose){const fy=0.35,S=v.SMITH;v.o.position.y=fy-S.drop;
  // 槌：柄は手のひらを通って前へ、頭は柄の先で下を向く
- const hm=new T.Group();v.J.handR.add(hm);hm.position.set(0,-0.07,0.0);
- const hh=new T.Mesh(CYL8,M.beam);hh.scale.set(.022,.46,.022);hh.rotation.x=Math.PI/2;hh.position.z=0.17;hm.add(hh);
+ const hm=new T.Group();v.J.handR.add(hm);hm.position.set(0,-0.055,0.0);
+ const hh=new T.Mesh(CYL8,M.beam);hh.scale.set(.02,.5,.02);hh.rotation.x=Math.PI/2;hh.position.z=0.14;hm.add(hh);hh.add(new T.Mesh(CYL8,olMat(0.4)));
+ // 柄を巻きこむ指（こぶし）
+ const fistMat=tm('fist',null,0xc88a64);const fist=new T.Mesh(new T.CapsuleGeometry(.038,.05,4,8),fistMat);fist.rotation.x=Math.PI/2;fist.scale.set(1.15,1,1);fist.position.set(0,0,0);hm.add(fist);fist.add(new T.Mesh(fist.geometry,olMat(0.008)));
+ const thumb=new T.Mesh(new T.CapsuleGeometry(.016,.04,3,6),fistMat);thumb.position.set(0.03,-0.01,0.035);thumb.rotation.set(0.3,0,-0.6);hm.add(thumb);
  const hd=new T.Mesh(new T.BoxGeometry(.11,.2,.13),M.iron);hd.position.set(0,-0.03,0.38);hm.add(hd);v.hammerHead=hd;
  // 振り下ろした瞬間の姿勢で槌の頭の位置を測る
  v.o.updateMatrixWorld(true);pose(v,'smith',(0.999)/0.9,0);v.o.updateMatrixWorld(true);
@@ -312,7 +315,7 @@ function gaze(head,target){head.parent.updateMatrixWorld(true);head.updateMatrix
 // 絵から作った3Dの村人が読みこめたら、仮の村人と入れ替える
 const NPC3D=[];
 if(ctx.hunterKit)import('./village-npc.js'+(ctx.ver?'?v='+ctx.ver:'')).then(({loadVillager,poseVillager,SMITH})=>{
- const specs=[['smith',0,{scale:1.0,face:0,kind:'smith'}],['shop',1,{scale:0.9,face:Math.PI/2,kind:'cheer'}],['guild',2,{scale:0.92,face:Math.PI,kind:'bow'}]];
+ const specs=[['smith',0,{scale:1.0,face:0,kind:'smith',fist:['R']}],['shop',1,{scale:0.9,face:Math.PI/2,kind:'cheer'}],['guild',2,{scale:0.92,face:Math.PI,kind:'bow'}]];
  for(const [id,i,o] of specs)loadVillager(ctx,id,o).then(v=>{v.SMITH=SMITH;const old=NPC[i];old.g.visible=false;
   v.o.position.copy(old.g.position);v.o.rotation.y=o.face;scene.add(v.o);v.kind=o.kind;v.pose=poseVillager;v.face=o.face;
   if(o.kind==='smith')seatSmith(v,poseVillager);

@@ -24,6 +24,10 @@ export async function loadVillager(ctx,id,o){
   const u=(x-bb.min.x)/W,v=(y-bb.min.y)/Hh;uvF[i*2]=u;uvF[i*2+1]=v;uvB[i*2]=1-u;uvB[i*2+1]=v;wg[i]=clamp((nor.getZ(i)+0.35)/0.7,0,1);
   let X=(x-cx)*s;const ax=Math.abs(X);if(ax>0.24)X=Math.sign(X)*(0.24+(ax-0.24)*k);
   pos.setXYZ(i,X,(y-bb.min.y)*s,(z-cz)*s)}
+ // 握りこぶし：指先を手首の方へ縮めて丸める（槌を握らせる手）
+ for(const sd of o.fist||[]){const [w0,w1]=seg['hand'+sd],dir=V().subVectors(w1,w0).normalize(),p=V(),off=V();
+  for(let i=0;i<n;i++){p.set(pos.getX(i),pos.getY(i),pos.getZ(i));off.subVectors(p,w0);const al=off.dot(dir);if(al<=0.01)continue;
+   off.addScaledVector(dir,-al).multiplyScalar(0.85);const na=0.01+(al-0.01)*0.32;p.copy(w0).addScaledVector(dir,na).add(off);pos.setXYZ(i,p.x,p.y,p.z)}}
  geo.setAttribute('uvF',new T.BufferAttribute(uvF,2));geo.setAttribute('uvB',new T.BufferAttribute(uvB,2));geo.setAttribute('wgt',new T.BufferAttribute(wg,1));
  geo.computeVertexNormals();
  // 重み：腕は腕の骨だけ、腰より下は脚、それ以外は胴と頭
