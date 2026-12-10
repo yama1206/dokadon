@@ -174,7 +174,7 @@ for(const [bxp,bzp] of [[3.8,-1],[4.2,0.2]]){add(smith,CYL8,M.wood2,[bxp,0.35+0.
 // アイテム屋（よろず屋。店先に棚と品物）
 const shop=building({x:-20,z:4,rot:-Math.PI/2,w:10,d:8,h:3.2,rise:2.0,ov:1.2,base:0.35,front:'open',sign:'よろず屋',roof:'thatch'});
 bx(shop,7,1.0,1.0,M.plank,[0,0.35+0.5,-3.2],null,2,0.015);bx(shop,7.2,0.1,1.2,M.beam,[0,0.35+1.05,-3.2],null,1,0.012);
-for(let i=0;i<9;i++){const px=-3+i*0.75,k=i%3;add(shop,k===0?SPH:CYL8,[M.pot,M.pot2,M.straw][k],[px,0.35+1.1+(k===0?0.18:0.15),-3.2+rr(-.2,.2)],null,k===0?[0.22,0.2,0.22]:k===1?[0.16,0.3,0.16]:[0.28,0.22,0.28],0.012)}
+for(let i=0;i<9;i++){const px=-3+i*0.75,k=i%3;if(Math.abs(px)<0.9)continue;add(shop,k===0?SPH:CYL8,[M.pot,M.pot2,M.straw][k],[px,0.35+1.1+(k===0?0.18:0.15),-3.2+rr(-.2,.2)],null,k===0?[0.22,0.2,0.22]:k===1?[0.16,0.3,0.16]:[0.28,0.22,0.28],0.012)}
 for(let r=0;r<3;r++){bx(shop,7,0.1,0.8,M.plank,[0,0.35+0.8+r*0.8,3.2],null,2,0.01);for(let i=0;i<10;i++)add(shop,i%2?CYL8:SPH,i%3?M.pot:M.pot2,[-3.2+i*0.7,0.35+1.0+r*0.8,3.2],null,i%2?[0.13,0.28,0.13]:[0.17,0.17,0.17],0.01)}
 eave(shop,8,1.6,0.35+3.0,0.7,-4.05,-1);
 // 店先の布の日よけ
@@ -286,6 +286,14 @@ const NPC=[villager({x:smithPos.x,z:smithPos.z,y:0.35,ry:Math.PI/2,kimono:0x4a3a
  villager({x:shopPos.x,z:shopPos.z,y:0.35,ry:-Math.PI/2,kimono:0x5a7ab0,obi:0xd8a040,bun:true}),
  villager({x:guildPos.x,z:guildPos.z,y:0,ry:0,kimono:0xc85a6a,obi:0xf0d890,bun:true})];
 const anvilTop=toWorld(anvil,0,0.95,0);
+// 絵から作った3Dの村人が読みこめたら、仮の村人と入れ替える
+const NPC3D=[];
+if(ctx.hunterKit)import('./village-npc.js'+(ctx.ver?'?v='+ctx.ver:'')).then(({loadVillager,poseVillager})=>{
+ const specs=[['smith',0,{scale:1.0,face:-Math.PI/2,kind:'smith'}],['shop',1,{scale:0.9,face:Math.PI/2,kind:'cheer'}],['guild',2,{scale:0.92,face:Math.PI,kind:'bow'}]];
+ for(const [id,i,o] of specs)loadVillager(ctx,id,o).then(v=>{const old=NPC[i];old.g.visible=false;
+  v.o.position.copy(old.g.position);v.o.rotation.y=o.face;scene.add(v.o);v.kind=o.kind;v.pose=poseVillager;v.face=o.face;
+  if(o.kind==='smith'){const hm=new T.Group();v.J.handR.add(hm);hm.position.set(0,-0.12,0);const hh=new T.Mesh(CYL8,M.beam);hh.scale.set(.025,.42,.025);hh.position.z=0.12;hh.rotation.x=Math.PI/2;hm.add(hh);const hd=new T.Mesh(new T.BoxGeometry(.12,.12,.22),M.iron);hd.position.z=0.34;hd.rotation.y=Math.PI/2;hm.add(hd)}
+  NPC3D[i]=v}).catch(e=>console.warn('村人の3Dを読み込めません',id,e))});
 
 // ---------- 小物（樽・木箱・俵・薪・桶） ----------
 function barrel(x,z,s=1){const g=new T.Group();g.position.set(x,0,z);root.add(g);const prof=[[.3,0],[.36,.2],[.38,.45],[.36,.7],[.3,.9]].map(([a,b])=>new T.Vector2(a*s,b*s));add(g,new T.LatheGeometry(prof,12),M.wood2,null,null,null,0.02);
@@ -346,8 +354,11 @@ function update(dt,H){time+=dt;updParticles(dt,time);
  for(const [i,f] of flames.entries()){f.scale.y=(i<2?1.1-i*.35:.8)*(1+Math.sin(time*(11+i*3)+i)*.18);f.rotation.y=time*(i%2?2:-2);f.scale.x=f.scale.z=(i<2?1.1-i*.35:.8)*(1+Math.sin(time*7+i*2)*.08)}
  for(const [i,l] of hanging.entries())l.rotation.z=Math.sin(time*1.4+i)*0.06;
  // 親方の槌（2拍に1回たたく）
+ for(const [i,v] of NPC3D.entries()){if(!v)continue;if(v.pose(v,v.kind,time,dt)&&i===0)strikeT=0.25;
+  const look=H?Math.atan2(H.x-v.o.position.x,H.z-v.o.position.z):0,near=H&&Math.hypot(H.x-v.o.position.x,H.z-v.o.position.z)<5;
+  const want=near?Math.atan2(Math.sin(look-v.face),Math.cos(look-v.face)):0;v.hy=(v.hy||0)+(Math.max(-0.9,Math.min(0.9,want))-(v.hy||0))*Math.min(1,dt*4);v.J.head.rotation.y=v.hy}
  const sm=NPC[0],ph=(time*1.3)%1;sm.arms[1].rotation.x=ph<.7?-2.4*Math.sin(ph/.7*Math.PI/2):-2.4*(1-(ph-.7)/.3);sm.arms[1].rotation.x=-sm.arms[1].rotation.x*0.9-0.2;
- if(ph<.7&&(ph+dt*1.3)>=.7){strikeT=0.25}
+ if(!NPC3D[0]&&ph<.7&&(ph+dt*1.3)>=.7){strikeT=0.25}
  if(strikeT>0){strikeT-=dt;sparkle()}
  for(const p of sparks){if(!p.s.visible)continue;p.t+=dt;p.v.y-=9*dt;p.s.position.addScaledVector(p.v,dt);if(p.t>.5)p.s.visible=false}
  for(const [i,n] of NPC.entries()){n.g.position.y=(n.o.y||0)+Math.sin(time*2+i)*0.01;
