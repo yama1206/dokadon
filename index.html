@@ -98,6 +98,35 @@ html,body{overscroll-behavior:none}
  #panel .gear-list{max-height:min(36vh,260px)}
  #panel .gear-tools+.gear-layout .gear-list,#panel .gear-tools+.gear-layout .gear-inspect{max-height:min(31vh,220px)}
 }
+#panel.forge-menu{background:#202a2c;border-color:#707a71;box-shadow:0 12px 45px #090d0ef0}
+#panel.forge-menu h2{color:#f4d494}
+#panel.forge-menu .gear-inspect{background:#171f21;border-color:#61736e;border-top-color:#d6ad6a}
+#panel.forge-menu .gear-inspect-title{align-items:start;flex-direction:column}
+#panel.forge-menu .gear-inspect-title .gear-icon{flex:none;width:100%;height:112px;background:#101719;border-radius:8px}
+#panel.forge-menu .gear-inspect-title img{object-fit:contain;image-rendering:auto}
+#panel.forge-menu .gear-inspect-title .gear-icon:not(.gear-art) img{width:64px;height:64px}
+#panel.forge-menu .gear-data th,#panel.forge-menu .gear-data td{border-color:#43524e}
+#panel.forge-menu .gear-action{color:#e8ca87}
+#panel .forge-tree{display:grid;gap:7px;min-width:max-content;padding:3px}
+#panel .forge-tree-row{display:grid;grid-template-columns:74px repeat(8,64px);align-items:stretch;gap:10px}
+#panel .forge-tree-row>span{display:grid;place-content:center;font-size:11px;color:#c6cfc8}
+#panel .forge-tree-row>.forge-branch{position:relative;justify-content:start;color:#efce8d;font-weight:bold}
+#panel .forge-branch::before{content:'';position:absolute;right:-5px;top:-4px;bottom:-4px;border-right:1px solid #8b9c90}
+#panel .forge-tree-row:nth-child(2) .forge-branch::before{top:50%}
+#panel .forge-tree-row:last-child .forge-branch::before{bottom:50%}
+#panel .forge-branch::after{content:'';position:absolute;left:calc(100% + 5px);top:50%;width:5px;border-top:1px solid #8b9c90}
+#panel .forge-tree .it{position:relative;min-width:0;min-height:55px;padding:4px;display:grid;gap:2px;place-items:center;background:#283638;border:1px solid #60706b;border-radius:7px}
+#panel .forge-tree .it::after{content:'';position:absolute;left:100%;top:50%;width:11px;border-top:1px solid #8b9c90;pointer-events:none}
+#panel .forge-tree .it:last-child::after{display:none}
+#panel .forge-tree .it.cur{border-color:#f0cd84;background:#475240}
+#panel .forge-tree .it.dis:not(.cur){opacity:.62}
+#panel .forge-tree .gear-icon{width:30px;height:30px;margin:0}
+#panel .forge-tree img{width:100%;height:100%;object-fit:contain}
+#panel .forge-tree small{font-size:9px;line-height:1.2;color:#e6dfd3;white-space:nowrap}
+@media(max-width:620px){
+ #panel.forge-menu .gear-inspect-title{flex-direction:row;align-items:center}
+ #panel.forge-menu .gear-inspect-title .gear-icon{width:76px;height:72px}
+}
 #panel .desc{font-size:12.5px;line-height:1.6;color:#e2cfae;margin:10px 2px 0;padding:6px 10px;white-space:pre-line;background:rgba(0,0,0,.28);border-radius:2px}
 #panel .desc:empty{display:none}
 #panel .hint{position:sticky;bottom:-12px;z-index:2;background:linear-gradient(180deg,rgba(40,16,10,.92),#24100a);margin-bottom:-12px!important;padding-bottom:10px!important;display:flex;gap:14px;justify-content:flex-end;font-size:11.5px;color:var(--mute);margin:10px 2px 0;padding-top:7px;border-top:1px solid rgba(216,165,72,.2)}
@@ -152,13 +181,14 @@ body.depth.dtouch #dctl{display:block}
  </div>
  <div id="pads"><button class="pad" id="padDon">ドン<br><small>×</small></button><button class="pad" id="padKa">カッ<br><small>○</small></button></div>
 </div>
+<script src="game-content.js"></script>
 <script>
 'use strict';
 /* =====================================================================
    dokadon  ―  太鼓のリズムで部隊に命令する横スクロール協力ゲーム
    ・単一HTML。画像・音は img/ と sound/ に置くと差し替わる（README.md 参照）
    ===================================================================== */
-const VERSION='0.22.0';
+const VERSION='0.24.0';
 const BPM=120,BEAT=60/BPM;
 const WIN_PERFECT=0.05,WIN_GOOD=0.12;     // 判定幅（秒）
 const H=540,GROUND=440,MAXP=5;
@@ -298,6 +328,12 @@ STAGES.forEach((st,i)=>{const s=i+1,m=k=>`s${s}_${k}`;
     cost:{[m(0)]:h(2+(s>>2)),[m(1)]:h(2+(s>>2)),[m(tag==='a'?3:tag==='b'?2:4)]:1}}}}
 });
 // スキル（手紙で付く効果。モンダンの効果のうち、このゲームで使えるものだけ）
+const STUDIO_TRIAL=globalThis.DOKADON_TRIAL===true;
+for(const row of Object.values(globalThis.DOKADON_CONTENT?.armor||{})){
+ if(row.fitOnly||!ARMOR_SLOTS.includes(row.slot)||(ITEMS[row.id]&&ITEMS[row.id].slot!==row.slot))continue;
+ ITEMS[row.id]={...ITEMS[row.id],id:row.id,slot:row.slot,name:row.name,v:row.hp,stage:row.stage,
+  cost:row.materials,sk:row.skills,description:row.description,iconPath:row.icon,rarity:row.rarity,unlock:row.unlock};
+}
 const SKILLS={
  atk_up:{n:'攻撃',d:'本人の攻撃力 +1%/pt'},def_up:{n:'防御',d:'受けるダメージ -1%/pt'},hp_up:{n:'体力',d:'本人の最大体力 +2%/pt'},
  crit_up:{n:'会心',d:'会心率 +1%/pt'},crit_dmg:{n:'会心威力',d:'会心ダメージ +3%/pt'},evade:{n:'見切り',d:'1.5%/pt の確率で攻撃を完全に避ける'},
@@ -323,8 +359,8 @@ function letterText(L){return Object.entries(L.skills).map(([k,p])=>`${SKILLS[k]
 
 /* ======================= セーブ ======================= */
 // テストモード：メニューの見出しの丸マーク（三つ巴）を素早く5回タップで入る／出る。ふだんのセーブとは別の場所に保存するので、元の進み具合は消えない
-let TEST=false;try{TEST=localStorage.getItem('dokadon_test')==='1'}catch(e){}
-const SAVE_KEY=TEST?'dokadon_save_test':'dokadon_save_v1';
+let TEST=false;try{TEST=!STUDIO_TRIAL&&localStorage.getItem('dokadon_test')==='1'}catch(e){}
+const SAVE_KEY=STUDIO_TRIAL?'dokadon_studio_trial':TEST?'dokadon_save_test':'dokadon_save_v1';
 const MY_SET_COUNT=5;
 function newSave(){return{mySets:[],memberProfiles:{},name:'プレイヤー',mats:{},cleared:{},maxStage:1,owned:['hw0','w0_gshield','w0_spear','w0_bow','sw0','head0','body0','arms0','waist0','legs0'],equip:{hw:'hw0',w1:'w0_gshield',w2:'w0_spear',w3:'w0_bow',o0:null,o1:null,o2:null,o3:null},letters:[],letterSeq:1,set:{vol:0.9,metro:0.5,bgm:0.6,offset:0,padSize:100,padOpacity:null}}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.mats){const d=newSave();return migrateEquipment(Object.assign(d,s,{set:Object.assign(d.set,s.set||{}),equip:Object.assign(d.equip,s.equip||{}),mySets:Array.isArray(s.mySets)?s.mySets.slice(0,MY_SET_COUNT):[],memberProfiles:s.memberProfiles||{}}))}}catch(e){}return migrateEquipment(newSave())}
@@ -339,10 +375,10 @@ function migrateEquipment(S){const old=/^ha(\d)([ab])$/;
  S.equip.armor=armor;
  S.equip.letters=resolveEquippedLetters(S.equip,S.letters);
  delete S.equip.letter;
- delete S.equip.ha;S.owned=S.owned.filter(id=>ITEMS[id]);return S}
+ delete S.equip.ha;return S}
 function armorFor(equip,M){
  const armor=equip.armor?.[M.w]||equip;   // 旧セーブ・旧マイセットの共有防具を各兵士へ引き継ぐ
- return Object.fromEntries(ARMOR_SLOTS.map(slot=>[slot,armor[slot]||slot+'0']));
+ return Object.fromEntries(ARMOR_SLOTS.map(slot=>[slot,ITEMS[armor[slot]]?.slot===slot?armor[slot]:slot+'0']));
 }
 function equippedLetterId(equip,M){
  return (equip.letters?equip.letters[M.w]:M===MEMBERS[0]?equip.letter:null)??null;
@@ -355,6 +391,11 @@ function resolveEquippedLetters(equip,letters){
  }));
 }
 let SAVE=loadSave();
+if(STUDIO_TRIAL){
+ SAVE.maxStage=STAGES.length;
+ for(const key of Object.keys(QUESTS))SAVE.cleared[key]=true;
+ STAGES.forEach((stage,i)=>stage.mats.forEach((_,j)=>{const key=`s${i+1}_${j}`;SAVE.mats[key]??=999}));
+}
 if(TEST){SAVE.maxStage=8;for(const id in ITEMS)if(!SAVE.owned.includes(id))SAVE.owned.push(id);try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}   // 全ステージ解放・装備を全部持つ
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
 function matName(id){const m=/^s(\d)_(\d)$/.exec(id);return m?STAGES[m[1]-1].mats[m[2]]:id}
@@ -605,9 +646,9 @@ const TOMOE_D='M0,-34 A34,34 0 0 1 29.4,17 A30,30 0 0 0 12,-20 Z M13,-21 A13,13 
  R.setProperty('--lock',u(`viewBox="0 0 12 14"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="#c4a57a" stroke-width="1.6"/><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#c4a57a"/>`))})();
 const GAME={mode:'boot'};
 function setMode(m){GAME.mode=m;sceneBgm(m);document.body.classList.toggle('battle',m==='battle');document.body.classList.toggle('depth',m==='depth');$('ver').style.display=(m==='title'||m==='boot')?'flex':'none'}
-$('verText').textContent='ver '+VERSION+(TEST?'　テストモード':'');
+$('verText').textContent='ver '+VERSION+(STUDIO_TRIAL?'　Studio仮反映':TEST?'　テストモード':'');
 {let taps=[];$('panel').addEventListener('pointerdown',ev=>{const h=ev.target.closest&&ev.target.closest('#panel h2');if(!h)return;const r=h.getBoundingClientRect();if(ev.clientX-r.left>34)return;   // 見出し左の丸マーク
- const now=performance.now();taps=taps.filter(t=>now-t<1500);taps.push(now);if(taps.length<5)return;taps=[];
+ if(STUDIO_TRIAL)return;const now=performance.now();taps=taps.filter(t=>now-t<1500);taps.push(now);if(taps.length<5)return;taps=[];
  const on=!TEST;try{if(on){const real=localStorage.getItem('dokadon_save_v1');if(!localStorage.getItem('dokadon_save_test')&&real)localStorage.setItem('dokadon_save_test',real);localStorage.setItem('dokadon_test','1')}else localStorage.removeItem('dokadon_test')}catch(e){}
  toast(on?'テストモードに入ります（全ステージ解放・装備すべて）':'テストモードを終わります（元のセーブに戻ります）');setTimeout(()=>location.reload(),900)})}
 $('updBtn').addEventListener('click',e=>{e.stopPropagation();location.href=location.pathname+'?v='+Date.now()});
@@ -698,6 +739,19 @@ $('panel').addEventListener('error',e=>{
  }else if(img.hasAttribute('data-extra-art')){img.remove()}
  else img.parentElement.classList.add('missing');
 },true);
+function smithTree(rows,items,selected){
+ const stages=STAGES.map((_,i)=>'<span>'+ (i+1) +'</span>').join('');
+ const heading='<div class="forge-tree-row"><span>段階</span>'+stages+'</div>';
+ const cells=rows.map((row,index)=>{
+  const start=index*STAGES.length;
+  const nodes=items.slice(start,start+STAGES.length).map((it,column)=>{
+   const j=start+column;
+   return `<button class="it${j===selected?' cur':''}${it.dis?' dis':''}" data-i="${j}" aria-pressed="${j===selected}" aria-label="${esc(it.label+' '+it.status)}">${gearIconMarkup(it)}<small>${esc(it.status)}</small></button>`;
+  }).join('');
+  return `<div class="forge-tree-row"><span class="forge-branch">${esc(row)}</span>${nodes}</div>`;
+ }).join('');
+ return '<div class="forge-tree" aria-label="武器の派生図">'+heading+cells+'</div>';
+}
 const UI={cur:null,idx:{},
  active(){return!!this.cur},
  show(def){this.cur=def;if(this.idx[def.key]==null)this.idx[def.key]=0;this.render()},
@@ -709,21 +763,25 @@ const UI={cur:null,idx:{},
   if(d.input)h+=`<input id="uiIn" maxlength="${d.input.max||12}" value="${esc(inVal!=null?inVal:d.input.value||'')}" placeholder="${esc(d.input.ph||'')}" autocomplete="off">`;
   const selected=its[i],split=!!d.gearAction;
   const oldList=split&&p.dataset.key===d.key?p.querySelector('.gear-list'):null;
-  const listScroll=oldList?.scrollTop||0;
+  const listScroll=oldList?.scrollTop||0, listScrollX=oldList?.scrollLeft||0;
   const detailScroll=oldList&&p.querySelector('.it.cur')?.dataset.i===String(i)?p.querySelector('.gear-inspect').scrollTop:0;
   if(d.gearTools){
    const arrows=DEV==='pad'||DEV==='key';
    h+=`<div class="gear-tools"><button data-gear-tool="filter">${arrows?'← ':''}絞り込み<small>${esc(d.gearTools.filterLabel)}</small></button><button data-gear-tool="sort">${arrows?'→ ':''}並べ替え<small>${esc(d.gearTools.sortLabel)}</small></button></div>`;
   }
   if(split)h+='<div class="gear-layout"><div class="gear-list" aria-label="装備候補">';
+  if(d.treeRows)h+=smithTree(d.treeRows,its,i);
+  else{
   h+=`<div class="items" style="grid-template-columns:repeat(${d.cols||1},1fr)">`;
   its.forEach((it,j)=>{const content=it.gear?gearRow(it,split):esc(it.label)+(it.sub?`<span class="sub">${esc(it.sub)}</span>`:'');
    h+=`<button class="it${j===i?' cur':''}${it.dis?' dis':''}${it.gear?' gear':''}${it.equipped?' equipped':''}" data-i="${j}"${split?` aria-pressed="${j===i}"`:''}>${content}</button>`});
   h+='</div>';
+  }
   if(split)h+=`</div><section class="gear-inspect" aria-label="装備詳細">${gearDetails(selected,d.currentGear)}</section></div>`;
   else h+=`<div class="desc">${selected?.desc?esc(selected.desc):''}</div>`;
   h+=`<div class="hint">${d.hint?esc(d.hint):uiHint(!!d.back,d.gearAction,split&&(!selected||selected.dis))}</div>`;
   p.classList.toggle('gear-menu',split);
+  p.classList.toggle('forge-menu',!!d.forge);
   const sc=p.dataset.key===d.key?p.scrollTop:0;p.innerHTML=h;p.dataset.key=d.key;p.style.display='block';p.scrollTop=sc;
   if(d.key==='equip')queueMemberPortraits();
   p.querySelectorAll('[data-gear-tool]').forEach(el=>{el.onclick=()=>{audioInit();d.gearTools[el.dataset.gearTool]()}});
@@ -732,10 +790,12 @@ const UI={cur:null,idx:{},
    if(split){if(next!==i){this.idx[d.key]=next;this.render();p.querySelector('.it.cur')?.focus({preventScroll:true})}return}
    this.idx[d.key]=next;this.activate()}});
   const ce=p.querySelector('.it.cur');
-  if(split){const list=p.querySelector('.gear-list');list.scrollTop=listScroll;p.querySelector('.gear-inspect').scrollTop=detailScroll;
+  if(split){const list=p.querySelector('.gear-list');list.scrollTop=listScroll;list.scrollLeft=listScrollX;p.querySelector('.gear-inspect').scrollTop=detailScroll;
    if(ce){const lr=list.getBoundingClientRect(),cr=ce.getBoundingClientRect();
     if(cr.bottom>lr.bottom)list.scrollTop+=cr.bottom-lr.bottom+2;
-    else if(cr.top<lr.top)list.scrollTop-=lr.top-cr.top+2}
+    else if(cr.top<lr.top)list.scrollTop-=lr.top-cr.top+2;
+    if(cr.right>lr.right)list.scrollLeft+=cr.right-lr.right+2;
+    else if(cr.left<lr.left)list.scrollLeft-=lr.left-cr.left+2}
    return}
   if(ce){if(i===its.length-1){p.scrollTop=p.scrollHeight;return}   // いちばん下を選んだら、下の説明とボタンまで全部見せる
    const pr=p.getBoundingClientRect(),cr=ce.getBoundingClientRect(),hn=p.querySelector('.hint'),bottom=hn?Math.min(pr.bottom,hn.getBoundingClientRect().top):pr.bottom;   // 下に貼りついた操作ヒントの裏に隠れないように
@@ -753,6 +813,17 @@ const UI={cur:null,idx:{},
 
 /* ======================= 画面の流れ ======================= */
 function boot(){showTitle()}
+function hunt3dUrl(enemy){
+ const params=new URLSearchParams({v:VERSION});
+ if(enemy)params.set('enemy',enemy);
+ const {type,off}=calcStats().hero;
+ const look=type==='great'?'greatsword':type;
+ if(globalThis.DOKADON_CONTENT?.weapons?.[look]){
+  params.set('weapon',look);
+  if(ITEMS[off]?.wt==='shield')params.set('shield','1');
+ }
+ return 'hunt3d.html?'+params;
+}
 function showTitle(){setMode('title');B=null;
  UI.show({key:'title',title:'メニュー',info:`${SAVE.name} さん　到達：ステージ${SAVE.maxStage}「${STAGES[SAVE.maxStage-1].name}」`,items:[
   {label:'ひとりで遊ぶ',desc:'自分の拠点から出撃します',act(){netSolo();showBase()}},
@@ -760,7 +831,7 @@ function showTitle(){setMode('title');B=null;
   {label:'部屋コードで入る',act:showJoin},
   {label:'部屋一覧から入る',act:showRoomList},
   {label:'奥行きアクション（試作）',desc:'3Dの草原を三人称視点で歩いて、暴角獣を狩る試作です（ステージ1）',act:startDepth},
-  {label:'本物の3D（試作）',desc:'3Dのハンターと暴角獣で、モンハンのような重い大剣の動きを試す試作です',act(){location.href='hunt3d.html?v='+VERSION}},
+  {label:'本物の3D（試作）',desc:'3Dのハンターで暴角獣と戦います',act(){location.href=hunt3dUrl()}},
   {label:'あそびかた',act:showHelp},
   {label:'設定',act:()=>showSettings(showTitle)}],back:null})}
 function showHelp(){UI.show({key:'help',title:'あそびかた',info:
@@ -803,7 +874,14 @@ function rewardText(q){return'報酬：'+Object.entries(q.reward).map(([i,n])=>`
 function showQuestStages(){const max=roomMax();UI.show({key:'qst',title:'依頼：ステージを選ぶ',items:STAGES.map((st,i)=>({label:`${i+1}. ${st.name}`,sub:i+1>max?'未解放':undefined,dis:i+1>max,why:'まだ解放されていません',act:()=>showQuests(i+1)})),back:showBase})}
 function showQuests(s){const qs=['k1','k2','ex','x1','x2','u'].map(k=>QUESTS[`s${s}${k}`]);
  UI.show({key:'q'+s,title:`依頼：${STAGES[s-1].name}`,items:qs.map(q=>{const ok=questAvail(q);return{label:(SAVE.cleared[q.id]?'★ ':'')+q.name,sub:ok?rewardText(q):lockText(q),dis:!ok,why:lockText(q).replace('出現','挑めます'),desc:q.desc,act:()=>confirmQuest(q)}}),back:showQuestStages})}
-function confirmQuest(q){UI.show({key:'qc',title:q.name,info:q.desc+'\n'+rewardText(q)+(NET.mode==='host'?`\n参加：${NET.members.length}人（全員いっしょに出撃します）`:''),items:[{label:'出撃！',act:()=>hostStartQuest(q)},{label:'やめる',act:()=>showQuests(q.stage)}],back:()=>showQuests(q.stage)})}
+function confirmQuest(q){
+ const items=[{label:'出撃！',act:()=>hostStartQuest(q)}];
+ if(NET.mode==='solo'&&['wolf','stag_beetle','forest_rabbit'].includes(q.boss)){
+  items.push({label:'3Dで戦う（試作）',desc:'ひとり用の3D戦闘です。クエストの達成や報酬には反映されません。',act:()=>{location.href=hunt3dUrl(q.boss)}});
+ }
+ items.push({label:'やめる',act:()=>showQuests(q.stage)});
+ UI.show({key:'qc',title:q.name,info:q.desc+'\n'+rewardText(q)+(NET.mode==='host'?`\n参加：${NET.members.length}人（全員いっしょに出撃します）`:''),items,back:()=>showQuests(q.stage)})
+}
 
 function skText(o){return Object.entries(o||{}).filter(([k])=>SKILLS[k]).map(([k,v])=>`${SKILLS[k].n}+${v}`).join(' ')}
 function statText(it){if(it.wt==='shield')return`盾（片手剣と持つ）　体力 +${Math.round(it.v*1.5)}`;if(it.slot==='hw'||it.slot==='sw')return`${it.wt?WT[it.wt].n+'　':''}攻撃${it.slot==='sw'?'+':' '}${it.v}`;const t=skText(it.sk);return`体力 +${it.v}`+(t?'　'+t:'')}
@@ -812,14 +890,44 @@ function setText(it){const S=it.set&&ARMOR_SETS[it.set];if(!S)return'';const a=s
 5部位：${b||'なし'}`}
 function canCraft(it){return Object.entries(it.cost).every(([m,n])=>(SAVE.mats[m]||0)>=n)}
 function gearIcon(slot,wt){if(Object.hasOwn(WT,wt))return wt;if(ARMOR_SLOTS.includes(slot))return slot;return ''}
-function gearItem(it,fields={}){return{gear:true,icon:gearIcon(it.slot,it.wt),label:it.name,sub:statText(it),...fields}}
+function gearItem(it,fields={}){return{gear:true,icon:gearIcon(it.slot,it.wt),label:it.name,sub:statText(it)+(it.rarity?'　レア '+it.rarity:''),...fields,
+ desc:[it.description,fields.desc].filter(Boolean).join('\n')}}
 function equippedGear(equipped){return{equipped,status:equipped?'装備中':''}}
 function showSmith(){UI.show({key:'smith',title:'鍛冶屋',info:NET.mode!=='solo'?`部屋の解放範囲（ステージ${roomMax()}まで）の装備が作れます`:'',items:Object.keys(SLOT_NAMES).map(sl=>({gear:true,icon:gearIcon(sl,sl==='hw'?ITEMS[DEF_EQ.hw].wt:undefined),label:SLOT_NAMES[sl],act:()=>sl==='hw'?showSmithWeapons():showSmithList(sl)})),back:showBase})}
 function showSmithWeapons(){UI.show({key:'smw',title:'鍛冶屋：武器',items:Object.keys(WT).map(wt=>({gear:true,icon:gearIcon('hw',wt),label:WT[wt].n,sub:wt==='shield'?'片手剣と持つ':wt==='gshield'?'両手持ち':'',act:()=>showSmithList('hw',wt)})),back:showSmith})}
-function showSmithList(sl,wt){const max=roomMax();const list=Object.values(ITEMS).filter(it=>it.slot===sl&&(!wt||it.wt===wt)&&it.stage>=1&&it.stage<=max);
- UI.show({key:'sm_'+sl+(wt||''),title:'鍛冶屋：'+(wt?WT[wt].n:SLOT_NAMES[sl]),gearAction:'作成する',items:list.map(it=>{const own=SAVE.owned.includes(it.id),craftable=canCraft(it);
-  return gearItem(it,{...(it.slot==='hw'?weaponArtwork(it):armorArtwork(it,0)),status:own?'作成済み':craftable?'作成可能':'素材不足',materials:Object.entries(it.cost).map(([m,n])=>[matName(m),SAVE.mats[m]||0,n]),desc:setText(it),dis:own||!craftable,why:own?'もう持っています':'素材が足りません',
-   act(){for(const[m,n]of Object.entries(it.cost))SAVE.mats[m]-=n;SAVE.owned.push(it.id);saveGame();sfx('clear');confirmEquip(it,()=>showSmithList(sl,wt))}})}),back:wt?showSmithWeapons:showSmith})}
+function smithItem(it,back){
+ const locked=it.stage>roomMax()||(it.unlock&&!SAVE.cleared[it.unlock]);
+ const own=SAVE.owned.includes(it.id),craftable=canCraft(it);
+ const skillInfo=Object.entries(it.sk||{}).map(([key,points])=>{
+  const skill=SKILLS[key];
+  return skill?`${skill.n} +${points}　${skill.d}`:'';
+ }).filter(Boolean).join('\n');
+ const status=locked?'未解放':own?'作成済み':craftable?'作成可能':'素材不足';
+ return gearItem(it,{...(it.slot==='hw'?weaponArtwork(it):armorArtwork(it,0)),status,
+  materials:Object.entries(it.cost).map(([m,n])=>[matName(m),SAVE.mats[m]||0,n]),
+  desc:[`ステージ${it.stage}　${status}`,skillInfo,setText(it)].filter(Boolean).join('\n'),
+  dis:locked||own||!craftable,why:locked?'ステージまたは依頼の解放が必要です':own?'もう持っています':'素材が足りません',
+  act(){for(const[m,n]of Object.entries(it.cost))SAVE.mats[m]-=n;SAVE.owned.push(it.id);saveGame();sfx('clear');confirmEquip(it,back)}});
+}
+function showSmithList(sl,wt){
+ const reopen=()=>showSmithList(sl,wt);
+ const key='sm_'+sl+(wt||'');
+ if(sl==='hw'){
+  const branches=[['a','強敵の系統'],['b','緊急の系統'],['c','希少種の系統']];
+  if(wt==='tachi')branches.unshift(['field','採集の系統']);
+  const items=branches.flatMap(([branch])=>STAGES.map((_,i)=>{
+   const stage=i+1;
+   const id=branch==='field'?`hw${stage}a`:branch==='b'&&wt==='great'?`hw${stage}b`:`w_${wt}_${stage}${branch}`;
+   return smithItem(ITEMS[id],reopen);
+  }));
+  UI.show({key,title:'鍛冶屋・'+WT[wt].n+'の派生図',forge:true,gearAction:'作成する',cols:STAGES.length,
+   treeRows:branches.map(([,name])=>name),items,back:showSmithWeapons});
+  return;
+ }
+ const list=Object.values(ITEMS).filter(it=>it.slot===sl&&it.stage>=1&&it.stage<=roomMax()&&(!it.unlock||SAVE.cleared[it.unlock]));
+ UI.show({key,title:'鍛冶屋・防具 / '+SLOT_NAMES[sl],forge:true,gearAction:'作成する',
+  items:list.map(it=>smithItem(it,reopen)),back:showSmith});
+}
 function confirmEquip(it,back){const put=(sl,equip=SAVE.equip)=>({gear:true,icon:gearIcon(it.slot,it.wt),act(){equip[sl]=it.id;saveGame();toast(`${it.name} を装備しました`);back()}});
  const armorOption=M=>{const armor=SAVE.equip.armor[M.w];
   return {label:`${memberName(M)}に装備する`,sub:`今：${(ITEMS[armor[it.slot]]||ITEMS[it.slot+'0']).name}`,...put(it.slot,armor)}};
@@ -1053,6 +1161,7 @@ function weaponArtwork(it){
  return path?{art:[path],artFallback:fallback}:{art:[fallback]};
 }
 function armorArtwork(it,i){
+ if(it.iconPath)return{art:[it.iconPath]};
  const {base,fem}=memberAppearance(i),set=puppetArmorSet(it,base||PUP_BASE,fem);
  const parts=Object.keys(PUP_SLOT).filter(key=>PUP_SLOT[key]===it.slot);
  const fallback=it.set?`img/armor/${it.id}.png`:'';

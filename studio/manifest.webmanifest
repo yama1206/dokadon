@@ -1,0 +1,9 @@
+{
+  "id": "/",
+  "name": "DOKADON Studio",
+  "short_name": "DOKADON Studio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#171b1b",
+  "theme_color": "#171b1b"
+}

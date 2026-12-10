@@ -14,11 +14,12 @@ def rig_source():
         'const V=(x,y,z)=>new T.Vector3(x,y,z), clamp=T.MathUtils.clamp;',
         "const H={skinned:true,drawn:false,ph:0,spd:0};",
         block('function joint(', 'function setAct('),
+        block('const _S=V()', '// ---------- 色'),
         block('const HN=', 'function buildHunter('),
         block('const hp0=', '// ===== 本物の3Dモデル'),
         block('const SK=', 'function loadImg('),
         block('function projMat(', '// 絵のカメラから'),
-        block('function loadTex(', 'function threeViewArmorMaterial('),
+        block('function loadTex(', 'function fitHunterPart('),
         block('function fitHunterPart(', 'async function loadHunterPart('),
         block('function hunterLining(', 'function readHunterEquip('),
         block(" const o=new T.Group(),pivot=joint('pivot',o,0,0.6,0),body=joint('body',pivot,0,-0.6,0),J={},jp=",
@@ -32,5 +33,25 @@ def rig_source():
           else hLoco(pose,dt);
           applyPose(character,pose);
         }""",
-        'export { makeRig, mkHunterClips, animateRig, applyPose, fitHunterPart, loadTex, projMat, hunterLining, P, STAND };',
+        """function previewWeaponAttack(character, mount, seconds, pose, slot = 'atk1', type = 'greatsword', shield = false) {
+          const clip = HC[slot];
+          if (seconds >= clip.dur) return false;
+          applyPose(character, sample(clip, seconds, pose));
+          if(type==='dual'){
+            for(const part of ['uArm','fArm','hand']){
+              const rotation=character.J[part+'R'].rotation;
+              character.J[part+'L'].rotation.set(rotation.x,-rotation.y,-rotation.z);
+            }
+            return true;
+          }
+          if (shield || type === 'sword' || type === 'bow') return true;
+          const {uArmL, fArmL, handL, chest} = character.J;
+          const target = mount.localToWorld(V(0, -.2 * .92 / 2.1, 0));
+          const pole = chest.localToWorld(V(.6, -.5, -.25));
+          ik2(uArmL, fArmL, -SK.fArm[1], -SK.hand[1], target, pole);
+          handL.quaternion.identity();
+          return true;
+        }""",
+        block('function setStudioShield(', 'function hLoco('),
+        'export { makeRig, mkHunterClips, animateRig, previewWeaponAttack, fitHunterPart, loadTex, projMat, threeViewArmorMaterial, hunterLining, applyPose, clip, sample, ik2, setStudioShield, P, STAND };',
     ])

@@ -1,5 +1,7 @@
 """Local armor processing, reusing the game's ComfyUI workflow and texture routine."""
 import ctypes
+import hashlib
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -17,8 +19,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools/armor3d'))
 from generate import Comfy, SOURCE, WORKFLOW, multiview_reference, prep, reference
 from pack import project_texture
+from boss_texture import visible_projections
+from quadruped_texture import bake_regions
 
 VIEWS = ('front', 'side', 'back')
+BOSS_VIEWS = (*VIEWS, 'top')
 PARTS = ('head', 'body', 'upperArmL', 'upperArmR', 'armL', 'armR', 'waist', 'legL', 'legR')
 SOURCES = json.loads((ROOT / 'tools/armor3d/sources.json').read_text(encoding='utf-8'))
 BULL = SOURCES['sets']['bull']['parts']
@@ -27,6 +32,10 @@ COMFY = Comfy('http://127.0.0.1:8188')
 
 
 class Interrupted(RuntimeError):
+    pass
+
+
+class MeshQualityError(ValueError):
     pass
 
 
@@ -67,7 +76,7 @@ def generation_inputs(folder, job):
     graph['8']['inputs'].update(octree_resolution=192 if job['low'] else 256)
     graph['10']['inputs'].update(target_face_count=3500, placement_mode='midpoint')
     if job.get('mode') != 'multiview':
-        return graph, {'2': prep(armor_reference(folder / 'front.png'))}
+        return graph, {'2': prep(armor_reference(folder / 'front.png'))}, None
 
     graph['1']['inputs']['ckpt_name'] = 'hunyuan3d-dit-v2-mv_fp16.safetensors'
     graph['7']['inputs'].update(steps=20, cfg=7.5)
@@ -84,7 +93,8 @@ def generation_inputs(folder, job):
         }}
         conditions[slot] = [encoder, 0]
     graph['4'] = {'class_type': 'Hunyuan3Dv2ConditioningMultiView', 'inputs': conditions}
-    return graph, images
+    key = hashlib.sha256(b''.join(images.values()) + json.dumps(graph, sort_keys=True).encode()).hexdigest()
+    return graph, images, DATA / 'multiview-cache' / (key + '.glb')
 
 
 def prepare_graph(folder, job, graph, images):
@@ -100,20 +110,78 @@ def prepare_graph(folder, job, graph, images):
     return graph
 
 
+def valid_glb(raw):
+    return len(raw) >= 12 and raw[:4] == b'glTF' and len(raw) == int.from_bytes(raw[8:12], 'little')
+
+
+def scaled_weapon_glb(path, scale):
+    if scale == [1, 1, 1]:
+        return path.read_bytes()
+    scene = trimesh.load_scene(path)
+    scene.apply_transform(np.diag([*scale, 1]))
+    return scene.export(file_type='glb')
+
+
+def check_body_mesh(raw):
+    mesh = trimesh.load(BytesIO(raw), file_type='glb', force='mesh', process=False)
+    mesh.merge_vertices(merge_tex=True, merge_norm=True)
+    mesh.update_faces(mesh.nondegenerate_faces())
+    edges = np.bincount(mesh.edges_unique_inverse)
+    # Tolerate limited open edges, but reject scattered holes or edges shared by too many faces.
+    if not len(edges) or np.mean(edges == 1) > 0.06 or np.mean(edges > 2) > 0.025:
+        raise MeshQualityError('胴の3Dメッシュに多数の穴または接続不良があります')
+
+
+def finish_model(folder, job, raw, seconds, update, cache=None, cached=False):
+    if not valid_glb(raw):
+        raise ValueError('GLBが破損しています')
+    multiview = job.get('mode') == 'multiview'
+    check_body = multiview and job['part'] == 'body'
+    if check_body:
+        check_body_mesh(raw)
+    (folder / 'raw.glb').write_bytes(raw)
+    full_boss = job['part'] == 'boss' and not job.get('bossComponent')
+    triangles = texture_glb(folder, job.get('unlit', False), multiview=multiview,
+                            repair_normals=check_body, full_boss=full_boss, head_boundary=job.get('headBoundary'))
+    if cache and not cached:
+        cache.parent.mkdir(exist_ok=True)
+        temporary = cache.with_suffix('.tmp')
+        temporary.write_bytes(raw)
+        temporary.replace(cache)
+    region_file = folder / 'texture-regions.json'
+    regions = {'detectedHeadBoundary':json.loads(region_file.read_text(encoding='utf-8'))['headBoundary']} if region_file.exists() else {}
+    update(triangles=triangles, seconds=seconds, status='done', cached=cached, **regions,
+           pauseRequested=False, connectionError=None)
+    return True
+
+
 def armor_reference(path, box=None):
     with Image.open(path) as source:
         has_alpha = source.getchannel('A').getextrema()[0] < 255
     return reference(path, box, use_alpha=has_alpha)
 
 
-def texture_glb(folder, *, multiview=False):
+def unlit_materials(tree):
+    tree.setdefault('extensionsUsed', []).append('KHR_materials_unlit')
+    for material in tree['materials']:
+        material.setdefault('extensions', {})['KHR_materials_unlit'] = {}
+
+
+def texture_glb(folder, unlit=False, *, multiview=False, repair_normals=False, full_boss=False, front_min_depth=None, head_boundary=None):
     mesh = trimesh.load(folder / 'raw.glb', force='mesh', process=False)
+    if repair_normals:
+        mesh.merge_vertices()
+        trimesh.repair.fix_normals(mesh, multibody=True)
+    if len(mesh.faces) > 4000:
+        mesh = mesh.simplify_quadric_decimation(face_count=3500)
     size = mesh.extents
     if not len(mesh.faces) or min(size) <= 0:
         raise ValueError('有効なメッシュがありません')
-    atlas = Image.new('RGB', (768, 512))
+    use_top = (folder / 'top.png').is_file()
+    views = BOSS_VIEWS if use_top else VIEWS
+    atlas = Image.new('RGB', (256 * len(views), 512))
     available = []
-    for view in VIEWS:
+    for view in views:
         image = folder / (view + '.png')
         if not image.exists():
             continue
@@ -128,20 +196,36 @@ def texture_glb(folder, *, multiview=False):
     vertices = mesh.vertices[mesh.faces].reshape(-1, 3)
     xyz = (vertices - mesh.bounds[0]) / size
     uv = np.zeros((len(vertices), 2))
-    for view in VIEWS:
+    if full_boss or use_top:
+        direction, visible_u, visible_v = visible_projections(mesh, xyz, available, front_min_depth)
+        with Image.open(folder / ('side.webp' if 'side' in available else 'front.webp')) as tex:
+            area = np.asarray(tex.crop((tex.width//3, tex.height//3, tex.width*2//3, tex.height*2//3)).convert('RGB'))
+            neutral = tuple(np.median(area, axis=(0,1)).astype(int))
+        atlas.paste(neutral, (0, 0, 16, 16))
+        uv[:, :] = [8/atlas.width, 1-8/atlas.height]
+    for view in views:
         mask = np.repeat(direction == view, 3)
         projection = view if view in available else 'front'
         column = available.index(projection)
-        x = {'front': xyz[:, 0], 'back': 1 - xyz[:, 0], 'side': 1 - xyz[:, 2]}[view]
+        x = {'front': xyz[:, 0], 'back': 1 - xyz[:, 0], 'side': 1 - xyz[:, 2], 'top': xyz[:, 0]}[view]
+        y = xyz[:, 1]
+        if full_boss or use_top:
+            x, y = visible_u, visible_v
         uv[mask, 0] = (column * 256 + 2.5 + x[mask] * 251) / atlas.width
-        uv[mask, 1] = (130.5 + xyz[mask, 1] * 251) / atlas.height
+        uv[mask, 1] = (130.5 + y[mask] * 251) / atlas.height
+    if full_boss and use_top and set(available) == set(BOSS_VIEWS):
+        references = {view:multiview_reference(folder / (view + '.png')) for view in available}
+        atlas, uv, boundary = bake_regions(mesh, xyz, references, head_boundary)
+        save_json(folder / 'texture-regions.json', {'headBoundary':boundary})
     material = trimesh.visual.material.PBRMaterial(baseColorTexture=atlas, metallicFactor=0, roughnessFactor=0.85)
     visual = trimesh.visual.texture.TextureVisuals(uv=uv, material=material)
     textured = trimesh.Trimesh(vertices, np.arange(len(vertices)).reshape(-1, 3),
                                vertex_normals=mesh.vertex_normals[mesh.faces].reshape(-1, 3),
                                visual=visual, process=False)
     temp = folder / 'armor.tmp'
-    temp.write_bytes(textured.export(file_type='glb'))
+    temp.write_bytes(textured.export(
+        file_type='glb', tree_postprocessor=unlit_materials if unlit else None,
+    ))
     temp.replace(folder / 'armor.glb')
     return len(mesh.faces)
 
@@ -160,7 +244,7 @@ def from_silhouettes(folder, job, update):
     if len(mesh.faces) > 3500:
         mesh = mesh.simplify_quadric_decimation(face_count=3500)
     mesh.export(folder / 'raw.glb')
-    triangles = texture_glb(folder)
+    triangles = texture_glb(folder, job.get('unlit', False))
     update(triangles=triangles, seconds=round(time.monotonic() - started, 3), status='done',
            pauseRequested=False, connectionError=None, samples=[capture, {'at': time.time(), **sample()}])
     return True
@@ -171,14 +255,20 @@ def execute(folder, job, update):
     if job.get('mode') == 'silhouette':
         return from_silhouettes(folder, job, update)
     started = time.monotonic()
+    cache = None
     if not job.get('prompt'):
+        graph, images, cache = generation_inputs(folder, job)
+        if cache and cache.is_file():
+            raw = cache.read_bytes()
+            if valid_glb(raw):
+                return finish_model(folder, job, raw, 0, update, cached=True)
         queue = COMFY.data('/queue')
         if queue['queue_running'] or queue['queue_pending']:
             return False
-        graph, images = generation_inputs(folder, job)
         graph = prepare_graph(folder, job, graph, images)
         prompt = COMFY.data('/prompt', {'prompt': graph})['prompt_id']
-        update(prompt=prompt, status='running', samples=[], started=time.time(), connectionError=None)
+        update(prompt=prompt, status='running', samples=[], started=time.time(), connectionError=None,
+               cacheKey=cache.stem if cache else None)
     prompt = job['prompt']
     while True:
         metrics = sample()
@@ -209,12 +299,10 @@ def execute(folder, job, update):
                 if isinstance(item, dict) and item.get('filename', '').endswith('.glb'))
     url = '/view?' + urllib.parse.urlencode({key: meta[key] for key in ('filename', 'subfolder', 'type')})
     raw = COMFY.request(url)
-    if raw[:4] != b'glTF' or len(raw) != int.from_bytes(raw[8:12], 'little'):
-        raise ValueError('GLBが破損しています')
-    (folder / 'raw.glb').write_bytes(raw)
     timestamps = {event: info.get('timestamp') for event, info in status['messages'] if isinstance(info, dict)}
     start = timestamps.get('execution_start')
     end = timestamps.get('execution_success')
     seconds = (end - start) / 1000 if start and end else round(time.monotonic() - started, 1)
-    update(triangles=texture_glb(folder, multiview=job.get('mode') == 'multiview'), seconds=seconds, status='done', pauseRequested=False, connectionError=None)
-    return True
+    key = job.get('cacheKey')
+    cache = DATA / 'multiview-cache' / (key + '.glb') if key else None
+    return finish_model(folder, job, raw, seconds, update, cache)

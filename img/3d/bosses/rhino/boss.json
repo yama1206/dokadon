@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "enemy": "rhino",
+  "name": "草原の鎧犀",
+  "skinnedModel": "rhino_top_layer.glb"
+}
