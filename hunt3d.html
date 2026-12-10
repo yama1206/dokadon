@@ -103,7 +103,7 @@ import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-atta
 import {BossTelegraph} from './boss-telegraph.js';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-const T=THREE,VER='0.43.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.43.1',$=id=>document.getElementById(id);
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
@@ -688,8 +688,8 @@ function buildTemporaryArmor(J,item){
  return {meshes:pieces,dispose(){for(const mesh of pieces){mesh.removeFromParent();mesh.geometry.dispose()}}};
 }
 
-async function buildSkinnedHunter(sword,bladeMat){
- const {GLTFLoader}=await import('./lib/jsm/loaders/GLTFLoader.js');
+// ハンターの骨組み（村人なども同じ骨組みと同じモーションで動かせる）。腕は絵に合わせたTポーズの曲げが入った状態で返る
+function makeHunterRig(){
  // 骨組み
  const o=new T.Group(),pivot=joint('pivot',o,0,0.6,0),body=joint('body',pivot,0,-0.6,0),J={},jp=(nm,p,a,sx=1)=>J[nm]=joint(nm,p,a[0]*sx,a[1],a[2]);
  jp('hips',body,SK.hips);jp('spine',J.hips,SK.spine);jp('chest',J.spine,SK.chest);jp('neck',J.chest,SK.neck);jp('head',J.neck,SK.head);
@@ -702,6 +702,11 @@ async function buildSkinnedHunter(sword,bladeMat){
  for(const s of['L','R']){seg['uArm'+s]=[W('uArm'+s),W('fArm'+s)];seg['fArm'+s]=[W('fArm'+s),W('hand'+s)];const hd=W('hand'+s).sub(W('fArm'+s)).normalize();seg['hand'+s]=[W('hand'+s),W('hand'+s).addScaledVector(hd,0.2)];
   seg['thigh'+s]=[W('thigh'+s),W('shin'+s)];seg['shin'+s]=[W('shin'+s),W('foot'+s)];seg['foot'+s]=[W('foot'+s),W('foot'+s).add(V(0,-0.1,0.15))]}
  const skel=new T.Skeleton(HN.map(nm=>J[nm]));
+ return {o,pivot,body,J,seg,skel};
+}
+async function buildSkinnedHunter(sword,bladeMat){
+ const {GLTFLoader}=await import('./lib/jsm/loaders/GLTFLoader.js');
+ const {o,pivot,body,J,seg,skel}=makeHunterRig();
  const response=await fetch('img/3d/hunter/catalog.json'+QV);
  if(!response.ok)throw new Error('防具一覧を読み込めません');
  const {sets}=await response.json(),loader=new GLTFLoader(),active={},revision={},equip=readHunterEquip();
@@ -1997,7 +2002,7 @@ function previewBoss(boss){
 }
 
 if(VILLAGE){document.body.classList.add('village');const [{buildVillage},{createVillageUI}]=await Promise.all([import('./village.js?v='+VER),import('./village-ui.js?v='+VER)]);
- VIL=buildVillage({T,scene,gtex,olMat});VUI=createVillageUI({spots:VIL.spots,exitPointer:()=>document.exitPointerLock?.(),ver:VER})}
+ VIL=buildVillage({T,scene,gtex,olMat,hunterKit:{makeHunterRig,loadHunterPart,HN,SK,loadHunterMotions,createHunterMotionPlayer}});VUI=createVillageUI({spots:VIL.spots,exitPointer:()=>document.exitPointerLock?.(),ver:VER})}
 else buildWorld();
 let customBoss=null;
 if(trialBossId){

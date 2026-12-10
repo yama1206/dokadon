@@ -22,9 +22,8 @@ def rig_source():
         block('function loadTex(', 'function fitHunterPart('),
         block('function fitHunterPart(', 'async function loadHunterPart('),
         block('function hunterLining(', 'function readHunterEquip('),
-        block(" const o=new T.Group(),pivot=joint('pivot',o,0,0.6,0),body=joint('body',pivot,0,-0.6,0),J={},jp=",
-              " const response=await fetch('img/3d/hunter/catalog.json'").join(
-            ['function makeRig(){\n', '\nreturn {o,pivot,body,J,seg,skel,rig:{J,names:HN,n:HN.length},bx:0,by:-0.6,bz:0};\n}']),
+        block('function makeHunterRig(', 'async function buildSkinnedHunter('),
+        'function makeRig(){const r=makeHunterRig();return {...r,rig:{J:r.J,names:HN,n:HN.length},bx:0,by:-0.6,bz:0}}',
         block('function hLoco(', 'function hStart('),
         'const gtex=null;',
         """function animateRig(character, mode, seconds, dt, pose) {
