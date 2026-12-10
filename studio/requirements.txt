@@ -1,0 +1,8 @@
+Pillow==13.0.0
+numpy==2.5.5
+scipy==1.18.1
+trimesh==5.2.2
+scikit-image==0.26.0
+fast-simplification==0.2.0
+pywebpush==2.5.0
+pywebview==6.2.1

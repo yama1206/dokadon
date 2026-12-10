@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOKADON Studio</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/lib/three.module.min.js"}}</script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="top"><a href="#dashboard" class="brand">DOKADON <span>Studio</span><small class="studio-version">v{{STUDIO_VERSION}}</small></a><span id="engine">生成環境を確認中</span></header>
+<div class="workspace">
+<nav aria-label="工房">
+<a href="#dashboard">ダッシュボード</a><a href="#armor">防具生成</a><a href="#preview">装着プレビュー</a><a href="#weapon">武器工房</a>
+<a href="#monster">モンスター工房</a><a href="#stage">ステージ工房</a><a href="#assets">素材管理</a>
+<a href="#data">データ編集</a><a href="#history">生成履歴</a><a href="#settings">設定</a>
+</nav>
+<main id="main">
+<p id="notice" role="status" hidden></p>
+<section id="dashboard" class="screen">
+<h1>ダッシュボード</h1>
+<div class="tiles">
+<a class="tile" href="#armor"><strong>防具生成</strong><small>三面図から防具を作成</small></a>
+<a class="tile" href="#preview"><strong>装着プレビュー</strong><small>生成済みの防具を装着・調整</small></a>
+<a class="tile" href="#stage"><strong>ステージ工房</strong><small>ステージ案を編集</small></a>
+<a class="tile" href="#history"><strong>生成履歴</strong><small id="queue-summary">生成状況を確認</small></a>
+</div>
+</section>
+<section id="armor" class="screen" hidden>
+<div class="section-heading"><h1>防具生成</h1><a class="button" href="#preview">装着プレビューを開く</a></div>
+<form id="quick-armor" class="panel quick-armor">
+<h2>画像とボス名で一式を生成</h2>
+<div class="formgrid">
+<label>ボス名<input name="boss" required maxlength="96"></label>
+<label>部位別の三面図（1枚）<input name="sheet" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+</div>
+<div class="actions"><button id="quick-generate" type="submit" class="primary">9部位を一括生成</button></div>
+</form>
+<div class="panel">
+<h2>切り抜きを調整して生成</h2>
+<div class="actions"><button id="sample" disabled>暴角の三面図を読み込む</button><button id="reset-crops">自動範囲に戻す</button></div>
+<label id="drop" class="drop">画像をドロップ、またはタップして選択
+<input id="uploads" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+<div class="formgrid">
+<label>三面図の並び方<select id="sheet-layout"><option value="single">方向ごとに別画像</option><option value="horizontal">1枚に正面・側面・背面（横）</option><option value="vertical">1枚に正面・側面・背面（縦）</option><option value="parts">部位別に横並び（正面・側面・背面の3段）</option></select></label>
+<label>表示する方向<select id="view"><option value="front">正面</option><option value="side">側面</option><option value="back">背面</option></select></label>
+<label>画像<select id="source"></select></label>
+<label>切り抜きを確認する部位<select id="part"></select></label>
+<label id="sheet-picker-label" hidden>登録済みの部位別三面図<select id="sheet-picker"></select></label>
+<label>生成する防具の名前<input id="armor-name" maxlength="100" placeholder="新しい防具"></label>
+</div>
+<div id="crop-area" class="crop-area" hidden><img id="reference" alt="切り抜き元の画像" draggable="false"><div id="crop-box"></div></div>
+<p class="hint">画像上をドラッグして範囲を修正できます。左右は着用者から見た方向です。</p>
+<fieldset><legend>生成する部位（複数選択）</legend><div id="part-options" class="checks"></div></fieldset>
+<p class="hint">登録した画像から色を投影します。切り抜きの透過PNGも履歴から保存できます。</p>
+<div class="actions"><label>形状の作り方<select id="shape-mode"><option value="multiview">Hunyuan3D 2.0 マルチビュー</option><option value="hunyuan">Hunyuan3D 2.1</option><option value="silhouette">三面図の輪郭（CPU）</option></select></label><label class="check"><input type="checkbox" id="low">低VRAM</label><label class="check" id="face-opening-option" hidden><input type="checkbox" id="face-opening">兜に顔の開口を作る</label><label class="check"><input type="checkbox" id="unlit">元絵の陰影を使う（照明の縞を抑える）</label><button class="primary" id="generate">キューに追加</button></div>
+</div>
+</section>
+<section id="preview" class="screen" hidden>
+<h1>装着プレビュー</h1>
+<div class="preview-grid">
+<div class="panel preview-view">
+<p id="preview-message" class="hint">防具や武器を選ぶと素体に装着します。</p>
+<canvas id="viewport" tabindex="0" aria-label="防具と武器の3D装着プレビュー"></canvas>
+<div class="actions preview-tools">
+<button data-angle="0">正面</button><button data-angle="1.5707963">側面</button><button data-angle="3.1415926">背面</button>
+<button type="button" data-zoom="0.72">拡大</button><button type="button" data-zoom="1.39">縮小</button>
+<button id="roam" type="button" aria-pressed="false" disabled>自由移動</button>
+<label>モーション<select id="pose"><option value="idle">待機</option><option value="ready" id="preview-weapon-ready" disabled>武器を構える</option><option value="run">走行</option><option value="attack">攻撃</option></select></label>
+</div>
+<div id="roam-controls" class="actions" hidden>
+<button type="button" data-direction="up" aria-label="前進">↑</button><button type="button" data-direction="left" aria-label="左へ">←</button><button type="button" data-direction="down" aria-label="後退">↓</button><button type="button" data-direction="right" aria-label="右へ">→</button>
+<span class="hint">WASD / 矢印キーで移動。ドラッグで視点を回転。</span>
+</div>
+</div>
+<div class="panel preview-fit">
+<fieldset>
+<legend>武器の装着</legend>
+<label>生成済みの武器<select id="preview-weapon"><option value="">武器なし</option></select></label>
+<label id="preview-weapon-left-field" hidden>双剣の左手<select id="preview-weapon-left"><option value="">右手と同じモデル</option></select></label>
+<label class="check" id="preview-weapon-shield-field" hidden><input type="checkbox" id="preview-weapon-shield">左手に盾を装備</label>
+<p class="hint" id="preview-weapon-status" aria-live="polite"></p>
+</fieldset>
+<div id="registered-preview-controls" hidden>
+<p id="registered-preview-name"></p>
+<label>調整するモデル<select id="registered-preview-part"></select></label>
+<button id="show-generated-preview" type="button">生成済みの防具に切り替え</button>
+<p><a href="#data">データ編集に戻る</a></p>
+</div>
+<div id="generated-preview-controls">
+<h2>装着位置の調整</h2>
+<details id="published-fit">
+  <summary>ゲーム収録済みの3D防具を調整</summary>
+  <form>
+    <label>防具セット<select name="set" required disabled></select></label>
+    <label>部位<select name="part" required disabled></select></label>
+    <div class="published-fields"></div>
+    <button type="submit" disabled>装着設定を保存</button>
+  </form>
+  <output aria-live="polite">防具一覧が表示されない場合は、PC側のStudioを開き直してください。</output>
+</details>
+<label>生成済みの防具<select id="finished"><option value="">生成結果を選択</option></select></label>
+<div class="actions"><label class="check"><input type="checkbox" id="keep-parts" checked>他の部位を装着したまま切り替える</label><button id="equip-batch" disabled>同じバッチを装着</button><button id="clear-preview">防具を外す</button></div>
+<div class="actions offline-tools">
+<button id="save-offline" type="button" disabled>同じバッチを端末に保存</button>
+<a class="button" href="/offline">端末に保存した防具</a>
+</div>
+</div>
+<form id="fit" hidden>
+<div id="fit-values" class="formgrid fit-values"></div>
+<label class="check"><input id="covers-face" type="checkbox">面頬で顔を覆う</label>
+<div class="actions"><button type="submit" class="primary">調整を保存</button><button type="button" id="fit-undo">元に戻す</button><button type="button" id="fit-reset">初期値に戻す</button><button type="button" id="fit-mirror" hidden>反対側にも反映</button><button type="button" id="fit-download">装着設定を書き出す</button><label class="file-button">装着設定を読み込む<input id="fit-import" type="file" accept=".json,application/json"></label><a id="glb-download" class="button" download>GLBを保存</a><button type="button" id="fitted-download">装着位置付きGLB</button><button type="button" id="register-model">このモデルを防具登録に使う</button></div>
+<p id="fit-warning" class="hint" hidden>兜の位置を上げています。側面で首と襟の間隔を確認してください。</p>
+</form>
+</div>
+</div>
+</section>
+<section id="weapon" class="screen" hidden>
+<h1>武器工房</h1>
+<form class="panel" id="weapon-generator">
+<div class="formgrid">
+<label>武器名<input name="weapon" maxlength="80" required></label>
+<label>武器種<select name="weaponType" required>
+<option value="">選択してください</option>
+<option>片手剣</option><option>双剣</option><option>大剣</option><option>槍</option><option>ハンマー</option><option>弓</option>
+</select></label>
+<label>生成方法<select name="viewMode" autocomplete="off"><option value="front" selected>正面1枚</option><option value="multiview">三面図</option></select></label>
+<label>正面画像<input name="front" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+</div>
+<fieldset id="weapon-extra-views" hidden disabled>
+<legend>三面図の追加画像</legend>
+<div class="formgrid">
+<label>側面（左から）<input name="side" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+<label>背面<input name="back" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+</div>
+<p class="hint">正面・側面・背面は同じ向きと縮尺でそろえてください。</p>
+</fieldset>
+<p class="hint">刃先を上、柄を下にそろえてください。背景は透過または白を推奨します。</p>
+<button type="submit" class="primary">武器を生成</button>
+</form>
+<div class="actions">
+<a class="button" href="/blender/hunter-attack.blend" download>Blender用ハンター素体</a>
+<a class="button" href="/blender/hunter-attack.motion.glb" download>大剣モーションのサンプルGLB</a>
+</div>
+<div class="preview-grid weapon-grid">
+<div class="panel preview-view">
+<canvas id="weapon-viewport" aria-label="武器の装着プレビュー" hidden></canvas>
+<div class="actions preview-tools" id="weapon-camera" hidden>
+<button type="button" data-weapon-angle="0">正面</button><button type="button" data-weapon-angle="1.5707963">側面</button><button type="button" data-weapon-zoom=".72">拡大</button><button type="button" data-weapon-zoom="1.39">縮小</button>
+<button type="button" id="weapon-attack" aria-pressed="false">攻撃を再生</button>
+</div>
+</div>
+<div class="panel">
+<label>生成済みの武器<select id="weapon-model"></select></label>
+<div id="weapon-adjust" hidden>
+<h2>握り位置</h2>
+<div class="actions">
+<button type="button" id="weapon-pick-grip" aria-pressed="false">柄の中心を指定</button>
+<button type="button" id="weapon-reset-grip" disabled>既定の握りに戻す</button>
+</div>
+<p class="hint" id="weapon-grip-status" aria-live="polite"></p>
+<div id="weapon-grip" class="formgrid"></div>
+<h2>武器の寸法</h2>
+<p class="hint">元の寸法を100%として、長さ・厚さ・幅を個別に調整できます。</p>
+<div id="weapon-dimensions" class="formgrid"></div>
+<div class="actions"><button id="weapon-dimensions-reset" type="button">元の寸法に戻す</button></div>
+<h2>動きを作る</h2>
+<div id="weapon-blender" hidden>
+<label>Mixamoモーション（FBX）<input type="file" id="weapon-blender-file" accept=".fbx,.glb,model/gltf-binary"></label>
+<p class="hint">Mixamoの「FBX Binary」に対応します。軽いファイルにする場合は「Without Skin」を選びます。</p>
+<label>PCの「もんだんモーション」<select id="weapon-motion-library"><option value="">ファイルを選択</option></select></label>
+<div class="actions"><button type="button" id="weapon-motion-library-load" disabled>選んだファイルを読み込む</button><button type="button" id="weapon-motion-library-refresh">一覧を更新</button></div>
+<p class="hint" id="weapon-motion-library-status" aria-live="polite"></p>
+<div class="actions"><button type="button" id="weapon-blender-sample">大剣サンプルを読み込む</button><button type="button" id="weapon-blender-clear" disabled>組み込みモーションに戻す</button></div>
+<p class="hint" id="weapon-blender-status" aria-live="polite"></p>
+<fieldset id="weapon-motion-editor" hidden>
+<legend>モーションの区間編集</legend>
+<label>元モーションの位置<input type="range" id="weapon-motion-seek" min="0" step="any" value="0"></label>
+<label>位置（秒）<input type="number" id="weapon-motion-time" min="0" step="any" value="0"></label>
+<div class="actions">
+<button type="button" id="weapon-motion-split">ここで分割</button>
+<button type="button" id="weapon-motion-start">ここを開始にする</button>
+<button type="button" id="weapon-motion-end">ここを終了にする</button>
+<button type="button" id="weapon-motion-reset">元に戻す</button>
+</div>
+<div id="weapon-motion-segments"></div>
+<p class="hint" id="weapon-motion-duration" aria-live="polite"></p>
+</fieldset>
+<label id="weapon-blender-trial-setting" hidden><input type="checkbox" id="weapon-blender-trial" checked>初撃が未割り当てなら、このモーションを3D戦闘の初撃に仮反映</label>
+</div>
+<fieldset id="weapon-combo" hidden>
+<legend>攻撃コマンド</legend>
+<div class="actions">
+<label>割り当て先<select id="weapon-combo-slot"><option value="atk1">初撃</option><option value="atk2">2段目</option><option value="atk3">3段目</option></select></label>
+<button type="button" id="weapon-combo-assign">編集中のモーションを割り当て</button>
+<button type="button" id="weapon-combo-preview">割り当て先を再生</button>
+<button type="button" id="weapon-combo-clear">割り当てを外す</button>
+</div>
+<p class="hint" id="weapon-combo-motion" aria-live="polite"></p>
+<p class="hint">受付範囲は直前の攻撃の進み具合です。連続方向（例 ↓↘→）を入力した場合は、0.6秒以内にその順で入力し、最後の方向を入れたままボタンを押します。</p>
+<p class="hint">派生ボタンはキーボードのL、ゲームパッドのR1／RB、タッチの「派生」です。</p>
+<div id="weapon-combo-rules"></div>
+<div class="actions"><button type="button" id="weapon-combo-add">派生を追加</button></div>
+</fieldset>
+<p class="hint">時間と関節を選んで角度を調整し、ポーズを記録します。別の時間にもポーズを記録すると、間の動きをつないで再生します。</p>
+<div class="formgrid">
+<label>時間（秒）<input id="weapon-time" type="number" min="0" max="10" step=".01" value="0"></label>
+<label>動かす関節<select id="weapon-joint"></select></label>
+</div>
+<div id="weapon-angles" class="formgrid"></div>
+<div class="actions"><button id="weapon-key-add" type="button">この時間にポーズを記録</button><button id="weapon-play" type="button">再生</button></div>
+<label>記録済みのポーズ<select id="weapon-keys"></select></label>
+<div class="actions"><button id="weapon-key-remove" type="button">ポーズを削除</button></div>
+<div class="actions weapon-save"><a id="weapon-glb" class="button" download>調整したGLBを保存</a><button class="primary" id="weapon-save" type="button">寸法・握り・動きを保存</button><button id="weapon-motion-export" type="button">動きをJSONで保存</button></div>
+<h2>ゲームに反映</h2>
+<div id="weapon-game" hidden>
+<label>差し替える武器種<select id="weapon-game-type">
+<option value="sword">片手剣</option><option value="dual">双剣</option><option value="greatsword">大剣</option>
+<option value="spear">槍</option><option value="hammer">ハンマー</option><option value="bow">弓</option>
+</select></label>
+<div id="weapon-left-settings" hidden>
+<label>双剣の左手<select id="weapon-left-model"></select></label>
+<p class="hint">別モデルを選ぶと、そのモデルに保存した寸法と握り位置が使われます。</p>
+</div>
+<label id="weapon-shield-setting" hidden><input type="checkbox" id="weapon-shield">左手に盾を装備</label>
+<p class="hint">テスト戦闘で見た目を確認したら「ゲームデータ」で正式登録できます。</p>
+<div class="actions"><button type="button" id="weapon-trial">見た目を仮反映</button><a class="button" id="weapon-trial-link" href="/trial/hunt3d.html" target="_blank" rel="noopener" hidden>3D戦闘で確認</a><a class="button" href="#data">ゲームデータ</a></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="monster" class="screen" hidden><h1>モンスター工房</h1>
+<div id="registered-boss-panel" class="panel" hidden>
+<h2>ゲームに登録済みのボス</h2>
+<div id="registered-boss-links" class="actions"></div>
+<p class="hint">登録したモデルは、このPCの3D試作で確認できます。</p>
+</div>
+<details class="panel" id="boss-paint">
+<summary>登録済みボスの3D色塗り</summary>
+<div class="formgrid">
+<label>ボス<select id="boss-paint-enemy"></select></label>
+<label>モデル・部位<select id="boss-paint-part"></select></label>
+</div>
+<div class="actions">
+<label>操作<select id="boss-paint-mode"><option value="orbit">視点を回す</option><option value="paint">塗る</option><option value="sample">色を拾う</option><option value="erase">元の色に戻す</option></select></label>
+<label>色<input id="boss-paint-color" type="color" value="#716864"></label>
+<label>ブラシの大きさ<input id="boss-paint-size" type="range" min="8" max="90" value="22"></label>
+<button id="boss-paint-in" type="button">拡大</button><button id="boss-paint-out" type="button">縮小</button>
+</div>
+<canvas id="boss-paint-canvas" aria-label="ボスの3D塗装プレビュー"></canvas>
+<div class="actions">
+<button id="boss-paint-undo" type="button" disabled>1回戻す</button>
+<button class="primary" id="boss-paint-save" type="button" disabled>塗装を保存</button>
+<a id="boss-paint-trial" hidden>3Dで試遊</a>
+</div>
+<p id="boss-paint-status" role="status"></p>
+</details>
+<form class="panel" id="boss-generator">
+<h2>ボスの全身を一括で3D生成</h2>
+<label>ボス名<input name="boss" maxlength="80" required></label>
+<div class="formgrid">
+<label>正面<input name="front" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+<label>真横（頭を左）<input name="side" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+<label>背面<input name="back" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+<label>真上（頭を上）<input name="top" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+</div>
+<button class="primary" type="submit">全身モデルを生成</button>
+<p id="boss-full-status" role="status"></p>
+</form>
+<details class="panel boss-results" open><summary>全身モデルの生成状況</summary><div id="boss-results"></div></details>
+<details class="panel" id="boss-texture-settings">
+<summary>首の境目を調整して色を貼り直す</summary>
+<form id="boss-retexture">
+<label>生成済みの全身ボス<select id="boss-retexture-model" required></select></label>
+<div id="boss-retexture-guide" hidden><img id="boss-retexture-side" alt="真横の画像"><span id="boss-retexture-line"></span></div>
+<label>頭と胴の境目<input id="boss-retexture-boundary" type="range" min="15" max="55" value="32" step="1"></label>
+<div class="actions"><button type="submit" id="boss-retexture-submit" class="primary">この境目で貼り直す</button><button type="button" id="boss-retexture-auto">自動判定で貼り直す</button><output id="boss-retexture-status" role="status"></output></div>
+</form>
+</details>
+<section class="panel" id="boss-editor">
+<h2>切り抜きを調整して部位を生成</h2>
+<details id="boss-project-settings"><summary>ボス名・骨格・保存済みデータ</summary>
+<div class="formgrid">
+<label>ボス名<input id="boss-name" maxlength="80"></label>
+<label>ゲーム内の敵<select id="boss-enemy"></select></label>
+<label>骨格テンプレート<select id="boss-form"></select></label>
+<label>保存済みデータ<select id="boss-projects"></select></label>
+</div>
+<div class="actions">
+<button id="boss-new">この骨格で新規作成</button><button id="boss-list">一覧更新</button><button id="boss-open">開く</button>
+<button id="boss-save" class="primary">保存</button><button id="boss-save-template">骨格と動作をテンプレート保存</button>
+<span id="boss-save-state" aria-live="polite"></span>
+<output id="boss-operation" aria-live="polite"></output>
+</div>
+</details>
+<h3>4方向の画像</h3>
+<label id="boss-drop" class="drop">1枚にまとめた4方向の画像をドロップ、またはタップして選択<input id="boss-upload-sheet" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<p class="hint">正面・真横・背面・真上の順に、余白を空けて横または縦に並べた画像を使えます。</p>
+<div class="boss-views">
+<label>正面<input id="boss-upload-front" type="file" accept="image/png,image/jpeg,image/webp"><img id="boss-source-front" alt="正面" hidden></label>
+<label>真横（頭を左）<input id="boss-upload-side" type="file" accept="image/png,image/jpeg,image/webp"><img id="boss-source-side" alt="側面" hidden></label>
+<label>背面<input id="boss-upload-back" type="file" accept="image/png,image/jpeg,image/webp"><img id="boss-source-back" alt="背面" hidden></label>
+<label>真上（頭を上）<input id="boss-upload-top" type="file" accept="image/png,image/jpeg,image/webp"><img id="boss-source-top" alt="真上" hidden></label>
+</div>
+<div class="actions"><a class="button primary" href="#boss-part-generation" id="boss-go-generate">部位の3D生成へ</a><button id="boss-suggest">切り抜き候補を作り直す</button></div>
+<h3 id="boss-part-generation" tabindex="-1">切り抜きの確認と3D生成</h3>
+<div class="formgrid">
+<label>切り抜きを確認する部位<select id="boss-parts"></select></label>
+<label>表示する方向<select id="boss-view"></select></label>
+</div>
+<div id="boss-part-settings">
+<details><summary>この部位専用の画像に差し替える</summary><div class="actions"><label>この部位専用の画像<input id="boss-part-image" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="boss-part-image-reset">全体の画像に戻す</button></div></details>
+<div id="boss-crop" hidden>
+<p>画像をドラッグして範囲を調整できます。</p>
+<div id="boss-crop-surface"><img id="boss-crop-image" alt="切り抜く画像" draggable="false"><span id="boss-crop-box"></span></div>
+<div class="boss-vector" id="boss-crop-numbers"></div><button id="boss-whole">画像全体を使用</button>
+</div>
+<div id="boss-generation">
+<p id="boss-job-state" role="status"></p>
+<progress id="boss-job-progress" aria-label="部位の生成状況" hidden></progress>
+<p id="boss-job-error" role="alert" hidden></p>
+<ul class="boss-input-status" id="boss-input-status" aria-label="生成に使う4方向の画像"></ul>
+<div class="actions">
+<button class="primary" id="boss-generate-part" aria-describedby="boss-job-state boss-input-status">部位を生成</button>
+<button class="primary" id="boss-adopt" hidden>結果を3Dに反映</button>
+<button id="boss-job-retry" hidden>再試行</button>
+<button id="boss-clear-model" hidden>使用中のモデルを外す</button>
+<button id="boss-discard" hidden>候補を解除</button>
+<a href="#history">生成履歴を見る</a>
+</div>
+</div>
+</div>
+<fieldset><legend>生成する部位（複数選択）</legend>
+<div id="boss-batch-parts" class="checks"></div>
+<div class="actions"><button id="boss-batch-generate">選択した部位をキューに追加</button><output id="boss-batch-state" role="status"></output></div>
+</fieldset>
+<details><summary>パーツの追加・関節と配置の調整</summary>
+<div class="actions"><button id="boss-add-part">パーツ・関節を追加</button><button id="boss-delete-part">選択した関節を削除</button><button id="boss-mirror">左右反転して複製</button></div>
+<div class="formgrid" id="boss-transform"></div>
+</details>
+<h3>3D組み立て</h3>
+<canvas id="boss-canvas" aria-label="ボスの3Dプレビュー"></canvas>
+<div class="actions"><button id="boss-preview-refresh">調整を表示</button><button id="boss-contact">接合部を確認</button>
+<button id="boss-ground-fix">接地補正</button><label>接地オフセット<input id="boss-ground" type="number" step=".01"></label>
+<label><input id="boss-hunter" type="checkbox">ハンターを表示</label><label><input id="boss-hurt-preview" type="checkbox">選択部位の被弾判定を表示</label><span id="boss-gap-state" aria-live="polite"></span></div>
+<h3>アニメーション</h3>
+<div class="actions"><label>動作<select id="boss-motion"></select></label><button id="boss-default-clips">基本動作を生成</button><button id="boss-play">再生</button></div>
+<label>タイムライン<input id="boss-time" list="boss-time-marks" type="range" min="0" value="0" step=".01"><output id="boss-clock">0 秒</output></label><datalist id="boss-time-marks"></datalist>
+<div id="boss-keys"></div>
+<div id="boss-events"></div><button id="boss-add-event">現在時刻に判定・エフェクトを追加</button>
+<h3>ゲームへの登録</h3>
+<div class="actions"><button id="boss-trial">下書きを3D試遊に反映</button><button class="primary" id="boss-publish">ゲームに登録</button><a id="boss-game-link" hidden target="_blank" rel="noopener">3Dで試遊</a></div>
+</section>
+
+</section>
+<section id="stage" class="screen" hidden>
+<h1>ステージ工房</h1>
+<div class="armor-grid">
+<div class="panel">
+<div class="actions"><label>作成済み<select id="stage-list"><option value="">新規ステージ</option></select></label><button id="stage-copy">編集中の案を複製</button></div>
+<form id="stage-form">
+<div class="formgrid">
+<label>名前<input name="name" required maxlength="80"></label><label>テーマ<select name="theme"><option>草原</option><option>森林</option><option>沼地</option><option>水辺</option><option>洞窟</option><option>火山</option><option>雪山</option><option>地下墓地</option></select></label>
+<label>説明<textarea name="desc"></textarea></label><label>解放条件<input name="unlock"></label>
+<label>長さ<input name="length" type="number" min="200" max="12000" required></label><label>起伏<input name="relief" type="number" min="0" max="100" required></label>
+<label>天候<select name="weather"><option>晴れ</option><option>雨</option><option>霧</option><option>雪</option></select></label><label>時間帯<select name="time"><option>昼</option><option>夕方</option><option>夜</option></select></label>
+<label>背景・敵のひな形<select name="template"></select></label>
+<label>背景素材<select name="background"></select></label>
+<label>雑魚のID（空白区切り）<input name="pool"></label><label>ボスのID<input name="boss"></label>
+<label>討伐・出現条件<input name="condition"></label><label>報酬<input name="reward"></label>
+<label>配置する対象<select id="prop-kind"><option value="tree">樹木</option><option value="rock">岩</option><option value="obstacle">障害物</option><option value="enemy">雑魚</option><option value="boss">ボス</option></select></label>
+<label>配置する雑魚のID<input id="spawn-id" list="spawn-options"><datalist id="spawn-options"></datalist></label>
+</div>
+<div class="actions"><button class="primary">ステージ案を保存</button><button type="button" id="stage-export">JSONを書き出す</button><button type="button" id="props-auto">背景配置を自動生成</button><button type="button" id="props-clear">配置をリセット</button></div>
+</form>
+</div>
+<div class="panel">
+<h2>配置プレビュー</h2><canvas id="stage-map" width="900" height="340" aria-label="ステージ配置プレビュー"></canvas>
+<p class="hint">プレビューをタップして配置物を追加します。ゲームでのテストプレイ、生成オブジェクト、ゲーム反映は未実装です。</p>
+<ul id="props-list"></ul>
+</div>
+</div>
+</section>
+<section id="assets" class="screen" hidden>
+<h1>素材管理</h1>
+<div class="panel">
+<div class="formgrid"><label>モデルを検索<input id="model-query" type="search"></label>
+<label>部位<select id="model-part"></select></label><label>ステージ<select id="model-stage"></select></label>
+<label>モンスター<select id="model-monster"></select></label><label>使用状況<select id="model-usage"><option value="">すべて</option><option>使用中</option><option>下書き</option><option>未使用</option></select></label></div>
+<div id="model-list" class="model-list"></div></div>
+<div class="panel"><h2>取込画像</h2><div id="asset-list" class="asset-list"></div></div>
+</section>
+<section id="data" class="screen" hidden>
+<h1>防具の登録と仮反映</h1>
+<form id="armor-batch" class="panel" hidden>
+<h2>生成した防具一式を登録</h2>
+<div class="formgrid">
+<label>一式の名前<input name="name" required maxlength="75"></label>
+<label>ステージ<select name="stage" required></select></label>
+<label>ボス<select name="monster" required></select></label>
+<label>各部位に必要な討伐素材数<input name="count" type="number" min="1" max="999" value="1" required></label>
+</div>
+<div class="actions"><button class="primary" type="submit">5枠をまとめて仮反映</button></div>
+</form>
+<div class="armor-grid">
+<form id="armor-record" class="panel">
+<div class="actions"><label>防具を開く<select id="armor-record-list"></select></label><button type="button" id="armor-new">新規</button><button type="button" id="preview-registered" disabled>登録済みの防具を装着プレビュー</button><button type="button" id="armor-copy">複製</button></div>
+<div class="formgrid">
+<label>防具名<input name="name" required maxlength="80"></label>
+<label>部位<select name="slot"></select></label>
+<label>ステージ<select name="stage"></select></label>
+<label>対応モンスター<select name="monster"></select></label>
+<label>部位の体力<input name="hp" type="number" min="0" max="500" required></label>
+<label>レアリティ（表示用）<input name="rarity" type="number" min="0" max="5"></label>
+<label>解放する依頼<select name="unlock"></select></label>
+<label>装備アイコン<input id="record-icon" type="file" accept="image/png,image/jpeg,image/webp"></label>
+</div>
+<p id="record-icon-status" class="hint"></p>
+<label>説明文<textarea name="description" rows="2" maxlength="500"></textarea></label>
+<p class="hint">ゲーム内の防御はスキル「防御」「ダメージ軽減」で指定します。属性耐性と通貨による作成費用は現行ゲームにありません。</p>
+<h2>必要素材</h2><div id="record-materials"></div><button type="button" id="record-material-add">素材を追加</button>
+<h2>スキル</h2><div id="record-skills"></div><button type="button" id="record-skill-add">スキルを追加</button>
+<h2>3Dモデル</h2><div id="record-models" class="formgrid"></div>
+<div class="actions"><button type="submit">下書き保存</button><button type="button" id="armor-check">自動検査</button><button type="button" id="armor-trial" class="primary">ゲームに仮反映</button></div>
+</form>
+<div class="panel">
+<h2>変更内容とテストプレイ</h2><a class="button" id="trial-outfit-link" href="/trial/hunt3d.html" target="_blank" rel="noopener" hidden>仮反映した一式を3Dで確認</a><ul id="release-changes"></ul>
+<div class="actions"><a class="button" href="/trial/" target="_blank" rel="noopener">鍛冶屋・装備をテスト</a><a class="button" href="/trial/hunt3d.html" target="_blank" rel="noopener">3D装着をテスト</a><button id="discard-trial">仮反映を取り消す</button></div>
+<h2>正式登録とバックアップ</h2>
+<label>確認文字<input id="release-confirm" autocomplete="off" placeholder="正式登録 / ロールバック / コミット / プッシュ"></label>
+<div class="actions"><button id="release-armor">正式登録</button><button id="backup-armor">バックアップ</button><label>バックアップ<select id="rollback-snapshot"></select></label><button id="rollback-armor">ロールバック</button></div>
+<div class="actions"><button id="commit-armor">Gitコミット</button><button id="push-armor">開発ブランチへプッシュ</button></div>
+<p class="hint">正式登録はこのPCのゲームデータを更新します。テストプレイのセーブは通常版と別です。Gitの操作は開発ブランチに対して行います。</p>
+</div></div>
+</section>
+<section id="history" class="screen" hidden><h1>生成履歴</h1><p id="history-progress" role="status"></p><div id="history-batches"></div>
+<div class="actions history-selection">
+<label class="check"><input type="checkbox" id="history-select-all" disabled>削除できる履歴をすべて選択</label>
+<button id="history-delete" type="button" disabled>選択した履歴を削除</button>
+<span id="history-selected-count" class="hint" aria-live="polite">0件選択</span>
+</div>
+<div id="jobs"></div></section>
+<section id="settings" class="screen" hidden><h1>設定</h1><div class="panel"><p>生成エンジン　Hunyuan3D 2.1 / ComfyUI</p><p id="resources"></p><button type="button" id="restart-studio">Studioを再起動</button> <button type="button" id="stop-studio" hidden>Studioを終了</button><p>防具はGPUで1件ずつ生成します。実行中のジョブを中断して再開すると、その部位は最初から生成します。実行中にStudioを閉じた場合は、再起動後にComfyUIの履歴から進捗を取得します。</p><p>標準はこのPC内から接続します。スマートフォン接続は認証付きのプライベートネットワーク設定が必要です。</p></div></section>
+<div id="push-controls" class="panel" hidden>
+<h2>この端末への生成完了通知</h2>
+<div class="actions"><button id="push-on">通知を有効にする</button><button id="push-off">通知を解除する</button></div>
+<p class="hint">iPhone・iPadではホーム画面に追加し、そのアイコンから開いて設定してください。</p>
+</div>
+<dialog id="boss-register-dialog" aria-labelledby="boss-register-title">
+<form id="boss-register-form">
+<h2 id="boss-register-title">3D試作にボスを登録</h2>
+<p id="boss-register-model"></p>
+<label>ゲーム内のボス<select id="boss-register-enemy" required></select></label>
+<label id="boss-register-replace-label" class="check" hidden><input type="checkbox" id="boss-register-replace">登録済みのモデルを差し替える</label>
+<p id="boss-register-message" role="status"></p>
+<div class="actions"><button class="primary" type="submit" id="boss-register-submit">登録する</button><button type="button" id="boss-register-close">閉じる</button><a class="button" id="boss-register-play" hidden>登録したボスと試遊</a></div>
+</form>
+</dialog>
+</main>
+</div>
+</body>
+</html>

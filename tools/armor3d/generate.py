@@ -42,6 +42,30 @@ def reference(path, box=None, *, use_alpha=False):
     return foreground(image)
 
 
+def multiview_reference(path, box=None):
+    from PIL import ImageDraw
+
+    with Image.open(path) as source:
+        image = source.convert('RGBA')
+    if box:
+        image = image.crop(tuple(round(n * size) for n, size in zip(box, image.size * 2)))
+    alpha = image.getchannel('A')
+    if alpha.getextrema()[0] == 255:
+        red, green, blue = image.convert('RGB').split()
+        white = ImageChops.darker(ImageChops.darker(red, green), blue)
+        white = white.point(lambda value: 255 if value >= 224 else 0)
+        border = ImageOps.expand(white, border=1, fill=255)
+        ImageDraw.floodfill(border, (0, 0), 128)
+        alpha = border.crop((1, 1, image.width + 1, image.height + 1)).point(
+            lambda value: 0 if value == 128 else 255
+        )
+        image.putalpha(alpha)
+    bounds = alpha.getbbox()
+    if bounds is None:
+        raise ValueError(f'No foreground found in {path}')
+    return image.crop(bounds)
+
+
 def prep(image):
     image = ImageOps.contain(image, (456, 456), Image.Resampling.LANCZOS)
     canvas = Image.new('RGB', (512, 512), (250, 250, 250))
