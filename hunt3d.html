@@ -100,7 +100,7 @@ import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-atta
 import {BossTelegraph} from './boss-telegraph.js';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-const T=THREE,VER='0.38.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.39.0',$=id=>document.getElementById(id);
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
@@ -905,6 +905,18 @@ function alignGrip(authored,dt){
   const r=H.J.handR.getWorldPosition(V()),l=H.J.handL.getWorldPosition(V());
   if(r.distanceTo(l)<.3){const q=H.J.handR.getWorldQuaternion(new T.Quaternion()).invert();H.gripDir.lerp(r.sub(l).normalize().applyQuaternion(q),Math.min(1,dt*14)).normalize()}
   target=H.gripDir;
+  // 刃の向き（刃先＝剣の -y）を振る方向へ向ける。止まっている間は前の向きを保つ
+  H.gripEdge??=V(0,-1,0);
+  const tip=blade.localToWorld(V(0,0,1.4)),gq=H.gripR.getWorldQuaternion(new T.Quaternion()).invert();
+  if(H.prevBladeTip&&dt>0){
+   const v=tip.clone().sub(H.prevBladeTip).divideScalar(dt).applyQuaternion(gq);
+   v.addScaledVector(target,-v.dot(target));
+   if(v.length()>1.6)H.gripEdge.lerp(v.normalize(),Math.min(1,dt*12)).normalize();
+  }
+  H.prevBladeTip=tip;
+  const z=target.clone().normalize(),y=H.gripEdge.clone().addScaledVector(z,-H.gripEdge.dot(z)).normalize().negate(),x=V().crossVectors(y,z).normalize();
+  const goalE=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));
+  blade.quaternion.slerp(goalE,Math.min(1,dt*18));return;
  }else if(authored&&weapon.type==='lance'&&H.act.startsWith('atk_'))target=V(1,0,0);
  const goal=new T.Quaternion().setFromUnitVectors(V(0,0,1),target.clone().normalize());
  blade.quaternion.slerp(goal,Math.min(1,dt*(authored?18:10)));
@@ -983,7 +995,7 @@ function hUpdate(dt,I){const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
    else if(id)hStart('atk_'+id)}
   else if(weaponType.holdFire&&I.r2Held&&MOVESET.start.r2)hStart('atk_'+MOVESET.start.r2);
   else if(I.sheathe){if(H.drawn){H.demon=false;hStart('sheathe')}else if(H.motionAssets?.[hunterMotionProfile(H).draw])hStart('draw')}return}
- H.spd=0;const t0=H.t;let rate=H.demon&&H.act.startsWith('atk')?1.15:1;
+ H.spd=0;const t0=H.t;let rate=H.demon&&H.act.startsWith('atk')?1.15:H.act==='draw'&&H.queued?1.8:1;
  if(c&&c.hold!==undefined&&H.t>=c.hold&&H.chargeT>=0&&!H.released){ // ため：ボタンを押し続けると構えたままためる
   const levels=weaponType.charge?.levels||[.55,1.1];
   if(I[c.holdBtn+'Held']&&H.chargeT<(ranged?60:levels.at(-1)+.35)){H.t=c.hold;H.chargeT+=dt;const lv=Math.max(H.charge,levels.filter(time=>H.chargeT>=time).length);if(lv>H.charge){H.charge=lv;flashCharge(lv)}rate=0;if(ranged||H.aiming)H.yaw=camYaw}else{H.released=true;if(H.charge)sfx('swing'+Math.min(3,H.charge))}}
@@ -996,7 +1008,8 @@ function hUpdate(dt,I){const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
  if(H.act==='draw'){
   const btn=pressedBtn(I);if(btn)H.queued=btn;
   if(!H.inHand&&H.t>=c.swap){holdSword(true);H.drawn=true}
-  if(H.t>=c.dur&&H.queued){const id=pickMove(MOVESET.start,H.queued);H.queued=null;if(id){hStart('atk_'+id);return}}
+  // 抜刀攻撃は、剣を振りかぶったところで技へつなぐ（遅くならないように）
+  if(H.t>=c.dur*(H.queued?.7:1)&&H.queued){const id=pickMove(MOVESET.start,H.queued);H.queued=null;if(id){hStart('atk_'+id);H.t=(HC['atk_'+id].hold??0)*.6;return}}
  }
  if(H.act==='sheathe'){if(ang!==null){H.yaw+=clamp(wrapA(ang-H.yaw),-4*dt,4*dt);H.x+=Math.sin(H.yaw)*1.5*dt;H.z+=Math.cos(H.yaw)*1.5*dt}if(H.inHand&&H.t>c.swap){holdSword(false);H.drawn=false;sfx('sheathe')}}
  if(H.act==='down'||H.act==='hit'){H.x+=H.kbx*dt;H.z+=H.kbz*dt;const k=Math.exp(-dt*(H.act==='down'?3.5:8));H.kbx*=k;H.kbz*=k;if(H.act==='down'&&H.t>0.8&&H.t<1.5&&I.roll){hStart('roll');return}}
