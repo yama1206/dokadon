@@ -20,6 +20,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 .dmg{position:absolute;font:bold 22px sans-serif;color:#fff;-webkit-text-stroke:1px #000;transform:translate(-50%,-50%);white-space:nowrap}
 .dmg.w{color:#ffd23a;font-size:26px}
 .dmg.h{color:#8ff08a}
+.dmg.g{color:#9ab0c0;font-size:17px}
+#mobq{position:absolute;top:44px;left:50%;transform:translateX(-50%);font-size:17px;letter-spacing:.08em;color:#ffe9a8;display:none}
+#loot{position:absolute;left:14px;bottom:150px;display:grid;gap:4px;font-size:14px;color:#f6e2b0}
+#loot div{background:#1a0f08c8;border:1px solid #8a6438;border-radius:5px;padding:3px 9px;transition:opacity .6s}
 #pot{position:absolute;top:46px;left:16px;font-size:14px}
 body.village #hp,body.village #st,body.village #pot,body.village #name{display:none}
 #back{position:absolute;right:12px;top:10px;pointer-events:auto;background:#2a1a10cc;color:#f0d8a0;border:2px solid #b08840;border-radius:6px;padding:6px 12px;font:14px serif}
@@ -74,7 +78,7 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 <canvas id="c"></canvas>
 <div id="hud">
  <div class="bar" id="hp"><b></b><i></i></div><div class="bar" id="st"><i></i></div><div id="pot"></div>
- <div id="name">草原の暴角獣</div><div id="msg"></div><div id="sub"></div><div id="chg"></div>
+ <div id="name">草原の暴角獣</div><div id="mobq"></div><div id="loot"></div><div id="msg"></div><div id="sub"></div><div id="chg"></div>
  <div id="help"></div><div id="ver"></div>
  <button id="back">メニュー</button>
 </div>
@@ -97,13 +101,14 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 <script type="module">
 import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
- currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems} from './progression.js';
+ currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
+ completeMobQuest, markCleared, mobName, skillLevels} from './progression.js';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js';
 import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-const T=THREE,VER='0.45.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.46.0',$=id=>document.getElementById(id);
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
@@ -127,6 +132,8 @@ if(online){
   throw error;
  }
 }
+// 雑魚の討伐クエスト（?quest=min_xxx）：大型モンスターは出さず、雑魚を決まった数だけ倒す
+const mobQuest=!online&&!mockMode&&!VILLAGE?MOB_QUESTS[params.get('quest')]:null;
 const requestedBoss=room?.bossId||params.get('enemy');
 const selectedBoss=requestedBoss!=='meadow_bull'&&Object.hasOwn(bosses,requestedBoss)?requestedBoss:'';
 const huntBoss=selectedBoss||'meadow_bull';
@@ -759,7 +766,7 @@ function hunterInit(b){Object.assign(H,b);if(H.sets)drawEq();if(H.skinned){H.J.h
  H.weaponLook={lance:'spear',tachi:'greatsword'}[weapon.type]||weapon.type;
  H.pose=P(H.rig,STAND);H.prev=P(H.rig,STAND);H.tmp=P(H.rig,STAND);
  H.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});hunterReset()}
-function hunterReset(){Object.assign(H,{x:0,z:-22,yaw:0,spd:0,hp:150,hpR:150,st:100,stT:0,drawn:false,act:'loco',t:0,ph:0,blendT:1,blendDur:0.1,charge:0,chargeT:0,kbx:0,kbz:0,inv:0,queued:null,hitDone:false,ev:{},dead:0});
+function hunterReset(){H.maxHp=150+(skillFx().hp||0);Object.assign(H,{x:0,z:-22,yaw:0,spd:0,hp:H.maxHp,hpR:H.maxHp,st:100,stT:0,drawn:false,act:'loco',t:0,ph:0,blendT:1,blendDur:0.1,charge:0,chargeT:0,kbx:0,kbz:0,inv:0,queued:null,hitDone:false,ev:{},dead:0});
  Object.assign(H,{released:false,guard:false,flow:0,flowTime:0,perfectTime:0});
  H.motionPlayer=createHunterMotionPlayer(H.rig.names);
  H.motionPlayback=null;
@@ -1051,7 +1058,7 @@ function hUpdate(dt,I){const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
   }
   if(H.t>=c.cancel&&H.queued==='roll'&&H.st>=20){H.queued=null;H.released=false;hStart(MOVESET.hop?'hop':'roll');return}}
  if(H.t>=(c?c.dur:1)){H.released=false;H.queued=null;setAct(H,'loco',0.18)}}
-function hIframe(){const c=HC[H.act];return H.dead||H.inv>0||(c?.ifr&&H.t>=c.ifr[0]&&H.t<=c.ifr[1])}
+function hIframe(){const c=HC[H.act];return H.dead||H.inv>0||(c?.ifr&&H.t>=c.ifr[0]&&H.t<=c.ifr[1]+(skillFx().evade||0))}
 function hDamage(dmg,kind,fx,fz){
  const poison=kind==='poison';
  if((!poison&&hIframe())||H.dead){
@@ -1064,8 +1071,8 @@ function hDamage(dmg,kind,fx,fz){
  const armored=Boolean(!poison&&cur?.armor&&H.t<=(cur.hit?.[1]??0)+.05);
  if(!poison&&(H.guard||counterGuard)){H.st=Math.max(0,H.st-16);H.stT=.55;dmg*=weaponType.guard?.mult??.5}
  if(armored)dmg*=.7;
- const defense=poison?0:SLOTS.reduce((total,[slot])=>total+(armorRecipe(H.equip?.[slot],slot)?.defense||0),0);
- H.hp=Math.max(0,H.hp-Math.max(1,Math.round(dmg*100/(100+defense))));sfx('hurt');
+ const fx0=skillFx(),defense=poison?0:SLOTS.reduce((total,[slot])=>total+(armorRecipe(H.equip?.[slot],slot)?.defense||0),0)+(fx0.def||0);
+ H.hp=Math.max(0,H.hp-Math.max(1,Math.round(dmg*100/(100+defense)*(1-(fx0.cut||0)/100))));sfx('hurt');
  if(!poison)shake(kind==='down'?0.35:0.15);
  const l=Math.hypot(fx,fz)||1;if(H.inHand&&!H.drawn)holdSword(false);
  if(H.hp<=0){H.dead=0.001;setAct(H,'down',0.08);H.t=0;H.kbx=fx/l*7;H.kbz=fz/l*7;showMsg('力尽きました…','攻撃ボタンでもう一度');return true}
@@ -1469,9 +1476,64 @@ async function finishHunt(){
  let reward;
  try{reward=previewGear?'試用戦闘のため素材報酬なし':materialText(await awardHunt(huntBoss))}
  catch(error){console.error(error);reward='素材を保存できませんでした。'}
- if(!previewGear)try{reward+='　報酬金 '+await awardMoney(huntBoss)+'文'}catch(error){console.error(error)}
+ if(!previewGear)try{reward+='　報酬金 '+await awardMoney(huntBoss)+'文';await markCleared(huntBoss)}catch(error){console.error(error)}
  setTimeout(()=>{if(hunt===huntNumber)showMsg('狩猟完了！',reward+(FROM_VILLAGE?'　まもなく村へ戻ります':''))},1800);
  if(FROM_VILLAGE)setTimeout(()=>{if(hunt===huntNumber)location.href=villageURL()},11000);
+}
+
+// ===== 防具スキル（もんだんと同じ数値。今の狩りで効くもの） =====
+let skillKey='',skillCache={};
+function skillFx(){const eq=H.equip||readHunterEquip(),key=JSON.stringify(eq);if(key===skillKey)return skillCache;skillKey=key;const fx={};
+ const map={atk_up:'atk',crit_up:'crit',crit_dmg:'critDmg',weakness:'weak',boss_hunter:'boss',minion_hunter:'minion',def_up:'def',hp_up:'hp',dmg_cut:'cut',heal_up:'heal',regen:'regen',evade:'evade',rare_up:'rare'};
+ for(const sk of skillLevels(eq))if(sk.level&&map[sk.id])fx[map[sk.id]]=sk.value;
+ return skillCache=fx}
+
+// ===== 雑魚（もんだんの小さな魔物）：狩り場にいる群れと、討伐クエスト =====
+let MOBS=null,mobKills=0,mobDone=false,mobRefill=0;
+const lootEls=[];
+function lootLine(text){const el=document.createElement('div');el.textContent=text;$('loot').append(el);lootEls.push(el);
+ setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),700)},3200);while($('loot').children.length>5)$('loot').firstChild.remove()}
+function mobSpot(minFromHunter=13){for(let k=0;k<40;k++){const a=rnd(0,Math.PI*2),r=rnd(12,40),x=Math.cos(a)*r,z=Math.sin(a)*r;
+  if(Math.hypot(x-H.x,z-H.z)>minFromHunter&&Math.hypot(x-M.x,z-M.z)>8)return [x,z]}return [rnd(-30,30),rnd(10,35)]}
+let mobGroup=0;
+function spawnPack(id,n){const [x,z]=mobSpot(),g=++mobGroup;for(let i=0;i<n;i++)MOBS.spawn(id,x+rnd(-2.2,2.2),z+rnd(-2.2,2.2),{group:g})}
+const packSize=id=>({field_rat:[3,5],goblin:[2,3],forest_wolf:[2,3],slime:[2,3],leech:[2,3],parasite:[2,3],poison_frog:[2,2],goblin_archer:[1,2],wild_boar:[1,2]}[id]||[1,2]);
+const rollPack=id=>{const [a,b]=packSize(id);return a+Math.floor(Math.random()*(b-a+1))};
+async function initMobs(){
+ const {createMobs}=await import('./mobs.js?v='+VER);
+ MOBS=createMobs({T,scene,part,joint,SPH,CAP,taper,toon,V,rnd,clamp,wrapA,addFx,sfx,dust,shake,
+  hunter:()=>H,hurt:(dmg,kind,fx,fz)=>!H.dead&&hDamage(dmg,kind,fx,fz),
+  slow:t=>{H.slowT=Math.max(H.slowT||0,t)},healText:(p,n)=>dmgNum(p,'+'+n,false,'h'),onKill:mobKilled});
+ const stage=STAGES[(mobQuest?mobQuest.stage:stageOf(huntBoss))-1];
+ if(mobQuest){
+  for(let i=0;i<3;i++)spawnPack(mobQuest.mob,Math.max(2,rollPack(mobQuest.mob)));
+  const others=stage.mobs.filter(id=>id!==mobQuest.mob);
+  for(let i=0;i<2;i++){const id=others[Math.floor(Math.random()*others.length)];spawnPack(id,rollPack(id))}
+  $('name').textContent=mobQuest.name;$('name').style.opacity=1;mobHud();
+ }else{
+  // 大型モンスターの狩り場にも、そのステージの雑魚がところどころにいる
+  const pool=[...stage.mobs].sort(()=>Math.random()-.5);
+  for(const id of pool.slice(0,4))spawnPack(id,rollPack(id));
+ }
+}
+function mobHud(){if(!mobQuest)return;$('mobq').style.display='block';$('mobq').textContent=`討伐 ${mobName(mobQuest.mob)}　${Math.min(mobKills,mobQuest.count)} / ${mobQuest.count}`}
+async function mobKilled(m){
+ sfx('roarS');
+ if(mobQuest&&m.id===mobQuest.mob&&!mobDone){mobKills++;mobHud();if(mobKills>=mobQuest.count)void finishMobQuest()}
+ if(previewGear)return;
+ try{const got=await awardMob(m.id,skillFx().rare||0);const t=materialText(got);if(t)lootLine(t+' を手に入れた')}catch(error){console.error(error)}
+}
+function mobQuestStep(dt){
+ if(!mobQuest||mobDone)return;
+ mobRefill-=dt;if(mobRefill>0)return;mobRefill=3;
+ const alive=MOBS.alive(mobQuest.mob);
+ if(alive<3&&mobKills+alive<mobQuest.count)spawnPack(mobQuest.mob,Math.min(Math.max(2,rollPack(mobQuest.mob)),mobQuest.count-mobKills-alive));
+}
+async function finishMobQuest(){
+ mobDone=true;let reward='';
+ try{const r=await completeMobQuest(mobQuest.id);reward=`報酬金 ${r.money}文　${materialText(r.mats)}`}catch(error){console.error(error);reward='報酬を保存できませんでした。'}
+ setTimeout(()=>showMsg('クエストクリア！',reward+(FROM_VILLAGE?'　まもなく村へ戻ります':'')),900);
+ if(FROM_VILLAGE)setTimeout(()=>{location.href=villageURL()},9000);
 }
 // 暴角獣の当たり判定（体の球）
 function MHBf(){return [['head',null,V(0,0,M.headZ),M.bodyR*0.75],['neck',null,V(0,0,0.4),M.bodyR*0.7],['body',null,V(0,0.2,M.FZ-M.midZ),M.bodyR],['body',null,V(0,0,0),M.bodyR*1.05],['body',null,V(0,0,M.HZ-M.midZ),M.bodyR],['leg','fLL',V(0,-0.3,0),0.5],['leg','fLR',V(0,-0.3,0),0.5],['leg','bLL',V(0,-0.3,0),0.5],['leg','bLR',V(0,-0.3,0),0.5]]}
@@ -1505,8 +1567,15 @@ function dealWeaponHit(part,point,base,level,stop){
  if(weak&&cur?.stun)M.headDmg+=cur.stun;
  const momentum=1+(weaponType.flow?.pct||0)*H.flow/100;
  const counter=H.perfectTime>0?1+weaponType.perfect.atkUp:1;
- const critical=Math.random()*100<(weapon.crit||0);
- const damage=Math.round(base*(1+weapon.attack/100)*(weak?1.3:part==='leg'?.85:1)*momentum*counter*(critical?1.25:1)*rnd(.95,1.05));
+ const fx=skillFx(),mob=part.startsWith('mob:');
+ const critical=Math.random()*100<(weapon.crit||0)+(fx.crit||0)+(weak?fx.weak||0:0);
+ const damage=Math.round(base*(1+(weapon.attack+(fx.atk||0))/100)*(weak?1.3:part==='leg'?.85:1)*momentum*counter*(critical?1.25+(fx.critDmg||0)/100:1)*rnd(.95,1.05)*(1+(mob?fx.minion||0:fx.boss||0)/100));
+ if(mob){
+  const res=MOBS?.damage(part,damage,H);if(!res)return;
+  if(weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
+  hitStop=(stop[0]+stop[1]*level)*.6;shake(.05+.03*level);sparks(point,res.guarded?4:6+level*3,res.guarded);
+  dmgNum(point,res.dmg,false,res.guarded?'g':'');sfx(res.guarded?'stomp':level>=2?'hitBig':'hit');return
+ }
  if(weak&&weaponType.stun)M.headDmg+=weaponType.stun.base*(weaponType.charge?.stunMult[level-1]||1)*4;
  mDamage(damage,part);
  if(weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
@@ -1542,7 +1611,7 @@ function alternateAttack(c,spheres){
  H.hitDone=false;
 }
 function updateShots(dt){
- const spheres=shots.length&&!M.dead?mSpheres():[];
+ const spheres=shots.length?hitSpheres():[];
  for(let i=shots.length-1;i>=0;i--){
   const shot=shots[i], start=shot.mesh.position, step=Math.min(shot.left,dt*26);
   const hit=spheres.find(([part,p,r])=>{
@@ -1550,14 +1619,16 @@ function updateShots(dt){
    const along=clamp(p.clone().sub(start).dot(shot.direction),0,step);
    return start.clone().addScaledVector(shot.direction,along).distanceToSquared(p)<r*r;
   });
-  if(hit&&!M.dead){dealWeaponHit(hit[0],hit[1],shot.damage,shot.level,shot.stop);shot.struck.add(hit[0])}
+  if(hit){dealWeaponHit(hit[0],hit[1],shot.damage,shot.level,shot.stop);shot.struck.add(hit[0])}
   start.addScaledVector(shot.direction,step);
   shot.left-=step;
-  if(hit&&!shot.pierce||shot.left<=0||M.dead){scene.remove(shot.mesh);shots.splice(i,1)}
+  if(hit&&!shot.pierce||shot.left<=0){scene.remove(shot.mesh);shots.splice(i,1)}
  }
 }
-function checkSwordHit(){const c=HC[H.act],w=c?.hits?c.hits[H.hitIdx]:c?.hit;if(!w||H.hitDone||!H.inHand||M.dead)return;if(H.t<w[0]||H.t>w[1])return;
- const sw=H.sword,sph=mSpheres();
+// 当たり判定の球：大型モンスター＋雑魚
+function hitSpheres(){const out=M.dead?[]:mSpheres();if(MOBS)out.push(...MOBS.spheres());return out}
+function checkSwordHit(){const c=HC[H.act],w=c?.hits?c.hits[H.hitIdx]:c?.hit;if(!w||H.hitDone||!H.inHand)return;if(H.t<w[0]||H.t>w[1])return;
+ const sw=H.sword,sph=hitSpheres();if(!sph.length)return;
  if(weapon.type!=='greatsword'){alternateAttack(c,sph);return}
  for(let z=0.3;z<=1.75;z+=0.18){const p=sw.localToWorld(V(0,0,z)),pp=H.prevTip?H.prevTip[Math.round(z*10)]:null;
   for(const [nm,cp,r] of sph){const tst=(q)=>q&&q.distanceTo(cp)<r;let hit=tst(p);if(!hit&&pp){const mid=p.clone().lerp(pp,0.5);hit=tst(mid)}
@@ -1932,14 +2003,15 @@ function villageInput(dt){
 function drinkStep(dt){
  if(I.item&&!H.drawn&&!H.dead&&H.act==='loco'&&!(H.drinkT>0)&&H.potions>0){H.drinkT=1.1;H.potions--;useItem('potion').catch(console.error);sfx('charge1')}
  if(H.drinkT>0){Object.assign(I,{atk:false,tri:false,cir:false,both:false,r2:false,roll:false,sheathe:false});I.dx*=.3;I.dz*=.3;I.mx*=.3;I.my*=.3;
-  H.drinkT-=dt;if(H.drinkT<=0){const heal=shopItems.potion.heal;H.hp=Math.min(150,H.hp+heal);H.hpR=Math.max(H.hpR,H.hp);dmgNum(V(H.x,2.0,H.z),'+'+heal,false,'h');sfx('charge2')}}
+  H.drinkT-=dt;if(H.drinkT<=0){const heal=Math.round(shopItems.potion.heal*(1+(skillFx().heal||0)/100));H.hp=Math.min(H.maxHp,H.hp+heal);H.hpR=Math.max(H.hpR,H.hp);dmgNum(V(H.x,2.0,H.z),'+'+heal,false,'h');sfx('charge2')}}
  $('pot').textContent='回復薬 ×'+(H.potions||0)+(H.drinkT>0?'　ごくごく…':'')}
 function step(dt){readInput(dt);
  if(roomDisconnected||paused&&!online){if(VILLAGE)VNET?.update(dt);return}
  if(VILLAGE&&VUI)villageInput(dt);
  if(!VILLAGE)drinkStep(dt);
+ if(H.slowT>0){H.slowT-=dt;I.dx*=.45;I.dz*=.45;I.mx*=.45;I.my*=.45}
  if(paused)Object.assign(I,{mx:0,my:0,dx:0,dz:0,atk:false,atkHeld:false,tri:false,cir:false,both:false,r2:false,triHeld:false,cirHeld:false,r2Held:false,l2Held:false,r1Held:false,roll:false,sheathe:false,focus:false,guard:false});
- if(authority&&!FROM_VILLAGE&&(M.dead&&M.deadT>3||H.dead>2.5&&[...authority.players.values()].every(player=>player.dead))&&I.atk)restart();
+ if(authority&&!FROM_VILLAGE&&!mobQuest&&(M.dead&&M.deadT>3||H.dead>2.5&&[...authority.players.values()].every(player=>player.dead))&&I.atk)restart();
  const hs=hitStop>0;if(hs)hitStop-=dt;const adt=hs?dt*0.02:dt;
  if(H.inHand)recordTip();
  hUpdate(adt,I);stepMockGuest(adt);
@@ -1947,6 +2019,8 @@ function step(dt){readInput(dt);
   authority.updatePlayer(transport.id,localPlayerState());
   authority.step(adt);mUpdate(adt);
  }
+ if(MOBS){MOBS.update(adt,H);mobQuestStep(dt)}
+ if(!H.dead&&skillFx().regen&&H.hp<H.maxHp)H.hp=Math.min(H.maxHp,H.hp+skillFx().regen*dt);
  const holding=HC[H.act]?.hold!==undefined;
  if(!holding&&H.charge){H.charge=0;H.bladeMat.emissive.set(0)}
  if(!holding&&H.bladeMat.emissive.r>0&&!H.charge)H.bladeMat.emissive.set(0);
@@ -1977,7 +2051,7 @@ function step(dt){readInput(dt);
  if(!VILLAGE)syncBattle(dt);
  updTrail();updFx(dt);updCam(dt);updDmg(dt);
  // HUD
- $('hp').lastChild.style.width=H.hp/150*100+'%';H.hpR+=(H.hp-H.hpR)*Math.min(1,dt*2);$('hp').firstChild.style.width=H.hpR/150*100+'%';$('st').firstChild.style.width=H.st+'%';
+ $('hp').lastChild.style.width=H.hp/H.maxHp*100+'%';H.hpR+=(H.hp-H.hpR)*Math.min(1,dt*2);$('hp').firstChild.style.width=H.hpR/H.maxHp*100+'%';$('st').firstChild.style.width=H.st+'%';
  if(M.seen||M.aggro)$('name').style.opacity=1;
  const hv=V(H.x,2.1,H.z).project(cam);$('chg').style.left=(hv.x*0.5+0.5)*innerWidth+'px';$('chg').style.top=(-hv.y*0.5+0.5)*innerHeight+'px';
  if(FROM_VILLAGE&&H.dead>6&&!H.leaving){H.leaving=true;showMsg('力尽きました…','村へ戻ります');setTimeout(()=>{location.href=villageURL()},2500)}
@@ -2075,7 +2149,7 @@ if(!bb3&&selectedBoss){
   $('ld').append(' ',back);
   throw error;
  }
-}else if(!bb3&&!VILLAGE&&!/[?&]puppet/.test(location.search)){
+}else if(!bb3&&!VILLAGE&&!mobQuest&&!/[?&]puppet/.test(location.search)){
  try{bb3=await buildSkinnedBull()}catch(error){console.error(error)}
 }
 hb.motionAssets=await motionAssets;
@@ -2083,11 +2157,13 @@ hunterInit(hb);bullInit(bb3||buildBull());initTrail();
 if(VILLAGE){M.o.visible=false;M.dead=true;M.x=999;M.z=999;$('pzr').hidden=true;$('pzv').hidden=true;
  const at=VIL.spots.find(s=>s.id===params.get('village')&&s.spawn)||VIL.spots.find(s=>s.id==='gate');const [sx,sz,sy]=at.spawn;H.x=sx;H.z=sz;H.yaw=sy;camYaw=sy}
 else initBattleSync();
+if(mobQuest){M.o.visible=false;M.dead=true;M.deadT=-1e9;M.x=999;M.z=999;$('pzr').hidden=true}
+if(!VILLAGE&&!online&&!mockMode&&!bossInspect)try{await initMobs()}catch(error){console.error('雑魚を出せませんでした',error)}
 if(VILLAGE&&/^(l?host|l?guest)$/.test(params.get('room')||'')&&/^[0-9]{6}$/.test(params.get('code')||''))VNET.resume(params.get('room'),params.get('code'));
 H.potions=progress().items.potion||0;
 $('ver').textContent=(previewGear?'試用：'+previewGear.name:weapon.name)+'　ver '+VER;$('ld').style.display='none';
 setAct(H,'loco',0.01);
-window.HUNT={get VNET(){return VNET},get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
+window.HUNT={get VNET(){return VNET},get MOBS(){return MOBS},skillFx,get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
 requestAnimationFrame(loop);
 }
 }

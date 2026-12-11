@@ -1,4 +1,4 @@
-import {allEquipment, armorRecipe, armorSlots, bosses, canForge, currentWeapon, equipArmor,
+import {MOB_GEAR, mobMaterials, skillText, stageOpen, equipment, allEquipment, armorRecipe, armorSlots, bosses, canForge, currentWeapon, equipArmor,
   equipWeapon, forge, materials, materialText, practiceWeapon, progress, starterWeapon,
   weaponTypes} from './progression.js';
 
@@ -14,20 +14,22 @@ for (const [id, button] of Object.entries({meadow_bull:'暴角獣',boar:'轟牙�
   select.add(new Option(button, id));
 }
 
+MOB_GEAR.forEach((group,i) => select.add(new Option(group.name+'の装備', 'mob:'+i)));
 for (const [id,type] of Object.entries(weaponTypes)) select.add(new Option(type.name, 'weapon:'+id));
 for (const [id,label] of Object.entries(armorSlots)) select.add(new Option(label+'の防具','armor:'+id));
-const dropped = new Set(Object.values(bosses).flatMap(boss => boss.materials));
+const dropped = new Set([...Object.values(bosses).flatMap(boss => boss.materials), ...mobMaterials]);
 
 function render() {
   const state = progress();
   const boss = bosses[select.value];
   const [kind,key] = select.value.split(':');
-  const recipes = boss ? (boss.recipes.length ? boss.recipes :
+  const group = kind === 'mob' ? MOB_GEAR[key] : null;
+  const recipes = group ? group.items.map(equipment).filter(Boolean) : boss ? (boss.recipes.length ? boss.recipes :
     allEquipment.filter(item => item.boss === select.value || item.modelSet === boss.set ||
       boss.equipment?.includes(item.id))) : kind === 'weapon'
     ? [practiceWeapon(key), ...allEquipment.filter(item => item.type === key)]
     : allEquipment.filter(item => item.slot === key);
-  const loot = boss ? boss.materials : Object.keys(state.materials).filter(id => state.materials[id] > 0);
+  const loot = group ? [...new Set(group.items.flatMap(id => Object.keys(equipment(id)?.cost || {})))] : boss ? boss.materials : Object.keys(state.materials).filter(id => state.materials[id] > 0);
   const activeWeapon = currentWeapon(state);
   weapon.textContent = `装備中の武器：${activeWeapon.name}`;
   stock.textContent = loot.map(id => `${materials[id].name} ×${state.materials[id] || 0}`).join('、') || '所持素材なし';
@@ -40,8 +42,10 @@ function render() {
     const name = document.createElement('strong');
     name.textContent = recipe.name;
     const detail = document.createElement('small');
-    detail.textContent = owned ? (isWeapon ? `攻撃 +${recipe.attack}` : `防御 ${recipe.defense}`)
-      : recipe.cost ? materialText(recipe.cost) : '作成レシピなし';
+    const stats = isWeapon ? `攻撃 +${recipe.attack}${recipe.crit ? '・会心 '+recipe.crit+'%' : ''}` :
+      `防御 ${recipe.defense}${recipe.skills ? '　'+skillText(recipe.skills) : ''}`;
+    detail.textContent = owned ? stats : (recipe.cost ? materialText(recipe.cost) : '作成レシピなし') + (recipe.skills ? '　'+skillText(recipe.skills) : '');
+    if (group && !stageOpen(group.stage, state) && !owned) detail.textContent = `ステージ${group.stage}が開くと素材が集まります　` + detail.textContent;
     const button = document.createElement('button');
     button.textContent = equipped ? '装備中' : owned ? '装備' : canForge(state, recipe) ? '作る'
       : !recipe.cost || Object.keys(recipe.cost).some(id => !dropped.has(id) && !state.materials[id]) ? '試用のみ' : '素材不足';

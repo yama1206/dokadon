@@ -77,6 +77,20 @@ button:disabled{opacity:.58}
 <button type="submit">参加</button></form>
 </section>
 </main>
+<script type="module">
+// ステージは順番に開く（前のステージの大型モンスターをすべて狩ると次が出る）
+import {stageOf, stageOpen} from './progression.js';
+for (const link of document.querySelectorAll('main section a[href^="hunt3d.html"]')) {
+  const enemy = new URL(link.href).searchParams.get('enemy') || (new URL(link.href).search ? '' : 'meadow_bull');
+  if (!enemy) continue;
+  const n = stageOf(enemy);
+  if (stageOpen(n)) continue;
+  const lock = document.createElement('span');
+  lock.textContent = '🔒 ' + link.textContent + '（ステージ' + (n-1) + 'をクリアすると開きます）';
+  lock.style.cssText = 'display:block;padding:16px 20px;border:1px dashed #747a5d;border-radius:8px;opacity:.6';
+  link.replaceWith(lock);
+}
+</script>
 <script type="module" src="forge.js"></script>
 <script type="module" src="room-lobby.js"></script>
 </body>
