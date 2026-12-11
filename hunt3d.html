@@ -102,13 +102,13 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
- completeMobQuest, markCleared, mobName, skillLevels} from './progression.js';
+ completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js';
 import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-const T=THREE,VER='0.46.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.47.0',$=id=>document.getElementById(id);
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
@@ -1506,8 +1506,11 @@ async function initMobs(){
   slow:t=>{H.slowT=Math.max(H.slowT||0,t)},healText:(p,n)=>dmgNum(p,'+'+n,false,'h'),onKill:mobKilled});
  const stage=STAGES[(mobQuest?mobQuest.stage:stageOf(huntBoss))-1];
  if(mobQuest){
-  for(let i=0;i<3;i++)spawnPack(mobQuest.mob,Math.max(2,rollPack(mobQuest.mob)));
-  const others=stage.mobs.filter(id=>id!==mobQuest.mob);
+  const any=mobQuest.mob==='any';
+  if(any)for(const id of [...stage.mobs].sort(()=>Math.random()-.5))spawnPack(id,rollPack(id));
+  else for(let i=0;i<3;i++)spawnPack(mobQuest.mob,Math.max(2,rollPack(mobQuest.mob)));
+  const others=any?[]:stage.mobs.filter(id=>id!==mobQuest.mob);
+  if(others.length)
   for(let i=0;i<2;i++){const id=others[Math.floor(Math.random()*others.length)];spawnPack(id,rollPack(id))}
   $('name').textContent=mobQuest.name;$('name').style.opacity=1;mobHud();
  }else{
@@ -1516,18 +1519,19 @@ async function initMobs(){
   for(const id of pool.slice(0,4))spawnPack(id,rollPack(id));
  }
 }
-function mobHud(){if(!mobQuest)return;$('mobq').style.display='block';$('mobq').textContent=`討伐 ${mobName(mobQuest.mob)}　${Math.min(mobKills,mobQuest.count)} / ${mobQuest.count}`}
+function mobHud(){if(!mobQuest)return;$('mobq').style.display='block';$('mobq').textContent=`討伐 ${mobQuestTarget(mobQuest)}　${Math.min(mobKills,mobQuest.count)} / ${mobQuest.count}`}
 async function mobKilled(m){
  sfx('roarS');
- if(mobQuest&&m.id===mobQuest.mob&&!mobDone){mobKills++;mobHud();if(mobKills>=mobQuest.count)void finishMobQuest()}
+ if(mobQuest&&(mobQuest.mob==='any'||m.id===mobQuest.mob)&&!mobDone){mobKills++;mobHud();if(mobKills>=mobQuest.count)void finishMobQuest()}
  if(previewGear)return;
  try{const got=await awardMob(m.id,skillFx().rare||0);const t=materialText(got);if(t)lootLine(t+' を手に入れた')}catch(error){console.error(error)}
 }
 function mobQuestStep(dt){
  if(!mobQuest||mobDone)return;
  mobRefill-=dt;if(mobRefill>0)return;mobRefill=3;
- const alive=MOBS.alive(mobQuest.mob);
- if(alive<3&&mobKills+alive<mobQuest.count)spawnPack(mobQuest.mob,Math.min(Math.max(2,rollPack(mobQuest.mob)),mobQuest.count-mobKills-alive));
+ const any=mobQuest.mob==='any',alive=MOBS.alive(any?undefined:mobQuest.mob);
+ const id=any?STAGES[mobQuest.stage-1].mobs[Math.floor(Math.random()*5)]:mobQuest.mob;
+ if(alive<(any?6:3)&&mobKills+alive<mobQuest.count)spawnPack(id,Math.min(Math.max(2,rollPack(id)),mobQuest.count-mobKills-alive));
 }
 async function finishMobQuest(){
  mobDone=true;let reward='';

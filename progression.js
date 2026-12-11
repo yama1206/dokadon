@@ -235,6 +235,12 @@ export const MOB_QUESTS = Object.fromEntries(STAGES.flatMap(stage => stage.mobs.
   id:'min_'+mob, stage:stage.n, mob, count:10, name:mobName(mob)+'の討伐',
   ...mobQuestReward[mob],
 }])));
+// ステージの雑魚をまとめて退治（どの雑魚でも数える）
+const mixedReward = {1:{money:420, mats:{goblin_hide:2, slime_gel:2}}, 2:{money:520, mats:{beast_hide:2, hard_shell:2}},
+  3:{money:520, mats:{toxic_gland:2, swamp_moss:2}}};
+for (const stage of STAGES) MOB_QUESTS['mix_'+stage.n] = {id:'mix_'+stage.n, stage:stage.n, mob:'any', count:15,
+  name:stage.name+'の雑魚退治', ...mixedReward[stage.n]};
+export const mobQuestTarget = q => q.mob === 'any' ? STAGES[q.stage-1].name+'の雑魚' : mobName(q.mob);
 export const mobMaterials = new Set(STAGES.flatMap(stage => stage.mobs.flatMap(mob =>
   Object.keys(mondan.dropTables[mondan.enemies[mondanId(mob)].table] || {}))));
 Object.values(MOB_QUESTS).forEach(quest => Object.keys(quest.mats).forEach(id => mobMaterials.add(id)));

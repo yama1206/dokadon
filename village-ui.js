@@ -34,6 +34,7 @@ const css=`
 #vpanel #forge p{margin:4px 0;font-size:14px}
 #vpanel label{font-size:14px}
 #vpanel input{font:inherit;width:7em;min-height:40px;padding:4px 8px;border:1px solid #967047;border-radius:5px;background:#1c110b;color:#f6e2b0}
+#vpanel .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}#vpanel .tabs button.on{background:#6a4220;border-color:#ffe3a4;color:#fff3d0}
 #vpanel .room{display:grid;gap:8px;padding:10px;border:1px solid #c89a50;border-radius:8px;background:#2a1a10cc}
 #vpanel .room .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #vpanel .mem{display:flex;flex-wrap:wrap;gap:6px}#vpanel .mem span{padding:3px 9px;border-radius:12px;background:#1c110b;border:1px solid #5a4028;font-size:14px}
@@ -50,7 +51,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
  const hud=document.createElement('div');hud.id='vroom';document.body.append(hud);
  const panel=document.createElement('div');panel.id='vpanel';panel.innerHTML='<section class="vp" role="dialog"></section>';document.body.append(panel);
  const box=panel.firstChild;
- let open=null,near=null,toastT=0,smithBefore='',forgeLoaded=false,forgeHost=null,dev='key';
+ let guildTab='boss',open=null,near=null,toastT=0,smithBefore='',forgeLoaded=false,forgeHost=null,dev='key';
  const key=(d,what)=>d==='pad'?{ok:'×',back:'○'}[what]:d==='touch'?{ok:'調べる',back:'戻る'}[what]:{ok:'Space',back:'Esc'}[what];
 
  function say(text){toast.textContent=text;toast.style.opacity=1;toastT=2.6}
@@ -71,19 +72,24 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
    <div class="btns">${q?`<button type="button" data-room="ready" data-first>${net.ready?'準備完了を取り消す':'準備完了！'}</button>`:''}<button type="button" data-room="leave">部屋を出る</button></div></div>`}
  function guild(){const s=progress(),inRoom=net?.status==='in';let html='<div class="vbody">'+roomBlock();
   if(testMode())html+='<p class="msg">テストモード：すべてのステージが開いています</p>';
+  // 上のタブで「大型モンスターの狩猟」と「雑魚の討伐」を切りかえる
+  const nMob=Object.values(MOB_QUESTS).filter(q=>stageOpen(q.stage,s)).length;
+  html+=`<div class="tabs"><button type="button" data-tab="boss" class="${guildTab==='boss'?'on':''}">大型モンスターの狩猟</button><button type="button" data-tab="mob" class="${guildTab==='mob'?'on':''}">雑魚の討伐（${nMob}件）</button></div>`;
   for(const [stage,list,st] of QUESTS){const open=stageOpen(st.n,s);
    html+=`<h3>${stage}${stageCleared(st.n,s)?'　✔クリア':''}</h3>`;
    if(!open){html+=`<div class="row"><strong>🔒 まだ行けません</strong><small>ステージ${st.n-1}の大型モンスター3体をすべて狩ると開きます</small><button type="button" disabled>未解放</button></div>`;continue}
-   for(const [id,name] of list){const ok=Boolean(bosses[id]);const now=inRoom&&net.quest===id;const done=s.cleared[id];
+   if(guildTab==='boss')for(const [id,name] of list){const ok=Boolean(bosses[id]);const now=inRoom&&net.quest===id;const done=s.cleared[id];
     html+=`<div class="row"><strong>狩猟：${name}${now?'　【受注中】':''}${done?'　✔':''}</strong><small>報酬金 ${huntRewardMoney[id]}文 ＋ 素材</small><button type="button" data-hunt="${id}" ${ok&&!now?'':'disabled'}>${inRoom?'受注する':'受注して出発'}</button></div>`}
-   for(const q of Object.values(MOB_QUESTS).filter(q=>q.stage===st.n)){const done=s.cleared[q.id];
-    html+=`<div class="row"><strong>討伐：${q.name.replace(/の討伐$/,'')} ×${q.count}${done?'　✔':''}</strong><small>報酬金 ${q.money}文 ＋ ${materialText(q.mats)}${inRoom?'　（今はひとりで受けるクエストです）':''}</small><button type="button" data-mob="${q.id}" ${inRoom?'disabled':''}>受注して出発</button></div>`}}
+   else for(const q of Object.values(MOB_QUESTS).filter(q=>q.stage===st.n).sort((a,b)=>(b.mob==='any')-(a.mob==='any'))){const done=s.cleared[q.id];
+    const what=q.mob==='any'?`${st.name}の雑魚をどれでも ${q.count}体`:`${q.name.replace(/の討伐$/,'')} ${q.count}体`;
+    html+=`<div class="row"><strong>討伐：${what}${done?'　✔':''}</strong><small>報酬金 ${q.money}文 ＋ ${materialText(q.mats)}　倒した雑魚の素材も手に入ります${inRoom?'（今はひとりで受けるクエストです）':''}</small><button type="button" data-mob="${q.id}" ${inRoom?'disabled':''}>受注して出発</button></div>`}}
   show(html+'</div>'+foot(inRoom?'受注したら、みんなで準備して「準備完了」':'依頼を受けると、そのまま狩り場へ向かいます'),'集会所',`所持金 ${s.money}文`);
   if(!box.querySelector('[data-first]'))box.querySelector('[data-hunt]:not(:disabled)')?.setAttribute('data-first','');focusFirst();
   const lt=new URLSearchParams(location.search).has('localroom');
   box.querySelectorAll('[data-room]').forEach(b=>b.onclick=async()=>{const k=b.dataset.room;
    if(k==='create')await net.create(lt);else if(k==='join'){const c=box.querySelector('#vcode').value.trim();if(!/^[0-9]{6}$/.test(c)){say('部屋コードは数字6桁です');return}await net.join(c,lt)}
    else if(k==='ready')net.toggleReady();else if(k==='leave')net.leave();if(open==='guild')guild()});
+  box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{guildTab=b.dataset.tab;guild();box.querySelector(`[data-tab="${guildTab}"]`)?.focus()});
   box.querySelectorAll('[data-mob]').forEach(b=>b.onclick=()=>{b.textContent='出発！';location.href='hunt3d.html?'+new URLSearchParams({from:'village',quest:b.dataset.mob})});
   // 題字を素早く5回押すとテストモード（全ステージ解放）を切りかえる
   const h2=box.querySelector('h2');let taps=[];h2.onclick=()=>{const now=performance.now();taps=taps.filter(t=>now-t<1500);taps.push(now);if(taps.length>=5){taps=[];say(toggleTestMode()?'テストモード：全ステージ解放':'テストモードを終了しました');guild()}};
