@@ -27,6 +27,14 @@ function opening(peer) {
   });
 }
 
+// Routine position snapshots are disposable BEFORE enqueueing, but reliable
+// control messages (attack phases, strikes, ready/departure) are never skipped.
+function sendPeer(conn,message,options){
+  if(!conn.open)return false;
+  if(options?.latestOnly&&((conn.bufferSize||0)>0||(conn.dataChannel?.bufferedAmount||0)>16384))return false;
+  conn.send(message);return true;
+}
+
 function endpoint(id,send) {
   const messages=new Set(), left=new Set(), disconnected=new Set();
   return {
@@ -45,7 +53,7 @@ async function hostRoom(Peer,bossId,fixedCode) {
   const peer=new Peer(PREFIX+code,{debug:0});
   try{await opening(peer)}catch(error){peer.destroy();throw error}
   const links=new Map();
-  const transport=endpoint('p1',message=>{for(const conn of links.values())if(conn.open)conn.send(message)});
+  const transport=endpoint('p1',(message,options)=>{for(const conn of links.values())sendPeer(conn,message,options)});
   peer.on('connection',conn=>{
     conn.on('open',()=>{
       const id=['p2','p3','p4','p5'].find(candidate=>!links.has(candidate));
@@ -85,7 +93,7 @@ async function guestRoom(Peer,code) {
         if(message?.type==='rejected'){fail(message.reason);return}
         if(message?.type!=='welcome'||message.version!==PROTOCOL||!/^p[2-5]$/.test(message.id))return;
         clearTimeout(timer);
-        transport=endpoint(message.id,data=>{if(conn.open)conn.send(data)});
+        transport=endpoint(message.id,(data,options)=>sendPeer(conn,data,options));
         resolve({transport,bossId:message.bossId,code,close:()=>peer.destroy()});
       });
     });
