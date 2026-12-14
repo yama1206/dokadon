@@ -104,13 +104,13 @@ import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js';
-import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js';
+import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.48.0';
 import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
-import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js';
+import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.0';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-const T=THREE,VER='0.47.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.48.0',$=id=>document.getElementById(id);
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
@@ -125,7 +125,7 @@ let room;
 if(online){
  $('ld').textContent='ルームに接続中…';
  try{
-  const {createPeerRoom}=await import('./peer-battle.js');
+  const {createPeerRoom}=await import('./peer-battle.js?v='+VER);
   room=await createPeerRoom(mode,params.get('code'),params.get('enemy')||'meadow_bull',{retry:params.get('from')==='village'?(mode.endsWith('host')?15:30):0});
   addEventListener('pagehide',()=>room.close(),{once:true});
  }catch(error){
