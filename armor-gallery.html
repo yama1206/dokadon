@@ -42,8 +42,8 @@ h2{font-size:13px;color:#d6b176;letter-spacing:.08em;margin:0 0 10px}
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as T from 'three';
-import {HN,SK,makeHunterRig,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.49.11';
-import {baseBlocks,armorBlocks,buildBlockMesh,APPEARANCE,normalizeAppearance,readAppearance,saveAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.49.11';
+import {HN,SK,makeHunterRig,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.49.12';
+import {baseBlocks,armorBlocks,buildBlockMesh,APPEARANCE,normalizeAppearance,readAppearance,saveAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.49.12';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 const slots=[['head','頭'],['body','胴'],['arm','腕'],['waist','腰'],['leg','脚']];
 const state={set:'none',lastSet:'bull',parts:new Set(slots.map(([k])=>k)),yaw:0,pitch:.06,zoom:1,auto:false,faceView:false,appearance:readAppearance()};
@@ -103,9 +103,9 @@ try{
  scene=new T.Scene();camera=new T.OrthographicCamera(-1,1,1,-1,.01,40);
  scene.add(new T.HemisphereLight(0xe8f2ff,0x75616c,1.15));const key=new T.DirectionalLight(0xfff2e9,1.85);key.position.set(-3,5,4);scene.add(key);const rim=new T.DirectionalLight(0xd9e5ff,.95);rim.position.set(3,3,-4);scene.add(rim);
  const floor=new T.Mesh(new T.CircleGeometry(.95,48),new T.MeshBasicMaterial({color:0x101722,transparent:true,opacity:.65}));floor.rotation.x=-Math.PI/2;floor.position.y=-.012;scene.add(floor);
- rig=makeHunterRig(T);scene.add(rig.o);base=buildBlockMesh(T,rig.o,rig.skel,HN,baseBlocks(state.appearance),gtex);for(const nm in SK.bind)rig.J[nm].rotation.set(0,0,0);rig.J.uArmL.rotation.z=.14;rig.J.uArmR.rotation.z=-.14;rig.J.fArmL.rotation.x=-.12;rig.J.fArmR.rotation.x=-.12;
+ rig=makeHunterRig(T,true);scene.add(rig.o);base=buildBlockMesh(T,rig.o,rig.skel,HN,baseBlocks(state.appearance),gtex);for(const nm in SK.bind)rig.J[nm].rotation.set(0,0,0);rig.J.uArmL.rotation.z=.14;rig.J.uArmR.rotation.z=-.14;rig.J.fArmL.rotation.x=-.12;rig.J.fArmR.rotation.x=-.12;
  new ResizeObserver(resize).observe($('stage'));resize();
- const response=await fetch('img/3d/hunter/catalog.json?v=0.49.11');if(!response.ok)throw Error('防具一覧を取得できません');catalog=(await response.json()).sets||{};
+ const response=await fetch('img/3d/hunter/catalog.json?v=0.49.12');if(!response.ok)throw Error('防具一覧を取得できません');catalog=(await response.json()).sets||{};
  try{items=(await import('./progression.js')).allEquipment||[]}catch(e){console.warn('装備名の追加情報を取得できません',e)}
  for(const [id,set] of Object.entries(catalog)){const opt=document.createElement('option');opt.value=id;opt.textContent=set.name||set.label||id;$('sets').append(opt);options.push(id)}
  if(params.has('parts'))state.parts=new Set(params.get('parts').split(',').filter(k=>slots.some(([s])=>s===k)));
