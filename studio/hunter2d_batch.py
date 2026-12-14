@@ -38,7 +38,7 @@ def main():
     run.add_argument('projects', nargs='+')
     run.add_argument('--steps', nargs='+', default=['matte', 'normalize', 'interpolate', 'export'])
     run.add_argument('--methods', nargs='+', default=['rife', 'flow'])
-    folder = sub.add_parser('folder', help='new project from 8 direction images named 00..07 (png/jpg/webp)')
+    folder = sub.add_parser('folder', help='new project from direction images named 00, 01, ... (png/jpg/webp), evenly spaced')
     folder.add_argument('set')
     folder.add_argument('path', type=Path)
     folder.add_argument('--name')
@@ -56,11 +56,14 @@ def main():
         result = store.batch({'projects': args.projects, 'steps': args.steps, 'methods': args.methods})
     else:
         project = store.create({'set': args.set, 'name': args.name, 'directions': args.directions, 'preset': args.preset})
-        step = args.directions // 8
-        for base in range(8):
-            source = next((p for ext in ('png', 'jpg', 'jpeg', 'webp') for p in [args.path / f'{base:02d}.{ext}'] if p.is_file()), None)
-            if source:
-                store.upload(project['id'], base * step, source.read_bytes())
+        files = sorted(p for p in args.path.iterdir() if p.suffix.lower() in ('.png', '.jpg', '.jpeg', '.webp') and p.stem.isdigit())
+        if not files or args.directions % len(files):
+            raise SystemExit(f'{len(files)}枚の画像は{args.directions}方向に等間隔で入りません')
+        step = args.directions // len(files)
+        for k, source in enumerate(files):
+            store.upload(project['id'], k * step, source.read_bytes())
+        # originals from the folder are approved; in-betweens stay to be generated
+        store.slot_op(project['id'], {'op': 'approve', 'indices': [k * step for k in range(len(files))]})
         result = {'id': project['id']}
     print(json.dumps(result, ensure_ascii=False, indent=1))
 

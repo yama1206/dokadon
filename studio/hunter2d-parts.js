@@ -66,6 +66,44 @@ export function autoSplit(data, joints, defs, enabled) {
     }
     labels[p] = best;
   }
+  return cleanIslands(labels, data);
+}
+
+// Reassign small disconnected islands of a part (e.g. tassels that came out
+// nearer another bone) to the part that surrounds them most.
+export function cleanIslands(labels, data, passes = 2) {
+  const seen = new Int32Array(W * H).fill(-1), queue = new Int32Array(W * H);
+  for (let pass = 0; pass < passes; pass++) {
+    seen.fill(-1);
+    const comps = [];
+    for (let start = 0; start < W * H; start++) {
+      if (seen[start] >= 0 || labels[start] === NONE || data.data[start * 4 + 3] < 24) continue;
+      const label = labels[start], id = comps.length;
+      let head = 0, tail = 0, size = 0;
+      const touch = new Map();
+      queue[tail++] = start; seen[start] = id;
+      while (head < tail) {
+        const p = queue[head++]; size++;
+        const x = p % W, y = (p / W) | 0;
+        for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, y > 0 ? p - W : -1, y < H - 1 ? p + W : -1]) {
+          if (q < 0 || data.data[q * 4 + 3] < 24) continue;
+          if (labels[q] === label) { if (seen[q] < 0) { seen[q] = id; queue[tail++] = q; } }
+          else if (labels[q] !== NONE) touch.set(labels[q], (touch.get(labels[q]) || 0) + 1);
+        }
+      }
+      comps.push({ label, size, touch, start });
+    }
+    const biggest = new Map();
+    for (const c of comps) if (!biggest.has(c.label) || c.size > biggest.get(c.label).size) biggest.set(c.label, c);
+    let changed = 0;
+    comps.forEach((c, id) => {
+      if (biggest.get(c.label) === c || !c.touch.size) return;
+      const target = [...c.touch.entries()].sort((a, b) => b[1] - a[1])[0][0];
+      for (let p = 0; p < W * H; p++) if (seen[p] === id) labels[p] = target;
+      changed++;
+    });
+    if (!changed) break;
+  }
   return labels;
 }
 
@@ -148,7 +186,7 @@ export function labelsFromImage(image) {
 export function drawPose(g, defs, frame, images, pose, options = {}) {
   let order = frame.order || defs.map(d => d.id);
   if (options.depthSort && pose) {
-    const depth = id => pose.bones[defs.find(d => d.id === id)?.bone]?.depth ?? 0;
+    const depth = id => (pose.bones[defs.find(d => d.id === id)?.bone]?.depth ?? 0) + (/^(upperArm|forearm|hand)/.test(id) ? .035 : 0);
     const base = new Map(order.map((id, i) => [id, i]));
     // keep the authored order but let limbs swap when the motion crosses depth
     order = [...order].sort((a, b) => {
@@ -240,7 +278,7 @@ export function mountPartsEditor(root, ctx) {
     image = await loadImage(ctx.url(slot.image));
     data = pixels(image);
     const saved = project().skeleton.joints?.[String(dir)];
-    joints = saved ? structuredClone(saved) : autoJoints(alphaOf(data), W, H, slot.angle, project().turn);
+    joints = saved ? structuredClone(saved) : autoJoints(alphaOf(data), W, H, slot.angle, project().turn, project().settings.restPose);
     labels = null; art = {};
     const f = frame();
     if (f.labels) {
@@ -250,7 +288,7 @@ export function mountPartsEditor(root, ctx) {
       try { art[part] = await loadImage(ctx.url(path) + '?t=' + Date.now()); } catch {}
     }
     if (!labels) labels = autoSplit(data, joints, defs(), enabled());
-    if (!f.order) f.order = depthOrder(defs(), slot.angle, project().turn);
+    if (!f.order) f.order = depthOrder(defs(), slot.angle, project().turn, project().settings.restPose);
     refreshCut();
     render(); renderLists();
   }
@@ -403,9 +441,9 @@ export function mountPartsEditor(root, ctx) {
     }
     if (t.dataset.checked) { (f.status ||= {})[t.dataset.checked] = 'checked'; dirty = true; renderLists(); return; }
     const a = t.dataset.a;
-    if (a === 'auto-joints') { joints = autoJoints(alphaOf(data), W, H, project().slots[dir].angle, project().turn); dirty = true; }
+    if (a === 'auto-joints') { joints = autoJoints(alphaOf(data), W, H, project().slots[dir].angle, project().turn, project().settings.restPose); dirty = true; }
     if (a === 'auto-split') { labels = autoSplit(data, joints, defs(), enabled()); f.status = {}; dirty = true; }
-    if (a === 'auto-order') { f.order = depthOrder(defs(), project().slots[dir].angle, project().turn); dirty = true; }
+    if (a === 'auto-order') { f.order = depthOrder(defs(), project().slots[dir].angle, project().turn, project().settings.restPose); dirty = true; }
     if (a === 'copy-joints') await autoAll();
     if (a === 'save') await save();
     refreshCut(); render(); renderLists();
@@ -461,9 +499,9 @@ export function mountPartsEditor(root, ctx) {
     for (const slot of project().slots) {
       if (!slot.image || project().skeleton.joints?.[String(slot.index)]) continue;
       const d = pixels(await loadImage(ctx.url(slot.image)));
-      (project().skeleton.joints ||= {})[String(slot.index)] = autoJoints(alphaOf(d), W, H, slot.angle, project().turn);
+      (project().skeleton.joints ||= {})[String(slot.index)] = autoJoints(alphaOf(d), W, H, slot.angle, project().turn, project().settings.restPose);
       const f = (project().parts.directions[String(slot.index)] ||= {});
-      f.order ||= depthOrder(defs(), slot.angle, project().turn);
+      f.order ||= depthOrder(defs(), slot.angle, project().turn, project().settings.restPose);
     }
     await ctx.save();
     ctx.notice('未設定の方向に関節を自動設定しました（保存済み）');

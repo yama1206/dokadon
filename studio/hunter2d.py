@@ -117,6 +117,54 @@ def remove_background(image, tolerance=28, feather=1.2):
     return Image.fromarray(rgba.astype(np.uint8), 'RGBA')
 
 
+def split_sheet(image, expected=None, tolerance=28):
+    """Find the figures on one sheet (grid of directions) in reading order.
+
+    Works on transparent or plain-background sheets. Figures are connected
+    components (after a small dilation so tassels stay attached), ordered
+    row by row (top to bottom), left to right inside a row.
+    """
+    image = remove_background(load_rgba(image), tolerance)
+    alpha = np.asarray(image)[..., 3] > 24
+    labels, n = ndimage.label(ndimage.binary_dilation(alpha, iterations=6))
+    if not n:
+        raise ValueError('シートに人物が見つかりません')
+    sizes = ndimage.sum(alpha, labels, range(1, n + 1))
+    keep = [i for i in np.argsort(sizes)[::-1] if sizes[i] > sizes.max() * .2]
+    if expected:
+        keep = keep[:expected]
+        if len(keep) < expected:
+            raise ValueError(f'人物が{len(keep)}体しか見つかりません（{expected}体必要）')
+    boxes = ndimage.find_objects(labels)
+    items = []
+    for i in keep:
+        sy, sx = boxes[i]
+        items.append(((sy.start + sy.stop) / 2, (sx.start + sx.stop) / 2, i, sy, sx))
+    items.sort()
+    height = np.median([it[3].stop - it[3].start for it in items])
+    rows, row = [], []
+    for it in items:
+        if row and it[0] - row[0][0] > height * .5:
+            rows.append(row)
+            row = []
+        row.append(it)
+    rows.append(row)
+    out = []
+    rgba = np.asarray(image)
+    for row in rows:
+        for _, _, i, sy, sx in sorted(row, key=lambda t: t[1]):
+            crop = rgba[sy, sx].copy()
+            crop[..., 3] = np.where(labels[sy, sx] == i + 1, crop[..., 3], 0)
+            out.append(Image.fromarray(crop, 'RGBA'))
+    return out, [len(r) for r in rows]
+
+
+def fits_cell(image, scale=None, height=HEIGHT):
+    m = measure(image)
+    s = scale or height / m['height']
+    return m['width'] * s <= CELL_W - 4, round(m['width'] * s)
+
+
 # ------------------------------------------------------------ measuring
 
 def measure(image, threshold=24):
