@@ -108,19 +108,22 @@ import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?
 import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.48.5';
+import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.49.0';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-const T=THREE,VER='0.48.5',$=id=>document.getElementById(id);
+import {baseBlocks,armorBlocks,buildBlockMesh} from './lib/jsm/dokadon/block-hunter.js?v=0.49.0';
+const T=THREE,VER='0.49.0',$=id=>document.getElementById(id);
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
 if(bossInspect)document.body.classList.add('boss-inspect');
 const params=new URLSearchParams(location.search);
+// Keep Studio model-fitting previews and an explicit classic opt-out intact.
+const BLOCK_HUNTER=params.get('visual')!=='classic'&&!globalThis.DOKADON_TRIAL&&!params.has('fit');
 const mode=params.get('mode'), mockMode=mode==='mock', online=['host','guest','lhost','lguest'].includes(mode);
 // 拠点の村（?village）。狩りは村のギルドから from=village で始まり、終わると村へ戻る
 const VILLAGE=params.has('village')&&!online&&!mockMode, FROM_VILLAGE=params.get('from')==='village';let VIL=null,VUI=null,VNET=null;
 // 狩りから村へ戻る（部屋でつながっていたら、同じ部屋に戻る）
-function villageURL(){const q=new URLSearchParams({village:'guild',v:VER});for(const key of ['netfast','netdebug','quality'])if(params.has(key))q.set(key,params.get(key));if(online&&FROM_VILLAGE){q.set('room',{host:'host',guest:'guest',lhost:'lhost',lguest:'lguest'}[mode]);q.set('code',params.get('code'))}return 'hunt3d.html?'+q}
+function villageURL(){const q=new URLSearchParams({village:'guild',v:VER});for(const key of ['netfast','netdebug','quality','visual'])if(params.has(key))q.set(key,params.get(key));if(online&&FROM_VILLAGE){q.set('room',{host:'host',guest:'guest',lhost:'lhost',lguest:'lguest'}[mode]);q.set('code',params.get('code'))}return 'hunt3d.html?'+q}
 let room;
 if(online){
  $('ld').textContent='ルームに接続中…';
@@ -767,22 +770,32 @@ function makeHunterRig(){
  return {o,pivot,body,J,seg,skel};
 }
 async function buildSkinnedHunter(sword,bladeMat,equipOverride){
- const {GLTFLoader}=await import('./lib/jsm/loaders/GLTFLoader.js');
  const {o,pivot,body,J,seg,skel}=makeHunterRig();
- const response=await fetch('img/3d/hunter/catalog.json'+QV);
- if(!response.ok)throw new Error('防具一覧を読み込めません');
- const {sets}=await response.json(),loader=new GLTFLoader(),active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
- const base=await loadHunterPart(loader,'base','base',{},seg,skel,o);
+ let sets={};
+ try{
+  const response=await fetch('img/3d/hunter/catalog.json'+QV);
+  if(!response.ok)throw new Error('防具一覧を読み込めません');
+  sets=(await response.json()).sets||{};
+ }catch(error){if(!BLOCK_HUNTER)throw error;console.warn('防具画像一覧を取得できません',error)}
+ const loader=BLOCK_HUNTER?null:new (await import('./lib/jsm/loaders/GLTFLoader.js')).GLTFLoader(),active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
+ const base=BLOCK_HUNTER?buildBlockMesh(T,o,skel,HN,baseBlocks(),gtex):await loadHunterPart(loader,'base','base',{},seg,skel,o);
  // Show exposed sections of the undersuit when checking armor fits.
  if(new URLSearchParams(location.search).get('fit')==='pink'){
   base.meshes[0].material=new T.MeshBasicMaterial({color:0xff008c,toneMapped:false});
  }
- const applyLining=hunterLining(base,sets), fitted={};
+ const applyLining=BLOCK_HUNTER?()=>{}:hunterLining(base,sets), fitted={};
  const updateLining=()=>applyLining(Object.fromEntries(SLOTS.map(([slot])=>[slot,fitted[slot]||'none'])));
  base.meshes.forEach(mesh=>mesh.visible=true);
  async function equipSlot(key,name){
   const current=revision[key]=(revision[key]||0)+1;
   const item=armorRecipe(name,key), set=item?.modelSet, spec=sets[set]?.parts;
+  if(BLOCK_HUNTER){
+   const seed=[...(set||item?.id||'')].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,0);
+   const color=item?gearColor({...item,id:set||item.id}):0;
+   const blocks=item?armorBlocks(key,color,seed):[];
+   const assets=blocks.length?[buildBlockMesh(T,o,skel,HN,blocks,gtex)]:[];
+   active[key]?.forEach(asset=>asset.dispose());active[key]=assets;equip[key]=name;fitted[key]=set||null;return true;
+  }
   const paired=key==='arm'||key==='leg';
   const keys=paired?[key+'L',key+'R']:[key];
   const extras=key==='body'?['shoulderL','shoulderR']:key==='arm'?['upperArmL','upperArmR']:[];
@@ -808,7 +821,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride){
   try{await equipSlot(key,equip[key])}catch(error){console.warn('防具を読み込めません',key,error);equip[key]='none'}
  }));
  updateLining(equip);
- return {o,pivot,body,J,sword,bladeMat,sets,equip,equipSlot,updateLining,active,base,rig:{J,names:HN,n:HN.length},bx:0,by:-0.6,bz:0,la:-SK.fArm[1],lf:-SK.hand[1],skinned:true}}
+ return {o,pivot,body,J,sword,bladeMat,sets,equip,equipSlot,updateLining,active,base,rig:{J,names:HN,n:HN.length},bx:0,by:-0.6,bz:0,la:-SK.fArm[1],lf:-SK.hand[1],skinned:true,blocky:BLOCK_HUNTER}}
 
 
 // ---------- ハンター ----------
@@ -2262,7 +2275,7 @@ if(trialBossId){
 if(!trialBossId||customBoss){
 if(bossInspect){previewBoss(customBoss);$('ld').style.display='none'}else{
 let hb=buildHunter();
-const motionAssets=loadHunterMotions(HN);
+const motionAssets=loadHunterMotions(HN,{blocky:BLOCK_HUNTER});
 if(!/[?&]puppet/.test(location.search))try{hb=await buildSkinnedHunter(hb.sword,hb.bladeMat)}catch(e){console.error('3Dモデルの読み込みに失敗',e)}
 let bb3=customBoss;
 if(!bb3&&selectedBoss){
