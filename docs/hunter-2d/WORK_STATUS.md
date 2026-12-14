@@ -64,3 +64,17 @@
 - 5fe36d03360427fb1aaa745f109f147d54eb09ee: 基準姿勢の変換が恒等、肘の親子接続、ポリゴン範囲など50項目の数学テストに成功。ad20eab737fb373c62ac608ee7f0c07c9c367ccc でCIへ統合。実ブラウザーでのモーション再生と見た目は未確認。正面だけの試作で、動くと隠れた絵がなく隙間・重複が出る。3D回転を完全再現するものではない。
 - 確認URL: https://yama1206.github.io/dokadon/hunter-2d-lab.html?v=1
 - 次: 正面の実機再生とアンカーの目視確認、欠損部分の専用分割原画を補描し、Studio側の制作結果と整合。正面を品質基準にして残りの方向へ展開し、3D空間での接地・遮蔽を実装する。
+
+## 2026-12-14 / Claude / claude/project-thread-gd03v6（Studio側）
+- Studio v0.21.0 に「2.5D防具制作」タブを追加（詳細: [STUDIO_2D.md](STUDIO_2D.md)）。既存3D機能・ゲーム本体・既存アトラスは未変更（server.py はルート追加のみ、index.html/app.js はタブ追加のみ）。
+- 方向素材（8/16/32、登録・差替、透過、足元・縮尺、検査、反転、360度回転プレビュー）、方向補間（RIFE=PCのGPU用経路、自作オプティカルフロー=CPU、クロスフェード=比較用のみ、自動検査、承認/却下/手描き差替）、部位・関節（自動推定と手動、自動切り分けとブラシ、関節補描、描画順・親・追従ボーン・位置角度倍率、補描原画）、モーション確認（ゲームのモーションGLBを投影：待機/歩行/走行/回避/攻撃/ガード）、書き出し（契約どおりのアトラス＋JSON、部位JSON下書き）、プリセット・一括処理・CLI。
+- テスト: `python studio/tests/hunter2d_check.py --browser` 47項目合格（Linux・Chromium、一時データ。mainの最新を統合後）。`node tools/check-hunter-2d.mjs` 合格（統合後のmainの全検査）。forest_rabbit 8方向→16/32方向のフロー補間とアトラス書き出しを確認。
+- 品質の実測: 0°→45°間のフロー補間は二重像なし。45°→90°（斜め→側面）は動きが大きく二重像が出て、自動検査が「要確認」を出す。RIFEはクラウドでの実行が許可されず未計測。PC（RTX 4070）で install-rife.ps1 → 比較が次の作業。
+- 未確認: Windows実機のStudioでの動作、RIFE実行、スマホ表示、ゲーム側でのアトラス読込。モーションは回避（転がり）が2D分割では破綻しやすい。部位の自動切り分けは目視修正が前提。
+- 次の最小タスク: (1) PCでRIFEを導入し 45°→90° の候補を比較。不足なら 67.5° の原画を1枚追加。(2) forest_rabbit の正面・側面・背面で部位の手修正と補描原画。(3) 部位JSONの形式をゲーム担当と合意。部位JSONには main の hunter-2d-rig.js（PART_SEGMENTS・partTransform の2点アンカー）に合わせた runtimeIds と方向別 anchors（セル座標）を出力済み。ゲーム側の正面ラボ（hunter-2d-front-lab.js の手描きマスク）とStudioの切り分け結果の突き合わせが次の合意点。
+
+## 2026-12-14 / Claude / claude/project-thread-gd03v6 — RIFE実測と検査の改善
+- りょうさんのPC（RTX 4070）に rife-ncnn-vulkan 20221029（rife-v4.6）を `%LOCALAPPDATA%\DOKADON Studio\tools` に導入し、forest_rabbit 32方向でRIFEとフロー補間を比較（結果はブランチ claude/rife-eval の eval/rife/、要約は STUDIO_2D.md）。
+- 0°〜45°・135°〜180°は補間で使える。45°〜135°はRIFEでも崩れる。67.5°/112.5°（反対側も）の原画追加が必要。
+- 旧検査はRIFEの崩れを見逃していたため、方法に依存しない「動きで説明できない画素」検査を追加（しきい値6%）。テスト49項目合格（Linux・Chromium）。
+- 次: 67.5°・112.5° の原画を用意（ChatGPTで作画）→ Studioに登録 → 残りをRIFE/フローで補間 → 16方向アトラスをゲーム担当に渡す。

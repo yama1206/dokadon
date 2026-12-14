@@ -33,6 +33,7 @@ import motion_library
 import boss_projects
 import boss_routes
 import boss_paint
+import hunter2d_routes
 
 LOCK = RLock()
 INSTANCE = uuid4().hex
@@ -934,6 +935,10 @@ class Handler(BaseHTTPRequestHandler):
         request = urlsplit(self.path)
         path = unquote(request.path)
         try:
+            routed = hunter2d_routes.get(path, DATA, ROOT)
+            if routed:
+                kind, value = routed
+                return self.json(value) if kind == 'json' else self.file(value)
             if path == '/api/motion-library':
                 return self.json(motion_library.catalog())
             match = re.fullmatch(r'/api/bosses/([a-f0-9]{32})', path)
@@ -1086,8 +1091,16 @@ class Handler(BaseHTTPRequestHandler):
                 limit = mixamo.MAX_FBX
             if path in ('/api/boss-projects/save', '/api/boss-paint'):
                 limit = 1_500_000
+            if path.startswith('/api/hunter2d'):
+                limit = hunter2d_routes.MAX_UPLOAD
             if not 0 < length <= limit:
                 raise ValueError('送信サイズを確認してください')
+            if path.startswith('/api/hunter2d'):
+                result = hunter2d_routes.post(path, parse_qs(request.query), self.rfile.read(length),
+                                              self.headers.get_content_type(), DATA, ROOT)
+                if result is None:
+                    return self.json({'error': '操作が見つかりません'}, 404)
+                return self.json(result)
             if path == '/api/weapon-motion':
                 return self.json(store_motion(self.rfile.read(length)), 201)
             if path == '/api/weapon-motion/mixamo':

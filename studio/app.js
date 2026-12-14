@@ -121,6 +121,7 @@ $('boss-paint').addEventListener('toggle', () => {
     $('boss-paint-status').textContent = error.message;
   });
 });
+let hunter2dPanel = null;
 function navigate() {
   let id = location.hash.slice(1) || 'dashboard';
   if (!$(id)?.classList.contains('screen')) id = 'dashboard';
@@ -141,6 +142,10 @@ function navigate() {
       bossEditor = null;
       notice(error.message);
     });
+  }
+  if (id === 'hunter2d') {
+    hunter2dPanel ||= import('/hunter2d.js').then(({ mountHunter2d }) => mountHunter2d($('hunter2d'), { notice }))
+      .catch(error => { hunter2dPanel = null; notice(error.message); });
   }
   if (id === 'weapon') weaponPanel.then(panel => panel.refresh(jobs)).catch(error => notice(error.message));
 }
