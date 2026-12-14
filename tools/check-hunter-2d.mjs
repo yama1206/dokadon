@@ -3,6 +3,8 @@ import * as renderer from '../lib/jsm/dokadon/hunter-2d.js';
 import {checkRenderer} from './hunter-2d-renderer-checks.mjs';
 import * as rig from '../lib/jsm/dokadon/hunter-2d-rig.js';
 import {checkRig} from './hunter-2d-rig-checks.mjs';
+import * as frontLab from '../lib/jsm/dokadon/hunter-2d-front-lab.js';
+import {checkFrontLab} from './hunter-2d-front-lab-checks.mjs';
 for(const layout of Object.values(renderer.ATLAS_LAYOUTS)){
   let png;
   try{png=await readFile(new URL('../img/2d/hunter/'+layout.file,import.meta.url))}
@@ -14,4 +16,5 @@ for(const layout of Object.values(renderer.ATLAS_LAYOUTS)){
 }
 console.log('PASS: '+checkRenderer(renderer)+' renderer checks');
 console.log('PASS: '+checkRig(rig)+' rig projection checks');
+console.log('PASS: '+checkFrontLab(frontLab)+' calibrated front part checks');
 console.log('Visual quality, browser performance and real WebGL rendering still require manual testing.');
