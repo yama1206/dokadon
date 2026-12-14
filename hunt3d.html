@@ -991,7 +991,7 @@ function hLoco(out,dt){
  // Stance keeps the ankle at a constant height; swing adds clearance.
  const a=H.skinned?-SK.shin[1]:.44,b=H.skinned?-SK.foot[1]:.43;
  for(const [side,phase,sign] of [['L',q,1],['R',q+Math.PI,-1]]){
-  const step=Math.sin(phase),lift=Math.max(0,-Math.cos(phase));
+  const step=Math.sin(phase),lift=Math.max(0,Math.cos(phase));
   const z=step*T.MathUtils.lerp(.22,.41,run)*(drawn?.86:1);
   const y=a+b-drop-lift*T.MathUtils.lerp(.12,.23,run);
   const d=clamp(Math.hypot(y,z),Math.abs(a-b)+.001,a+b-.001);
