@@ -1851,7 +1851,7 @@ function updateAuthoredBoss(dt){
 const remoteHunters=new Map();
 const remoteBody=new T.CapsuleGeometry(.27,.84,4,8);
 const remoteHead=new T.SphereGeometry(.19,10,8);
-function syncRemoteHunters(players,dt,round){
+function syncRemoteHunters(players,dt,round,buffered=false){
  const others=players.filter(player=>player.id!==transport.id);
  for(const [id,model] of remoteHunters){
   if(others.some(player=>player.id===id))continue;
@@ -1866,7 +1866,7 @@ function syncRemoteHunters(players,dt,round){
    body.position.y=.69;head.position.y=1.57;model.add(body,head);scene.add(model);remoteHunters.set(player.id,model);
   }
   const snap=model.userData.round!==round||Math.hypot(player.x-model.position.x,player.z-model.position.z)>3;
-  const k=snap?1:visualAlpha(dt);
+  const k=snap||buffered?1:visualAlpha(dt);
   model.userData.round=round;
   model.position.x+=(player.x-model.position.x)*k;model.position.z+=(player.z-model.position.z)*k;
   model.rotation.y=visualAngle(model.rotation.y,player.yaw,k);model.rotation.z=player.dead?Math.PI/2:0;
@@ -1988,7 +1988,7 @@ function syncBattle(dt){
  }else if(sendClock>=.05-1e-6){localBattle.sendState({latestOnly:true,fast:true});sendClock=Math.max(0,sendClock-.05)}
  if(!snapshot)return;
  sampledVisual=!authority?visualFrames.sample(performance.now()):null;
- syncRemoteHunters(sampledVisual?.players||snapshot.players,dt,snapshot.boss.round);
+ syncRemoteHunters(sampledVisual?.players||snapshot.players,dt,snapshot.boss.round,!!sampledVisual);
  telegraph.update(snapshot,{id:transport.id,...localPlayerState()});
  const {attack,phase}=snapshot,warning=$('attack-warning');
  warning.hidden=phase!=='telegraph'||!attack;
@@ -2094,11 +2094,12 @@ function renderBattle(dt){
   const k=visualAlpha(dt),v=bossVisual;
   const active=snapshot.phase==='attack',target=active?null:sampledVisual?.boss;
   const tx=target?.x??x,ty=target?.y??y,tz=target?.z??z,ta=target?.yaw??yaw;
-  v.x+=(tx-v.x)*k;v.y+=(ty-v.y)*k;v.z+=(tz-v.z)*k;v.yaw=visualAngle(v.yaw,ta,k);
+  const positionK=target?1:k;
+  v.x+=(tx-v.x)*positionK;v.y+=(ty-v.y)*positionK;v.z+=(tz-v.z)*positionK;v.yaw=visualAngle(v.yaw,ta,active?1:positionK);
   // Limit visual separation from the real hitbox during active attacks.
   const dx=v.x-x,dz=v.z-z,error=Math.hypot(dx,dz),limit=snapshot.phase==='attack'?.35:.8;
   if(error>limit){v.x=x+dx*limit/error;v.z=z+dz*limit/error}
-  if(rawPose){if(!v.pose||v.pose.length!==rawPose.length)v.pose=Array.from(rawPose);
+  if(rawPose){if(active||!v.pose||v.pose.length!==rawPose.length)v.pose=Array.from(rawPose);
    else for(let i=0;i<rawPose.length;i++)v.pose[i]=i<rawPose.length-3||i===rawPose.length-1?visualAngle(v.pose[i],rawPose[i],k):v.pose[i]+(rawPose[i]-v.pose[i])*k;
   }
  }
