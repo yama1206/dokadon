@@ -1,0 +1,284 @@
+{
+ "format": "dokadon-hunter2d-atlas",
+ "version": 1,
+ "set": "forest_rabbit",
+ "directions": 16,
+ "columns": 4,
+ "rows": 4,
+ "cell": {
+  "w": 256,
+  "h": 512
+ },
+ "size": {
+  "w": 1024,
+  "h": 2048
+ },
+ "foot": {
+  "fromBottom": 16,
+  "height": 464
+ },
+ "order": "front=0, clockwise, row-major",
+ "turn": "right",
+ "frames": [
+  {
+   "index": 0,
+   "angle": 0.0,
+   "rect": [
+    0,
+    0,
+    256,
+    512
+   ],
+   "source": "source",
+   "from": null,
+   "mirroredFrom": null,
+   "status": "approved"
+  },
+  {
+   "index": 1,
+   "angle": 22.5,
+   "rect": [
+    256,
+    0,
+    256,
+    512
+   ],
+   "source": "rife",
+   "from": [
+    0,
+    2,
+    0.5
+   ],
+   "mirroredFrom": null,
+   "status": "approved"
+  },
+  {
+   "index": 2,
+   "angle": 45.0,
+   "rect": [
+    512,
+    0,
+    256,
+    512
+   ],
+   "source": "source",
+   "from": null,
+   "mirroredFrom": null,
+   "status": "approved"
+  },
+  {
+   "index": 3,
+   "angle": 67.5,
+   "rect": [
+    768,
+    0,
+    256,
+    512
+   ],
+   "source": "rife",
+   "from": [
+    2,
+    4,
+    0.5
+   ],
+   "mirroredFrom": null,
+   "status": "approved"
+  },
+  {
+   "index": 4,
+   "angle": 90.0,
+   "rect": [
+    0,
+    512,
+    256,
+    512
+   ],
+   "source": "source",
+   "from": null,
+   "mirroredFrom": null,
+   "status": "approved"
+  },
+  {
+   "index": 5,
+   "angle": 112.5,
+   "rect": [
+    256,
+    512,
+    256,
+    512
+   ],
+   "source": "rife",
+   "from": [
+    4,
+    6,
+    0.5
+   ],
+   "mirroredFrom": null,
+   "status": "approved"
+  },
+  {
+   "index": 6,
+   "angle": 135.0,
+   "rect": [
+    512,
+    512,
+    256,
+    512
+   ],
+   "source": "source",
+   "from": null,
+   "mirroredFrom": null,
+   "status": "approved"
+  },
+  {
+   "index": 7,
+   "angle": 157.5,
+   "rect": [
+    768,
+    512,
+    256,
+    512
+   ],
+   "source": "rife",
+   "from": [
+    6,
+    8,
+    0.5
+   ],
+   "mirroredFrom": null,
+   "status": "approved"
+  },
+  {
+   "index": 8,
+   "angle": 180.0,
+   "rect": [
+    0,
+    1024,
+    256,
+    512
+   ],
+   "source": "source",
+   "from": null,
+   "mirroredFrom": null,
+   "status": "approved"
+  },
+  {
+   "index": 9,
+   "angle": 202.5,
+   "rect": [
+    256,
+    1024,
+    256,
+    512
+   ],
+   "source": "rife",
+   "from": [
+    8,
+    10,
+    0.5
+   ],
+   "mirroredFrom": null,
+   "status": "approved"
+  },
+  {
+   "index": 10,
+   "angle": 225.0,
+   "rect": [
+    512,
+    1024,
+    256,
+    512
+   ],
+   "source": "source",
+   "from": null,
+   "mirroredFrom": null,
+   "status": "approved"
+  },
+  {
+   "index": 11,
+   "angle": 247.5,
+   "rect": [
+    768,
+    1024,
+    256,
+    512
+   ],
+   "source": "rife",
+   "from": [
+    10,
+    12,
+    0.5
+   ],
+   "mirroredFrom": null,
+   "status": "approved"
+  },
+  {
+   "index": 12,
+   "angle": 270.0,
+   "rect": [
+    0,
+    1536,
+    256,
+    512
+   ],
+   "source": "source",
+   "from": null,
+   "mirroredFrom": null,
+   "status": "approved"
+  },
+  {
+   "index": 13,
+   "angle": 292.5,
+   "rect": [
+    256,
+    1536,
+    256,
+    512
+   ],
+   "source": "rife",
+   "from": [
+    12,
+    14,
+    0.5
+   ],
+   "mirroredFrom": null,
+   "status": "approved"
+  },
+  {
+   "index": 14,
+   "angle": 315.0,
+   "rect": [
+    512,
+    1536,
+    256,
+    512
+   ],
+   "source": "source",
+   "from": null,
+   "mirroredFrom": null,
+   "status": "approved"
+  },
+  {
+   "index": 15,
+   "angle": 337.5,
+   "rect": [
+    768,
+    1536,
+    256,
+    512
+   ],
+   "source": "rife",
+   "from": [
+    14,
+    0,
+    0.5
+   ],
+   "mirroredFrom": null,
+   "status": "approved"
+  }
+ ],
+ "draft": false,
+ "unapproved": [],
+ "studioProject": "41f3a59817c7489aad9d7ed00f78189b",
+ "exported": "2026-12-15T00:30:28"
+}
