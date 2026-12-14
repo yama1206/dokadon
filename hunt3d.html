@@ -108,11 +108,11 @@ import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?
 import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.49.11';
+import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.49.12';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry,normalizeAppearance,readAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.49.11';
-import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.49.11';
-const T=THREE,VER='0.49.11',$=id=>document.getElementById(id);
+import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry,normalizeAppearance,readAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.49.12';
+import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.49.12';
+const T=THREE,VER='0.49.12',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER,'_blank','noopener'));
 $('pzcharacter').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER+'&mode=character','_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
@@ -812,7 +812,7 @@ function buildTemporaryArmor(J,item){
 }
 
 // ハンターの骨組み（村人なども同じ骨組みと同じモーションで動かせる）。腕は絵に合わせたTポーズの曲げが入った状態で返る
-function makeHunterRig(){return sharedHunterRig(T)}
+function makeHunterRig(){return sharedHunterRig(T,BLOCK_HUNTER)}
 async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverride){
  const appearance=equipOverride?normalizeAppearance(appearanceOverride):readAppearance();
  const {o,pivot,body,J,seg,skel}=makeHunterRig();
@@ -1090,7 +1090,7 @@ function hLoco(out,dt){
  };
  // Solve two-bone leg pose from a continuous stance/swing ankle path.
  // Stance keeps the ankle at a constant height; swing adds clearance.
- const a=H.skinned?-SK.shin[1]:.44,b=H.skinned?-SK.foot[1]:.43;
+ const a=H.skinned?H.J.shinL.position.length():.44,b=H.skinned?H.J.footL.position.length():.43;
  for(const [side,phase,sign] of [['L',q,1],['R',q+Math.PI,-1]]){
   const step=Math.sin(phase),lift=Math.max(0,Math.cos(phase));
   const z=step*T.MathUtils.lerp(.22,.41,run)*(drawn?.86:1);
