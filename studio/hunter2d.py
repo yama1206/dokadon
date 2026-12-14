@@ -330,7 +330,25 @@ def crossfade(image_a, image_b, t=.5):
     return Image.blend(load_rgba(image_a), load_rgba(image_b), t)
 
 
-def quality_score(candidate, image_a, image_b):
+def unexplained(candidate, image_a, image_b, threshold=.35):
+    """Share of figure pixels that neither neighbour explains by motion.
+
+    Flow-warps each neighbour onto the candidate and keeps the smaller colour
+    residual per pixel. Ghosts, melted limbs and smears cannot be reached by
+    moving either source image, whatever method produced the candidate (RIFE
+    included). Calibrated on forest_rabbit: clean 0.5–4 %, broken 10–20 %.
+    """
+    pc = _premul(candidate)
+    residual = None
+    for source in (image_a, image_b):
+        p = _premul(source)
+        r = np.abs(_warp(p, optical_flow(pc, p)) - pc).sum(-1)
+        residual = r if residual is None else np.minimum(residual, r)
+    mask = pc[..., 3] > .5
+    return float((residual[mask] > threshold).mean()) if mask.any() else 1.0
+
+
+def quality_score(candidate, image_a, image_b, motion_check=True):
     """Heuristics that flag ghosting / melted silhouettes for review."""
     c = np.asarray(load_rgba(candidate))[..., 3] / 255
     a = np.asarray(load_rgba(image_a))[..., 3] / 255
@@ -347,7 +365,13 @@ def quality_score(candidate, image_a, image_b):
     ya = np.nonzero((a > .5).any(1))[0]
     if len(ys) and len(ya) and abs((ys.max() - ys.min()) - (ya.max() - ya.min())) > 12:
         flags.append('身長が変化')
-    return {'semi': round(semi, 4), 'area': round(float(area), 4), 'flags': flags, 'ok': not flags}
+    result = {'semi': round(semi, 4), 'area': round(float(area), 4)}
+    if motion_check:
+        miss = unexplained(candidate, image_a, image_b)
+        result['unexplained'] = round(miss, 4)
+        if miss > .06:
+            flags.append(f'前後の方向から説明できない画素が{miss:.0%}（溶け・にじみ・二重像の疑い）')
+    return {**result, 'flags': flags, 'ok': not flags}
 
 
 # ------------------------------------------------------------------ RIFE

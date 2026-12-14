@@ -70,6 +70,11 @@ def core():
     q_cross = h.quality_score(h.crossfade(cells[1], cells[2]), cells[1], cells[2])
     check('flow keeps silhouette', q_flow['ok'], q_flow)
     check('crossfade flagged', not q_cross['ok'], q_cross)
+    # 45°→90° is too far for any in-between; the method-independent check must flag it
+    side, _ = h.interpolate_flow(cells[1], cells[2])
+    q_side = h.quality_score(side, cells[1], cells[2])
+    check('side in-between flagged', not q_side['ok'] and q_side['unexplained'] > .06, q_side)
+    check('front in-between passes motion check', q_flow['unexplained'] < .06, q_flow)
     check('flow moved pixels', quality['meanFlow'] > 1, quality)
     atlas16 = h.build_atlas([cells[i // 2] for i in range(16)], 16)
     check('atlas16 size', atlas16.size == (1024, 2048))
