@@ -87,7 +87,7 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 <div id="pz"><section id="pause-panel" aria-label="メニュー"><div id="eq" hidden></div>
  <label id="weapon-look-control" hidden>武器の見た目 <select id="weapon-look"></select></label>
  <label id="shield-look-control" hidden><input id="shield-look" type="checkbox">左手に盾を装備</label>
- <div id="pause-actions"><button id="pzc">続ける</button><button id="pzr">はじめから</button><button id="pzv">村へ戻る</button><button id="pzt">タイトルへ</button></div>
+ <div id="pause-actions"><button id="pzc">続ける</button><button id="pzr">はじめから</button><button id="pzv">村へ戻る</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具ギャラリー</button></div>
 </section></div>
 <div id="room-info" style="position:fixed;top:50px;right:12px;z-index:5;background:#19110ce6;color:#fff3d6;padding:6px 10px;border-radius:5px;pointer-events:none;white-space:pre-line;font-size:clamp(10px,2vw,13px);max-width:70vw" hidden></div>
 <div id="attack-warning" style="position:fixed;top:73px;left:50%;transform:translateX(-50%);z-index:5;background:#590f17e8;color:#fff3d6;padding:7px 13px;border-radius:5px;pointer-events:none" hidden></div>
@@ -108,10 +108,12 @@ import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?
 import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.49.2';
+import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.49.3';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry} from './lib/jsm/dokadon/block-hunter.js?v=0.49.2';
-const T=THREE,VER='0.49.2',$=id=>document.getElementById(id);
+import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry} from './lib/jsm/dokadon/block-hunter.js?v=0.49.3';
+import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.49.3';
+const T=THREE,VER='0.49.3',$=id=>document.getElementById(id);
+$('pzgallery').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER,'_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
@@ -221,7 +223,7 @@ function ik2(up,lo,a,b,tgt,poleW){up.getWorldPosition(_S);_d.subVectors(tgt,_S);
 const C={skin:0xf2c9a0,fur:0x7a3a24,furL:0xa85c36,lea:0x5a3a24,leaD:0x3a2618,iron:0x8a929c,ivory:0xeadfc4,cloth:0x3a3550,gold:0xc8a040,hoof:0x2c2420,eye:0x18100c};
 
 // ===== ハンター（暴角獣の素材の防具・大剣） =====
-const HN=['hips','spine','chest','neck','head','uArmL','fArmL','handL','uArmR','fArmR','handR','thighL','shinL','footL','thighR','shinR','footR'];
+
 function buildHunter(){const o=new T.Group(),pivot=joint('pivot',o,0,0.6,0),body=joint('body',pivot,0,-0.6,0),J={};
  J.hips=joint('hips',body,0,0.95,0);J.spine=joint('spine',J.hips,0,0.1,0);J.chest=joint('chest',J.spine,0,0.2,0);J.neck=joint('neck',J.chest,0,0.27,0);J.head=joint('head',J.neck,0,0.08,0);
  for(const [s,x] of [['L',1],['R',-1]]){J['uArm'+s]=joint('uArm'+s,J.chest,0.2*x,0.2,0);J['fArm'+s]=joint('fArm'+s,J['uArm'+s],0,-0.29,0);J['hand'+s]=joint('hand'+s,J['fArm'+s],0,-0.26,0);
@@ -277,11 +279,7 @@ function fitForgedBlade(sword,material,id){
  sword.add(blade);
 }
 
-function gearColor(item){
- return {fire:0xbd614b,ice:0x9ccbd3,water:0x5f93bc,thunder:0xc2a250,mei:0x8e6aab}[item.element]
-  ??new T.Color().setHSL([...item.id].reduce((hash,char)=>(hash*31+char.charCodeAt(0))%360,0)/360,.24,.53).getHex();
-}
-
+function gearColor(item){return sharedGearColor(T,item)}
 function fitBlockWeapon(sword,material){
  // Keep the grip and +Z attack axis unchanged; only rebuild the silhouette.
  for(const child of sword.children)child.visible=false;
@@ -459,8 +457,6 @@ function mkHunterClips(rig){const G=GUARD;
 const QV='?v='+VER;
 const SLOTS=[['head','頭'],['body','胴'],['arm','腕'],['waist','腰'],['leg','脚']];
 // 関節（腕を下ろした休めの形での位置）と、絵に合わせるための曲げ（Tポーズ）
-const SK={hips:[0,0.92,0],spine:[0,0.10,0],chest:[0,0.20,0],neck:[0,0.36,0],head:[0,0.07,0],uArm:[0.183,0.267,0],fArm:[0,-0.277,0],hand:[0,-0.295,0],thigh:[0.122,0,0],shin:[0,-0.388,0],foot:[0,-0.413,0],
- bind:{uArmL:[0,0,Math.PI/2],uArmR:[0,0,-Math.PI/2],thighL:[0,0,0.197],thighR:[0,0,-0.197],shinL:[0,0,-0.144],shinR:[0,0,0.144]}};
 function loadImg(src){return new Promise((ok,ng)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);ok({w:im.width,h:im.height,d:g.getImageData(0,0,im.width,im.height).data})};im.onerror=ng;im.src=src})}
 function imgBox(I){let x0=I.w,x1=0,y0=I.h,y1=0;for(let y=0;y<I.h;y+=2)for(let x=0;x<I.w;x+=2){const i=(y*I.w+x)*4;if(Math.min(I.d[i],I.d[i+1],I.d[i+2])<235){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}return{x0,x1,y0,y1}}
 function pix(I,px,py,dirx){px=Math.round(px);py=Math.round(py);const ok=(x,y)=>{if(x<0||y<0||x>=I.w||y>=I.h)return null;const i=(y*I.w+x)*4;return Math.min(I.d[i],I.d[i+1],I.d[i+2])<228?[I.d[i],I.d[i+1],I.d[i+2]]:null};
@@ -815,21 +811,7 @@ function buildTemporaryArmor(J,item){
 }
 
 // ハンターの骨組み（村人なども同じ骨組みと同じモーションで動かせる）。腕は絵に合わせたTポーズの曲げが入った状態で返る
-function makeHunterRig(){
- // 骨組み
- const o=new T.Group(),pivot=joint('pivot',o,0,0.6,0),body=joint('body',pivot,0,-0.6,0),J={},jp=(nm,p,a,sx=1)=>J[nm]=joint(nm,p,a[0]*sx,a[1],a[2]);
- jp('hips',body,SK.hips);jp('spine',J.hips,SK.spine);jp('chest',J.spine,SK.chest);jp('neck',J.chest,SK.neck);jp('head',J.neck,SK.head);
- for(const [s,x] of [['L',1],['R',-1]]){jp('uArm'+s,J.chest,SK.uArm,x);jp('fArm'+s,J['uArm'+s],SK.fArm);jp('hand'+s,J['fArm'+s],SK.hand);jp('thigh'+s,J.hips,SK.thigh,x);jp('shin'+s,J['thigh'+s],SK.shin);jp('foot'+s,J['shin'+s],SK.foot)}
- for(const nm in SK.bind)J[nm].rotation.set(...SK.bind[nm]);
- // 腕を下ろしたとき手のひらが体の方を向くよう、腕のねじれも絵の形に含める
- J.uArmL.quaternion.setFromEuler(new T.Euler(0,Math.PI/2,Math.PI/2,'ZYX'));J.uArmR.quaternion.setFromEuler(new T.Euler(0,-Math.PI/2,-Math.PI/2,'ZYX'));o.updateMatrixWorld(true);
- const W=nm=>J[nm].getWorldPosition(V()),seg={};
- seg.hips=[W('hips').add(V(0,-0.15,0)),W('spine')];seg.spine=[W('spine'),W('chest')];seg.chest=[W('chest'),W('neck')];seg.neck=[W('neck'),W('head')];seg.head=[W('head'),W('head').add(V(0,0.3,0))];
- for(const s of['L','R']){seg['uArm'+s]=[W('uArm'+s),W('fArm'+s)];seg['fArm'+s]=[W('fArm'+s),W('hand'+s)];const hd=W('hand'+s).sub(W('fArm'+s)).normalize();seg['hand'+s]=[W('hand'+s),W('hand'+s).addScaledVector(hd,0.2)];
-  seg['thigh'+s]=[W('thigh'+s),W('shin'+s)];seg['shin'+s]=[W('shin'+s),W('foot'+s)];seg['foot'+s]=[W('foot'+s),W('foot'+s).add(V(0,-0.1,0.15))]}
- const skel=new T.Skeleton(HN.map(nm=>J[nm]));
- return {o,pivot,body,J,seg,skel};
-}
+function makeHunterRig(){return sharedHunterRig(T)}
 async function buildSkinnedHunter(sword,bladeMat,equipOverride){
  const {o,pivot,body,J,seg,skel}=makeHunterRig();
  let sets={};
@@ -851,9 +833,8 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride){
   const current=revision[key]=(revision[key]||0)+1;
   const item=armorRecipe(name,key), set=item?.modelSet, spec=sets[set]?.parts;
   if(BLOCK_HUNTER){
-   const seed=[...(set||item?.id||'')].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,0);
-   const color=item?gearColor({...item,id:set||item.id}):0;
-   const blocks=item?armorBlocks(key,color,seed,set||''):[];
+   const visual=armorVisualArgs(T,item,set);
+   const blocks=item?armorBlocks(key,visual.color,visual.seed,visual.set):[];
    const assets=blocks.length?[buildBlockMesh(T,o,skel,HN,blocks,gtex)]:[];
    active[key]?.forEach(asset=>asset.dispose());active[key]=assets;equip[key]=name;fitted[key]=set||null;return true;
   }
