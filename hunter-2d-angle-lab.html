@@ -1,0 +1,41 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DOKADON | 8方向モーション試作</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151a24;color:#eceef3;font:15px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:12px}a{color:#f4cb92}h1{font-size:clamp(19px,4vw,27px)}p{font-size:13px;line-height:1.7;color:#bac5d5}.views{display:grid;grid-template-columns:1fr 1fr;gap:10px}figure{margin:0;border:1px solid #48536a;border-radius:10px;background:#222b3a;padding:6px}figcaption{text-align:center;color:#ebc899;font-size:13px}canvas{display:block;width:100%;max-width:256px;height:auto;margin:auto;background:radial-gradient(ellipse,#43536b,#242c3b)}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.controls label{display:grid;gap:5px;font-size:13px}button,select{min-height:44px;min-width:0;border:1px solid #64748b;border-radius:8px;background:#2b3649;color:#fff;font:inherit;padding:7px}input[type=range]{width:100%}.dirs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.dirs button{font-size:12px}.dirs button[aria-pressed=true]{background:#765538;border-color:#f4cb92}#status{color:#f4cb92}output{color:#f4cb92}@media(max-width:400px){main{padding:8px}.dirs button{padding:4px}}
+</style></head><body><main>
+<a href="armor-gallery.html?set=forest_rabbit#rabbit2d">防具ギャラリーに戻る</a>
+<h1>ウサギ防具：8方向モーション試作</h1><p>イラスト専用の関節モーション。視点を切り替えても同じ再生位置を維持します。</p>
+<div class="views"><figure><figcaption>元のイラスト</figcaption><canvas id="original" width="256" height="512"></canvas></figure><figure><figcaption id="caption">専用モーション</figcaption><canvas id="animated" width="256" height="512"></canvas></figure></div>
+<div class="dirs" id="dirs"></div>
+<div class="controls">
+<label>モーション<select id="motion"><option value="idle">待機</option><option value="run" selected>走行</option><option value="guard">ガード姿勢</option><option value="rest">静止・原画比較</option></select></label>
+<label>再生速度<select id="speed"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>等速</option><option value="1.5">1.5倍</option></select></label>
+<button id="play">一時停止</button><button id="rotate">自動回転：OFF</button>
+<label>動きの強さ <output id="strength-out">55%</output><input id="strength" type="range" min="0" max="100" value="55"></label>
+<label>再生位置 <output id="time-out">0.00 s</output><input id="seek" type="range" min="0" max=".68" step=".001" value="0"></label>
+<label style="display:flex;align-items:center"><input id="anchors" type="checkbox"> 関節を表示</label>
+</div><p id="status" role="status">素材を読み込み中…</p>
+<p>試作のため、横向きの隠れた手足・装甲の裏面・足の接地・継ぎ目は未完成です。8方向の切替は段階的です。通常のゲーム動作は変更しません。</p>
+</main><script>
+window.addEventListener('error',e=>document.getElementById('status').textContent='読み込みエラー：'+(e.message||e.target?.src||'モジュール'));
+window.addEventListener('unhandledrejection',e=>document.getElementById('status').textContent='エラー：'+e.reason);
+</script><script type="module">
+import {ART_CLIPS,sampleArtClip} from './lib/jsm/dokadon/hunter-2d-authored.js?v=1';
+import {VIEW_NAMES,makeViewLayers,paintAngle} from './lib/jsm/dokadon/hunter-2d-angle-lab.js?v=1';
+const $=id=>document.getElementById(id),original=$('original').getContext('2d'),ctx=$('animated').getContext('2d');
+let atlas=null,view=0,time=0,playing=true,rotating=false,rotateTime=0,last=0,raf=0;const cache=new Map();
+function changeView(i){view=(i+8)%8;for(const [j,b] of [...$('dirs').children].entries())b.setAttribute('aria-pressed',String(j===view));if(!atlas)return;original.clearRect(0,0,256,512);original.drawImage(atlas,(view%4)*256,Math.floor(view/4)*512,256,512,0,0,256,512);if(!cache.has(view))cache.set(view,makeViewLayers(atlas,view));render()}
+for(let i=0;i<8;i++){const b=document.createElement('button');b.textContent=VIEW_NAMES[i];b.type='button';b.setAttribute('aria-pressed',String(i===0));b.onclick=()=>{rotating=false;$('rotate').textContent='自動回転：OFF';changeView(i)};$('dirs').append(b)}
+function render(){if(!atlas||!cache.has(view))return;const name=$('motion').value,clip=ART_CLIPS[name],strength=clip?Number($('strength').value)/100:0;
+const pose=clip?sampleArtClip(clip,time):{x:0,y:0,angles:{}};
+paintAngle(ctx,cache.get(view),view,pose,{strength,anchors:$('anchors').checked,clipName:name,time});
+$('caption').textContent=VIEW_NAMES[view]+'・'+(clip?.name||'静止');$('strength-out').textContent=Math.round(strength*100)+'%';$('time-out').textContent=time.toFixed(2)+' s';$('seek').value=String(time)}
+function tick(now){const delta=last?Math.min(.05,(now-last)/1000):0;last=now;const clip=ART_CLIPS[$('motion').value];if(playing&&clip){time=(time+delta*Number($('speed').value))%clip.duration}
+if(rotating){rotateTime+=delta;if(rotateTime>=.9){rotateTime-=.9;changeView(view+1)}}if(playing&&clip)render();raf=requestAnimationFrame(tick)}
+$('motion').onchange=()=>{time=0;$('seek').max=ART_CLIPS[$('motion').value]?.duration||1;render()};
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'一時停止':'再生'};
+$('rotate').onclick=()=>{rotating=!rotating;rotateTime=0;$('rotate').textContent='自動回転：'+(rotating?'ON':'OFF')};
+$('seek').oninput=()=>{playing=false;$('play').textContent='再生';time=Number($('seek').value);render()};
+for(const id of ['anchors','strength'])$(id).oninput=render;
+addEventListener('pagehide',()=>{cancelAnimationFrame(raf);last=0});addEventListener('pageshow',e=>{if(e.persisted&&atlas)raf=requestAnimationFrame(tick)});
+try{const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error('原画PNGが見つかりません'));image.src='img/2d/hunter/forest_rabbit.png'});atlas=image;changeView(0);$('status').textContent='8方向の比較ができます。専用モーションは開発中です。';raf=requestAnimationFrame(tick)}catch(e){$('status').textContent='エラー：'+e.message}
+</script></body></html>
