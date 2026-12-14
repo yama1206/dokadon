@@ -1,7 +1,7 @@
 // ===== 村のマルチプレイ（村がそのまま集会所） =====
 // ホスト(p1)が部屋の状態（受注中のクエスト・準備完了）と全員の位置をまとめて配る。
 // 全員が準備完了になったら、ホストが出発の合図を出して狩り場へ。
-import {createPeerRoom} from './peer-battle.js?v=0.48.0';
+import {createPeerRoom} from './peer-battle.js?v=0.48.1';
 
 export function createVillageNet({capture,buildRemote,onChange,toast}){
  let room=null,role=null,me=null,code=null,status='none',sendT=0,error='';
@@ -9,7 +9,7 @@ export function createVillageNet({capture,buildRemote,onChange,toast}){
  const remotes=new Map();                         // id -> {model,target,loading}
  let myReady=false,departing=false,lastControl=null;
 
- function url(extra){const q=new URLSearchParams({village:'guild',...extra});return 'hunt3d.html?'+q}
+ function url(extra){const q=new URLSearchParams({v:'0.48.1',...extra});const current=new URLSearchParams(location.search);for(const key of ['netfast','netdebug','quality'])if(current.has(key))q.set(key,current.get(key));return 'hunt3d.html?'+q}
  function remember(){const q=new URLSearchParams(location.search);if(room){q.set('room',role);q.set('code',code)}else{q.delete('room');q.delete('code')}history.replaceState(null,'','?'+q)}
 
  async function open(r,c){if(room)leave();status='connecting';error='';onChange();
@@ -33,15 +33,15 @@ export function createVillageNet({capture,buildRemote,onChange,toast}){
   }else{
    if(m.t==='all'){const before=JSON.stringify([state.quest,state.ready,Object.keys(state.players).sort()]);state.quest=m.quest;state.ready=m.ready||{};state.players=m.players||{};
     myReady=Boolean(state.ready[me]);if(before!==JSON.stringify([state.quest,state.ready,Object.keys(state.players).sort()]))onChange()}
-   else if(m.t==='go'&&!departing){departing=true;toast('全員そろいました。出発！');const q=new URLSearchParams({mode:role==='lguest'?'lguest':'guest',code,from:'village',enemy:m.enemy});
-    setTimeout(()=>{location.href='hunt3d.html?'+q},2200)}
+   else if(m.t==='go'&&!departing){departing=true;toast('全員そろいました。出発！');const nextURL=url({mode:role==='lguest'?'lguest':'guest',code,from:'village',enemy:m.enemy});
+    setTimeout(()=>{location.href=nextURL},2200)}
    else if(m.t==='toast')toast(m.text)}}
 
  function setQuest(enemy,by){state.quest=enemy;state.ready={};myReady=false;
   if(isHost())room.transport.send({t:'toast',text:`${by==='p1'||!by?'P1':by.toUpperCase()} がクエストを受注しました`});onChange()}
  function checkGo(){if(!isHost()||departing||!state.quest)return;const ids=[me,...Object.keys(state.players).filter(id=>id!==me)];
   if(ids.every(id=>state.ready[id])){departing=true;room.transport.send({t:'go',enemy:state.quest});toast('全員そろいました。出発！');
-   const q=new URLSearchParams({mode:role==='lhost'?'lhost':'host',code,from:'village',enemy:state.quest});setTimeout(()=>{location.href='hunt3d.html?'+q},900)}}
+   const nextURL=url({mode:role==='lhost'?'lhost':'host',code,from:'village',enemy:state.quest});setTimeout(()=>{location.href=nextURL},900)}}
 
  function update(dt){if(status!=='in')return;sendT+=dt;
   if(sendT>=0.066-1e-6){sendT=Math.max(0,sendT-0.066);
