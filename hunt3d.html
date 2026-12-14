@@ -1037,7 +1037,7 @@ function hUpdate(dt,I){const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
   H.spd=walk;if(walk){H.x+=Math.sin(ang)*walk*dt;H.z+=Math.cos(ang)*walk*dt}
   if(ang!==null&&!walk)H.yaw+=clamp(wrapA(ang-H.yaw),-3*dt,3*dt);
   if(I.roll&&H.st>=20){H.guard=false;hStart(MOVESET.hop?'hop':'roll');return}
-  H.tmp.set(P(H.rig,GUARD));blendOut(H,H.tmp,dt);return;
+  if(walk>0)hLoco(H.tmp,dt);else H.tmp.set(P(H.rig,GUARD));blendOut(H,H.tmp,dt);return;
  }
  if(H.aiming&&!H.drawn){H.drawn=true;holdSword(true)}
  if(H.act==='loco'){const mag=ang===null?0:Math.min(1,Math.hypot(I.mx,I.my));
