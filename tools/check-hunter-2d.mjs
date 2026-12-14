@@ -22,3 +22,5 @@ console.log('PASS: '+checkRig(rig)+' rig projection checks');
 console.log('PASS: '+checkFrontLab(frontLab)+' calibrated front part checks');
 console.log('PASS: '+checkAngleLab(angleLab,authored)+' multi-view native motion checks');
 console.log('Visual quality, browser performance and real WebGL rendering still require manual testing.');
+
+await import('./hunter-2d-tpose-checks.mjs');
