@@ -1,0 +1,685 @@
+{
+ "project": "99b0fb52e91a4161a1f0584e1244c921",
+ "directions": 32,
+ "rife_exe": "%LOCALAPPDATA%/DOKADON Studio/tools/rife-ncnn-vulkan-20221029-windows/rife-ncnn-vulkan.exe (model rife-v4.6)",
+ "rife_device_log": [
+  "[0 NVIDIA GeForce RTX 4070]  queueC=2[8]  queueG=0[16]  queueT=1[2]",
+  "[0 NVIDIA GeForce RTX 4070]  bugsbn1=0  bugbilz=0  bugcopc=0  bugihfa=0",
+  "[0 NVIDIA GeForce RTX 4070]  fp16-p/s/a=1/1/1  int8-p/s/a=1/1/1",
+  "[0 NVIDIA GeForce RTX 4070]  subgroup=32  basic=1  vote=1  ballot=1  shuffle=1"
+ ],
+ "rife_single_exe_call_seconds": 0.74,
+ "rife_interpolate_rgb_plus_alpha_seconds": 1.51,
+ "slots": [
+  {
+   "index": 1,
+   "angle": 11.25,
+   "from": [
+    0,
+    4,
+    0.25
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0944,
+     "area": 1.0126,
+     "consistency": null,
+     "seconds": 4.36,
+     "ok": true
+    },
+    "flow": {
+     "flags": [],
+     "semi": 0.0938,
+     "area": 1.0215,
+     "consistency": 0.2392,
+     "seconds": 0.7,
+     "ok": true
+    }
+   }
+  },
+  {
+   "index": 2,
+   "angle": 22.5,
+   "from": [
+    0,
+    4,
+    0.5
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0932,
+     "area": 1.0055,
+     "consistency": null,
+     "seconds": 1.54,
+     "ok": true
+    },
+    "flow": {
+     "flags": [],
+     "semi": 0.0915,
+     "area": 1.0133,
+     "consistency": 0.2454,
+     "seconds": 0.68,
+     "ok": true
+    }
+   }
+  },
+  {
+   "index": 3,
+   "angle": 33.75,
+   "from": [
+    0,
+    4,
+    0.75
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0918,
+     "area": 0.9985,
+     "consistency": null,
+     "seconds": 3.05,
+     "ok": true
+    },
+    "flow": {
+     "flags": [],
+     "semi": 0.0904,
+     "area": 1.0028,
+     "consistency": 0.2382,
+     "seconds": 0.69,
+     "ok": true
+    }
+   }
+  },
+  {
+   "index": 5,
+   "angle": 56.25,
+   "from": [
+    4,
+    8,
+    0.25
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.1073,
+     "area": 1.1009,
+     "consistency": null,
+     "seconds": 3.06,
+     "ok": true
+    },
+    "flow": {
+     "flags": [
+      "シルエットの面積が117%",
+      "前後の方向とずれが大きい（要確認）"
+     ],
+     "semi": 0.0529,
+     "area": 1.1652,
+     "consistency": 0.6779,
+     "seconds": 0.67,
+     "ok": false
+    }
+   }
+  },
+  {
+   "index": 6,
+   "angle": 67.5,
+   "from": [
+    4,
+    8,
+    0.5
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.1289,
+     "area": 0.9904,
+     "consistency": null,
+     "seconds": 1.5,
+     "ok": true
+    },
+    "flow": {
+     "flags": [
+      "前後の方向とずれが大きい（要確認）"
+     ],
+     "semi": 0.0499,
+     "area": 1.076,
+     "consistency": 0.7236,
+     "seconds": 0.68,
+     "ok": false
+    }
+   }
+  },
+  {
+   "index": 7,
+   "angle": 78.75,
+   "from": [
+    4,
+    8,
+    0.75
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.1049,
+     "area": 0.8924,
+     "consistency": null,
+     "seconds": 3.04,
+     "ok": true
+    },
+    "flow": {
+     "flags": [
+      "前後の方向とずれが大きい（要確認）"
+     ],
+     "semi": 0.0537,
+     "area": 0.958,
+     "consistency": 0.677,
+     "seconds": 0.67,
+     "ok": false
+    }
+   }
+  },
+  {
+   "index": 9,
+   "angle": 101.25,
+   "from": [
+    8,
+    12,
+    0.25
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0839,
+     "area": 0.9216,
+     "consistency": null,
+     "seconds": 3.03,
+     "ok": true
+    },
+    "flow": {
+     "flags": [
+      "前後の方向とずれが大きい（要確認）"
+     ],
+     "semi": 0.0585,
+     "area": 0.9611,
+     "consistency": 0.6219,
+     "seconds": 0.67,
+     "ok": false
+    }
+   }
+  },
+  {
+   "index": 10,
+   "angle": 112.5,
+   "from": [
+    8,
+    12,
+    0.5
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0942,
+     "area": 1.0028,
+     "consistency": null,
+     "seconds": 1.51,
+     "ok": true
+    },
+    "flow": {
+     "flags": [
+      "前後の方向とずれが大きい（要確認）"
+     ],
+     "semi": 0.052,
+     "area": 1.0471,
+     "consistency": 0.6341,
+     "seconds": 0.66,
+     "ok": false
+    }
+   }
+  },
+  {
+   "index": 11,
+   "angle": 123.75,
+   "from": [
+    8,
+    12,
+    0.75
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0861,
+     "area": 1.0845,
+     "consistency": null,
+     "seconds": 3.06,
+     "ok": true
+    },
+    "flow": {
+     "flags": [],
+     "semi": 0.0531,
+     "area": 1.1148,
+     "consistency": 0.5799,
+     "seconds": 0.69,
+     "ok": true
+    }
+   }
+  },
+  {
+   "index": 13,
+   "angle": 146.25,
+   "from": [
+    12,
+    16,
+    0.25
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0794,
+     "area": 0.9803,
+     "consistency": null,
+     "seconds": 3.04,
+     "ok": true
+    },
+    "flow": {
+     "flags": [],
+     "semi": 0.0617,
+     "area": 0.9956,
+     "consistency": 0.4649,
+     "seconds": 0.68,
+     "ok": true
+    }
+   }
+  },
+  {
+   "index": 14,
+   "angle": 157.5,
+   "from": [
+    12,
+    16,
+    0.5
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0872,
+     "area": 1.0155,
+     "consistency": null,
+     "seconds": 1.52,
+     "ok": true
+    },
+    "flow": {
+     "flags": [],
+     "semi": 0.0635,
+     "area": 1.0434,
+     "consistency": 0.5046,
+     "seconds": 0.68,
+     "ok": true
+    }
+   }
+  },
+  {
+   "index": 15,
+   "angle": 168.75,
+   "from": [
+    12,
+    16,
+    0.75
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0856,
+     "area": 1.0456,
+     "consistency": null,
+     "seconds": 3.07,
+     "ok": true
+    },
+    "flow": {
+     "flags": [],
+     "semi": 0.068,
+     "area": 1.0799,
+     "consistency": 0.4701,
+     "seconds": 0.68,
+     "ok": true
+    }
+   }
+  },
+  {
+   "index": 17,
+   "angle": 191.25,
+   "from": [
+    16,
+    20,
+    0.25
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0928,
+     "area": 1.054,
+     "consistency": null,
+     "seconds": 3.04,
+     "ok": true
+    },
+    "flow": {
+     "flags": [],
+     "semi": 0.0578,
+     "area": 1.1135,
+     "consistency": 0.5472,
+     "seconds": 0.66,
+     "ok": true
+    }
+   }
+  },
+  {
+   "index": 18,
+   "angle": 202.5,
+   "from": [
+    16,
+    20,
+    0.5
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0986,
+     "area": 1.0067,
+     "consistency": null,
+     "seconds": 1.52,
+     "ok": true
+    },
+    "flow": {
+     "flags": [],
+     "semi": 0.0524,
+     "area": 1.0588,
+     "consistency": 0.5798,
+     "seconds": 0.67,
+     "ok": true
+    }
+   }
+  },
+  {
+   "index": 19,
+   "angle": 213.75,
+   "from": [
+    16,
+    20,
+    0.75
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0818,
+     "area": 0.962,
+     "consistency": null,
+     "seconds": 3.05,
+     "ok": true
+    },
+    "flow": {
+     "flags": [],
+     "semi": 0.0525,
+     "area": 0.9873,
+     "consistency": 0.5302,
+     "seconds": 0.68,
+     "ok": true
+    }
+   }
+  },
+  {
+   "index": 21,
+   "angle": 236.25,
+   "from": [
+    20,
+    24,
+    0.25
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0759,
+     "area": 1.0607,
+     "consistency": null,
+     "seconds": 3.03,
+     "ok": true
+    },
+    "flow": {
+     "flags": [],
+     "semi": 0.0519,
+     "area": 1.0876,
+     "consistency": 0.5933,
+     "seconds": 0.66,
+     "ok": true
+    }
+   }
+  },
+  {
+   "index": 22,
+   "angle": 247.5,
+   "from": [
+    20,
+    24,
+    0.5
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0849,
+     "area": 0.994,
+     "consistency": null,
+     "seconds": 1.54,
+     "ok": true
+    },
+    "flow": {
+     "flags": [
+      "前後の方向とずれが大きい（要確認）"
+     ],
+     "semi": 0.0534,
+     "area": 1.0371,
+     "consistency": 0.6434,
+     "seconds": 0.65,
+     "ok": false
+    }
+   }
+  },
+  {
+   "index": 23,
+   "angle": 258.75,
+   "from": [
+    20,
+    24,
+    0.75
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0833,
+     "area": 0.9362,
+     "consistency": null,
+     "seconds": 3.01,
+     "ok": true
+    },
+    "flow": {
+     "flags": [
+      "前後の方向とずれが大きい（要確認）"
+     ],
+     "semi": 0.0581,
+     "area": 0.9672,
+     "consistency": 0.6092,
+     "seconds": 0.67,
+     "ok": false
+    }
+   }
+  },
+  {
+   "index": 25,
+   "angle": 281.25,
+   "from": [
+    24,
+    28,
+    0.25
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0974,
+     "area": 0.8872,
+     "consistency": null,
+     "seconds": 3.03,
+     "ok": true
+    },
+    "flow": {
+     "flags": [
+      "前後の方向とずれが大きい（要確認）"
+     ],
+     "semi": 0.0536,
+     "area": 0.9579,
+     "consistency": 0.677,
+     "seconds": 0.67,
+     "ok": false
+    }
+   }
+  },
+  {
+   "index": 26,
+   "angle": 292.5,
+   "from": [
+    24,
+    28,
+    0.5
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.1261,
+     "area": 0.9724,
+     "consistency": null,
+     "seconds": 1.55,
+     "ok": true
+    },
+    "flow": {
+     "flags": [
+      "前後の方向とずれが大きい（要確認）"
+     ],
+     "semi": 0.0499,
+     "area": 1.0763,
+     "consistency": 0.723,
+     "seconds": 0.66,
+     "ok": false
+    }
+   }
+  },
+  {
+   "index": 27,
+   "angle": 303.75,
+   "from": [
+    24,
+    28,
+    0.75
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.1166,
+     "area": 1.092,
+     "consistency": null,
+     "seconds": 3.01,
+     "ok": true
+    },
+    "flow": {
+     "flags": [
+      "シルエットの面積が116%",
+      "前後の方向とずれが大きい（要確認）"
+     ],
+     "semi": 0.053,
+     "area": 1.1649,
+     "consistency": 0.6756,
+     "seconds": 0.66,
+     "ok": false
+    }
+   }
+  },
+  {
+   "index": 29,
+   "angle": 326.25,
+   "from": [
+    28,
+    0,
+    0.25
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0918,
+     "area": 0.9987,
+     "consistency": null,
+     "seconds": 3.03,
+     "ok": true
+    },
+    "flow": {
+     "flags": [],
+     "semi": 0.0901,
+     "area": 1.0035,
+     "consistency": 0.2415,
+     "seconds": 0.68,
+     "ok": true
+    }
+   }
+  },
+  {
+   "index": 30,
+   "angle": 337.5,
+   "from": [
+    28,
+    0,
+    0.5
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0935,
+     "area": 1.0059,
+     "consistency": null,
+     "seconds": 1.52,
+     "ok": true
+    },
+    "flow": {
+     "flags": [],
+     "semi": 0.091,
+     "area": 1.014,
+     "consistency": 0.2483,
+     "seconds": 0.67,
+     "ok": true
+    }
+   }
+  },
+  {
+   "index": 31,
+   "angle": 348.75,
+   "from": [
+    28,
+    0,
+    0.75
+   ],
+   "methods": {
+    "rife": {
+     "flags": [],
+     "semi": 0.0962,
+     "area": 1.0118,
+     "consistency": null,
+     "seconds": 3.04,
+     "ok": true
+    },
+    "flow": {
+     "flags": [],
+     "semi": 0.0938,
+     "area": 1.0217,
+     "consistency": 0.2432,
+     "seconds": 0.67,
+     "ok": true
+    }
+   }
+  }
+ ]
+}
