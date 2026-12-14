@@ -43,7 +43,7 @@ h2{font-size:13px;color:#d6b176;letter-spacing:.08em;margin:0 0 10px}
 <script type="module">
 import * as T from 'three';
 import {HN,SK,makeHunterRig,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.49.12';
-import {baseBlocks,armorBlocks,buildBlockMesh,APPEARANCE,normalizeAppearance,readAppearance,saveAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.49.12-rabbit2';
+import {baseBlocks,armorBlocks,buildBlockMesh,APPEARANCE,normalizeAppearance,readAppearance,saveAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.49.12-rabbit3';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 const slots=[['head','頭'],['body','胴'],['arm','腕'],['waist','腰'],['leg','脚']];
 const state={set:'none',lastSet:'bull',parts:new Set(slots.map(([k])=>k)),yaw:0,pitch:.06,zoom:1,auto:false,faceView:false,appearance:readAppearance()};
@@ -64,7 +64,7 @@ function rebuild(){if(!rig)return;
  const outfit=Object.fromEntries(slots.map(([slot])=>[slot,state.parts.has(slot)?state.set:'none']));
  const key=JSON.stringify([state.appearance,slots.map(([slot])=>outfit[slot]==='forest_rabbit')]);
  if(key!==baseKey){const next=buildBlockMesh(T,rig.o,rig.skel,HN,baseBlocks(state.appearance,outfit),gtex);base?.dispose();base=next;baseKey=key}
- const relaxed=state.set==='forest_rabbit'?.24:.14;
+ const relaxed=state.set==='forest_rabbit'?.12:.14;
  rig.J.uArmL.rotation.z=relaxed;rig.J.uArmR.rotation.z=-relaxed;
  for(const a of active)a.dispose();active=[];let tris=base.meshes[0].geometry.attributes.position.count/3;
  if(state.set!=='none')for(const [slot] of slots)if(state.parts.has(slot)){
