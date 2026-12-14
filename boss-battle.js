@@ -39,6 +39,7 @@ export class BossAuthority {
     if (transport.id!==HOST) throw new Error('Only the room host can run the boss authority');
     this.transport=transport;
     this.players=new Map();
+    this.playerSequences=new Map();
     this.strikeTimes=new Map();
     this.clock=0;
     this.serial=0;
@@ -46,14 +47,22 @@ export class BossAuthority {
     this.phase='idle';
     this.attack=null;
     transport.onMessage((from,message)=>{
-      if(message?.type==='player') this.updatePlayer(from,message.player);
+      if(message?.type==='player'){
+        const p=message.player,seq=message.sequence;
+        if(!p||![p.x,p.z,p.hp,p.yaw].every(Number.isFinite))return;
+        if(Number.isSafeInteger(seq)){
+          if(seq<=(this.playerSequences.get(from)??0))return;
+          this.playerSequences.set(from,seq);
+        }else if(this.playerSequences.has(from))return;
+        this.updatePlayer(from,p);
+      }
       if(message?.type==='strike'){
         if(!this.players.has(from) || !Number.isFinite(message.damage) || message.damage<=0 || message.damage>1200) return;
         if(this.clock-(this.strikeTimes.get(from)??-Infinity)<.16)return;
         if(onStrike(from,message))this.strikeTimes.set(from,this.clock);
       }
     });
-    transport.onLeave(id=>{this.players.delete(id);this.strikeTimes.delete(id)});
+    transport.onLeave(id=>{this.players.delete(id);this.strikeTimes.delete(id);this.playerSequences.delete(id)});
   }
 
   updatePlayer(id,player) {
@@ -99,15 +108,30 @@ export class LocalBattlePlayer {
     this.hit=hit;
     this.onSnapshot=onSnapshot;
     this.lastSequence=0;
+    this.controlSequence=null;
+    this.stateSequence=0;this.lastReliableState=0;this.lastHp=null;
     this.lastHit=null;
     this.snapshot=null;
     transport.onMessage((from,message)=>{if(from===HOST&&message?.type==='snapshot')this.receive(message)});
   }
 
-  sendState(options) { this.transport.send({type:'player',player:this.state()},options); }
+  sendState(options) {
+    const player=this.state(),sequence=++this.stateSequence;
+    // Keep initial, health-changing and periodic recovery states reliable.
+    if(!options?.latestOnly||player.hp!==this.lastHp||sequence-this.lastReliableState>=20){
+      options=undefined;this.lastReliableState=sequence;this.lastHp=player.hp;
+    }
+    this.transport.send({type:'player',sequence,player},options);
+  }
 
   receive(snapshot) {
-    if(snapshot.sequence<=this.lastSequence)return;
+    if(!Number.isSafeInteger(snapshot.sequence)||snapshot.sequence<=this.lastSequence)return;
+    if(snapshot.fast){
+      if(!Number.isSafeInteger(snapshot.controlSequence)||snapshot.controlSequence!==this.controlSequence)return;
+    }else if(Number.isSafeInteger(snapshot.controlSequence)){
+      if(this.controlSequence!==null&&snapshot.controlSequence<this.controlSequence)return;
+      this.controlSequence=snapshot.controlSequence;
+    }
     this.lastSequence=snapshot.sequence;
     this.snapshot=snapshot;
     this.onSnapshot(snapshot);
