@@ -2079,6 +2079,9 @@ function renderBattle(dt){
  else{
   const k=visualAlpha(dt),v=bossVisual;
   v.x+=(x-v.x)*k;v.y+=(y-v.y)*k;v.z+=(z-v.z)*k;v.yaw=visualAngle(v.yaw,yaw,k);
+  // Limit visual separation from the real hitbox during active attacks.
+  const dx=v.x-x,dz=v.z-z,error=Math.hypot(dx,dz),limit=snapshot.phase==='attack'?.35:.8;
+  if(error>limit){v.x=x+dx*limit/error;v.z=z+dz*limit/error}
   if(rawPose){if(!v.pose||v.pose.length!==rawPose.length)v.pose=Array.from(rawPose);
    else for(let i=0;i<rawPose.length;i++)v.pose[i]=i<rawPose.length-3||i===rawPose.length-1?visualAngle(v.pose[i],rawPose[i],k):v.pose[i]+(rawPose[i]-v.pose[i])*k;
   }
