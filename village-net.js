@@ -7,7 +7,7 @@ export function createVillageNet({capture,buildRemote,onChange,toast}){
  let room=null,role=null,me=null,code=null,status='none',sendT=0,error='';
  const state={quest:null,ready:{},players:{}};   // ホストが持つ正本（ゲストは受け取った写し）
  const remotes=new Map();                         // id -> {model,target,loading}
- let myReady=false,departing=false;
+ let myReady=false,departing=false,lastControl=null;
 
  function url(extra){const q=new URLSearchParams({village:'guild',...extra});return 'hunt3d.html?'+q}
  function remember(){const q=new URLSearchParams(location.search);if(room){q.set('room',role);q.set('code',code)}else{q.delete('room');q.delete('code')}history.replaceState(null,'','?'+q)}
@@ -15,7 +15,7 @@ export function createVillageNet({capture,buildRemote,onChange,toast}){
  async function open(r,c){if(room)leave();status='connecting';error='';onChange();
   try{room=await createPeerRoom(r,c,'village',{retry:r==='host'||r==='lhost'?12:25})}
   catch(e){status='none';error=e.message;onChange();toast(e.message);return false}
-  role=r;code=room.code;me=room.transport.id;status='in';myReady=false;state.quest=null;state.ready={};state.players={};
+  role=r;code=room.code;me=room.transport.id;status='in';myReady=false;departing=false;sendT=0;lastControl=null;state.quest=null;state.ready={};state.players={};
   room.transport.onMessage(receive);
   room.transport.onLeave(id=>{delete state.players[id];delete state.ready[id];dropRemote(id);onChange()});
   room.transport.onDisconnect(()=>{if(departing)return;toast('ホストとの接続が切れました。ひとりで続けます。');reset()});
@@ -46,8 +46,11 @@ export function createVillageNet({capture,buildRemote,onChange,toast}){
  function update(dt){if(status!=='in')return;sendT+=dt;
   if(sendT>=0.066-1e-6){sendT=Math.max(0,sendT-0.066);
    const mine=capture();
-   if(isHost()){state.players[me]=mine;room.transport.send({t:'all',quest:state.quest,ready:state.ready,players:state.players})}
-   else room.transport.send({t:'st',s:mine})}
+   if(isHost())state.players[me]=mine;
+   const control=isHost()?JSON.stringify([state.quest,state.ready,Object.entries(state.players).map(([id,p])=>[id,p.eq])]):JSON.stringify(mine.eq);
+   const options=control===lastControl?{latestOnly:true}:undefined;lastControl=control;
+   if(isHost())room.transport.send({t:'all',quest:state.quest,ready:state.ready,players:state.players},options);
+   else room.transport.send({t:'st',s:mine},options)}
   // 仲間の姿
   for(const [id,s] of Object.entries(state.players)){if(id===me||!s)continue;let r=remotes.get(id);
    if(!r){r={target:s,loading:true,eq:JSON.stringify(s.eq)};remotes.set(id,r);buildRemote(s.eq,id).then(model=>{if(remotes.get(id)!==r){model.dispose();return}r.model=model;r.loading=false}).catch(e=>{console.warn(e)})}
@@ -59,6 +62,7 @@ export function createVillageNet({capture,buildRemote,onChange,toast}){
 
  return {
   get status(){return status},get code(){return code},get me(){return me},get error(){return error},
+  getNetworkStats:()=>room?.transport.getNetworkStats?.()||[],
   get host(){return isHost()},get quest(){return state.quest},get ready(){return myReady},
   members(){const ids=[...new Set([me,...Object.keys(state.players)])].filter(Boolean).sort();return ids.map(id=>({id,me:id===me,ready:Boolean(state.ready[id])}))},
   create:(local)=>open(local?'lhost':'host'),join:(c,local)=>open(local?'lguest':'guest',c),resume:(r,c)=>open(r,c),leave,update,
