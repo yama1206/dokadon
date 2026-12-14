@@ -7,7 +7,7 @@
 | ウサギ原画・8方向アトラス | GitHubに存在を確認 |
 | 3D空間の試作表示・ギャラリー | コード存在を確認。ユーザーは見た目を好評価、方向切替のカクつきを指摘 |
 | 16/32方向補間 | 8/16/32方向の実行時読み込み・自動選択・フォールバックを実装。中間原画は未登録。GPUクロスフェード試験あり |
-| 部位分割と骨格連動 | 未実装 |
+| 部位分割と骨格連動 | 既存3Dリグから15部位への関節投影・変換・デバッグ表示を実装。分割絵の描画は未実装 |
 | 武器/攻撃/混合防具 | 既存3D武器は残存。2D専用連動は未実装 |
 | Studio統合 | 未実装 |
 | PC・スマホの性能/回帰 | 未確認 |
@@ -48,3 +48,11 @@
 - 次の作業: ClaudeのStudio出力16方向PNGをギャラリーに登録して8方向と比較し、足元・左右・装飾の一致を確認。その後、分離原画とボーンの投影・ピボット仕様を共同で確定し、待機/走行/回避のリグ連動を実装する。
 - 確認用: https://yama1206.github.io/dokadon/armor-gallery.html?set=forest_rabbit&v=0.49.12-rabbit2d2#rabbit2d
 - 試験用: https://yama1206.github.io/dokadon/hunt3d.html?visual=2.5d&rabbitPreview=1&village=gate&rabbitDirections=8&rabbitBlend=1&v=0.49.12-rabbit2d2
+
+## 2026-12-15 / ChatGPT / main — Mixamoモーション再利用の土台
+- ユーザー希望: ダウンロード済みMixamoモーションを再利用する。既存の hunter-motions.js / weapon-motion.js とリグを維持し、2D用に動きを作り直すのではなく、その最終関節姿勢から2D表示を駆動する。run.glb / roll-moving.glb / greatsword-slash.glb が main に存在することを確認。PC上の未登録FBX/GLBは今回取り込んでいない。
+- 845f9a56ac56f74355c60209d3e8ef9180090b78: hunter-2d-rig.js に15部位（頭・胴・腰・左右上腕・前腕・手・太もも・すね・足）の画面座標投影、仮想端点、2点アンカーからの回転/移動/倍率、奥行き順の基盤を追加。これは描画専用で戦闘・モーションの処理を変更しない。パーツ形式の最終合意はまだ。
+- 23565979220f48e5406c3ded453104a156ba6bd5: ゲームに rabbitRigDebug=1 の骨格確認モードを追加。実際のモーション適用後の関節を投影して重ねる。通常表示では実行しない。現状の絵は静止画のまま。
+- 72797de5680ce5421dabeed5fea65ee0299def1c: 23項目の数学・モック投影テストを実行して成功。a8ca51dd6dbded5fa1e6804f88347220eebda5b8 でCIへ追加。前回49dc6c5dca0f43dcf600727e4f2aca1e5dc9fe23 のCIは成功確認。新しいCIの結果と実機表示は未確認。
+- 試験URL: https://yama1206.github.io/dokadon/hunt3d.html?visual=2.5d&rabbitPreview=1&village=gate&rabbitRigDebug=1&v=0.49.12-rabbitrig1
+- 次: Studio担当と部位別の画像矩形・2点アンカー・方向別描画順・骨格との縮尺を合意し、分割原画を既存の関節に追従して描く。まず既存runとroll-movingで接地・関節の継ぎ目を確認。新規Mixamoモーションは既存リグにリターゲットして既存GLB規格へ変換し、必要な場合のみ追加する。
