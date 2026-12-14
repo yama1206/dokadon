@@ -108,10 +108,10 @@ import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?
 import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.49.1';
+import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.49.2';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry} from './lib/jsm/dokadon/block-hunter.js?v=0.49.1';
-const T=THREE,VER='0.49.1',$=id=>document.getElementById(id);
+import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry} from './lib/jsm/dokadon/block-hunter.js?v=0.49.2';
+const T=THREE,VER='0.49.2',$=id=>document.getElementById(id);
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
@@ -290,7 +290,34 @@ function fitBlockWeapon(sword,material){
  const shape=(size,at,color,rotation,options={})=>part(sword,facetGeometry(T,size,options),color??0xffffff,at,null,rotation,0,color===undefined?material:undefined);
  const shaft=(size,at,color)=>shape(size,at,color,null,{axis:'z',bevel:.07,taper:.92,roundness:.50});
  const t=weapon.type;
- if(t==='hammer'){
+ if(t==='greatsword'&&weapon.id==='bull_gs'){
+  // Actual broad, asymmetric ivory blade; preserve the existing 1.75m hit axis.
+  material.color.setHex(0xd8bd91);
+  shaft([.086,.086,.34],[0,0,-.13],wood);
+  for(let i=0;i<5;i++)shaft([.094,.094,.026],[0,0,-.265+i*.055],i%2?trim:metal);
+  shape([.13,.33,.12],[0,0,.055],metal,null,{axis:'z'});
+  // A lenticular blade, wider near the root, swept tip and a dark central spine.
+  const outline=[[-.12,.12],[-.21,.40],[-.235,.86],[-.165,1.33],[-.04,1.65],[.035,1.75],[.195,1.34],[.225,.83],[.17,.36],[.105,.12]];
+  const center=[.0,.83],p=[],col=[];
+  const tri=(a,b,c)=>p.push(...a,...b,...c);
+  for(let i=0;i<outline.length;i++){
+   const [y,z]=outline[i],[Y,Z]=outline[(i+1)%outline.length];
+   const a=[0,y,z],b=[0,Y,Z],front=[.065,...center],back=[-.065,...center];
+   tri(front,a,b);tri(back,b,a);
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals();
+  // Ensure the face normals point away from the center ridge.
+  const pos=g.attributes.position,normal=g.attributes.normal;
+  for(let i=0;i<pos.count;i+=3){
+   const side=pos.getX(i);
+   if(normal.getX(i)*side<0){const a=[pos.getX(i+1),pos.getY(i+1),pos.getZ(i+1)];pos.setXYZ(i+1,pos.getX(i+2),pos.getY(i+2),pos.getZ(i+2));pos.setXYZ(i+2,...a);}
+  }
+  g.computeVertexNormals();part(sword,g,0xffffff,null,null,null,0,material);
+  // Bone tooth guard, dark reinforced ridge and copper rivets.
+  for(const sign of [-1,1])part(sword,hornGeometry(T,[[0,sign*.10,.16,.055],[0,sign*.20,.18,.042],[0,sign*.27,.27,.024],[0,sign*.29,.35,.003]]),0xe0ca9d,null,null,null,0);
+  shape([.075,.08,1.12],[0,.025,.69],metal,null,{axis:'z',tip:true,taper:.8});
+  for(let i=0;i<3;i++)shape([.11,.046,.05],[0,.025,.28+i*.23],trim);
+ }else if(t==='hammer'){
   shaft([.09,.09,1.04],[0,0,.40],wood);shape([.34,.55,.35],[0,0,.96],undefined,null,{bevel:.18,taper:.72});
   shape([.37,.12,.38],[0,.23,.96],metal);shape([.37,.11,.38],[0,-.23,.96],metal);
  }else if(t==='lance'){
