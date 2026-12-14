@@ -29,16 +29,59 @@ function opening(peer) {
 
 // Routine position snapshots are disposable BEFORE enqueueing, but reliable
 // control messages (attack phases, strikes, ready/departure) are never skipped.
+const metrics=new WeakMap();
+const now=()=>performance.now();
+function linkMetrics(conn){
+  let m=metrics.get(conn);
+  if(!m){m={sent:0,received:0,skipped:0,rtt:null,jitter:null,lastRtt:null,lastPing:-Infinity,pingId:0,pending:null};metrics.set(conn,m)}
+  return m;
+}
+function queued(conn){return (conn.dataChannel?.bufferedAmount||0)}
 function sendPeer(conn,message,options){
   if(!conn.open)return false;
-  if(options?.latestOnly&&((conn.bufferSize||0)>0||(conn.dataChannel?.bufferedAmount||0)>16384))return false;
-  conn.send(message);return true;
+  const m=linkMetrics(conn);
+  if(options?.latestOnly&&((conn.bufferSize||0)>0||queued(conn)>16384)){m.skipped++;return false}
+  conn.send(message);m.sent++;return true;
+}
+function readPeer(conn,message,deliver){
+  const m=linkMetrics(conn);m.received++;
+  if(message?.type==='net-ping'){
+    if(Number.isSafeInteger(message.id)&&conn.open)sendPeer(conn,{type:'net-pong',id:message.id},{latestOnly:true});
+    return;
+  }
+  if(message?.type==='net-pong'){
+    if(m.pending?.id===message.id){
+      const rtt=Math.max(0,now()-m.pending.at);
+      if(rtt<=10000){
+        m.rtt=m.rtt===null?rtt:m.rtt*.8+rtt*.2;
+        if(m.lastRtt!==null){const d=Math.abs(rtt-m.lastRtt);m.jitter=m.jitter===null?d:m.jitter*.8+d*.2}
+        m.lastRtt=rtt;
+      }
+      m.pending=null;
+    }
+    return;
+  }
+  deliver(message);
+}
+function sampleLinks(links){
+  const t=now(),out=[];
+  for(const [id,conn] of links){
+    if(!conn.open)continue;
+    const m=linkMetrics(conn);
+    if(m.pending&&t-m.pending.at>5000)m.pending=null;
+    if(!m.pending&&t-m.lastPing>=1000){
+      m.lastPing=t;const pingId=++m.pingId;
+      if(sendPeer(conn,{type:'net-ping',id:pingId},{latestOnly:true}))m.pending={id:pingId,at:t};
+    }
+    out.push({id,rtt:m.rtt,jitter:m.jitter,queuedBytes:queued(conn),queuedMessages:conn.bufferSize||0,sent:m.sent,received:m.received,skipped:m.skipped});
+  }
+  return out;
 }
 
-function endpoint(id,send) {
+function endpoint(id,send,getNetworkStats=()=>[]) {
   const messages=new Set(), left=new Set(), disconnected=new Set();
   return {
-    id,send,
+    id,send,getNetworkStats,
     onMessage: fn=>{messages.add(fn);return ()=>messages.delete(fn)},
     onLeave: fn=>{left.add(fn);return ()=>left.delete(fn)},
     onDisconnect: fn=>{disconnected.add(fn);return ()=>disconnected.delete(fn)},
@@ -53,7 +96,7 @@ async function hostRoom(Peer,bossId,fixedCode) {
   const peer=new Peer(PREFIX+code,{debug:0});
   try{await opening(peer)}catch(error){peer.destroy();throw error}
   const links=new Map();
-  const transport=endpoint('p1',(message,options)=>{for(const conn of links.values())sendPeer(conn,message,options)});
+  const transport=endpoint('p1',(message,options)=>{for(const conn of links.values())sendPeer(conn,message,options)},()=>sampleLinks(links));
   peer.on('connection',conn=>{
     conn.on('open',()=>{
       const id=['p2','p3','p4','p5'].find(candidate=>!links.has(candidate));
@@ -67,7 +110,7 @@ async function hostRoom(Peer,bossId,fixedCode) {
         if(links.get(id)!==conn)return;
         links.delete(id);transport.leave(id);
       };
-      conn.on('data',message=>transport.message(id,message));
+      conn.on('data',message=>readPeer(conn,message,value=>transport.message(id,value)));
       conn.on('close',remove);conn.on('error',remove);
       conn.send({type:'welcome',id,bossId,version:PROTOCOL});
     });
@@ -89,11 +132,11 @@ async function guestRoom(Peer,code) {
       conn.on('error',()=>fail('ホストに接続できませんでした。'));
       conn.on('close',()=>fail('ホストとの接続が切断されました。'));
       conn.on('data',message=>{
-        if(transport){transport.message('p1',message);return}
+        if(transport){readPeer(conn,message,value=>transport.message('p1',value));return}
         if(message?.type==='rejected'){fail(message.reason);return}
         if(message?.type!=='welcome'||message.version!==PROTOCOL||!/^p[2-5]$/.test(message.id))return;
         clearTimeout(timer);
-        transport=endpoint(message.id,(data,options)=>sendPeer(conn,data,options));
+        transport=endpoint(message.id,(data,options)=>sendPeer(conn,data,options),()=>sampleLinks([['p1',conn]]));
         resolve({transport,bossId:message.bossId,code,close:()=>peer.destroy()});
       });
     });
