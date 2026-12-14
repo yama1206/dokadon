@@ -34,6 +34,11 @@ export const TEMPLATE = {
   hipL: [.113, 1.0, 0], kneeL: [.12, .56, .02], ankleL: [.12, .1, -.02], toeL: [.12, .02, .15],
   hipR: [-.113, 1.0, 0], kneeR: [-.12, .56, .02], ankleR: [-.12, .1, -.02], toeR: [-.12, .02, .15],
 };
+// T-pose sheets (arms out to the sides, slightly lowered) — ideal for part splitting.
+export const TEMPLATE_T = { ...TEMPLATE,
+  elbowL: [.42, 1.45, 0], wristL: [.67, 1.42, 0], fingerL: [.84, 1.4, 0],
+  elbowR: [-.42, 1.45, 0], wristR: [-.67, 1.42, 0], fingerR: [-.84, 1.4, 0] };
+export const templateFor = pose => pose === 'tpose' ? TEMPLATE_T : TEMPLATE;
 const SHOULDER_H = 1.47, GROUND = .02;
 
 // Character yaw for a view angle. turn='right': at 90° the hunter's right side faces the camera.
@@ -47,7 +52,8 @@ export function project([x, y, z], yaw) {
 }
 
 // Estimate art joints for one direction cell from the silhouette.
-export function autoJoints(alpha, w, h, angleDeg, turn) {
+export function autoJoints(alpha, w, h, angleDeg, turn, pose = 'apose') {
+  const T = templateFor(pose);
   let top = h, bottom = 0;
   const widths = new Float32Array(h), centres = new Float32Array(h);
   for (let y = 0; y < h; y++) {
@@ -69,7 +75,7 @@ export function autoJoints(alpha, w, h, angleDeg, turn) {
   cx = n ? cx / n : w / 2;
   const yaw = viewYaw(angleDeg, turn), out = {};
   for (const name of JOINTS) {
-    const [px, py] = project(TEMPLATE[name], yaw);
+    const [px, py] = project(T[name], yaw);
     out[name] = [round(cx + px * k), round(bottom - (py - GROUND) * k)];
   }
   return out;
@@ -77,12 +83,14 @@ export function autoJoints(alpha, w, h, angleDeg, turn) {
 const round = v => Math.round(v * 10) / 10;
 
 // Default draw order for a direction: far parts first (by template depth).
-export function depthOrder(parts, angleDeg, turn) {
-  const yaw = viewYaw(angleDeg, turn);
+export function depthOrder(parts, angleDeg, turn, pose = 'apose') {
+  const yaw = viewYaw(angleDeg, turn), T = templateFor(pose);
   const depth = part => {
     const bone = BONES[part.bone] || BONES.chest;
-    const a = project(TEMPLATE[bone[0]], yaw), b = project(TEMPLATE[bone[1]], yaw);
-    const bias = /^(ear)/.test(part.id) ? -.02 : /ribbon|fur/.test(part.id) ? .03 : /^(torso|waist)/.test(part.id) ? -.001 : 0;
+    const a = project(T[bone[0]], yaw), b = project(T[bone[1]], yaw);
+    // arms hang beside the body: draw them over the torso edge unless depth says otherwise
+    const bias = /^(ear)/.test(part.id) ? -.02 : /ribbon|fur/.test(part.id) ? .03 : /^(torso|waist)/.test(part.id) ? -.001
+      : /^(upperArm|forearm|hand)/.test(part.id) ? .035 : 0;
     return (a[2] + b[2]) / 2 + bias;
   };
   return [...parts].sort((p, q) => depth(p) - depth(q)).map(p => p.id);
@@ -179,8 +187,8 @@ export function sampleMotion(state, motionId, t) {
 // Returns per joint {pos:[x,y]} and per bone {rot, scale} relative to the art rest.
 export function solvePose(artJoints, poseWorld, angleDeg, turn, options = {}) {
   const yaw = viewYaw(angleDeg, turn);
-  const rest = {}, cur = {};
-  for (const name of JOINTS) { rest[name] = project(TEMPLATE[name], yaw); cur[name] = project(poseWorld[name], yaw); }
+  const rest = {}, cur = {}, T = templateFor(options.restPose);
+  for (const name of JOINTS) { rest[name] = project(T[name], yaw); cur[name] = project(poseWorld[name], yaw); }
   const k = options.pixelsPerMetre || 240;
   const pos = {};
   const art = name => artJoints[name];

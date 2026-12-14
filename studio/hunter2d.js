@@ -38,6 +38,9 @@ export function mountHunter2d(root, { notice }) {
           <label>透過のしきい値<input type="number" data-k="tolerance" min="4" max="120" value="28"></label>
           <label class="check"><input type="checkbox" data-k="up-matte" checked>登録時に背景透過</label>
           <label class="check"><input type="checkbox" data-k="up-normalize" checked>登録時に足元調整</label>
+          <label class="file-button">1枚のシートから全方向を登録<input type="file" data-k="sheet" accept="image/png,image/jpeg,image/webp"></label>
+          <label class="check"><input type="checkbox" data-k="allow-wide">横に広い絵を許可（Tポーズ・部位用）</label>
+          <label>原画の姿勢<select data-k="rest-pose"><option value="apose">腕を下ろした姿勢</option><option value="tpose">Tポーズ</option></select></label>
         </div>
         <div data-k="slots" class="h2d-slots"></div>
       </div>
@@ -148,6 +151,8 @@ export function mountHunter2d(root, { notice }) {
     $('turn').value = project.turn || 'right';
     $('tolerance').value = project.settings.matteTolerance;
     $('mirror-left').checked = !!project.settings.mirrorLeft;
+    $('allow-wide').checked = !!project.settings.allowWide;
+    $('rest-pose').value = project.settings.restPose || 'apose';
     const counts = {};
     for (const s of project.slots) counts[s.status] = (counts[s.status] || 0) + 1;
     $('summary').textContent = `${project.name} ・ ${project.directions}方向 ・ ` + Object.entries(counts).map(([k, v]) => `${STATUS[k] || k} ${v}`).join(' / ');
@@ -225,6 +230,18 @@ export function mountHunter2d(root, { notice }) {
   $('count').onchange = handle(async () => setProject(await api(`/api/hunter2d/${project.id}/directions`, { count: Number($('count').value) })));
   $('turn').onchange = handle(async () => { project.turn = $('turn').value; await save(); });
   $('tolerance').onchange = handle(async () => { project.settings.matteTolerance = Number($('tolerance').value); await save(); });
+  $('rest-pose').onchange = handle(async () => { project.settings.restPose = $('rest-pose').value; await save(); });
+  $('allow-wide').onchange = handle(async () => { project.settings.allowWide = $('allow-wide').checked; await save(); });
+  $('sheet').onchange = handle(async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    notice('シートから人物を探しています…');
+    const result = await upload(`/api/hunter2d/${project.id}/sheet?normalize=${$('up-normalize').checked ? 1 : 0}`, file);
+    setProject(result);
+    const s = result.lastSheet;
+    notice(`${s.figures}体（${s.rows.join('・')}体の${s.rows.length}段）を方向${s.first}から${s.step}方向おきに登録しました。左上から右回りの順です。`);
+    event.target.value = '';
+  });
   $('mirror-left').onchange = handle(async () => { project.settings.mirrorLeft = $('mirror-left').checked; await save(); });
   $('create').onsubmit = handle(async event => {
     event.preventDefault();
@@ -388,7 +405,7 @@ export function mountHunter2d(root, { notice }) {
     }
     const m = anim.module, sample = m.sampleMotion(anim.state, $('motion').value, anim.time);
     const j = assets.joints, k = (((j.ankleL[1] + j.ankleR[1]) / 2) - ((j.shoulderL[1] + j.shoulderR[1]) / 2)) / 1.37;
-    const pose = m.solvePose(j, sample.joints, slot.angle, project.turn, { pixelsPerMetre: k });
+    const pose = m.solvePose(j, sample.joints, slot.angle, project.turn, { pixelsPerMetre: k, restPose: project.settings.restPose });
     g.save(); g.translate((c.width - W) / 2, 20);
     g.fillStyle = '#00000044'; g.beginPath(); g.ellipse(W / 2, H - 16, 60, 10, 0, 0, Math.PI * 2); g.fill();
     drawPose(g, project.parts.defs, assets.frame, assets.images, pose, { depthSort: $('anim-depth').checked });

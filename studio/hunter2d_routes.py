@@ -165,8 +165,18 @@ class Store:
         self.write_image(project_id, f'raw/{index:02d}_{stamp}.png', image)
         if matte:
             image = h.remove_background(image, project['settings'].get('matteTolerance', 28))
+        fits, width = h.fits_cell(image, None if not project['settings'].get('wideScale') else project['settings']['wideScale'] / h.measure(image)['height'])
+        if normalize and not fits and not project['settings'].get('allowWide'):
+            raise ValueError(f'絵の横幅が{width}pxになり、256pxのセルに収まりません。腕を広げた絵（Tポーズ）は部位用として別のプロジェクトで「横に広い絵を許可」をオンにしてください')
         if normalize:
-            image = h.normalize(image, self._shared_scale(project, image, index))
+            scale = self._shared_scale(project, image, index)
+            if project['settings'].get('allowWide'):
+                # wide (T-pose) art: one figure height for every direction so the widest
+                # arm span fits the cell; the foot line stays the contract's
+                m = h.measure(image)
+                target = project['settings'].get('wideScale')
+                scale = target / m['height'] if target else min(h.HEIGHT / m['height'], (h.CELL_W - 8) / m['width'])
+            image = h.normalize(image, scale)
         elif image.size != (h.CELL_W, h.CELL_H):
             image = h.normalize(image, None)
         slot.update(image=self.write_image(project_id, f'slots/{index:02d}.png', image),
@@ -174,6 +184,40 @@ class Store:
                     method='manual' if slot['kind'] != 'original' else 'source',
                     raw=f'raw/{index:02d}_{stamp}.png', checks=h.check_cell(image, self._ref_height(project)))
         slot.pop('mirroredFrom', None)
+        return self.save(project)
+
+    def sheet(self, project_id, query, raw):
+        """Register every figure of one sheet: first index, step between figures."""
+        project = self.load(project_id)
+        count = project['directions']
+        expected = int(query.get('figures', ['0'])[0]) or None
+        with Image.open(BytesIO(raw)) as source:
+            if source.format not in ('PNG', 'JPEG', 'WEBP') or source.width * source.height > 24_000_000:
+                raise ValueError('画像はPNG、JPEG、WebPで2400万画素以下にしてください')
+            image = ImageOps.exif_transpose(source).convert('RGBA')
+        figures, rows = h.split_sheet(image, expected, project['settings'].get('matteTolerance', 28))
+        step = int(query.get('step', ['0'])[0]) or max(1, count // len(figures))
+        first = int(query.get('first', ['0'])[0])
+        if len(figures) * step > count:
+            raise ValueError(f'{len(figures)}体 × 間隔{step} が方向数{count}を超えます')
+        if project['settings'].get('allowWide'):
+            ms = [h.measure(f) for f in figures]
+            half = lambda m: max(m['footX'] - m['bbox'][0], m['bbox'][2] - m['footX'])
+            project['settings']['wideScale'] = round(min([h.HEIGHT] + [(h.CELL_W / 2 - 4) * m['height'] / half(m) for m in ms]), 1)
+            self.save(project)
+        stamp = uuid4().hex[:8]
+        self.write_image(project_id, f'raw/sheet_{stamp}.png', image)
+        for k, figure in enumerate(figures):
+            buf = BytesIO()
+            figure.save(buf, 'PNG')
+            project = self.upload(project_id, (first + k * step) % count, buf.getvalue(), matte=False,
+                                  normalize=query.get('normalize', ['1'])[0] == '1')
+        ref = self._ref_height(project)
+        for slot in project['slots']:
+            if slot.get('image'):
+                slot['checks'] = h.check_cell(self.image(project_id, slot['image']), ref)
+        project['lastSheet'] = {'figures': len(figures), 'rows': rows, 'first': first, 'step': step,
+                                'raw': f'raw/sheet_{stamp}.png'}
         return self.save(project)
 
     def _slot(self, project, index):
@@ -511,13 +555,15 @@ def post(path, query, body, content_type, data, root):
     if not path.startswith('/api/hunter2d'):
         return None
     s = store(data, root)
-    binary = re.fullmatch(r'/api/hunter2d/([a-f0-9]{32})/(upload|part)', path)
+    binary = re.fullmatch(r'/api/hunter2d/([a-f0-9]{32})/(upload|part|sheet)', path)
     with LOCK:
         if binary:
             if binary[2] == 'upload':
                 return s.upload(binary[1], query.get('index', ['-1'])[0], body,
                                 matte=query.get('matte', ['1'])[0] == '1',
                                 normalize=query.get('normalize', ['1'])[0] == '1')
+            if binary[2] == 'sheet':
+                return s.sheet(binary[1], query, body)
             return s.part_upload(binary[1], query, body)
         if content_type != 'application/json':
             raise ValueError('送信形式が無効です')
