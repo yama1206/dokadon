@@ -108,9 +108,9 @@ import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?
 import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.48.2';
+import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.48.4';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-const T=THREE,VER='0.48.3',$=id=>document.getElementById(id);
+const T=THREE,VER='0.48.4',$=id=>document.getElementById(id);
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
@@ -1014,11 +1014,11 @@ function hLoco(out,dt){
  const base=drawn?GUARD:STAND;
  const idle={...base,chest:[(base.chest?.[0]||0)+Math.sin(tm*2.2)*.012,base.chest?.[1]||0,0]};
  const drop=T.MathUtils.lerp(.045,.09,run)-.012*Math.cos(2*q);
- const swing=T.MathUtils.lerp(.34,.71,run),elbow=T.MathUtils.lerp(.18,1.02,run);
+ const swing=T.MathUtils.lerp(.34,.71,run),elbow=T.MathUtils.lerp(.42,1.15,run);
  const mv=drawn?{...GUARD,spine:[.09,-.28,0]}:{
   spine:[.045+.19*run,.045*s,0],chest:[.012,.065*s,0],head:[-.045-.14*run,-.07*s,0],
   uArmL:[swing*s,0,.10+.045*run],uArmR:[-swing*s,0,-.10-.045*run],
-  fArmL:[-elbow-.18*run*Math.max(0,-s),0,0],fArmR:[-elbow-.18*run*Math.max(0,s),0,0],
+  fArmL:[-elbow-(.14+.06*run)*Math.max(0,-s),0,0],fArmR:[-elbow-(.14+.06*run)*Math.max(0,s),0,0],
   handL:[.035,0,0],handR:[.035,0,0]
  };
  // Solve two-bone leg pose from a continuous stance/swing ankle path.
