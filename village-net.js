@@ -1,7 +1,7 @@
 // ===== 村のマルチプレイ（村がそのまま集会所） =====
 // ホスト(p1)が部屋の状態（受注中のクエスト・準備完了）と全員の位置をまとめて配る。
 // 全員が準備完了になったら、ホストが出発の合図を出して狩り場へ。
-import {createPeerRoom} from './peer-battle.js';
+import {createPeerRoom} from './peer-battle.js?v=0.48.0';
 
 export function createVillageNet({capture,buildRemote,onChange,toast}){
  let room=null,role=null,me=null,code=null,status='none',sendT=0,error='';
