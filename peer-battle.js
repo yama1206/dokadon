@@ -1,4 +1,5 @@
 const PROTOCOL = 1;
+const fastEnabled=()=>new URLSearchParams(location.search).get('netfast')!=='0';
 const PREFIX = 'dokadon3d-room-';
 const PEER_LIBS = [
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
@@ -150,7 +151,7 @@ async function hostRoom(Peer,bossId,fixedCode) {
       };
       conn.on('data',message=>readPeer(conn,message,value=>transport.message(id,value)));
       conn.on('close',remove);conn.on('error',remove);
-      const fastState=bossId!=='village'&&conn.metadata?.fastState===1;
+      const fastState=fastEnabled()&&bossId!=='village'&&conn.metadata?.fastState===1;
       conn.send({type:'welcome',id,bossId,version:PROTOCOL,fastState:fastState?1:0});
       if(fastState)installFast(conn,'player',value=>transport.message(id,value));
     });
@@ -163,7 +164,7 @@ async function guestRoom(Peer,code) {
   const peer=new Peer({debug:0});
   try{
     await opening(peer);
-    const conn=peer.connect(PREFIX+code,{reliable:true,serialization:'json',metadata:{version:PROTOCOL,fastState:1}});
+    const conn=peer.connect(PREFIX+code,{reliable:true,serialization:'json',metadata:{version:PROTOCOL,fastState:fastEnabled()?1:0}});
     return await new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>reject(new Error('部屋に接続できません。コードとホストの状態を確認してください。')),15000);
       let transport;
