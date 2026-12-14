@@ -44,8 +44,8 @@ export function createVillageNet({capture,buildRemote,onChange,toast}){
    const q=new URLSearchParams({mode:role==='lhost'?'lhost':'host',code,from:'village',enemy:state.quest});setTimeout(()=>{location.href='hunt3d.html?'+q},900)}}
 
  function update(dt){if(status!=='in')return;sendT+=dt;
-  const mine=capture();
-  if(sendT>=0.066){sendT=0;
+  if(sendT>=0.066-1e-6){sendT=Math.max(0,sendT-0.066);
+   const mine=capture();
    if(isHost()){state.players[me]=mine;room.transport.send({t:'all',quest:state.quest,ready:state.ready,players:state.players})}
    else room.transport.send({t:'st',s:mine})}
   // 仲間の姿
