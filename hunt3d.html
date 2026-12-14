@@ -87,7 +87,7 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 <div id="pz"><section id="pause-panel" aria-label="メニュー"><div id="eq" hidden></div>
  <label id="weapon-look-control" hidden>武器の見た目 <select id="weapon-look"></select></label>
  <label id="shield-look-control" hidden><input id="shield-look" type="checkbox">左手に盾を装備</label>
- <div id="pause-actions"><button id="pzc">続ける</button><button id="pzr">はじめから</button><button id="pzv">村へ戻る</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具ギャラリー</button></div>
+ <div id="pause-actions"><button id="pzc">続ける</button><button id="pzr">はじめから</button><button id="pzv">村へ戻る</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具ギャラリー</button><button id="pzcharacter" type="button">外見変更</button></div>
 </section></div>
 <div id="room-info" style="position:fixed;top:50px;right:12px;z-index:5;background:#19110ce6;color:#fff3d6;padding:6px 10px;border-radius:5px;pointer-events:none;white-space:pre-line;font-size:clamp(10px,2vw,13px);max-width:70vw" hidden></div>
 <div id="attack-warning" style="position:fixed;top:73px;left:50%;transform:translateX(-50%);z-index:5;background:#590f17e8;color:#fff3d6;padding:7px 13px;border-radius:5px;pointer-events:none" hidden></div>
@@ -108,12 +108,13 @@ import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?
 import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.49.3';
+import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.49.4';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry} from './lib/jsm/dokadon/block-hunter.js?v=0.49.3';
-import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.49.3';
-const T=THREE,VER='0.49.3',$=id=>document.getElementById(id);
+import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry,normalizeAppearance,readAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.49.4';
+import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.49.4';
+const T=THREE,VER='0.49.4',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER,'_blank','noopener'));
+$('pzcharacter').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER+'&mode=character','_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
@@ -812,7 +813,8 @@ function buildTemporaryArmor(J,item){
 
 // ハンターの骨組み（村人なども同じ骨組みと同じモーションで動かせる）。腕は絵に合わせたTポーズの曲げが入った状態で返る
 function makeHunterRig(){return sharedHunterRig(T)}
-async function buildSkinnedHunter(sword,bladeMat,equipOverride){
+async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverride){
+ const appearance=equipOverride?normalizeAppearance(appearanceOverride):readAppearance();
  const {o,pivot,body,J,seg,skel}=makeHunterRig();
  let sets={};
  try{
@@ -821,7 +823,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride){
   sets=(await response.json()).sets||{};
  }catch(error){if(!BLOCK_HUNTER)throw error;console.warn('防具画像一覧を取得できません',error)}
  const loader=BLOCK_HUNTER?null:new (await import('./lib/jsm/loaders/GLTFLoader.js')).GLTFLoader(),active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
- const base=BLOCK_HUNTER?buildBlockMesh(T,o,skel,HN,baseBlocks(),gtex):await loadHunterPart(loader,'base','base',{},seg,skel,o);
+ const base=BLOCK_HUNTER?buildBlockMesh(T,o,skel,HN,baseBlocks(appearance),gtex):await loadHunterPart(loader,'base','base',{},seg,skel,o);
  // Show exposed sections of the undersuit when checking armor fits.
  if(new URLSearchParams(location.search).get('fit')==='pink'){
   base.meshes[0].material=new T.MeshBasicMaterial({color:0xff008c,toneMapped:false});
@@ -863,7 +865,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride){
   try{await equipSlot(key,equip[key])}catch(error){console.warn('防具を読み込めません',key,error);equip[key]='none'}
  }));
  updateLining(equip);
- return {o,pivot,body,J,sword,bladeMat,sets,equip,equipSlot,updateLining,active,base,rig:{J,names:HN,n:HN.length},bx:0,by:-0.6,bz:0,la:-SK.fArm[1],lf:-SK.hand[1],skinned:true,blocky:BLOCK_HUNTER}}
+ return {o,pivot,body,J,sword,bladeMat,sets,equip,equipSlot,updateLining,active,base,rig:{J,names:HN,n:HN.length},bx:0,by:-0.6,bz:0,la:-SK.fArm[1],lf:-SK.hand[1],skinned:true,blocky:BLOCK_HUNTER,appearance}}
 
 
 // ---------- ハンター ----------
@@ -2127,12 +2129,12 @@ function syncBattle(dt){
 // ===== 村のマルチプレイ：自分の姿を送る・仲間の姿を作る =====
 const r3=v=>Math.round(v*1000)/1000;
 function captureHunter(){const q=[];for(const nm of HN){const o=H.J[nm].quaternion;q.push(r3(o.x),r3(o.y),r3(o.z),r3(o.w))}
- const b=H.body.position,bq=H.body.quaternion;return {x:r3(H.x),z:r3(H.z),yaw:r3(H.yaw),b:[r3(b.x),r3(b.y),r3(b.z),r3(bq.x),r3(bq.y),r3(bq.z),r3(bq.w),r3(H.pivot.rotation.x)],q,eq:H.equip||{}}}
+ const b=H.body.position,bq=H.body.quaternion;return {x:r3(H.x),z:r3(H.z),yaw:r3(H.yaw),b:[r3(b.x),r3(b.y),r3(b.z),r3(bq.x),r3(bq.y),r3(bq.z),r3(bq.w),r3(H.pivot.rotation.x)],q,eq:{...(H.equip||{}),appearance:normalizeAppearance(H.appearance)}}}
 function labelSprite(text){const c=document.createElement('canvas');c.width=128;c.height=48;const g=c.getContext('2d');g.fillStyle='#2a1a10cc';g.beginPath();g.roundRect(4,4,120,40,10);g.fill();g.strokeStyle='#d8b060';g.lineWidth=3;g.stroke();
  g.fillStyle='#f6e2b0';g.font='bold 26px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,64,26);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
  const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(.6,.225,1);s.renderOrder=5;return s}
 async function buildRemoteHunter(eq,id){const valid={};for(const [slot] of SLOTS)valid[slot]=typeof eq?.[slot]==='string'?eq[slot]:'none';
- const hb=buildHunter(),r=await buildSkinnedHunter(hb.sword,hb.bladeMat,valid);
+ const hb=buildHunter(),r=await buildSkinnedHunter(hb.sword,hb.bladeMat,valid,eq?.appearance);
  r.J.handR.scale.set(1,1,1);r.J.handL.scale.set(1,1,1);r.J.chest.add(r.sword);r.sword.applyMatrix4(SW_BACK);
  r.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});const label=labelSprite(String(id).toUpperCase());label.position.y=2.25;r.o.add(label);scene.add(r.o);
  const qa=new T.Quaternion(),qb=new T.Quaternion();let first=true;
