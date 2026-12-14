@@ -1,6 +1,6 @@
 const PROTOCOL = 1;
-// Experimental until real browser/device tests pass; production uses the reliable path.
-const fastEnabled=()=>new URLSearchParams(location.search).get('netfast')==='1';
+// Low-latency state channel is enabled by default; netfast=0 selects reliable-only mode.
+const fastEnabled=()=>new URLSearchParams(location.search).get('netfast')!=='0';
 const PREFIX = 'dokadon3d-room-';
 const PEER_LIBS = [
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
@@ -179,7 +179,7 @@ async function guestRoom(Peer,code) {
         if(message?.type!=='welcome'||message.version!==PROTOCOL||!/^p[2-5]$/.test(message.id))return;
         clearTimeout(timer);
         transport=endpoint(message.id,(data,options)=>sendPeer(conn,data,options),()=>sampleLinks([['p1',conn]]));
-        if(message.fastState===1)installFast(conn,'snapshot',value=>transport.message('p1',value));
+        if(fastEnabled()&&message.fastState===1)installFast(conn,'snapshot',value=>transport.message('p1',value));
         resolve({transport,bossId:message.bossId,code,close:()=>peer.destroy()});
       });
     });
