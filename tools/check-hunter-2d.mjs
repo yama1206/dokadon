@@ -1,10 +1,14 @@
 import {readFile} from 'node:fs/promises';
-import {fileURLToPath} from 'node:url';
 import * as renderer from '../lib/jsm/dokadon/hunter-2d.js';
 import {checkRenderer} from './hunter-2d-renderer-checks.mjs';
-const png=await readFile(new URL('../img/2d/hunter/forest_rabbit.png',import.meta.url));
-if(png.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||png.subarray(12,16).toString()!=='IHDR')throw Error('Invalid PNG header');
-if(png.readUInt32BE(16)!==1024||png.readUInt32BE(20)!==1024||png[24]!==8||png[25]!==6)throw Error('Expected 1024×1024 RGBA PNG for legacy atlas');
-console.log('PASS: legacy PNG header and RGBA format');
+for(const layout of Object.values(renderer.ATLAS_LAYOUTS)){
+  let png;
+  try{png=await readFile(new URL('../img/2d/hunter/'+layout.file,import.meta.url))}
+  catch(error){if(layout.count!==8&&error.code==='ENOENT'){console.log('SKIP: optional '+layout.count+'-direction artwork not installed');continue}throw error}
+  if(png.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||png.subarray(12,16).toString()!=='IHDR')throw Error('Invalid PNG header: '+layout.file);
+  if(png.readUInt32BE(16)!==layout.width||png.readUInt32BE(20)!==layout.height||png[24]!==8||![3,6].includes(png[25]))throw Error('Unexpected PNG format: '+layout.file);
+  if(png[25]===3&&!png.includes(Buffer.from('tRNS')))throw Error('Indexed PNG has no transparency chunk: '+layout.file);
+  console.log('PASS: '+layout.count+'-direction PNG header and transparency-capable format');
+}
 console.log('PASS: '+checkRenderer(renderer)+' renderer checks');
 console.log('Visual quality, browser performance and real WebGL rendering still require manual testing.');
