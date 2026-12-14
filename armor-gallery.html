@@ -34,13 +34,16 @@ h2{font-size:13px;color:#d6b176;letter-spacing:.08em;margin:0 0 10px}
 <div class="stage" id="stage"><canvas id="view" aria-label="3D防具プレビュー。ドラッグで回転、ピンチで拡大縮小"></canvas><div id="status" role="status">モデルを準備しています…</div><div class="stage-meta"><span><strong id="model-name">素体</strong><br><span id="triangles">—</span></span><span>ドラッグで回転<br>ピンチ・ホイールで拡大</span></div></div>
 <div class="panel">
 <section id="rabbit2d"><h2>2.5D試作：ウサギ防具</h2>
-<canvas id="rabbit2d-canvas" width="256" height="512" aria-label="ウサギ防具の8方向プレビュー" style="display:block;width:min(100%,150px);height:auto;margin:0 auto;background:radial-gradient(ellipse,#495365,#202632);border-radius:8px"></canvas>
+<canvas id="rabbit2d-canvas" width="256" height="512" aria-label="ウサギ防具の方向別プレビュー" style="display:block;width:min(100%,150px);height:auto;margin:0 auto;background:radial-gradient(ellipse,#495365,#202632);border-radius:8px"></canvas>
+<div class="range"><label for="rabbit2d-quality">方向数</label><select id="rabbit2d-quality" style="flex:1;min-width:0"><option value="auto">自動（最大）</option><option value="8">8方向</option><option value="16">16方向</option><option value="32">32方向</option></select></div>
+<div class="actions"><button id="rabbit2d-spin" aria-pressed="false">自動回転</button><label style="align-self:center;font-size:13px"><input id="rabbit2d-blend" type="checkbox"> 補間表示（試験）</label></div>
 <div class="range"><label for="rabbit2d-dir">方向</label><select id="rabbit2d-dir" style="flex:1;min-width:0"></select></div>
+<a class="button" href="hunter-2d-lab.html?v=1" style="display:block;text-align:center;margin-top:9px">部位分割・Mixamoモーション試験</a>
 <p id="rabbit2d-note" class="note" role="status">素材を読み込んでいます…</p>
-<label class="note" for="rabbit2d-file">専用の透過PNG（1024×1024、4列×2段）を登録</label>
+<label class="note" for="rabbit2d-file">専用PNGを登録：8方向 1024×1024／16方向 1024×2048／32方向 2048×2048</label>
 <input id="rabbit2d-file" type="file" accept="image/png" style="width:100%;margin:8px 0">
-<div class="actions"><button id="rabbit2d-delete">登録素材を解除</button><a id="rabbit2d-game" class="button" href="hunt3d.html?visual=2.5d&amp;rabbitPreview=1&amp;village=gate&amp;v=0.49.12-rabbit2d1" style="text-align:center">村で試す</a></div>
-<p class="note">試作表示のみ。装備能力やセーブデータは変わりません。素材は同じブラウザー内に保存されます。現段階は静止画8方向で、関節アニメーションは未実装です。</p></section>
+<div class="actions"><button id="rabbit2d-delete">表示中の登録素材を解除</button><a id="rabbit2d-game" class="button" href="hunt3d.html?visual=2.5d&amp;rabbitPreview=1&amp;village=gate&amp;v=0.49.12-rabbit2d1" style="text-align:center">村で試す</a></div>
+<p class="note">試作表示のみ。装備能力やセーブデータは変わりません。素材は同じブラウザー内に保存されます。補間表示は比較用です。中間原画がない場合は二重像が出ることがあります。関節アニメーションは未実装です。</p></section>
 <section id="character"><h2>キャラクタークリエイト</h2><div class="custom-fields" id="appearance-fields"></div><div class="actions"><button id="face-view">頭部をアップ</button><button id="random-face">ランダム</button></div><button class="save-appearance" id="save-appearance">この外見をゲームに反映</button><p class="appearance-note" id="appearance-note" role="status">素顔は表示しません。フードとバイザーの色を変更できます。</p><div class="actions"><button id="restore-face">保存済みに戻す</button><button id="default-face">初期設定</button></div></section>
 <section><h2>防具シリーズ</h2><div class="nav"><button id="prev" aria-label="前の防具">‹</button><select id="sets" aria-label="防具シリーズ"><option value="none">素体</option></select><button id="next" aria-label="次の防具">›</button></div><p id="count">読み込み中</p><div class="actions"><button id="bare">素体を表示</button><button id="share">確認リンクをコピー</button></div></section>
 <section><h2>表示する部位</h2><div class="slots" id="slots"></div><div class="actions"><button id="all">全装備</button><button id="clear">全て外す</button></div></section>
@@ -50,28 +53,61 @@ h2{font-size:13px;color:#d6b176;letter-spacing:.08em;margin:0 0 10px}
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as T from 'three';
-import {DIRECTION_NAMES,loadRabbitAtlas,saveRabbitAtlas,deleteRabbitAtlas,drawRabbitDirection} from './lib/jsm/dokadon/hunter-2d.js?v=1';
+import {atlasLayout,atlasFrame,directionNames,directionBlend,directionIndex,loadRabbitAtlas,saveRabbitAtlas,deleteRabbitAtlas,drawRabbitDirection} from './lib/jsm/dokadon/hunter-2d.js?v=2';
 import {HN,SK,makeHunterRig,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.49.12';
 import {baseBlocks,armorBlocks,buildBlockMesh,APPEARANCE,normalizeAppearance,readAppearance,saveAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.49.12-rabbit3';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
-let rabbitAtlas=null,rabbitRevision=0;
-const rabbitDir=$('rabbit2d-dir'),rabbitCanvas=$('rabbit2d-canvas'),rabbitNote=$('rabbit2d-note');
-for(const [index,name] of DIRECTION_NAMES.entries()){const option=document.createElement('option');option.value=index;option.textContent=name;rabbitDir.append(option)}
-function paintRabbit(){drawRabbitDirection(rabbitCanvas,rabbitAtlas,Number(rabbitDir.value)||0);$('rabbit2d-game').hidden=!rabbitAtlas;rabbitDir.disabled=!rabbitAtlas}
-rabbitDir.onchange=paintRabbit;
+let rabbitAtlas=null,rabbitRevision=0,rabbitAngle=0,rabbitSpin=0,rabbitLast=0;
+const rabbitDir=$('rabbit2d-dir'),rabbitCanvas=$('rabbit2d-canvas'),rabbitNote=$('rabbit2d-note'),rabbitQuality=$('rabbit2d-quality'),rabbitBlend=$('rabbit2d-blend'),rabbitSpinButton=$('rabbit2d-spin');
+function rabbitLink(){
+ const q=new URLSearchParams({visual:'2.5d',rabbitPreview:'1',village:'gate',v:'0.49.12-rabbit2d2',rabbitDirections:rabbitQuality.value});
+ if(rabbitBlend.checked)q.set('rabbitBlend','1');
+ $('rabbit2d-game').href='hunt3d.html?'+q;
+}
+function paintRabbit(){
+ const layout=atlasLayout(rabbitAtlas);
+ $('rabbit2d-game').hidden=!layout;rabbitDir.disabled=!layout;
+ if(!layout){drawRabbitDirection(rabbitCanvas,null,0);return}
+ const index=directionIndex(rabbitAngle,-1,layout.count);rabbitDir.value=String(index);
+ if(!rabbitBlend.checked){drawRabbitDirection(rabbitCanvas,rabbitAtlas,index)}
+ else{
+   const ctx=rabbitCanvas.getContext('2d'),pair=directionBlend(rabbitAngle,layout.count);
+   ctx.clearRect(0,0,256,512);const a=atlasFrame(layout,pair.a),b=atlasFrame(layout,pair.b);
+   ctx.globalAlpha=1-pair.mix;ctx.drawImage(rabbitAtlas,a.x,a.y,256,512,0,0,256,512);
+   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pair.mix;ctx.drawImage(rabbitAtlas,b.x,b.y,256,512,0,0,256,512);
+   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+ }
+ rabbitLink();
+}
+function installRabbit(atlas){
+ rabbitAtlas=atlas;rabbitDir.replaceChildren();
+ const layout=atlasLayout(atlas);
+ if(layout)for(const [index,name] of directionNames(layout.count).entries()){const option=document.createElement('option');option.value=index;option.textContent=name;rabbitDir.append(option)}
+ paintRabbit();
+ const requested=Number(rabbitQuality.value);
+ rabbitNote.textContent=layout?layout.count+'方向を表示中'+(requested>layout.count?'（指定素材がないため下位に復帰）':'')+'。':'素材が未登録です。専用PNGを選んでください。';
+}
+function stopRabbitSpin(){if(rabbitSpin)cancelAnimationFrame(rabbitSpin);rabbitSpin=0;rabbitLast=0;rabbitSpinButton.setAttribute('aria-pressed','false')}
+function spinRabbit(now){if(rabbitLast)rabbitAngle+=(Math.min(100,now-rabbitLast)/1000)*Math.PI/3;rabbitLast=now;paintRabbit();rabbitSpin=requestAnimationFrame(spinRabbit)}
+rabbitSpinButton.onclick=()=>{if(rabbitSpin)stopRabbitSpin();else{rabbitSpinButton.setAttribute('aria-pressed','true');rabbitSpin=requestAnimationFrame(spinRabbit)}};
+rabbitDir.onchange=()=>{stopRabbitSpin();const layout=atlasLayout(rabbitAtlas);if(layout){rabbitAngle=Number(rabbitDir.value)*2*Math.PI/layout.count;paintRabbit()}};
+rabbitBlend.onchange=paintRabbit;
 async function refreshRabbit(){
  const revision=++rabbitRevision;
- const atlas=await loadRabbitAtlas();if(revision!==rabbitRevision)return;
- rabbitAtlas=atlas;paintRabbit();rabbitNote.textContent=atlas?'8方向の表示を確認できます。':'素材が未登録です。専用PNGを選んでください。';
+ rabbitNote.textContent='素材を読み込んでいます…';
+ const atlas=await loadRabbitAtlas(rabbitQuality.value);if(revision!==rabbitRevision)return;
+ installRabbit(atlas);
 }
+rabbitQuality.onchange=()=>{stopRabbitSpin();refreshRabbit().catch(error=>{rabbitNote.textContent=error.message||'素材を取得できません'})};
 $('rabbit2d-file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;const revision=++rabbitRevision;
  e.target.disabled=true;$('rabbit2d-delete').disabled=true;
- try{const atlas=await saveRabbitAtlas(file);if(revision===rabbitRevision){rabbitAtlas=atlas;paintRabbit();rabbitNote.textContent='素材を登録しました。村でも試せます。'}}
+ try{const atlas=await saveRabbitAtlas(file);if(revision===rabbitRevision){rabbitQuality.value=String(atlasLayout(atlas).count);installRabbit(atlas)}}
  catch(error){rabbitNote.textContent=error.message||'素材を登録できません'}
  finally{e.target.value='';e.target.disabled=false;$('rabbit2d-delete').disabled=false}
 };
-$('rabbit2d-delete').onclick=async()=>{try{++rabbitRevision;await deleteRabbitAtlas();await refreshRabbit()}catch(error){rabbitNote.textContent=error.message||'素材を解除できません'}};
+$('rabbit2d-delete').onclick=async()=>{try{const layout=atlasLayout(rabbitAtlas);if(!layout)return;++rabbitRevision;await deleteRabbitAtlas(layout.count);await refreshRabbit()}catch(error){rabbitNote.textContent=error.message||'素材を解除できません'}};
+window.addEventListener('pagehide',stopRabbitSpin);
 paintRabbit();refreshRabbit().catch(error=>{rabbitNote.textContent=error.message||'素材を取得できません'});
 const slots=[['head','頭'],['body','胴'],['arm','腕'],['waist','腰'],['leg','脚']];
 const state={set:'none',lastSet:'bull',parts:new Set(slots.map(([k])=>k)),yaw:0,pitch:.06,zoom:1,auto:false,faceView:false,appearance:readAppearance()};

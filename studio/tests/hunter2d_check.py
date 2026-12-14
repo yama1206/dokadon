@@ -215,6 +215,7 @@ def parts_roundtrip(base, project_id):
     check('parts recompose colour', colour < 6, colour)
     missing = [d['id'] for d in meta['defs'] if not d['optional'] and d['id'] not in frame['images']]
     check('front has every core part', not missing, missing)
+    check('runtime anchors for 15 parts', len(frame['anchors']) == 15 and set(meta['runtimeIds'].values()) == set(frame['anchors']))
 
 
 def main():

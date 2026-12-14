@@ -101,7 +101,7 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 <script src="game-content.js"></script>
 <script type="module">
 import * as THREE from 'three';
-import {createRabbitDisplay,loadRabbitAtlas} from './lib/jsm/dokadon/hunter-2d.js?v=1';
+import {createRabbitDisplay,loadRabbitAtlas} from './lib/jsm/dokadon/hunter-2d.js?v=2';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js';
@@ -125,11 +125,11 @@ const params=new URLSearchParams(location.search);
 const BLOCK_HUNTER=params.get('visual')!=='classic'&&!globalThis.DOKADON_TRIAL&&!params.has('fit');
 const mode=params.get('mode'), mockMode=mode==='mock', online=['host','guest','lhost','lguest'].includes(mode);
 const rabbit2DRequested=BLOCK_HUNTER&&params.get('visual')==='2.5d'&&!online&&!mockMode;
-let rabbitDisplay=null,rabbit2DStatus='';
+let rabbitDisplay=null,rabbit2DStatus='',rabbitRigDebug=null;
 // 拠点の村（?village）。狩りは村のギルドから from=village で始まり、終わると村へ戻る
 const VILLAGE=params.has('village')&&!online&&!mockMode, FROM_VILLAGE=params.get('from')==='village';let VIL=null,VUI=null,VNET=null;
 // 狩りから村へ戻る（部屋でつながっていたら、同じ部屋に戻る）
-function villageURL(){const q=new URLSearchParams({village:'guild',v:VER});for(const key of ['netfast','netdebug','quality','visual','rabbitPreview'])if(params.has(key))q.set(key,params.get(key));if(online&&FROM_VILLAGE){q.set('room',{host:'host',guest:'guest',lhost:'lhost',lguest:'lguest'}[mode]);q.set('code',params.get('code'))}return 'hunt3d.html?'+q}
+function villageURL(){const q=new URLSearchParams({village:'guild',v:VER});for(const key of ['netfast','netdebug','quality','visual','rabbitPreview','rabbitDirections','rabbitBlend','rabbitRigDebug'])if(params.has(key))q.set(key,params.get(key));if(online&&FROM_VILLAGE){q.set('room',{host:'host',guest:'guest',lhost:'lhost',lguest:'lguest'}[mode]);q.set('code',params.get('code'))}return 'hunt3d.html?'+q}
 let room;
 if(online){
  $('ld').textContent='ルームに接続中…';
@@ -2271,7 +2271,7 @@ function updatePerf(ms){
 }
 let last=performance.now(),acc=0;
 function loop(now){const ms=now-last,dt=Math.min(0.05,Math.max(0,ms)/1000);last=now;if(!window.HUNT_MANUAL)step(dt);
- if(paused&&H.sets&&Object.keys(H.sets).length>1){const fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),side=innerWidth>innerHeight?1.1:0;cam.position.set(H.x+fx*3.4-fz*side,1.3,H.z+fz*3.4+fx*side);cam.lookAt(H.x-fz*side,1.0,H.z+fx*side)}rabbitDisplay?.update(cam);renderBattle(dt);if(online||mockMode||VILLAGE)updatePerf(ms);requestAnimationFrame(loop)}
+ if(paused&&H.sets&&Object.keys(H.sets).length>1){const fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),side=innerWidth>innerHeight?1.1:0;cam.position.set(H.x+fx*3.4-fz*side,1.3,H.z+fz*3.4+fx*side);cam.lookAt(H.x-fz*side,1.0,H.z+fx*side)}rabbitDisplay?.update(cam);renderBattle(dt);rabbitRigDebug?.draw(cam);if(online||mockMode||VILLAGE)updatePerf(ms);requestAnimationFrame(loop)}
 function previewBoss(boss){
  bullInit(boss);
  M.o.position.set(0,0,0);
@@ -2367,10 +2367,13 @@ if(!bb3&&selectedBoss){
 }
 hb.motionAssets=await motionAssets;
 hunterInit(hb);bullInit(bb3||buildBull());initTrail();
+ if(rabbit2DRequested&&params.get('rabbitRigDebug')==='1'){
+   try{const {createRigDebugOverlay}=await import('./lib/jsm/dokadon/hunter-2d-rig.js?v=1');rabbitRigDebug=createRigDebugOverlay(T,H,cv)}catch(error){console.warn('2.5D関節試験表示を開始できません',error)}
+ }
  if(rabbit2DRequested){
-   try{const atlas=await loadRabbitAtlas();
-     rabbitDisplay=createRabbitDisplay(T,H,atlas,{preview:params.get('rabbitPreview')==='1',recipe:armorRecipe,slots:SLOTS});
-     rabbit2DStatus=rabbitDisplay?'　2.5D試作':'　2.5D素材なし（3D表示）';
+   try{const atlas=await loadRabbitAtlas(params.get('rabbitDirections')||'auto');
+     rabbitDisplay=createRabbitDisplay(T,H,atlas,{preview:params.get('rabbitPreview')==='1',recipe:armorRecipe,slots:SLOTS,blend:params.get('rabbitBlend')==='1'});
+     rabbit2DStatus=rabbitDisplay?'　2.5D '+rabbitDisplay.count+'方向'+(params.get('rabbitBlend')==='1'?'（補間）':''):'　2.5D素材なし（3D表示）';
    }catch(error){console.warn('2.5D試作を開始できません',error);rabbit2DStatus='　2.5D読込失敗（3D表示）'}
  }
 if(VILLAGE){M.o.visible=false;M.dead=true;M.x=999;M.z=999;$('pzr').hidden=true;$('pzv').hidden=true;
@@ -2382,7 +2385,7 @@ if(VILLAGE&&/^(l?host|l?guest)$/.test(params.get('room')||'')&&/^[0-9]{6}$/.test
 H.potions=progress().items.potion||0;
 $('ver').textContent=(previewGear?'試用：'+previewGear.name:weapon.name)+'　ver '+VER+rabbit2DStatus;$('ld').style.display='none';
 setAct(H,'loco',0.01);
-window.HUNT={get VNET(){return VNET},get MOBS(){return MOBS},skillFx,get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,get rabbitDisplay(){return rabbitDisplay},render:()=>{rabbitDisplay?.update(cam);R.render(scene,cam)},camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
+window.HUNT={get VNET(){return VNET},get MOBS(){return MOBS},skillFx,get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,get rabbitDisplay(){return rabbitDisplay},render:()=>{rabbitDisplay?.update(cam);R.render(scene,cam);rabbitRigDebug?.draw(cam)},camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
 requestAnimationFrame(loop);
 }
 }

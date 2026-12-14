@@ -392,7 +392,9 @@ class Store:
                     frame.setdefault('offsets', {})[part] = (entry.get('artOffsets') or {}).get(part, [0, 0])
                 shutil.copyfile(chosen, target / f'd{int(direction):02d}_{part}.png')
                 frame['images'][part] = f'{project["set"]}_parts/d{int(direction):02d}_{part}.png'
+            frame['anchors'] = runtime_anchors(frame.get('joints'))
             out['frames'][direction] = frame
+        out['runtimeIds'] = RUNTIME_IDS
         name = f'{project["set"]}_parts.json'
         (folder / name).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
         return name
@@ -442,6 +444,30 @@ class Store:
         trash.mkdir(exist_ok=True)
         folder.rename(trash / f'{project_id}-{int(time.time())}')
         return {'deleted': project_id}
+
+
+# Studio part id -> PART_SEGMENTS id in lib/jsm/dokadon/hunter-2d-rig.js (game side)
+RUNTIME_IDS = {'head': 'head', 'torso': 'body', 'waist': 'waist', 'upperArmL': 'uArmL', 'forearmL': 'fArmL',
+               'handL': 'handL', 'upperArmR': 'uArmR', 'forearmR': 'fArmR', 'handR': 'handR',
+               'thighL': 'thighL', 'shinL': 'shinL', 'footL': 'footL', 'thighR': 'thighR', 'shinR': 'shinR',
+               'footR': 'footR'}
+# [from, to] in Studio 2D joints, matching PART_SEGMENTS from/to on the rig
+ANCHOR_JOINTS = {'head': ('neck', 'headTop'), 'body': ('chest', 'hips'), 'waist': ('hips', 'waistTip'),
+                 'uArmL': ('shoulderL', 'elbowL'), 'fArmL': ('elbowL', 'wristL'), 'handL': ('wristL', 'fingerL'),
+                 'uArmR': ('shoulderR', 'elbowR'), 'fArmR': ('elbowR', 'wristR'), 'handR': ('wristR', 'fingerR'),
+                 'thighL': ('hipL', 'kneeL'), 'shinL': ('kneeL', 'ankleL'), 'footL': ('ankleL', 'toeL'),
+                 'thighR': ('hipR', 'kneeR'), 'shinR': ('kneeR', 'ankleR'), 'footR': ('ankleR', 'toeR')}
+
+
+def runtime_anchors(joints):
+    """Two-point source anchors (cell px) for the game's partTransform()."""
+    if not joints:
+        return None
+    joints = dict(joints)
+    # waistTip: 0.23 m below the hips on the rig; scale from shoulder->ankle (1.37 m on the template)
+    k = ((joints['ankleL'][1] + joints['ankleR'][1]) / 2 - (joints['shoulderL'][1] + joints['shoulderR'][1]) / 2) / 1.37
+    joints['waistTip'] = [joints['hips'][0], joints['hips'][1] + .23 * k]
+    return {rid: [joints[a], joints[b]] for rid, (a, b) in ANCHOR_JOINTS.items()}
 
 
 # ---------------------------------------------------------------- dispatch
