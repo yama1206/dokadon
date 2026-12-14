@@ -104,7 +104,7 @@ export class LocalBattlePlayer {
     transport.onMessage((from,message)=>{if(from===HOST&&message?.type==='snapshot')this.receive(message)});
   }
 
-  sendState() { this.transport.send({type:'player',player:this.state()}); }
+  sendState(options) { this.transport.send({type:'player',player:this.state()},options); }
 
   receive(snapshot) {
     if(snapshot.sequence<=this.lastSequence)return;
