@@ -33,18 +33,56 @@ const metrics=new WeakMap();
 const now=()=>performance.now();
 function linkMetrics(conn){
   let m=metrics.get(conn);
-  if(!m){m={sent:0,received:0,skipped:0,rtt:null,jitter:null,lastRtt:null,lastPing:-Infinity,pingId:0,pending:null};metrics.set(conn,m)}
+  if(!m){m={sent:0,received:0,skipped:0,rtt:null,jitter:null,lastRtt:null,lastPing:-Infinity,pingId:0,pending:null,fast:null,remoteReady:false,fastSent:0,controlSequence:null,lastKeyframe:-Infinity};metrics.set(conn,m)}
   return m;
 }
 function queued(conn){return (conn.dataChannel?.bufferedAmount||0)}
+function fastReady(m){return m.remoteReady&&m.fast?.readyState==='open'}
+function installFast(conn,allowed,deliver){
+  const m=linkMetrics(conn);
+  try{
+    const id=42;if(conn.dataChannel?.id===id||!conn.peerConnection?.createDataChannel)return false;
+    const dc=conn.peerConnection.createDataChannel('dokadon-state-v1',{negotiated:true,id,ordered:false,maxRetransmits:0});
+    m.fast=dc;
+    const ready=()=>{if(conn.open)sendPeer(conn,{type:'net-fast-ready'})};
+    dc.addEventListener('open',ready);
+    dc.addEventListener('message',event=>{
+      try{
+        if(typeof event.data!=='string'||event.data.length>16384)return;
+        const data=JSON.parse(event.data);
+        if(data?.type!==allowed)return;
+        if(!Number.isSafeInteger(data.sequence))return;
+        m.received++;deliver({...data,fast:true});
+      }catch{}
+    });
+    const close=()=>{m.remoteReady=false;if(m.fast===dc)m.fast=null;if(conn.open)sendPeer(conn,{type:'net-fast-close'})};
+    dc.addEventListener('close',close);dc.addEventListener('error',close);
+    if(dc.readyState==='open')ready();
+    return true;
+  }catch{return false}
+}
 function sendPeer(conn,message,options){
   if(!conn.open)return false;
-  const m=linkMetrics(conn);
-  if(options?.latestOnly&&((conn.bufferSize||0)>0||queued(conn)>16384)){m.skipped++;return false}
-  conn.send(message);m.sent++;return true;
+  const m=linkMetrics(conn),snapshot=message.type==='snapshot';
+  // New peers and each new authoritative phase need a reliable baseline.
+  const baseline=snapshot&&(m.controlSequence!==message.controlSequence||now()-m.lastKeyframe>=1000);
+  if(!baseline&&options?.fast&&options?.latestOnly&&fastReady(m)&&
+     (snapshot||message.type==='player')){
+    if(m.fast.bufferedAmount>16384){m.skipped++;return false}
+    const payload=JSON.stringify(message);
+    if(payload.length<=16384){
+      try{m.fast.send(payload);m.sent++;m.fastSent++;return true}catch{m.remoteReady=false}
+    }
+  }
+  if(!baseline&&options?.latestOnly&&((conn.bufferSize||0)>0||queued(conn)>16384)){m.skipped++;return false}
+  conn.send(message);m.sent++;
+  if(snapshot){m.controlSequence=message.controlSequence;m.lastKeyframe=now()}
+  return true;
 }
 function readPeer(conn,message,deliver){
   const m=linkMetrics(conn);m.received++;
+  if(message?.type==='net-fast-ready'){m.remoteReady=true;return}
+  if(message?.type==='net-fast-close'){m.remoteReady=false;return}
   if(message?.type==='net-ping'){
     if(Number.isSafeInteger(message.id)&&conn.open)sendPeer(conn,{type:'net-pong',id:message.id},{latestOnly:true});
     return;
@@ -73,7 +111,7 @@ function sampleLinks(links){
       m.lastPing=t;const pingId=++m.pingId;
       if(sendPeer(conn,{type:'net-ping',id:pingId},{latestOnly:true}))m.pending={id:pingId,at:t};
     }
-    out.push({id,rtt:m.rtt,jitter:m.jitter,queuedBytes:queued(conn),queuedMessages:conn.bufferSize||0,sent:m.sent,received:m.received,skipped:m.skipped});
+    out.push({id,rtt:m.rtt,jitter:m.jitter,queuedBytes:queued(conn)+(m.fast?.bufferedAmount||0),queuedMessages:conn.bufferSize||0,sent:m.sent,received:m.received,skipped:m.skipped,fast:!!fastReady(m),fastSent:m.fastSent});
   }
   return out;
 }
@@ -112,7 +150,9 @@ async function hostRoom(Peer,bossId,fixedCode) {
       };
       conn.on('data',message=>readPeer(conn,message,value=>transport.message(id,value)));
       conn.on('close',remove);conn.on('error',remove);
-      conn.send({type:'welcome',id,bossId,version:PROTOCOL});
+      const fastState=bossId!=='village'&&conn.metadata?.fastState===1;
+      conn.send({type:'welcome',id,bossId,version:PROTOCOL,fastState:fastState?1:0});
+      if(fastState)installFast(conn,'player',value=>transport.message(id,value));
     });
   });
   return {transport,bossId,code,close:()=>peer.destroy()};
@@ -123,7 +163,7 @@ async function guestRoom(Peer,code) {
   const peer=new Peer({debug:0});
   try{
     await opening(peer);
-    const conn=peer.connect(PREFIX+code,{reliable:true,serialization:'json',metadata:{version:PROTOCOL}});
+    const conn=peer.connect(PREFIX+code,{reliable:true,serialization:'json',metadata:{version:PROTOCOL,fastState:1}});
     return await new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>reject(new Error('部屋に接続できません。コードとホストの状態を確認してください。')),15000);
       let transport;
@@ -137,6 +177,7 @@ async function guestRoom(Peer,code) {
         if(message?.type!=='welcome'||message.version!==PROTOCOL||!/^p[2-5]$/.test(message.id))return;
         clearTimeout(timer);
         transport=endpoint(message.id,(data,options)=>sendPeer(conn,data,options),()=>sampleLinks([['p1',conn]]));
+        if(message.fastState===1)installFast(conn,'snapshot',value=>transport.message('p1',value));
         resolve({transport,bossId:message.bossId,code,close:()=>peer.destroy()});
       });
     });
