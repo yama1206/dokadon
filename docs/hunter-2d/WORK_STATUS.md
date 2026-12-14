@@ -28,3 +28,9 @@
 - 実行したテスト・結果（未実行は明記）
 - 現在の不具合・制約
 - 次に行う具体的な最小タスク
+
+## 2026-12-14 / ChatGPT / main
+- AGENTS.md・CLAUDE.md・PIPELINE.md を追加。どちらのエージェントでも最新状態から同じ手順で再開可能。
+- tools/check-hunter-2d.mjs と hunter-2d-renderer-checks.mjs を追加。方向判定、角度ラップ、境界のヒステリシス、素材欠損、混合装備での復帰、武器の可視性、破棄処理など35チェックをモック環境で実行し成功。リポジトリ上のPNGヘッダーは1024×1024、8bit RGBAと確認。実ブラウザー・実機は未検証。
+- GitHub Actions の hunter-2d-check.yml を追加 (f00edd117985cae06fdc72925781ed1846c49cb1)。ローカル実行: node --experimental-default-type=module tools/check-hunter-2d.mjs (Node.js 22)。Actions実行結果は確認できた場合のみ追記。
+- 次の実装: P1/P2。8方向アトラスを維持し、16方向のメタデータ形式と方向切替を実装してテストを拡張。中間素材の画質確認後に採用。続いて分割素材とリグ投影。
