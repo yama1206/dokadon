@@ -294,9 +294,6 @@ class Store:
                 errors[method] = str(error)
                 continue
             quality = {**info, **h.quality_score(image, a, b), 'seconds': round(time.time() - started, 2)}
-            if quality.get('consistency', 0) > .6:
-                quality['flags'].append('前後の方向とずれが大きい（要確認）')
-                quality['ok'] = False
             candidates[method] = {'image': self.write_image(project_id, f'candidates/{index:02d}_{method}.png', image),
                                   'from': [i0, i1, round(t, 4)], 'quality': quality,
                                   'at': time.strftime('%Y-%m-%dT%H:%M:%S')}
