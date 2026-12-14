@@ -26,6 +26,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 #loot div{background:#1a0f08c8;border:1px solid #8a6438;border-radius:5px;padding:3px 9px;transition:opacity .6s}
 #pot{position:absolute;top:46px;left:16px;font-size:14px}
 body.village #hp,body.village #st,body.village #pot,body.village #name{display:none}
+body.village #room-info{top:14px!important;left:12px;right:auto!important;max-width:60vw!important}
 #back{position:absolute;right:12px;top:10px;pointer-events:auto;background:#2a1a10cc;color:#f0d8a0;border:2px solid #b08840;border-radius:6px;padding:6px 12px;font:14px serif}
 #tc{display:none;position:fixed;inset:0;pointer-events:none}
 #tc.on{display:block}
@@ -2125,7 +2126,8 @@ function updatePerf(ms){
   const ratio=quality.sample(fps,p95);
   if(Math.abs(R.getPixelRatio()-ratio)>.001){R.setPixelRatio(ratio);resize()}
  }
- perfInfo=Math.round(fps)+'FPS · '+Math.round(p95)+'ms(95%) · '+(rtt===null?'Ping --':'Ping '+rtt+'ms')+(j===null?'':' ±'+j+'ms')+' · 待ち '+Math.round(q/1024)+'KB / 省略 '+drops+' · 描画 '+Math.round(R.getPixelRatio()*100)+'%'+(links.length?' · 高速 '+fastCount+'/'+links.length:'');
+ perfInfo=Math.round(fps)+'FPS · '+(rtt===null?'Ping --':'Ping '+rtt+'ms')+(links.length?' · 高速 '+fastCount+'/'+links.length:'');
+ if(params.get('netdebug')==='1')perfInfo+='\nP95 '+Math.round(p95)+'ms · RTT変動 '+(j===null?'--':j+'ms')+' · 待ち '+Math.round(q/1024)+'KB / 省略 '+drops+' · 描画 '+Math.round(R.getPixelRatio()*100)+'%';
  if(VILLAGE&&VNET?.status==='in'){const hud=$('room-info');hud.hidden=false;hud.textContent=perfInfo}
  else if(VILLAGE)$('room-info').hidden=true;
  perfElapsed=0;perfFrames=[];
