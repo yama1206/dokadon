@@ -1,0 +1,50 @@
+{
+ "model": "qwen_image_edit_2511_fp8mixed + Lightning-4steps-V1.0 lora (1.0), ModelSamplingAuraFlow shift 3, text encoder qwen_2.5_vl_7b_fp8_scaled, KSampler 4 steps cfg 1.0 euler/simple denoise 1.0",
+ "gpu": "RTX 4070",
+ "canvas": [
+  832,
+  1248
+ ],
+ "seed": 1234,
+ "image1": "eval/tpose16/NN.png padded on white, figure ~85% height (alpha<96 dropped)",
+ "image2": "img/2d/hunter/forest_rabbit.png cell 0 (front, arms down), padded the same way",
+ "prompt_template": "Edit image 1. Image 1 shows the character in {VIEW}. The result must show the character in exactly the same {VIEW}, with the same camera angle; do not turn or rotate the character. Keep the same size and position in the frame. Only change the arms: lower both arms so they hang relaxed down at the sides of the body, like the arms of the character in image 2, hands slightly away from the hips. Image 2 is only a reference for the arm pose, not for the view angle. Everything else stays exactly as in image 1: same character, same armor, same colors, same art style, same legs, feet, head and ears. Do not add a cape or any new cloth. Plain white background. Full body, nothing cropped.",
+ "view_words": [
+  "front view",
+  "three-quarter front view, turned toward the left side of the picture",
+  "three-quarter front view, turned toward the left side of the picture",
+  "three-quarter front view, turned toward the left side of the picture",
+  "side profile view, facing the left side of the picture",
+  "three-quarter back view, facing away toward the left side of the picture",
+  "three-quarter back view, facing away toward the left side of the picture",
+  "three-quarter back view, facing away toward the left side of the picture",
+  "back view",
+  "three-quarter back view, facing away toward the right side of the picture",
+  "three-quarter back view, facing away toward the right side of the picture",
+  "three-quarter back view, facing away toward the right side of the picture",
+  "side profile view, facing the right side of the picture",
+  "three-quarter front view, turned toward the right side of the picture",
+  "three-quarter front view, turned toward the right side of the picture",
+  "three-quarter front view, turned toward the right side of the picture"
+ ],
+ "note": "Try 1 (brief prompt): dir 0 grew a big red cape from the back ribbon, dir 4 turned to a 3/4 front view. Try 2 (generic keep-angle prompt): dir 4 fine but dir 0 turned into a side view. Try 3 (view named per direction, no ribbon mention, no cape) used for all 16.",
+ "seconds_per_image": {
+  "00": 38.3,
+  "01": 38.2,
+  "02": 37.6,
+  "03": 38.3,
+  "04": 38.4,
+  "05": 38.3,
+  "06": 38.3,
+  "07": 38.2,
+  "08": 38.3,
+  "09": 38.2,
+  "10": 38.2,
+  "11": 38.4,
+  "12": 38.3,
+  "13": 38.3,
+  "14": 38.3,
+  "15": 38.4
+ },
+ "average_seconds_excluding_first_load": 38.2
+}
