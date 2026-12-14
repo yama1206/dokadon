@@ -34,3 +34,7 @@
 - tools/check-hunter-2d.mjs と hunter-2d-renderer-checks.mjs を追加。方向判定、角度ラップ、境界のヒステリシス、素材欠損、混合装備での復帰、武器の可視性、破棄処理など35チェックをモック環境で実行し成功。リポジトリ上のPNGヘッダーは1024×1024、8bit RGBAと確認。実ブラウザー・実機は未検証。
 - GitHub Actions の hunter-2d-check.yml を追加 (f00edd117985cae06fdc72925781ed1846c49cb1)。ローカル実行: node --experimental-default-type=module tools/check-hunter-2d.mjs (Node.js 22)。Actions実行結果は確認できた場合のみ追記。
 - 次の実装: P1/P2。8方向アトラスを維持し、16方向のメタデータ形式と方向切替を実装してテストを拡張。中間素材の画質確認後に採用。続いて分割素材とリグ投影。
+
+## 並行開発の分担（2026-12-14）
+- Studio側をClaude、ゲーム描画をChatGPTで並行開発する場合は [STUDIO_INTERFACE.md](STUDIO_INTERFACE.md) の素材交換仕様と変更範囲に従う。
+- 8/16/32方向のPNG契約を定義済み（a25bfe34783b3380b180d5a645cbd3b8974bfd07）。16/32方向のランタイム・補間原画はまだ未実装。Studioは別ブランチで既存機能を維持しながら制作タブを追加する。
