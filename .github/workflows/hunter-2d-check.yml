@@ -1,0 +1,28 @@
+name: Hunter 2.5D checks
+on:
+  push:
+    paths:
+      - 'lib/jsm/dokadon/hunter-2d*.js'
+      - 'img/2d/hunter/**'
+      - 'tools/*hunter-2d*.mjs'
+      - '.github/workflows/hunter-2d-check.yml'
+  pull_request:
+    paths:
+      - 'lib/jsm/dokadon/hunter-2d*.js'
+      - 'img/2d/hunter/**'
+      - 'tools/*hunter-2d*.mjs'
+      - '.github/workflows/hunter-2d-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --experimental-default-type=module tools/check-hunter-2d.mjs
