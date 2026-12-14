@@ -6,6 +6,7 @@
 <title>DOKADON Studio</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/hunter2d.css">
 <script type="importmap">{"imports":{"three":"/lib/three.module.min.js"}}</script>
 <script type="module" src="/app.js"></script>
 </head>
@@ -13,7 +14,7 @@
 <header class="top"><a href="#dashboard" class="brand">DOKADON <span>Studio</span><small class="studio-version">v{{STUDIO_VERSION}}</small></a><span id="engine">生成環境を確認中</span></header>
 <div class="workspace">
 <nav aria-label="工房">
-<a href="#dashboard">ダッシュボード</a><a href="#armor">防具生成</a><a href="#preview">装着プレビュー</a><a href="#weapon">武器工房</a>
+<a href="#dashboard">ダッシュボード</a><a href="#armor">防具生成</a><a href="#preview">装着プレビュー</a><a href="#hunter2d">2.5D防具制作</a><a href="#weapon">武器工房</a>
 <a href="#monster">モンスター工房</a><a href="#stage">ステージ工房</a><a href="#assets">素材管理</a>
 <a href="#data">データ編集</a><a href="#history">生成履歴</a><a href="#settings">設定</a>
 </nav>
@@ -23,6 +24,7 @@
 <h1>ダッシュボード</h1>
 <div class="tiles">
 <a class="tile" href="#armor"><strong>防具生成</strong><small>三面図から防具を作成</small></a>
+<a class="tile" href="#hunter2d"><strong>2.5D防具制作</strong><small>方向別の原画・補間・部位分割・モーション確認</small></a>
 <a class="tile" href="#preview"><strong>装着プレビュー</strong><small>生成済みの防具を装着・調整</small></a>
 <a class="tile" href="#stage"><strong>ステージ工房</strong><small>ステージ案を編集</small></a>
 <a class="tile" href="#history"><strong>生成履歴</strong><small id="queue-summary">生成状況を確認</small></a>
@@ -58,6 +60,7 @@
 <div class="actions"><label>形状の作り方<select id="shape-mode"><option value="multiview">Hunyuan3D 2.0 マルチビュー</option><option value="hunyuan">Hunyuan3D 2.1</option><option value="silhouette">三面図の輪郭（CPU）</option></select></label><label class="check"><input type="checkbox" id="low">低VRAM</label><label class="check" id="face-opening-option" hidden><input type="checkbox" id="face-opening">兜に顔の開口を作る</label><label class="check"><input type="checkbox" id="unlit">元絵の陰影を使う（照明の縞を抑える）</label><button class="primary" id="generate">キューに追加</button></div>
 </div>
 </section>
+<section id="hunter2d" class="screen" hidden></section>
 <section id="preview" class="screen" hidden>
 <h1>装着プレビュー</h1>
 <div class="preview-grid">
