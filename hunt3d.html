@@ -253,7 +253,8 @@ function buildHunter(){const o=new T.Group(),pivot=joint('pivot',o,0,0.6,0),body
  const tip=new T.Mesh(new T.CylinderGeometry(0,0.13,0.3,3),bm);tip.rotation.set(Math.PI/2,0,Math.PI/2);tip.scale.set(1,1,0.27);tip.position.set(0,-0.03,1.6);tip.castShadow=true;sw.add(tip);
  tip.add(new T.Mesh(tip.geometry,olMat(0.05)));
  for(let i=0;i<4;i++)part(sw,SPHL,C.iron,[0.02,0.08,0.4+i*0.3],[0.02,0.02,0.02],null,0);
- if(weapon.type!=='greatsword')fitPracticeWeapon(sw,bm);
+ if(BLOCK_HUNTER)fitBlockWeapon(sw,bm);
+ else if(weapon.type!=='greatsword')fitPracticeWeapon(sw,bm);
  else if(weapon.attack)fitForgedBlade(sw,bm,weapon.id);
  return {o,pivot,body,J,sword:sw,bladeMat:bm,rig:{J,names:HN,n:HN.length},bx:0,by:-0.6,bz:0}}
 
@@ -279,6 +280,42 @@ function fitForgedBlade(sword,material,id){
 function gearColor(item){
  return {fire:0xbd614b,ice:0x9ccbd3,water:0x5f93bc,thunder:0xc2a250,mei:0x8e6aab}[item.element]
   ??new T.Color().setHSL([...item.id].reduce((hash,char)=>(hash*31+char.charCodeAt(0))%360,0)/360,.24,.53).getHex();
+}
+
+function fitBlockWeapon(sword,material){
+ // Visual-only weapon simplification. The weapon origin, grip and local +Z
+ // strike axis remain identical to the existing collision/trail logic.
+ for(const child of sword.children)child.visible=false;
+ material.color.setHex(gearColor(weapon));
+ const wood=0x48372f,metal=0x333b43,trim=0xd0a66a;
+ const bar=(w,h,d,at,color,rot)=>boxPart(sword,w,h,d,color??0xffffff,at,rot,0,color===undefined?material:undefined);
+ const t=weapon.type;
+ if(t==='hammer'){
+  bar(.085,.085,1.04,[0,0,.40],wood);bar(.34,.48,.32,[0,0,.96]);
+  bar(.37,.11,.35,[0,.25,.96],metal);bar(.37,.09,.35,[0,-.25,.96],metal);
+ }else if(t==='lance'){
+  bar(.07,.07,1.72,[0,0,.63],wood);bar(.13,.13,.40,[0,0,1.57]);
+  bar(.085,.085,.14,[0,0,1.84]);bar(.20,.20,.08,[0,0,1.35],trim);
+ }else if(t==='bow'){
+  bar(.09,.40,.085,[0,0,-.015],wood);
+  for(const sign of [-1,1]){
+   bar(.075,.34,.075,[0,sign*.335,.06],undefined,[sign*.50,0,0]);
+   bar(.065,.26,.065,[0,sign*.57,.19],undefined,[sign*.70,0,0]);
+   bar(.012,.045,.095,[0,sign*.65,.26],trim);
+  }
+  bar(.012,1.3,.012,[0,0,.26],0xe3d8c6);
+ }else if(t==='shuriken'){
+  for(let i=0;i<4;i++)bar(.15,.11,.032,[0,0,.16],undefined,[0,0,i*Math.PI/4]);
+ }else{
+  const length=t==='greatsword'?1.62:t==='tachi'?1.42:t==='dual'?.73:1.03;
+  const width=t==='greatsword'?.29:t==='tachi'?.15:.18;
+  bar(.075,.075,.28,[0,0,-.11],wood);
+  bar(.105,width+.11,.07,[0,0,.055],trim);
+  bar(.055,width,length*.76,[0,0,.12+length*.38]);
+  bar(.053,width*.70,length*.15,[0,0,.12+length*.835]);
+  bar(.045,width*.36,length*.09,[0,0,.12+length*.955]);
+  bar(.018,.035,length*.73,[.031,-width*.35,.12+length*.365],0xe3d4b8);
+ }
 }
 
 function fitPracticeWeapon(sword,material){
