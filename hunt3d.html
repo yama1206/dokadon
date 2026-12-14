@@ -101,6 +101,7 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 <script src="game-content.js"></script>
 <script type="module">
 import * as THREE from 'three';
+import {createRabbitDisplay,loadRabbitAtlas} from './lib/jsm/dokadon/hunter-2d.js?v=1';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js';
@@ -123,10 +124,12 @@ const params=new URLSearchParams(location.search);
 // Keep Studio model-fitting previews and an explicit classic opt-out intact.
 const BLOCK_HUNTER=params.get('visual')!=='classic'&&!globalThis.DOKADON_TRIAL&&!params.has('fit');
 const mode=params.get('mode'), mockMode=mode==='mock', online=['host','guest','lhost','lguest'].includes(mode);
+const rabbit2DRequested=BLOCK_HUNTER&&params.get('visual')==='2.5d'&&!online&&!mockMode;
+let rabbitDisplay=null,rabbit2DStatus='';
 // 拠点の村（?village）。狩りは村のギルドから from=village で始まり、終わると村へ戻る
 const VILLAGE=params.has('village')&&!online&&!mockMode, FROM_VILLAGE=params.get('from')==='village';let VIL=null,VUI=null,VNET=null;
 // 狩りから村へ戻る（部屋でつながっていたら、同じ部屋に戻る）
-function villageURL(){const q=new URLSearchParams({village:'guild',v:VER});for(const key of ['netfast','netdebug','quality','visual'])if(params.has(key))q.set(key,params.get(key));if(online&&FROM_VILLAGE){q.set('room',{host:'host',guest:'guest',lhost:'lhost',lguest:'lguest'}[mode]);q.set('code',params.get('code'))}return 'hunt3d.html?'+q}
+function villageURL(){const q=new URLSearchParams({village:'guild',v:VER});for(const key of ['netfast','netdebug','quality','visual','rabbitPreview'])if(params.has(key))q.set(key,params.get(key));if(online&&FROM_VILLAGE){q.set('room',{host:'host',guest:'guest',lhost:'lhost',lguest:'lguest'}[mode]);q.set('code',params.get('code'))}return 'hunt3d.html?'+q}
 let room;
 if(online){
  $('ld').textContent='ルームに接続中…';
@@ -2268,7 +2271,7 @@ function updatePerf(ms){
 }
 let last=performance.now(),acc=0;
 function loop(now){const ms=now-last,dt=Math.min(0.05,Math.max(0,ms)/1000);last=now;if(!window.HUNT_MANUAL)step(dt);
- if(paused&&H.sets&&Object.keys(H.sets).length>1){const fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),side=innerWidth>innerHeight?1.1:0;cam.position.set(H.x+fx*3.4-fz*side,1.3,H.z+fz*3.4+fx*side);cam.lookAt(H.x-fz*side,1.0,H.z+fx*side)}renderBattle(dt);if(online||mockMode||VILLAGE)updatePerf(ms);requestAnimationFrame(loop)}
+ if(paused&&H.sets&&Object.keys(H.sets).length>1){const fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),side=innerWidth>innerHeight?1.1:0;cam.position.set(H.x+fx*3.4-fz*side,1.3,H.z+fz*3.4+fx*side);cam.lookAt(H.x-fz*side,1.0,H.z+fx*side)}rabbitDisplay?.update(cam);renderBattle(dt);if(online||mockMode||VILLAGE)updatePerf(ms);requestAnimationFrame(loop)}
 function previewBoss(boss){
  bullInit(boss);
  M.o.position.set(0,0,0);
@@ -2364,6 +2367,12 @@ if(!bb3&&selectedBoss){
 }
 hb.motionAssets=await motionAssets;
 hunterInit(hb);bullInit(bb3||buildBull());initTrail();
+ if(rabbit2DRequested){
+   try{const atlas=await loadRabbitAtlas();
+     rabbitDisplay=createRabbitDisplay(T,H,atlas,{preview:params.get('rabbitPreview')==='1',recipe:armorRecipe,slots:SLOTS});
+     rabbit2DStatus=rabbitDisplay?'　2.5D試作':'　2.5D素材なし（3D表示）';
+   }catch(error){console.warn('2.5D試作を開始できません',error);rabbit2DStatus='　2.5D読込失敗（3D表示）'}
+ }
 if(VILLAGE){M.o.visible=false;M.dead=true;M.x=999;M.z=999;$('pzr').hidden=true;$('pzv').hidden=true;
  const at=VIL.spots.find(s=>s.id===params.get('village')&&s.spawn)||VIL.spots.find(s=>s.id==='gate');const [sx,sz,sy]=at.spawn;H.x=sx;H.z=sz;H.yaw=sy;camYaw=sy}
 else initBattleSync();
@@ -2371,9 +2380,9 @@ if(mobQuest){M.o.visible=false;M.dead=true;M.deadT=-1e9;M.x=999;M.z=999;$('pzr')
 if(!VILLAGE&&!online&&!mockMode&&!bossInspect)try{await initMobs()}catch(error){console.error('雑魚を出せませんでした',error)}
 if(VILLAGE&&/^(l?host|l?guest)$/.test(params.get('room')||'')&&/^[0-9]{6}$/.test(params.get('code')||''))VNET.resume(params.get('room'),params.get('code'));
 H.potions=progress().items.potion||0;
-$('ver').textContent=(previewGear?'試用：'+previewGear.name:weapon.name)+'　ver '+VER;$('ld').style.display='none';
+$('ver').textContent=(previewGear?'試用：'+previewGear.name:weapon.name)+'　ver '+VER+rabbit2DStatus;$('ld').style.display='none';
 setAct(H,'loco',0.01);
-window.HUNT={get VNET(){return VNET},get MOBS(){return MOBS},skillFx,get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
+window.HUNT={get VNET(){return VNET},get MOBS(){return MOBS},skillFx,get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,get rabbitDisplay(){return rabbitDisplay},render:()=>{rabbitDisplay?.update(cam);R.render(scene,cam)},camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
 requestAnimationFrame(loop);
 }
 }
