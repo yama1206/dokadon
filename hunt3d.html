@@ -104,13 +104,13 @@ import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js';
-import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.48.0';
+import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.48.1';
 import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
-import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.0';
+import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-const T=THREE,VER='0.48.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.48.1',$=id=>document.getElementById(id);
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
@@ -120,7 +120,7 @@ const mode=params.get('mode'), mockMode=mode==='mock', online=['host','guest','l
 // 拠点の村（?village）。狩りは村のギルドから from=village で始まり、終わると村へ戻る
 const VILLAGE=params.has('village')&&!online&&!mockMode, FROM_VILLAGE=params.get('from')==='village';let VIL=null,VUI=null,VNET=null;
 // 狩りから村へ戻る（部屋でつながっていたら、同じ部屋に戻る）
-function villageURL(){const q=new URLSearchParams({village:'guild'});if(online&&FROM_VILLAGE){q.set('room',{host:'host',guest:'guest',lhost:'lhost',lguest:'lguest'}[mode]);q.set('code',params.get('code'))}return 'hunt3d.html?'+q}
+function villageURL(){const q=new URLSearchParams({village:'guild',v:VER});for(const key of ['netfast','netdebug','quality'])if(params.has(key))q.set(key,params.get(key));if(online&&FROM_VILLAGE){q.set('room',{host:'host',guest:'guest',lhost:'lhost',lguest:'lguest'}[mode]);q.set('code',params.get('code'))}return 'hunt3d.html?'+q}
 let room;
 if(online){
  $('ld').textContent='ルームに接続中…';
