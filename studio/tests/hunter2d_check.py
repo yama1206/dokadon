@@ -145,6 +145,14 @@ def api(base):
     meta = call(base, exported['files'][1])
     check('export meta 16', meta['directions'] == 16 and meta['size'] == {'w': 1024, 'h': 2048} and meta['frames'][1]['source'] == 'flow')
     check('game atlas untouched', (ROOT / 'img/2d/hunter/forest_rabbit.png').read_bytes() == before)
+    # one sheet with 8 figures fills the originals of a 16-direction project
+    sheet = Image.new('RGBA', (1024 + 64, 1024 + 64), (255, 255, 255, 255))
+    for i, c in enumerate(h.split_atlas(ROOT / 'img/2d/hunter/forest_rabbit.png', 8)):
+        sheet.alpha_composite(c, ((i % 4) * 272, (i // 4) * 544))
+    buf = BytesIO(); sheet.convert('RGB').save(buf, 'PNG')
+    q = call(base, '/api/hunter2d/create', {'name': 'シート', 'set': 'sheet_test', 'directions': 16})
+    q = call(base, f'/api/hunter2d/{q["id"]}/sheet', raw=buf.getvalue(), content='image/png')
+    check('sheet 8 figures step 2', q['lastSheet']['figures'] == 8 and q['lastSheet']['step'] == 2 and q['slots'][2]['image'] and not q['slots'][1]['image'])
     motion = call(base, '/img/3d/hunter/motions/run.glb')
     check('motion glb served', motion[:4] == b'glTF')
     return p['id']
