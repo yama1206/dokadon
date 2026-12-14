@@ -165,7 +165,7 @@ R.setPixelRatio(quality.ratio);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSo
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,0.1,1500);
 const telegraph=new BossTelegraph(scene);
 let authority,localBattle,mockGuest,mockState,transport,snapshot,roomDisconnected=false;
-let sendClock=0,sendPhase='',guestRound=null,bossVisual=null;
+let sendClock=0,sendPhase='',controlSequence=0,guestRound=null,bossVisual=null;
 const visualFrames=new VisualSnapshots();let sampledVisual=null;
 let perfElapsed=0,perfFrames=[],perfInfo='';
 // Visual-only smoothing: never delay input, authoritative snapshots or hit tests.
@@ -1974,10 +1974,17 @@ function syncBattle(dt){
    hp:M.hp,maxHp:M.maxHp,dead:Boolean(M.dead),deadT:M.deadT,aggro:M.aggro,rage:M.rage,seen:M.seen,
    pose:Array.from(M.pose),round:huntNumber});
   localBattle.receive(frame);
-  const phase=frame.boss.round+':'+frame.attack?.id+':'+frame.phase+':'+frame.boss.dead;
-  if(phase!==sendPhase){frame.sentAt=performance.now();transport.send(frame);sendPhase=phase;sendClock=0}
-  else if(sendClock>=.05-1e-6){frame.sentAt=performance.now();transport.send(frame,{latestOnly:true});sendClock=Math.max(0,sendClock-.05)}
- }else if(sendClock>=.05-1e-6){localBattle.sendState({latestOnly:true});sendClock=Math.max(0,sendClock-.05)}
+  const b=frame.boss,phase=[b.round,frame.attack?.id,frame.phase,b.dead,b.act,b.hp,b.rage,b.aggro,b.seen].join(':');
+  if(phase!==sendPhase){
+   controlSequence=frame.sequence;frame.controlSequence=controlSequence;frame.sentAt=performance.now();
+   transport.send(frame);sendPhase=phase;sendClock=0
+  }else if(sendClock>=.05-1e-6){
+   frame.controlSequence=controlSequence;frame.sentAt=performance.now();
+   // Active hit windows retain the reliable path. Other state is expendable.
+   transport.send(frame,{latestOnly:true,fast:frame.phase!=='attack'});
+   sendClock=Math.max(0,sendClock-.05)
+  }
+ }else if(sendClock>=.05-1e-6){localBattle.sendState({latestOnly:true,fast:true});sendClock=Math.max(0,sendClock-.05)}
  if(!snapshot)return;
  sampledVisual=!authority?visualFrames.sample(performance.now()):null;
  syncRemoteHunters(sampledVisual?.players||snapshot.players,dt,snapshot.boss.round);
@@ -2113,12 +2120,12 @@ function updatePerf(ms){
  const jitter=measured.filter(p=>p.jitter!==null);
  const j=jitter.length?Math.round(Math.max(...jitter.map(p=>p.jitter))):null;
  const q=links.reduce((n,p)=>n+p.queuedBytes,0);
- const drops=links.reduce((n,p)=>n+p.skipped,0);
+ const drops=links.reduce((n,p)=>n+p.skipped,0),fastCount=links.filter(p=>p.fast).length;
  if((online||VNET?.status==='in')&&params.get('quality')!=='fixed'){
   const ratio=quality.sample(fps,p95);
   if(Math.abs(R.getPixelRatio()-ratio)>.001){R.setPixelRatio(ratio);resize()}
  }
- perfInfo=Math.round(fps)+'FPS · '+Math.round(p95)+'ms(95%) · '+(rtt===null?'Ping --':'Ping '+rtt+'ms')+(j===null?'':' ±'+j+'ms')+' · 待ち '+Math.round(q/1024)+'KB / 省略 '+drops+' · 描画 '+Math.round(R.getPixelRatio()*100)+'%';
+ perfInfo=Math.round(fps)+'FPS · '+Math.round(p95)+'ms(95%) · '+(rtt===null?'Ping --':'Ping '+rtt+'ms')+(j===null?'':' ±'+j+'ms')+' · 待ち '+Math.round(q/1024)+'KB / 省略 '+drops+' · 描画 '+Math.round(R.getPixelRatio()*100)+'%'+(links.length?' · 高速 '+fastCount+'/'+links.length:'');
  if(VILLAGE&&VNET?.status==='in'){const hud=$('room-info');hud.hidden=false;hud.textContent=perfInfo}
  else if(VILLAGE)$('room-info').hidden=true;
  perfElapsed=0;perfFrames=[];
