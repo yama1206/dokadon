@@ -1,5 +1,6 @@
 const PROTOCOL = 1;
-const fastEnabled=()=>new URLSearchParams(location.search).get('netfast')!=='0';
+// Experimental until real browser/device tests pass; production uses the reliable path.
+const fastEnabled=()=>new URLSearchParams(location.search).get('netfast')==='1';
 const PREFIX = 'dokadon3d-room-';
 const PEER_LIBS = [
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
@@ -34,7 +35,7 @@ const metrics=new WeakMap();
 const now=()=>performance.now();
 function linkMetrics(conn){
   let m=metrics.get(conn);
-  if(!m){m={sent:0,received:0,skipped:0,rtt:null,jitter:null,lastRtt:null,lastPing:-Infinity,pingId:0,pending:null,fast:null,remoteReady:false,fastSent:0,controlSequence:null,lastKeyframe:-Infinity};metrics.set(conn,m)}
+  if(!m){m={sent:0,received:0,skipped:0,rtt:null,jitter:null,lastRtt:null,lastPong:-Infinity,lastPing:-Infinity,pingId:0,pending:null,fast:null,remoteReady:false,fastSent:0,controlSequence:null,lastKeyframe:-Infinity};metrics.set(conn,m)}
   return m;
 }
 function queued(conn){return (conn.dataChannel?.bufferedAmount||0)}
@@ -94,7 +95,7 @@ function readPeer(conn,message,deliver){
       if(rtt<=10000){
         m.rtt=m.rtt===null?rtt:m.rtt*.8+rtt*.2;
         if(m.lastRtt!==null){const d=Math.abs(rtt-m.lastRtt);m.jitter=m.jitter===null?d:m.jitter*.8+d*.2}
-        m.lastRtt=rtt;
+        m.lastRtt=rtt;m.lastPong=now();
       }
       m.pending=null;
     }
@@ -112,7 +113,7 @@ function sampleLinks(links){
       m.lastPing=t;const pingId=++m.pingId;
       if(sendPeer(conn,{type:'net-ping',id:pingId},{latestOnly:true}))m.pending={id:pingId,at:t};
     }
-    out.push({id,rtt:m.rtt,jitter:m.jitter,queuedBytes:queued(conn)+(m.fast?.bufferedAmount||0),queuedMessages:conn.bufferSize||0,sent:m.sent,received:m.received,skipped:m.skipped,fast:!!fastReady(m),fastSent:m.fastSent});
+    out.push({id,rtt:t-m.lastPong>5000?null:m.rtt,jitter:t-m.lastPong>5000?null:m.jitter,queuedBytes:queued(conn)+(m.fast?.bufferedAmount||0),queuedMessages:conn.bufferSize||0,sent:m.sent,received:m.received,skipped:m.skipped,fast:!!fastReady(m),fastSent:m.fastSent});
   }
   return out;
 }
