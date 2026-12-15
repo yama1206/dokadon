@@ -114,7 +114,7 @@ import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
 import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry,normalizeAppearance,readAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.59.2-rabbit3';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.59.2';
-const T=THREE,VER='0.59.7',$=id=>document.getElementById(id);
+const T=THREE,VER='0.60.0',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER,'_blank','noopener'));
 $('pzcharacter').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER+'&mode=character','_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
@@ -832,7 +832,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  if(wardrobeMode){
   let clothes;
   try{
-   const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.59.7');
+   const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.60.0');
    const models=await api.catalog();
    clothes=api.wardrobe({o,pivot,body,J,seg,skel},models,wardrobeSex);
    const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
@@ -2008,7 +2008,7 @@ const remoteHead=new T.SphereGeometry(.19,10,8);
 // player's equipment from the local save. The village has separate equipment packets.
 async function loadRemoteBody(model,id){
  const [{newCharacter},{animate}]=await Promise.all([
-  import('./lib/jsm/dokadon/wardrobe.js?v=0.59.7'),import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.59.6')
+  import('./lib/jsm/dokadon/wardrobe.js?v=0.60.0'),import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.59.6')
  ]);
  if(remoteHunters.get(id)!==model)return;
  const avatar=newCharacter({},'female');

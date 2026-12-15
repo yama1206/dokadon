@@ -19,6 +19,7 @@ const modelSets = {
   rhino:'rhino', hydra:'hydra', venom:'venom_king', turtle:'turtle', eel:'thunder_eel',
   aqua:'sea_dragon', centi:'centipede', grados:'crystal_king', mole:'mole', felg:'felgnas',
   serpent:'crimson_serpent', dragon:'volcano_dragon', wyv:'frost_wyvern',
+  croc:'swamp_croc', scorp:'mushroom',
 };
 const legacyRecipes = new Map(Object.values(bosses).flatMap(boss =>
   boss.recipes.map(recipe => [recipe.id, {...recipe, modelSet:boss.set}])));
@@ -26,7 +27,7 @@ const slots = {arms:'arm', legs:'leg'};
 const all = new Map();
 for (const [id, item] of Object.entries({...gear.weapons, ...gear.armor})) {
   const sourceRecipe = gear.recipes[gear.indexes.recipesByEquipment[id]?.[0]];
-  const set = gear.indexes.armorSetsByPiece[id]?.[0];
+  const set = gear.indexes.armorSetsByPiece[id]?.[0] || (gear.armor[id] && id.startsWith('croc_') ? 'croc' : undefined);
   all.set(id, {id, name:item.name, slot:slots[item.slot] || item.slot, type:item.wtype,
     attack:item.atk, crit:item.crit, defense:item.def, modelSet:modelSets[set],
     element:item.el?.k, boss:item.boss, skills:item.skills, cost:sourceRecipe?.cost ?? null});
