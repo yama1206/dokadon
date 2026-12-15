@@ -140,29 +140,23 @@ with sync_playwright() as pw:
             slot.select_option(set_id);ready()
     # Every face can be chosen with armor on; nothing is stored until the button is pressed.
     seen=set()
-    for i in range(5):
-        page.select_option('#look-face',str(i));ready();page.select_option('#look-eyes',str(i));ready()
-        seen.add(page.evaluate("(()=>{const o=wardrobeTest.people[0].clothes.stage.children.find(o=>o.name==='face');return o.geometry.uuid+o.material.uuid})()"))
-        shot('face'+str(i))
-    assert len(seen)==5
+    for sex,faces in [('female',range(18,31)),('male',range(5,18))]:
+        page.select_option('#sex',sex);ready()
+        # The drawn faces are gone; whatever does not fit the body falls back to its first face.
+        assert page.eval_on_selector_all('#look-face option','o=>o.map(x=>+x.value)')==list(faces)
+        assert page.locator('#look-face').input_value()==str(faces[0])
+        for n,i in enumerate(faces):
+            page.select_option('#look-face',str(i));ready();page.select_option('#look-eyes',str(n%5));ready()
+            seen.add(page.evaluate("(()=>{const o=wardrobeTest.people[0].clothes.stage.children.find(o=>o.name==='face');return o.geometry.uuid+o.material.uuid})()"))
+            assert page.evaluate("n=>performance.getEntriesByType('resource').some(r=>r.name.includes('/faces/'+n+'.webp'))",f'{sex}-{n+1}')
+            if n<3:shot(f'{sex}-face{n+1}')
+    assert len(seen)==26
     assert page.evaluate("localStorage.getItem('dokadon3d_appearance_v1')") is None
-    assert page.locator('#look-face option').count()==5
-    page.select_option('#sex','male');ready()
-    assert page.locator('#look-face option').count()==3
-    # A choice left over from a woman's face shows the first of the men's.
-    assert page.locator('#look-face').input_value()=='5'
-    for i in [5,6,7]:
-        page.select_option('#look-face',str(i));ready()
-        seen.add(page.evaluate("(()=>{const o=wardrobeTest.people[0].clothes.stage.children.find(o=>o.name==='face');return o.geometry.uuid+o.material.uuid})()"))
-        assert page.evaluate("n=>performance.getEntriesByType('resource').some(r=>r.name.includes('/faces/male-'+n+'.webp'))",i-4)
-        shot('male-face'+str(i))
-    assert len(seen)==8
-    # A face made for men is not shown on women.
     page.select_option('#sex','female');ready()
-    assert page.locator('#look-face').input_value()=='0'
-    page.select_option('#look-face','3');ready();page.click('#look-save')
+    assert page.locator('#look-face').input_value()=='18'
+    page.select_option('#look-face','20');ready();page.click('#look-save')
     look=page.evaluate("localStorage.getItem('dokadon3d_appearance_v1')")
-    assert json.loads(look)['face']==3
+    assert json.loads(look)['face']==20
     for i in [0,1]:
         page.locator('#slots select').nth(i).select_option('forest_rabbit')
     ready();shot('bull-rabbit')
@@ -271,7 +265,7 @@ with sync_playwright() as pw:
             game.screenshot(path=args.out/('game-'+set_id+'-'+sex+'.png'))
             assert game.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/wardrobe/%s-%s-'))"%(set_id,sex))
             assert game.evaluate("HUNT.H.clothes.stage.children.map(o=>o.name==='face').sort().join()")=='false,true'
-            assert game.evaluate("HUNT.H.appearance.face")==3
+            assert game.evaluate("HUNT.H.appearance.face")==20
     browser.close()
 print('Browser errors',errors)
 assert not errors
