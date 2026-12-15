@@ -114,14 +114,16 @@ import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
 import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry,normalizeAppearance,readAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.59.2-rabbit3';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.59.2';
-const T=THREE,VER='0.59.7',$=id=>document.getElementById(id);
+const T=THREE,VER='0.59.8',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER,'_blank','noopener'));
 $('pzcharacter').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER+'&mode=character','_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
-if(bossInspect)document.body.classList.add('boss-inspect');
 const params=new URLSearchParams(location.search);
+// 敵ギャラリー（enemy-gallery.html）から開く表示専用モード。?enemyView=<敵ID>。ゲームと同じ形・動きをそのまま見せる
+const enemyView=globalThis.DOKADON_TRIAL?null:params.get('enemyView');
+if(bossInspect||enemyView)document.body.classList.add('boss-inspect');
 // Keep Studio model-fitting previews and an explicit classic opt-out intact.
 const BLOCK_HUNTER=params.get('visual')!=='classic'&&!globalThis.DOKADON_TRIAL&&!params.has('fit');
 const wardrobeMode=BLOCK_HUNTER&&params.get('visual')==='wardrobe';
@@ -1924,7 +1926,7 @@ cv.addEventListener('mousedown',e=>{if(document.pointerLockElement!==cv)return;K
 addEventListener('mouseup',e=>{K['Mouse'+e.button]=false});
 addEventListener('mousemove',e=>{if(document.pointerLockElement!==cv)return;camYaw-=e.movementX*.0032;camPitch=clamp(camPitch+e.movementY*.0024,0.02,0.95)});
 // 画面をなぞってカメラ（タッチはなぞる向きと逆に回す）
-{let drag=null;cv.addEventListener('pointerdown',e=>{if(bossInspect)return;audio();if(e.pointerType==='mouse'&&cv.requestPointerLock&&!window.HUNT_MANUAL){if(document.pointerLockElement!==cv){try{cv.requestPointerLock()}catch{}}return}if(e.pointerType==='touch'){DEV='touch';$('tc').classList.add('on');if(e.clientX<innerWidth*0.45&&!TOUCH.stick){TOUCH.stick={id:e.pointerId,x:e.clientX,y:e.clientY};const s=$('stk');s.style.display='block';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';return}}
+{let drag=null;cv.addEventListener('pointerdown',e=>{if(bossInspect||enemyView)return;audio();if(e.pointerType==='mouse'&&cv.requestPointerLock&&!window.HUNT_MANUAL){if(document.pointerLockElement!==cv){try{cv.requestPointerLock()}catch{}}return}if(e.pointerType==='touch'){DEV='touch';$('tc').classList.add('on');if(e.clientX<innerWidth*0.45&&!TOUCH.stick){TOUCH.stick={id:e.pointerId,x:e.clientX,y:e.clientY};const s=$('stk');s.style.display='block';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';return}}
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,k:e.pointerType==='mouse'?1:-1}});
  cv.addEventListener('pointermove',e=>{if(TOUCH.stick&&e.pointerId===TOUCH.stick.id){const dx=e.clientX-TOUCH.stick.x,dy=e.clientY-TOUCH.stick.y,l=Math.hypot(dx,dy),m=Math.min(1,l/50);TOUCH.sx=l?dx/l*m:0;TOUCH.sy=l?dy/l*m:0;$('stk').firstChild.style.transform=`translate(${TOUCH.sx*35}px,${TOUCH.sy*35}px)`;return}
   if(drag&&e.pointerId===drag.id){camYaw+=(e.clientX-drag.x)*0.006*drag.k;camPitch=clamp(camPitch+(e.clientY-drag.y)*0.004,0.02,0.95);drag.x=e.clientX;drag.y=e.clientY}});
@@ -2378,11 +2380,8 @@ if(trialBossId){
   console.error(error);
  }
 }
-if(!trialBossId||customBoss){
-if(bossInspect){previewBoss(customBoss);$('ld').style.display='none'}else{
-let hb=buildHunter();
-const motionAssets=loadHunterMotions(HN,{blocky:BLOCK_HUNTER});
-if(!/[?&]puppet/.test(location.search))try{hb=await buildSkinnedHunter(hb.sword,hb.bladeMat)}catch(e){console.error('3Dモデルの読み込みに失敗',e)}
+// 選ばれたボスの3Dを読み込む（狩りと敵ギャラリーで共用）
+async function loadHuntBoss(){
 let bb3=customBoss;
 if(!bb3&&selectedBoss){
  const manifest=new URL('./img/3d/bosses/'+selectedBoss+'/boss.json',location.href);
@@ -2414,8 +2413,28 @@ if(!bb3&&selectedBoss){
 }else if(!bb3&&!VILLAGE&&!mobQuest&&!/[?&]puppet/.test(location.search)){
  try{bb3=await buildSkinnedBull()}catch(error){console.error(error)}
 }
+return bb3||buildBull();
+}
+async function openEnemyView(){
+ const {startEnemyView}=await import('./enemy-view.js?v='+VER);
+ const mob=STAGES.some(stage=>stage.mobs.includes(enemyView));
+ if(mob){
+  const {createMobs}=await import('./mobs.js?v='+VER);
+  MOBS=createMobs({T,scene,part,joint,SPH,CAP,taper,toon,V,rnd,clamp,wrapA,addFx,hunter:()=>null});
+ }else bullInit(await loadHuntBoss());
+ startEnemyView({T,scene,cam,R,cv,params,gtex,M,MCL,P,MB,sample,blendOut,setAct,applyPose,bullGait,
+  id:enemyView,mobs:mob?MOBS:null,bossId:huntBoss,chargeBoss,authored:authoredBoss,updateAuthored:updateAuthoredBoss});
+ $('ld').style.display='none';
+}
+if(enemyView)await openEnemyView();
+else if(!trialBossId||customBoss){
+if(bossInspect){previewBoss(customBoss);$('ld').style.display='none'}else{
+let hb=buildHunter();
+const motionAssets=loadHunterMotions(HN,{blocky:BLOCK_HUNTER});
+if(!/[?&]puppet/.test(location.search))try{hb=await buildSkinnedHunter(hb.sword,hb.bladeMat)}catch(e){console.error('3Dモデルの読み込みに失敗',e)}
+const boss=await loadHuntBoss();
 hb.motionAssets=await motionAssets;
-hunterInit(hb);bullInit(bb3||buildBull());initTrail();
+hunterInit(hb);bullInit(boss);initTrail();
  if(rabbit2DRequested&&params.get('rabbitRigDebug')==='1'){
    try{const {createRigDebugOverlay}=await import('./lib/jsm/dokadon/hunter-2d-rig.js?v=1');rabbitRigDebug=createRigDebugOverlay(T,H,cv)}catch(error){console.warn('2.5D関節試験表示を開始できません',error)}
  }

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DOKADON | 敵ギャラリー</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;color:#e9e9ee;background:#14171e}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));border-bottom:1px solid #303745;background:#1a2029}
+header h1{font-size:clamp(16px,3.5vw,24px);margin:0;letter-spacing:.06em}header small{display:block;color:#a0aaba;font-size:11px;letter-spacing:.13em}
+a{color:#d2def0;text-decoration:none}button,select,input{font:inherit}button,select,a.button{background:#252e3b;color:#e9edf5;border:1px solid #49596a;border-radius:8px;padding:10px 12px;min-height:44px}button{cursor:pointer}button:hover,a.button:hover{background:#344256}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #d6b176;outline-offset:2px}button[aria-pressed="true"]{background:#51432e;border-color:#d6b176;color:#fff4d6}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,340px);max-width:1400px;margin:auto;min-height:calc(100dvh - 69px);gap:16px;padding:16px}
+.stage{position:relative;min-width:0;min-height:360px;height:calc(100dvh - 104px);border:1px solid #343d49;background:radial-gradient(ellipse at 50% 36%,#454f61 0,#252d3a 48%,#181e28 90%);border-radius:14px;overflow:hidden}
+#view{display:block;width:100%;height:100%;border:0}
+#status{position:absolute;left:12px;right:12px;top:12px;padding:8px 12px;color:#f5e6cd;background:#14171ed9;border-radius:8px;pointer-events:none;text-align:center;font-size:13px}#status:empty{display:none}
+.stage-meta{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:12px;pointer-events:none}.stage-meta span{color:#c9cfda;font-size:12px;background:#171d27c9;padding:6px 9px;border-radius:5px}.stage-meta strong{font-size:16px;color:#fff2d5}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+section{border:1px solid #343d49;border-radius:12px;background:#1c222c;padding:14px}
+h2{font-size:13px;color:#d6b176;letter-spacing:.08em;margin:0 0 10px}
+.nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center}.nav button{padding:0;font-size:20px}.nav select{width:100%;min-width:0;padding:8px}
+#count,.note{color:#aab4c3;font-size:12px;margin:8px 0 0;line-height:1.6}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.controls button{padding:7px 3px;font-size:14px}
+.range{display:flex;align-items:center;gap:10px;margin:10px 0}.range input{min-width:0;width:100%;accent-color:#d6b176}.range output{min-width:3em;font-size:12px;color:#d4d8e1}
+@media(max-width:720px){main{display:flex;flex-direction:column;gap:10px;padding:10px}.stage{height:clamp(270px,51dvh,580px);min-height:270px}.panel{gap:10px}section{padding:11px}header{padding-top:max(10px,env(safe-area-inset-top))}.stage-meta span{font-size:10px}.stage-meta strong{font-size:14px}}
+@media(max-height:500px) and (min-width:600px){main{grid-template-columns:minmax(0,1fr) 300px}.stage{position:sticky;top:8px;height:calc(100dvh - 16px);min-height:230px}}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.stage-meta span span{background:none;padding:0}.range label{white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}.tabs button{padding:7px 3px;font-size:13px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.list button{padding:6px 4px;font-size:12.5px;line-height:1.35}
+.list h3{grid-column:1/-1;margin:4px 0 0;font-size:12px;color:#aab4c3;font-weight:normal}
+.motions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.motions button{padding:6px 3px;font-size:12.5px;min-height:40px}
+.play{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}.play button{padding:7px 3px;font-size:13px}
+.play select{padding:7px 3px;font-size:13px;min-width:0}
+</style>
+</head>
+<body>
+<header><h1><small>DOKADON / ENEMY GALLERY</small>敵ギャラリー</h1><a class="button" href="index.html">タイトルへ</a></header>
+<main>
+<div class="stage" id="stage"><iframe id="view" title="敵の3D表示。ドラッグで回転、ピンチで拡大縮小"></iframe><div id="status" role="status"></div><div class="stage-meta"><span><strong id="model-name">—</strong><br><span id="info">—</span></span><span>ドラッグで回転<br>ピンチ・ホイールで拡大</span></div></div>
+<div class="panel">
+<section><h2>敵をえらぶ</h2><div class="nav"><button id="prev" aria-label="前の敵">‹</button><select id="enemies" aria-label="敵"></select><button id="next" aria-label="次の敵">›</button></div><p id="count"></p><div class="tabs" id="tabs"></div><div class="list" id="list"></div></section>
+<section><h2>動き</h2><div class="motions" id="motions"></div><div class="play"><button id="pause" aria-pressed="false">止める</button><button id="nudge">コマ送り</button><select id="speed" aria-label="再生の速さ"><option value="1">ふつう</option><option value="0.5">半分の速さ</option><option value="0.25">ゆっくり</option></select></div></section>
+<section><h2>見る向き</h2><div class="controls"><button data-yaw="0">正面</button><button data-yaw="0.785">ななめ</button><button data-yaw="1.5708">真横</button><button data-yaw="3.1416">背面</button><button data-yaw="0" data-pitch="1.45">真上</button><button id="auto" aria-pressed="false">自動回転</button></div><div class="range"><label for="zoom">拡大</label><input id="zoom" type="range" min="0.5" max="5" step="0.05" value="1"><output id="zoom-value">1.00×</output></div></section>
+<section><h2>表示</h2><div class="actions"><button id="compare" aria-pressed="false">ハンターと比べる</button><button id="field" aria-pressed="false">狩り場で見る</button></div><div class="actions"><button id="share">確認リンクをコピー</button><a id="hunt" class="button" style="text-align:center">実際に戦う</a></div></section>
+<p class="note">ゲームの狩りと同じ3Dモデル・同じ動きを表示します。見るだけなので、セーブや素材には影響しません。確認リンクには、敵・動き・向き・拡大が入ります。</p>
+</div></main>
+<script type="module">
+import {STAGES, MOB_QUESTS, mobName, bosses} from './progression.js';
+const VER='0.59.8',$=id=>document.getElementById(id),params=new URLSearchParams(location.search);
+const BOSS_NAMES={meadow_bull:'草原の暴角獣',boar:'轟牙の大猪',rhino:'草原の鎧犀',wolf:'古狼',stag_beetle:'古森の大顎クワガタ',forest_rabbit:'古森の跳ね兎',giant_frog:'毒ガエル',swamp_croc:'沼喰いワニ',mushroom:'沼冠の菌王'};
+const enemies=STAGES.flatMap(stage=>[
+ ...stage.bosses.map(id=>({id,stage,boss:true,name:bosses[id]?.name||BOSS_NAMES[id]||id})),
+ ...stage.mobs.map(id=>({id,stage,boss:false,name:mobName(id)}))]);
+let current=null,view=null,tab=1,timer=0;
+// 敵を替えても、向き・拡大・背景などはそのまま引き継ぐ
+const keep={yaw:Number(params.get('yaw')??.65),pitch:Number(params.get('pitch')??.12),zoom:Number(params.get('zoom')??1),
+ speed:1,auto:false,paused:false,field:params.get('field')==='1',compare:params.get('compare')==='1'};
+for(const key of ['yaw','pitch','zoom'])if(!Number.isFinite(keep[key]))keep[key]={yaw:.65,pitch:.12,zoom:1}[key];
+let wanted=params.get('motion')||'idle';
+function button(label,pressed,click){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(pressed));b.onclick=click;return b}
+for(const stage of STAGES){const group=document.createElement('optgroup');group.label='ステージ'+stage.n+' '+stage.name;
+ for(const e of enemies.filter(e=>e.stage===stage)){const o=document.createElement('option');o.value=e.id;o.textContent=(e.boss?'【ボス】':'')+e.name;group.append(o)}$('enemies').append(group)}
+function drawList(){
+ $('tabs').replaceChildren(...STAGES.map(s=>button(s.name,s.n===tab,()=>{tab=s.n;drawList()})));
+ const rows=[];
+ for(const boss of [true,false]){const h=document.createElement('h3');h.textContent=boss?'ボス':'ザコ';rows.push(h,
+  ...enemies.filter(e=>e.stage.n===tab&&e.boss===boss).map(e=>button(e.name,e===current,()=>choose(e))))}
+ $('list').replaceChildren(...rows);
+}
+function link(){const u=new URL(location.href.split('?')[0]);const s=view?.state||keep;
+ u.searchParams.set('enemy',current.id);u.searchParams.set('motion',view?s.motion:wanted);
+ for(const key of ['yaw','pitch','zoom'])u.searchParams.set(key,s[key].toFixed(2));
+ for(const key of ['field','compare'])if(s[key])u.searchParams.set(key,'1');return u}
+function sync(){
+ if(!view)return;const s=view.state;for(const key in keep)keep[key]=s[key];
+ for(const b of $('motions').children)b.setAttribute('aria-pressed',String(b.dataset.motion===s.motion));
+ $('pause').setAttribute('aria-pressed',String(s.paused));$('pause').textContent=s.paused?'再生':'止める';
+ for(const key of ['auto','field','compare'])$(key).setAttribute('aria-pressed',String(s[key]));
+ $('speed').value=String(s.speed);$('zoom').value=s.zoom;$('zoom-value').value=s.zoom.toFixed(2)+'×';
+ clearTimeout(timer);timer=setTimeout(()=>history.replaceState(null,'',link()),250);
+}
+function send(next){if(!view)return;view.set(next).catch(error=>{console.error(error);$('status').textContent='ハンターを読み込めませんでした'})}
+function choose(e){
+ if(!e)return;if(current&&view)wanted='idle';
+ current=e;view=null;tab=e.stage.n;drawList();$('enemies').value=e.id;$('motions').replaceChildren();
+ $('count').textContent=(enemies.indexOf(e)+1)+' / '+enemies.length+' 体　ステージ'+e.stage.n+' '+e.stage.name+'の'+(e.boss?'ボス':'ザコ');
+ $('model-name').textContent=e.name;$('info').textContent='—';$('status').textContent='読み込んでいます…';
+ const hunt=new URLSearchParams(e.boss?{enemy:e.id}:{quest:'min_'+e.id});$('hunt').href='hunt3d.html?'+hunt;$('hunt').hidden=!e.boss&&!MOB_QUESTS['min_'+e.id];
+ const q=new URLSearchParams({enemyView:e.id,enemy:e.boss?e.id:e.stage.bosses[0],v:VER});
+ // 戻るボタンの履歴を増やさずに開き直す
+ const url=new URL('hunt3d.html?'+q,location.href).href;
+ if($('view').contentWindow?.location.href==='about:blank')$('view').src=url;else $('view').contentWindow.location.replace(url);
+}
+window.addEventListener('enemy-view-ready',event=>{
+ if(event.detail.id!==current?.id)return;
+ view=event.detail;view.onchange=sync;$('status').textContent='';
+ const i=view.info;$('info').textContent=`高さ ${i.height.toFixed(1)}m・長さ ${i.length.toFixed(1)}m・${i.triangles.toLocaleString('ja-JP')} 三角形`;
+ $('motions').replaceChildren(...view.motions.map(m=>{const b=button(m.label,false,()=>send({motion:m.id,paused:false}));b.dataset.motion=m.id;return b}));
+ send({...keep,motion:wanted});
+});
+const move=n=>choose(enemies[(enemies.indexOf(current)+n+enemies.length)%enemies.length]);
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('enemies').onchange=e=>choose(enemies.find(x=>x.id===e.target.value));
+for(const b of document.querySelectorAll('[data-yaw]'))b.onclick=()=>send({yaw:Number(b.dataset.yaw),pitch:Number(b.dataset.pitch??.08),auto:false});
+for(const key of ['auto','field','compare'])$(key).onclick=()=>view&&send({[key]:!view.state[key]});
+$('pause').onclick=()=>view&&send({paused:!view.state.paused});$('nudge').onclick=()=>view?.nudge();
+$('speed').onchange=e=>send({speed:Number(e.target.value)});$('zoom').oninput=e=>send({zoom:Number(e.target.value)});
+$('share').onclick=async()=>{const href=link().href;try{await navigator.clipboard.writeText(href);$('share').textContent='コピーしました';setTimeout(()=>$('share').textContent='確認リンクをコピー',1600)}catch{window.prompt('確認リンクをコピーしてください',href)}};
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});
+choose(enemies.find(e=>e.id===params.get('enemy'))||enemies[0]);
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-const LABELS={
+export const LABELS={
   roar:'咆哮',stomp:'踏みつけ',butt:'振りかぶり攻撃',cprep:'突進',
   poison:'毒の沼',sporeCast:'毒胞子',capSlam:'飛び上がり踏みつけ',
   crocBite:'噛みつき',crocSweep:'尻尾なぎ払い',
