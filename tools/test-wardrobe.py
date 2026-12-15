@@ -47,6 +47,36 @@ def check_shoulders():
       return sides.size===2;
     }""")
 
+def check_rest_pose():
+    # The reference sheets place each wrist about 1/8 of body height from center.
+    # Check posed geometry in character space, independent of camera and zoom.
+    assert page.evaluate("""()=>{
+      const r=wardrobeTest.people[0], mesh=r.clothes.stage.children[0];
+      const p=mesh.geometry.attributes.position, v=mesh.position.clone();
+      let top=-Infinity, bottom=Infinity;
+      const wrists=[[],[]];
+      for(let i=0;i<p.count;i++){
+        mesh.getVertexPosition(i,v);
+        top=Math.max(top,v.y);
+        bottom=Math.min(bottom,v.y);
+        if(Math.abs(p.getX(i))>.67 && Math.abs(p.getX(i))<.72 && p.getY(i)>1.4){
+          wrists[Number(v.x>0)].push(Math.abs(v.x));
+        }
+      }
+      return wrists.every(points=>{
+        const distance=points.reduce((a,b)=>a+b,0)/points.length/(top-bottom);
+        return distance>.11 && distance<.14;
+      });
+    }""")
+    page.select_option('#motion','bind')
+    page.wait_for_function("""()=>{
+      const {J}=wardrobeTest.people[0];
+      return Math.abs(J.uArmL.position.x-.16)<1e-5 &&
+             Math.abs(J.uArmR.position.x+.16)<1e-5;
+    }""",timeout=3000)
+    page.select_option('#motion','idle')
+    page.wait_for_timeout(120)
+
 def bench():
     page.wait_for_timeout(1000)
     session=page.context.new_cdp_session(page)
@@ -94,8 +124,8 @@ with sync_playwright() as pw:
         ready()
     page.click('#mix');ready();shot('mixed')
     page.click('[data-set=stag_beetle]');ready();check_shoulders()
-    page.click('#clear');ready();shot('female');check_shoulders()
-    page.select_option('#sex','male');ready();shot('male');check_shoulders()
+    page.click('#clear');ready();shot('female');check_shoulders();check_rest_pose()
+    page.select_option('#sex','male');ready();shot('male');check_shoulders();check_rest_pose()
     assert page.locator('#all').is_disabled()
     page.select_option('#sex','female');page.click('#all');ready()
     page.locator('#transform input').first.fill('0.015')
