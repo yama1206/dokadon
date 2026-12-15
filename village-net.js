@@ -9,7 +9,7 @@ export function createVillageNet({capture,buildRemote,onChange,toast}){
  const remotes=new Map();                         // id -> {model,target,loading}
  let myReady=false,departing=false,lastControl=null;
 
- function url(extra){const q=new URLSearchParams({v:'0.51.8',...extra});const current=new URLSearchParams(location.search);for(const key of ['netfast','netdebug','quality','visual','sex'])if(current.has(key))q.set(key,current.get(key));return 'hunt3d.html?'+q}
+ function url(extra){const q=new URLSearchParams({v:'0.52.0',...extra});const current=new URLSearchParams(location.search);for(const key of ['netfast','netdebug','quality','visual','sex'])if(current.has(key))q.set(key,current.get(key));return 'hunt3d.html?'+q}
  function remember(){const q=new URLSearchParams(location.search);if(room){q.set('room',role);q.set('code',code)}else{q.delete('room');q.delete('code')}history.replaceState(null,'','?'+q)}
 
  async function open(r,c){if(room)leave();status='connecting';error='';onChange();

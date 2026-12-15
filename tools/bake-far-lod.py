@@ -58,15 +58,29 @@ def drop_inner_walls(bm):
     # their three-way edges stop the simplifier. Each part is tested on its own,
     # so surfaces covered by another part stay available when that part is removed.
     tree = BVHTree.FromBMesh(bm)
-    hidden = []
+    hidden = set()
     for f in bm.faces:
         points = [f.calc_center_median()] + [f.calc_center_median().lerp(v.co, .8) for v in f.verts]
         if not any(tree.ray_cast(p + d * .00005, d)[0] is None for p in points for d in VIEWS):
-            hidden.append(f)
-    bmesh.ops.delete(bm, geom=hidden, context='FACES')
-    # Detach what still meets in a three-way edge.
-    joints = [e for e in bm.edges if len(e.link_faces) > 2]
-    bmesh.ops.split_edges(bm, edges=joints)
+            hidden.add(f)
+    # A few hidden faces at the bottom of a crease are part of the skin. Removing them
+    # would leave pinholes, so only membranes go: large ones, or ones hanging off the skin.
+    walls = []
+    while hidden:
+        stack, sheet = [hidden.pop()], []
+        while stack:
+            f = stack.pop()
+            sheet.append(f)
+            for e in f.edges:
+                for other in e.link_faces:
+                    if other in hidden:
+                        hidden.remove(other)
+                        stack.append(other)
+        if len(sheet) > 40 or any(len(e.link_faces) > 2 for f in sheet for e in f.edges):
+            walls += sheet
+    bmesh.ops.delete(bm, geom=walls, context='FACES')
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=6)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
 
 
 def simplify(o):
@@ -92,6 +106,9 @@ def simplify(o):
             specks += island
     if len(specks) < len(bm.faces):
         bmesh.ops.delete(bm, geom=specks, context='FACES')
+    # Detach what still meets in a three-way edge. Do this after removing specks:
+    # a detached patch of skin is small too, and deleting it would open a hole.
+    bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if len(e.link_faces) > 2])
     bm.verts.index_update()
     rim = [v.index for v in bm.verts if v.is_boundary]
     bm.to_mesh(o.data)

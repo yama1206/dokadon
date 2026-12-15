@@ -127,6 +127,19 @@ with sync_playwright() as pw:
     page.click('#clear');ready();shot('female');check_shoulders();check_rest_pose()
     page.select_option('#sex','male');ready();shot('male');check_shoulders();check_rest_pose()
     assert page.locator('#all').is_disabled()
+    for sex in ['male','female']:
+        page.select_option('#sex',sex);ready();page.click('[data-set=boar]');ready()
+        assert page.evaluate("wardrobeTest.people[0].clothes.stage.children.length")==1
+        check_shoulders();shot('boar-'+sex)
+        for i in range(5):
+            slot=page.locator('#slots select').nth(i)
+            slot.select_option('none');ready()
+            assert page.evaluate("wardrobeTest.people[0].clothes.stage.children.some(o=>o.name.includes('undersuit'))")
+            shot('boar-'+sex+'-remove'+str(i))
+            slot.select_option('boar');ready()
+    for i in [0,1]:
+        page.locator('#slots select').nth(i).select_option('forest_rabbit')
+    ready();shot('boar-rabbit')
     page.select_option('#sex','female');page.click('#all');ready()
     page.locator('#transform input').first.fill('0.015')
     page.locator('#transform input').first.press('Tab');ready()
@@ -217,6 +230,18 @@ with sync_playwright() as pw:
               return H.clothes.stage.children.length===1;
             }''')
             assert game.evaluate("localStorage.getItem('dokadon3d_forge_v1')")==save
+    game.evaluate("""async()=>{
+     const p=await import('./progression.js');
+     const items=p.allEquipment.filter(i=>i.modelSet==='boar'&&i.slot!=='weapon');
+     localStorage.setItem(p.saveKey,JSON.stringify({crafted:Object.fromEntries(items.map(i=>[i.id,true])),armor:Object.fromEntries(items.map(i=>[i.slot,i.id]))}));
+    }""")
+    for sex in ['female','male']:
+        game.goto(args.origin+'/hunt3d.html?visual=wardrobe&sex='+sex,wait_until='domcontentloaded')
+        game.wait_for_selector('#ld',state='hidden',timeout=30000)
+        game.wait_for_timeout(900)
+        game.screenshot(path=args.out/('game-boar-'+sex+'.png'))
+        assert game.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/wardrobe/boar-%s-'))"%sex)
+        assert game.evaluate("HUNT.H.clothes.stage.children.length")==1
     browser.close()
 print('Browser errors',errors)
 assert not errors
