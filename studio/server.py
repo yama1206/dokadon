@@ -1015,6 +1015,10 @@ class Handler(BaseHTTPRequestHandler):
                 except OSError:
                     online, busy = False, 0
                 return self.json(dict(online=online, busy=busy, gpu=sample()))
+            if path == '/wardrobe.html':
+                return self.file(ROOT / 'wardrobe.html')
+            if re.fullmatch(r'/img/3d/(?:wardrobe/(?:catalog\.json|[a-z0-9_-]+\.glb)|hunter/motions/[a-z0-9_-]+\.glb)', path):
+                return self.file(ROOT / path.lstrip('/'))
             if path == '/offline':
                 return self.file(SITE / 'offline.html')
             if path in ('/blender/hunter-attack.blend', '/blender/hunter-attack.motion.glb'):

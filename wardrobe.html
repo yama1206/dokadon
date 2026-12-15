@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>3D装着工房 | DOKADON Studio</title>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui;color:#f5f0e8;background:#15191f;color-scheme:dark}
+header,nav,.row,label,footer{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{padding:12px 18px;background:#20252c;border-bottom:1px solid #3a414a;justify-content:space-between}
+b,summary{color:#f7c789}header b{letter-spacing:.09em}a{color:#ffdcae;text-decoration:none}
+main{display:grid;grid-template-columns:minmax(0,1fr) 365px;height:calc(100dvh - 58px)}
+aside{overflow:auto;padding:16px;background:#1c2128}section{position:relative;min-width:0;background:radial-gradient(ellipse at 50% 45%,#677482,#283039 75%)}
+canvas{display:block;touch-action:none;width:100%;height:100%}button,select,input{font:inherit;padding:7px 9px;border:1px solid #4e5963;border-radius:6px;background:#2a323d;color:inherit;min-height:36px;min-width:0;max-width:100%}
+button,summary,select{cursor:pointer}button:hover,button:focus,select:focus{border-color:#f7c789}
+nav,footer{position:absolute;left:12px;right:12px;justify-content:center}nav{top:12px}footer{bottom:16px}
+#stats{position:absolute;top:64px;left:12px;font:12px monospace;color:#e4edf7;pointer-events:none}
+#notice{color:#ffdcae;overflow-wrap:anywhere}summary{font-weight:bold;padding:12px 0}
+details{border-top:1px solid #3d424a;margin-top:12px}label{margin:6px 0}label>select,label>input[type=range]{flex:1}
+input[type=number]{width:25%}input[type=checkbox]{min-height:18px}small{color:#bac4cf}#masks{display:flex;gap:0 9px;flex-wrap:wrap}
+#slots label{display:grid;grid-template-columns:36px 1fr}#slots select{width:100%}
+#save{background:#ebbf86;color:#231d19;font-weight:bold}
+@media(max-width:760px){main{display:block;height:auto}header{padding:8px;font-size:12px}section{height:51dvh;min-height:300px;position:sticky;top:0;z-index:2}aside{overflow:visible}nav{top:5px}footer{bottom:5px}nav,footer{gap:3px;left:3px;right:3px}button,select{font-size:13px;padding:6px}#stats{top:45px;font-size:10px}#motion{max-width:41vw}}
+</style>
+<header><a href="./">‹ DOKADON Studio</a><b>3D装着工房</b><span id="version">v0.50.0</span></header>
+<main><section><canvas id="view"></canvas>
+<nav id="angles"><button>正面</button><button>左</button><button>背面</button><button>右</button><button id="spin">自動回転</button></nav>
+<div id="stats"></div>
+<footer><select aria-label="動作" id="motion"></select><button id="pause">停止</button><button id="crowd">4人表示</button><select id="lod" aria-label="描画距離"><option value="auto">自動LOD</option><option value="near">近距離</option><option value="far">遠距離</option></select></footer></section>
+<aside>
+<div class="row"><select id="sex" aria-label="素体"><option value="female">女性素体</option><option value="male">男性素体</option></select><button id="all">兎一式</button><button id="clear">全解除</button><button id="mix">混合例</button></div>
+<div id="notice" role="status">読み込み中</div>
+<div id="slots"></div>
+<small>ドラッグで回転、ピンチまたはホイールで拡大。試着はゲームのセーブに影響しません。</small>
+<details open><summary>部位の調整</summary>
+<label>対象<select id="part"></select></label>
+<div class="row"><label><input type="checkbox" id="visible">表示</label><label><input type="checkbox" id="bones">骨格</label><label><input type="checkbox" id="weights">ウェイト</label></div>
+<div id="transform"></div><label>固定先<select id="rigid"></select></label>
+<label>関節の幅<input type="range" id="blend" min=".015" max=".14" step=".005"></label>
+<label>ウェイト補正<input type="range" id="bias" min="-.24" max=".24" step=".01"></label>
+<button id="reset">手動補正を解除</button>
+</details>
+<details><summary>素体を隠す範囲</summary><small id="masknote"></small><div id="masks"></div></details>
+<details><summary>揺れ物</summary>
+<label>対象<select id="spring"><option value="">なし</option><option value="skirt">腰・リボン</option><option value="fur">毛皮</option><option value="cape">マント</option><option value="hairTail">長い髪</option><option value="tassel">腕飾り</option></select></label>
+<div id="physics"></div></details>
+<details><summary>新しい防具を追加</summary>
+<small>共通Tポーズに合わせたテクスチャ内蔵GLBを指定してください。全身は head / body / waist / upperArmL・R / armL・R / legL・R の名前で分割します。</small>
+<label>シリーズID<input id="series" placeholder="example_set"></label>
+<label>部位<select id="target"><option value="">全身</option></select></label>
+<input type="file" id="model" accept=".glb">
+</details>
+<details open><summary>装着設定</summary>
+<div class="row"><button id="save">保存</button><button id="reload">再読込</button><button id="export">ゲーム用出力</button></div>
+<small>保存先はこのブラウザーです。出力した catalog.json と追加GLBは img/3d/wardrobe/ 用です。</small>
+<label>設定を読み込む<input id="import" type="file" accept=".json"></label>
+</details>
+</aside></main><script type="module" src="./lib/jsm/dokadon/wardrobe-studio.js"></script></html>

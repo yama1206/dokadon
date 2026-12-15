@@ -1,0 +1,164 @@
+"""Playwright regression test. Use a disposable browser context and local HTTP origin."""
+from pathlib import Path
+import argparse
+import json
+from playwright.sync_api import sync_playwright
+
+parser=argparse.ArgumentParser()
+parser.add_argument('--origin',default='http://127.0.0.1:18762')
+parser.add_argument('--studio',default='')
+parser.add_argument('--channel',default='msedge')
+parser.add_argument('--out',type=Path,default=Path('rabbit-3d-trials/checks'))
+args=parser.parse_args()
+args.out.mkdir(exist_ok=True,parents=True)
+errors=[]
+def check(p):
+    p.on('pageerror',lambda e: errors.append(str(e)))
+    p.on('console',lambda m: errors.append(m.text) if m.type=='error' and 'favicon' not in m.text and '404' not in m.text else None)
+    p.on('response',lambda r:errors.append(str(r.status)+' '+r.url) if r.status>=400 and 'favicon' not in r.url else None)
+def ready():
+    page.wait_for_function("window.wardrobeTest?.people.length && document.querySelector('#notice').textContent.includes('装着済み')")
+def shot(name):
+    page.wait_for_timeout(170)
+    page.locator('canvas').first.screenshot(path=args.out/(name+'.png'))
+def bench():
+    page.wait_for_timeout(1000)
+    session=page.context.new_cdp_session(page)
+    session.send('HeapProfiler.collectGarbage')
+    retained=session.send('Runtime.getHeapUsage')
+    session.detach()
+    result=page.evaluate("""async()=>{
+     const t=wardrobeTest, gl=t.renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
+     const start=performance.now();
+     for(let i=0;i<60;i++)await new Promise(requestAnimationFrame);
+     return {fps:60000/(performance.now()-start),gpu:ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
+      heap:performance.memory?.usedJSHeapSize,models:t.cacheSize(),lod:t.people.map(p=>p.clothes.level),
+      calls:t.renderer.info.render.calls,triangles:t.renderer.info.render.triangles,...t.renderer.info.memory};
+    }""")
+    result['retainedBytes']=retained['usedSize']+retained.get('backingStorageSize',0)
+    print(result,flush=True)
+    return result
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(channel=args.channel,args=['--enable-unsafe-swiftshader'])
+    page=browser.new_page(viewport={'width':1200,'height':820})
+    check(page)
+    page.set_default_timeout(12000)
+    page.goto((args.studio or args.origin)+'/wardrobe.html')
+    ready()
+    assert page.evaluate('Object.values(wardrobeTest.clips).every(Boolean)')
+    assert page.evaluate('''wardrobeTest.people.every(r=>r.clothes.skeleton.bones.length===25 &&
+        r.clothes.skeleton.bones.every(j=>j.isBone) && r.clothes.stage.children.every(o=>{
+            const a=o.geometry.attributes.skinWeight.array;
+            for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]+a[i+1]+a[i+2]+a[i+3]-1)>.0001)return false;
+            return true;
+        }))''')
+    stats=[bench()]
+    for i in range(4):
+        page.locator('#angles button').nth(i).click()
+        shot('angle'+str(i))
+    page.locator('#angles button').first.click()
+    for i in range(5):
+        slot=page.locator('#slots select').nth(i)
+        slot.select_option('none')
+        ready()
+        assert page.evaluate("wardrobeTest.people[0].clothes.stage.children.some(o=>o.name.includes('undersuit'))")
+        shot('remove'+str(i))
+        slot.select_option('forest_rabbit')
+        ready()
+    page.click('#mix');ready();shot('mixed')
+    page.click('#clear');ready();shot('female')
+    page.select_option('#sex','male');ready();shot('male')
+    assert page.locator('#all').is_disabled()
+    page.select_option('#sex','female');page.click('#all');ready()
+    page.locator('#transform input').first.fill('0.015')
+    page.locator('#transform input').first.press('Tab');ready()
+    page.click('#save');page.click('#clear');ready();page.click('#reload');ready()
+    assert float(page.locator('#transform input').first.input_value())==.015
+    page.click('#reset');ready()
+    with page.expect_download() as download:
+        page.click('#export')
+    dest=args.out/'catalog.json'
+    download.value.save_as(dest)
+    assert len(json.loads(dest.read_text('utf8'))['sets']['forest_rabbit']['female']['slots'])==5
+    page.locator('#import').set_input_files(dest);ready()
+    page.check('#bones');page.check('#weights');ready();shot('weights')
+    page.uncheck('#bones');page.uncheck('#weights');ready()
+    for key in page.locator('#motion option').evaluate_all('els=>els.map(el=>el.value)'):
+        page.select_option('#motion',key)
+        shot(key)
+        assert page.evaluate("""wardrobeTest.people.every(p=>p.clothes.skeleton.bones.every(b=>b.matrixWorld.elements.every(Number.isFinite)))""")
+    page.select_option('#motion','run')
+    assert page.evaluate('''async()=>{
+      const r=wardrobeTest.people[0],bone=r.clothes.skeleton.bones.find(b=>b.name==='ribbon');
+      const before=bone.rotation.x;
+      await new Promise(resolve=>setTimeout(resolve,170));
+      return before!==bone.rotation.x&&Math.abs(bone.rotation.x)<=.28;
+    }''')
+    page.click('#crowd');ready()
+    page.wait_for_function('wardrobeTest.people.length===4')
+    for level in ['near','far','auto']:
+        page.select_option('#lod',level);ready()
+        stats.append(bench())
+        shot('four-'+level)
+    assert stats[2]['triangles']<stats[1]['triangles']
+    assert stats[1]['geometries']==stats[0]['geometries']
+    assert stats[1]['calls']<=5
+    page.set_viewport_size({'width':390,'height':844})
+    page.click('#crowd');ready()
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.screenshot(path=args.out/'mobile.png')
+    stats.append(bench())
+    (args.out/'metrics.json').write_text(json.dumps(stats,indent=2),'utf8')
+    page.set_viewport_size({'width':1200,'height':820})
+    page.get_by_text('新しい防具を追加').click()
+    page.locator('#series').fill('test_wolf')
+    for slot in ['head','waist']:
+        page.select_option('#target',slot)
+        page.locator('#model').set_input_files('img/3d/hunter/wolf_'+slot+'.glb')
+        page.wait_for_function("k=>document.querySelectorAll('#slots select')[k].value==='test_wolf'",arg=0 if slot=='head' else 3)
+    page.click('#save')
+    page.reload()
+    ready()
+    page.click('#reload')
+    page.wait_for_function("document.querySelectorAll('#slots select')[3].value==='test_wolf'")
+    ready()
+    shot('custom')
+    print('Studio checked',errors,flush=True)
+    page.close()
+    game=browser.new_page(viewport={'width':1000,'height':660})
+    check(game)
+    game.goto(args.origin+'/')
+    save=game.evaluate("""async()=>{
+     const p=await import('./progression.js');
+     const items=p.allEquipment.filter(i=>i.modelSet==='forest_rabbit'&&i.slot!=='weapon');
+     const data={crafted:Object.fromEntries(items.map(i=>[i.id,true])),armor:Object.fromEntries(items.map(i=>[i.slot,i.id]))};
+     localStorage.setItem(p.saveKey,JSON.stringify(data));return JSON.stringify(data);
+    }""")
+    assert len(json.loads(save)['armor'])==5
+    for mode in ['visual=wardrobe','visual=wardrobe&village','visual=wardrobe&sex=male','']:
+        game.goto(args.origin+'/hunt3d.html?'+mode,wait_until='domcontentloaded')
+        game.wait_for_selector('#ld',state='hidden',timeout=30000)
+        game.wait_for_timeout(900)
+        game.screenshot(path=args.out/('game'+str(len(mode))+'.png'))
+        assert game.evaluate("localStorage.getItem('dokadon3d_forge_v1')")==save
+        if mode=='visual=wardrobe':
+            assert game.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/wardrobe/rabbit-'))")
+            game.keyboard.down('w')
+            game.wait_for_timeout(300)
+            game.keyboard.up('w')
+            game.keyboard.press('Space')
+            game.wait_for_timeout(250)
+            assert game.evaluate('''async()=>{
+              const {H}=HUNT;
+              if(!H.clothes)return false;
+              for(const [slot,id] of Object.entries({...H.equip})){
+                await H.equipSlot(slot,'none');
+                if(!H.clothes.stage.children.some(o=>o.name.includes('undersuit')))return false;
+                await H.equipSlot(slot,id);
+              }
+              return H.clothes.stage.children.length===1;
+            }''')
+            assert game.evaluate("localStorage.getItem('dokadon3d_forge_v1')")==save
+    browser.close()
+print('Browser errors',errors)
+assert not errors

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "sets": {
+    "forest_rabbit": {
+      "female": {
+        "near": "rabbit-near.glb",
+        "far": "rabbit-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest"],"spring":"fur"},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"spring":"tassel"},
+          "waist": {"parts":["waist"],"hide":["belly","hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"]}
+        }
+      }
+    }
+  }
+}
