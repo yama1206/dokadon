@@ -53,6 +53,32 @@
           "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"]}
         }
       }
+    },
+    "bull": {
+      "female": {
+        "label": "大牛",
+        "near": "bull-female-near.glb",
+        "far": "bull-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head","spring":"hairTail"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"closedShoulders":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"]},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"]}
+        }
+      },
+      "male": {
+        "label": "大牛",
+        "near": "bull-male-near.glb",
+        "far": "bull-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"closedShoulders":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"]},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
+        }
+      }
     }
   }
 }
