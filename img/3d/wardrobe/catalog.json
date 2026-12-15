@@ -34,7 +34,7 @@
         "near": "boar-female-near.glb",
         "far": "boar-female-far.glb",
         "slots": {
-          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head","spring":"hairTail"},
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0.002,"y":0.0265,"z":0.0194,"scale":0.964},"rigid":"head","spring":"hairTail"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"}},
           "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"]},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
@@ -46,7 +46,7 @@
         "near": "boar-male-near.glb",
         "far": "boar-male-far.glb",
         "slots": {
-          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0.0121,"y":0.0242,"z":0.0204,"scale":0.985,"neck":false},"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"}},
           "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"]},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
@@ -60,7 +60,7 @@
         "near": "bull-female-near.glb",
         "far": "bull-female-far.glb",
         "slots": {
-          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head","spring":"hairTail"},
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0.0101,"y":0.0413,"z":-0.0019,"scale":1.1,"neck":false},"rigid":"head","spring":"hairTail"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"closedShoulders":true},
           "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"]},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
@@ -72,7 +72,7 @@
         "near": "bull-male-near.glb",
         "far": "bull-male-far.glb",
         "slots": {
-          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0.0065,"y":0.0252,"z":0.0551,"scale":1.098,"neck":false},"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"closedShoulders":true},
           "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"]},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},

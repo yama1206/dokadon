@@ -51,7 +51,7 @@ def check_rest_pose():
     # The reference sheets place each wrist about 1/8 of body height from center.
     # Check posed geometry in character space, independent of camera and zoom.
     assert page.evaluate("""()=>{
-      const r=wardrobeTest.people[0], mesh=r.clothes.stage.children[0];
+      const r=wardrobeTest.people[0], mesh=r.clothes.stage.children.find(o=>o.name!=='face');
       const p=mesh.geometry.attributes.position, v=mesh.position.clone();
       let top=-Infinity, bottom=Infinity;
       const wrists=[[],[]];
@@ -129,7 +129,8 @@ with sync_playwright() as pw:
     assert page.locator('#all').is_disabled()
     for set_id,sex in [(i,s) for i in ['boar','bull'] for s in ['male','female']]:
         page.select_option('#sex',sex);ready();page.click(f'[data-set={set_id}]');ready()
-        assert page.evaluate("wardrobeTest.people[0].clothes.stage.children.length")==1
+        # One batch for the armor and one for the hunter's own face.
+        assert page.evaluate("wardrobeTest.people[0].clothes.stage.children.map(o=>o.name==='face').sort().join()")=='false,true'
         check_shoulders();shot(set_id+'-'+sex)
         for i in range(5):
             slot=page.locator('#slots select').nth(i)
@@ -137,6 +138,17 @@ with sync_playwright() as pw:
             assert page.evaluate("wardrobeTest.people[0].clothes.stage.children.some(o=>o.name.includes('undersuit'))")
             shot(set_id+'-'+sex+'-remove'+str(i))
             slot.select_option(set_id);ready()
+    # Every face can be chosen with armor on; nothing is stored until the button is pressed.
+    seen=set()
+    for i in range(5):
+        page.select_option('#look-face',str(i));ready();page.select_option('#look-eyes',str(i));ready()
+        seen.add(page.evaluate("(()=>{const o=wardrobeTest.people[0].clothes.stage.children.find(o=>o.name==='face');return o.geometry.uuid+o.material.uuid})()"))
+        shot('face'+str(i))
+    assert len(seen)==5
+    assert page.evaluate("localStorage.getItem('dokadon3d_appearance_v1')") is None
+    page.select_option('#look-face','3');ready();page.click('#look-save')
+    look=page.evaluate("localStorage.getItem('dokadon3d_appearance_v1')")
+    assert json.loads(look)['face']==3
     for i in [0,1]:
         page.locator('#slots select').nth(i).select_option('forest_rabbit')
     ready();shot('bull-rabbit')
@@ -230,6 +242,8 @@ with sync_playwright() as pw:
               return H.clothes.stage.children.length===1;
             }''')
             assert game.evaluate("localStorage.getItem('dokadon3d_forge_v1')")==save
+    # The pages have separate storage, so hand over exactly what the studio saved.
+    game.evaluate("v=>localStorage.setItem('dokadon3d_appearance_v1',v)",look)
     for set_id in ['boar','bull']:
         game.evaluate("""async id=>{
          const p=await import('./progression.js');
@@ -242,7 +256,8 @@ with sync_playwright() as pw:
             game.wait_for_timeout(900)
             game.screenshot(path=args.out/('game-'+set_id+'-'+sex+'.png'))
             assert game.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/wardrobe/%s-%s-'))"%(set_id,sex))
-            assert game.evaluate("HUNT.H.clothes.stage.children.length")==1
+            assert game.evaluate("HUNT.H.clothes.stage.children.map(o=>o.name==='face').sort().join()")=='false,true'
+            assert game.evaluate("HUNT.H.appearance.face")==3
     browser.close()
 print('Browser errors',errors)
 assert not errors
