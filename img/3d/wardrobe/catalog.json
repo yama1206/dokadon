@@ -21,7 +21,7 @@
         "far": "stag_beetle-far.glb",
         "slots": {
           "head": {"parts":["head"],"hide":[],"rigid":"head"},
-          "body": {"parts":["body"],"hide":["chest"],"spring":"fur","closedShoulders":true},
+          "body": {"parts":["body"],"hide":["chest"],"trim":[0.027,1.6725,1.70,0.058],"spring":"fur","closedShoulders":true},
           "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"spring":"tassel","upperArmProfile":[0.31,0.40,0.49,1.54,-0.02,0.53],"armContour":[[0.245,1],[0.28,1.16],[0.315,1.03],[0.36,0.80],[0.38,0.85],[0.41,1.16],[0.47,0.85],[0.495,0.84],[0.55,1.04],[0.60,1.21],[0.65,1.12],[0.71,1]]},
           "waist": {"parts":["waist"],"hide":["belly","hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"]}
@@ -35,7 +35,7 @@
         "far": "boar-female-far.glb",
         "slots": {
           "head": {"parts":["head"],"hide":["hair"],"face":{"x":0.002,"y":0.0265,"z":0.0194,"scale":0.964},"rigid":"head","spring":"hairTail"},
-          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"}},
+          "body": {"parts":["body"],"hide":["chest","belly"],"trim":[0.05,1.683,1.72,0.055],"hideWith":{"belly":"waist"}},
           "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"]},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"]}
@@ -46,7 +46,7 @@
         "near": "boar-male-near.glb",
         "far": "boar-male-far.glb",
         "slots": {
-          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0.0121,"y":0.0242,"z":0.0204,"scale":0.985,"neck":false},"rigid":"head"},
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0.0121,"y":0.0242,"z":0.0124,"scale":0.985,"neck":false},"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"}},
           "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"]},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
@@ -72,7 +72,7 @@
         "near": "bull-male-near.glb",
         "far": "bull-male-far.glb",
         "slots": {
-          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0.0065,"y":0.0252,"z":0.0551,"scale":1.098,"neck":false},"rigid":"head"},
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0.0065,"y":0.0252,"z":0.031,"scale":1.098,"neck":false},"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"closedShoulders":true},
           "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"]},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},

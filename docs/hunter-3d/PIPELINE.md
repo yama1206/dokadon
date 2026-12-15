@@ -38,7 +38,7 @@ blender -b --factory-startup --python-exit-code 1 -P tools/bake-far-lod.py -- pr
 
 ### 顔の窓（v0.54.0以降）
 
-防具の頭には顔を含めない。正面画像で目から顎までの輪郭を決め、`tools/cut-face-opening.py` の `cut()` で頭メッシュを切り抜いてから遠距離モデルを焼く。catalog.json の頭は `"hide":["hair"]` とし、`"face":{"x","y","z","scale"}` で素体の顔を窓に合わせる（bind 空間の m。目と顎の高さから求める）。頭のモデルに首元が付いている場合は `"neck":false`。仮面のように顔を覆う頭だけ `"hide":["hair","face"]` にする。
+防具の頭には顔を含めない。正面画像で目から顎までの輪郭を決め、`tools/cut-face-opening.py` の `cut()` で頭メッシュを切り抜いてから遠距離モデルを焼く。catalog.json の頭は `"hide":["hair"]` とし、`"face":{"x","y","z","scale"}` で素体の顔を窓に合わせる（bind 空間の m。目と顎の高さから求める）。頭のモデルに首元が付いている場合は `"neck":false`（輪郭の奥の裏当ても付く）。胴などに元のあごの切れ端が残るときは、その部位に `"trim":[半幅,y下,y上,z手前]` を付ける。仮面のように顔を覆う頭だけ `"hide":["hair","face"]` にする。
 
 ### 画像から顔を追加する（v0.55.0以降）
 
