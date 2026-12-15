@@ -146,6 +146,18 @@ with sync_playwright() as pw:
         shot('face'+str(i))
     assert len(seen)==5
     assert page.evaluate("localStorage.getItem('dokadon3d_appearance_v1')") is None
+    assert page.locator('#look-face option').count()==5
+    page.select_option('#sex','male');ready()
+    assert page.locator('#look-face option').count()==8
+    for i in [5,6,7]:
+        page.select_option('#look-face',str(i));ready()
+        seen.add(page.evaluate("(()=>{const o=wardrobeTest.people[0].clothes.stage.children.find(o=>o.name==='face');return o.geometry.uuid+o.material.uuid})()"))
+        assert page.evaluate("n=>performance.getEntriesByType('resource').some(r=>r.name.includes('/faces/male-'+n+'.webp'))",i-4)
+        shot('male-face'+str(i))
+    assert len(seen)==8
+    # A face made for men is not shown on women.
+    page.select_option('#sex','female');ready()
+    assert page.locator('#look-face').input_value()=='0'
     page.select_option('#look-face','3');ready();page.click('#look-save')
     look=page.evaluate("localStorage.getItem('dokadon3d_appearance_v1')")
     assert json.loads(look)['face']==3

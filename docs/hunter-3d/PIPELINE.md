@@ -38,6 +38,12 @@ blender -b --factory-startup --python-exit-code 1 -P tools/bake-far-lod.py -- pr
 
 防具の頭には顔を含めない。正面画像で目から顎までの輪郭を決め、`tools/cut-face-opening.py` の `cut()` で頭メッシュを切り抜いてから遠距離モデルを焼く。catalog.json の頭は `"hide":["hair"]` とし、`"face":{"x","y","z","scale"}` で素体の顔を窓に合わせる（bind 空間の m。目と顎の高さから求める）。頭のモデルに首元が付いている場合は `"neck":false`。仮面のように顔を覆う頭だけ `"hide":["hair","face"]` にする。
 
+### 画像から顔を追加する（v0.55.0以降）
+
+1. 正面・髪なし・緑背景の画像で、中心x、顎y、目y、輪郭の左右、虹彩の中心と半径を測り、spec.json に書く（形式は `tools/face-image.py` の先頭）。
+2. `python tools/face-image.py 画像 spec.json img/3d/wardrobe/faces/名前.webp` を実行する。
+3. 出力された outline と iris を face.js の `PICTURE` に、名前と `sex` を block-hunter.js の `APPEARANCE.face` の末尾に加える。
+
 ## 回帰試験
 
 起動したリポジトリのルートで実施。Playwright と Edge を使い、本来のセーブに触れない新規ブラウザーコンテキストを用いる。Studio は別データディレクトリで起動する。Studio がない場合は --studio を省略して静的ページだけでも確認可能。
