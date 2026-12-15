@@ -148,7 +148,9 @@ with sync_playwright() as pw:
     assert page.evaluate("localStorage.getItem('dokadon3d_appearance_v1')") is None
     assert page.locator('#look-face option').count()==5
     page.select_option('#sex','male');ready()
-    assert page.locator('#look-face option').count()==8
+    assert page.locator('#look-face option').count()==3
+    # A choice left over from a woman's face shows the first of the men's.
+    assert page.locator('#look-face').input_value()=='5'
     for i in [5,6,7]:
         page.select_option('#look-face',str(i));ready()
         seen.add(page.evaluate("(()=>{const o=wardrobeTest.people[0].clothes.stage.children.find(o=>o.name==='face');return o.geometry.uuid+o.material.uuid})()"))
