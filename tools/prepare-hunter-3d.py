@@ -36,8 +36,8 @@ for source in sorted(src.glob('*.glb')):
     key='rabbit' if filename=='female_full' else filename
     for level,ratio in [('near',.32),('far',.10)]:
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        fit_female_lod = key == 'female' and level == 'far'
-        source_mesh = out/'female-near.glb' if fit_female_lod else source
+        fit_body_lod = key in ('female','male') and level == 'far'
+        source_mesh = out/f'{key}-near.glb' if fit_body_lod else source
         bpy.ops.import_scene.gltf(filepath=str(source_mesh.resolve()))
         for o in list(bpy.context.scene.objects):
             if o.type!='MESH': continue
@@ -51,7 +51,7 @@ for source in sorted(src.glob('*.glb')):
             if level=='far' and key not in ('male','female'): prune_hidden(o.data)
             mod=o.modifiers.new('LOD','DECIMATE')
             mod.ratio=ratio
-            if fit_female_lod:
+            if fit_body_lod:
                 group = o.vertex_groups.new(name='Preserve flexing joints')
                 for vertex in o.data.vertices:
                     position = o.matrix_world @ vertex.co
@@ -62,7 +62,7 @@ for source in sorted(src.glob('*.glb')):
                 mod.invert_vertex_group = True
                 mod.vertex_group_factor = 100
             bpy.ops.object.modifier_apply(modifier=mod.name)
-            if fit_female_lod:
+            if fit_body_lod:
                 bpy.ops.object.shade_smooth()
         for im in bpy.data.images:
             size=2048 if level=='near' else 1024

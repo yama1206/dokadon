@@ -109,11 +109,11 @@ import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?
 import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.51.5';
+import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.51.6';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry,normalizeAppearance,readAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.51.5-rabbit3';
-import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.51.5';
-const T=THREE,VER='0.51.5',$=id=>document.getElementById(id);
+import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry,normalizeAppearance,readAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.51.6-rabbit3';
+import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.51.6';
+const T=THREE,VER='0.51.6',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER,'_blank','noopener'));
 $('pzcharacter').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER+'&mode=character','_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
@@ -830,7 +830,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  if(wardrobeMode){
   let clothes;
   try{
-   const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.51.5');
+   const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.51.6');
    const models=await api.catalog();
    const sex=params.get('sex')==='male'?'male':'female';
    clothes=api.wardrobe({o,pivot,body,J,seg,skel},models,sex);
@@ -2007,7 +2007,7 @@ const remoteHead=new T.SphereGeometry(.19,10,8);
 // player's equipment from the local save. The village has separate equipment packets.
 async function loadRemoteBody(model,id){
  const [{newCharacter},{animate}]=await Promise.all([
-  import('./lib/jsm/dokadon/wardrobe.js?v=0.51.5'),import('./lib/jsm/dokadon/wardrobe-motion.js')
+  import('./lib/jsm/dokadon/wardrobe.js?v=0.51.6'),import('./lib/jsm/dokadon/wardrobe-motion.js')
  ]);
  if(remoteHunters.get(id)!==model)return;
  const avatar=newCharacter({},'female');
@@ -2193,9 +2193,10 @@ async function buildRemoteHunter(eq,id){const valid={};for(const [slot] of SLOTS
  const qa=new T.Quaternion(),qb=new T.Quaternion();let first=true;
  return {apply(s,dt){if(!s||!Array.isArray(s.q))return;const k=first?1:Math.min(1,dt*14);first=false;
    r.o.position.x+=(s.x-r.o.position.x)*k;r.o.position.z+=(s.z-r.o.position.z)*k;r.o.rotation.y+=Math.atan2(Math.sin(s.yaw-r.o.rotation.y),Math.cos(s.yaw-r.o.rotation.y))*k;
-   r.clothes?.update(dt,{yaw:s.yaw,lift:s.b?.[1]||0},r.o.position.distanceTo(cam.position));
    const b=s.b||[];r.body.position.lerp(V(b[0]||0,b[1]||0,b[2]||0),k);qa.set(b[3]||0,b[4]||0,b[5]||0,b[6]??1);r.body.quaternion.slerp(qa,k);r.pivot.rotation.x+=((b[7]||0)-r.pivot.rotation.x)*k;
-   HN.forEach((nm,i)=>{qb.fromArray(s.q,i*4);if(Number.isFinite(qb.w))r.J[nm].quaternion.slerp(qb.normalize(),k)})},
+   HN.forEach((nm,i)=>{qb.fromArray(s.q,i*4);if(Number.isFinite(qb.w))r.J[nm].quaternion.slerp(qb.normalize(),k)});
+   r.clothes?.update(dt,{yaw:s.yaw,lift:s.b?.[1]||0},r.o.position.distanceTo(cam.position));
+  },
   dispose(){scene.remove(r.o);for(const list of Object.values(r.active||{}))list.forEach(a=>a.dispose());r.base?.dispose()}}}
 const NO_INPUT={mx:0,my:0,dx:0,dz:0,atk:false,atkHeld:false,tri:false,cir:false,both:false,r2:false,triHeld:false,cirHeld:false,r2Held:false,l2Held:false,r1Held:false,roll:false,sheathe:false,focus:false,guard:false,item:false};
 function villageInput(dt){

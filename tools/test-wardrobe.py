@@ -21,6 +21,32 @@ def ready():
 def shot(name):
     page.wait_for_timeout(170)
     page.locator('canvas').first.screenshot(path=args.out/(name+'.png'))
+def check_shoulders():
+    # At idle the blended rotations used to collapse one axis to 57% of its bind length.
+    page.wait_for_timeout(120)
+    assert page.evaluate("""()=>{
+      const rig=wardrobeTest.people[0], skeleton=rig.clothes.skeleton;
+      rig.o.updateMatrixWorld(true);
+      skeleton.update();
+      const sides=new Set();
+      for(const mesh of rig.clothes.stage.children){
+        const {position,skinIndex,skinWeight}=mesh.geometry.attributes;
+        for(let i=0;i<position.count;i++){
+          const x=position.getX(i), y=position.getY(i);
+          if(Math.abs(x)<.18||Math.abs(x)>.32||y<1.45||y>1.65)continue;
+          const a=skinIndex.getX(i), b=skinIndex.getY(i);
+          if(![a,b].some(id=>skeleton.bones[id].name.startsWith('shoulder')))continue;
+          sides.add(Math.sign(x));
+          const w=skinWeight.getX(i), matrices=skeleton.boneMatrices;
+          // For two rotations the smallest singular value squared equals the determinant.
+          const blend=mesh.matrix.clone().fromArray(matrices,16*a);
+          for(let j=0;j<16;j++)blend.elements[j]=w*blend.elements[j]+(1-w)*matrices[16*b+j];
+          if(!(blend.determinant()>.90))return false;
+        }
+      }
+      return sides.size===2;
+    }""")
+
 def bench():
     page.wait_for_timeout(1000)
     session=page.context.new_cdp_session(page)
@@ -46,12 +72,13 @@ with sync_playwright() as pw:
     page.goto((args.studio or args.origin)+'/wardrobe.html')
     ready()
     assert page.evaluate('Object.values(wardrobeTest.clips).every(Boolean)')
-    assert page.evaluate('''wardrobeTest.people.every(r=>r.clothes.skeleton.bones.length===25 &&
+    assert page.evaluate('''wardrobeTest.people.every(r=>r.clothes.skeleton.bones.length===29 &&
         r.clothes.skeleton.bones.every(j=>j.isBone) && r.clothes.stage.children.every(o=>{
             const a=o.geometry.attributes.skinWeight.array;
             for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]+a[i+1]+a[i+2]+a[i+3]-1)>.0001)return false;
             return true;
         }))''')
+    check_shoulders()
     stats=[bench()]
     for i in range(4):
         page.locator('#angles button').nth(i).click()
@@ -66,8 +93,9 @@ with sync_playwright() as pw:
         slot.select_option('forest_rabbit')
         ready()
     page.click('#mix');ready();shot('mixed')
-    page.click('#clear');ready();shot('female')
-    page.select_option('#sex','male');ready();shot('male')
+    page.click('[data-set=stag_beetle]');ready();check_shoulders()
+    page.click('#clear');ready();shot('female');check_shoulders()
+    page.select_option('#sex','male');ready();shot('male');check_shoulders()
     assert page.locator('#all').is_disabled()
     page.select_option('#sex','female');page.click('#all');ready()
     page.locator('#transform input').first.fill('0.015')
