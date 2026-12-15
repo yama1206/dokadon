@@ -1,0 +1,32 @@
+name: Rabbit image-to-3D dry run
+on:
+  push:
+    branches: [experiment/rabbit-image-to-3d]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install Pillow
+      - run: python tools/rabbit-image-to-3d.py --self-test
+      - run: python tools/rabbit-image-to-3d.py --atlas img/2d/hunter/forest_rabbit.png
+      - run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+          run = next(Path("rabbit-3d-trials").iterdir())
+          report = json.loads((run / "report.json").read_text())
+          assert report[0]["status"] == "prepared"
+          assert len(json.loads((run / "whole_prompt.json").read_text())) == 16
+          for view in ("front","left","back","right"):
+              with Image.open(run / "whole" / (view + ".png")) as im:
+                  assert im.size == (512,512) and im.mode == "RGB"
+          print("Atlas and graph checks passed")
+          PY
