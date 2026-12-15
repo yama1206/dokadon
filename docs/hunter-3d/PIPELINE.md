@@ -34,6 +34,8 @@ blender -b --factory-startup --python-exit-code 1 -P tools/bake-far-lod.py -- pr
 
 補足：胴と腰のように2枠で1つの素体領域を覆う場合は、胴に "hideWith":{"belly":"waist"} を付ける。同じシリーズがそろったときだけ隠れる。肩の毛皮や肩当てが高さ1.68を超える胴には "closedShoulders":true を付ける。緑背景の三面図は、細い指や布の先に緑が残るので着色前に抜く。
 
+補足（大きな肩当て）：肩当てを胴と腕から切り離し、plateL・plateR という部品にして胴の "parts" に入れ、胴に "shoulderPlates":1.1 を付ける。値は腕への追従の上限で、3で腕と完全に同じ動き、1.1で約3分の1。面が腕や胴とつながったままだと伸びるので必ず切り離し、下に見える腕の上側は袖でふさぐ。例は rhino。
+
 ### 顔の窓（v0.54.0以降）
 
 防具の頭には顔を含めない。正面画像で目から顎までの輪郭を決め、`tools/cut-face-opening.py` の `cut()` で頭メッシュを切り抜いてから遠距離モデルを焼く。catalog.json の頭は `"hide":["hair"]` とし、`"face":{"x","y","z","scale"}` で素体の顔を窓に合わせる（bind 空間の m。目と顎の高さから求める）。頭のモデルに首元が付いている場合は `"neck":false`。仮面のように顔を覆う頭だけ `"hide":["hair","face"]` にする。
