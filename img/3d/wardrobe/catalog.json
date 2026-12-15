@@ -5,6 +5,7 @@
       "female": {
         "near": "rabbit-near.glb",
         "far": "rabbit-far.glb",
+        "armFit": [[0.36,1,1,0,0],[0.425,0.96,0.96,0,0],[0.485,1,1,0,0],[0.53,1.06,1,0,0.006],[0.575,1.06,1,0,0],[0.59,1,1,0,0]],
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest"],"spring":"fur","openCollar":true},
@@ -31,6 +32,7 @@
         "label": "クワガタ",
         "near": "stag_beetle-near.glb",
         "far": "stag_beetle-far.glb",
+        "armFit": [[0.29,1,1,0,0],[0.38,1,1,0.005,-0.019],[0.46,0.96,1,-0.006,-0.018],[0.56,1,1,0,-0.023],[0.69,1,1,0,-0.023],[0.8,1,1,0,0]],
         "slots": {
           "head": {"parts":["head"],"hide":[],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest"],"trim":[0.027,1.6725,1.70,0.058],"spring":"fur","closedShoulders":true},
@@ -57,6 +59,7 @@
         "label": "古狼",
         "near": "wolf-female-near.glb",
         "far": "wolf-female-far.glb",
+        "armFit": [[0.26,1,1,0,0],[0.34,0.9,0.9,0,0.004],[0.4,0.93,0.92,0,0.004],[0.46,0.85,0.88,0,0],[0.52,0.87,0.88,0.004,0.004],[0.64,0.9,0.9,0,0.006],[0.72,1,1,0,0]],
         "slots": {
           "head": {"parts":["head"],"hide":["hair"],"face":{"x":0.0011,"y":0.016,"z":0.0187,"scale":0.988,"neck":false},"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"spring":"cape","capeBack":0.158},
@@ -83,10 +86,11 @@
         "label": "大猪",
         "near": "boar-female-near.glb",
         "far": "boar-female-far.glb",
+        "armFit": [[0.24,1,1,0,0],[0.335,1.32,1.24,0.03,0],[0.395,1.3,1.22,0.03,0.005],[0.44,0.95,1,0,0.004],[0.5,0.91,0.95,0,0],[0.59,1.12,1.1,0,0],[0.66,1,1,0,0]],
         "slots": {
           "head": {"parts":["head"],"hide":["hair"],"face":{"x":0.002,"y":0.0265,"z":0.0194,"scale":0.964},"rigid":"head","spring":"hairTail"},
-          "body": {"parts":["body"],"hide":["chest","belly"],"trim":[0.05,1.683,1.72,0.055],"hideWith":{"belly":"waist"},"armInner":[[0.19,1,1.6],[0.33,1.55,1.585],[0.44,1.55,1.585],[0.51,1.2,1.62],[0.6,1.45,1.6],[0.67,1.4,1.6],[0.76,1,1.59]]},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"armInner":[[0.19,1,1.6],[0.33,1.55,1.585],[0.44,1.55,1.585],[0.51,1.2,1.62],[0.6,1.45,1.6],[0.67,1.4,1.6],[0.76,1,1.59]]},
+          "body": {"parts":["body"],"hide":["chest","belly"],"trim":[0.05,1.683,1.72,0.055],"hideWith":{"belly":"waist"}},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"]},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"]}
         }
@@ -109,11 +113,12 @@
         "label": "大牛",
         "near": "bull-female-near.glb",
         "far": "bull-female-far.glb",
+        "armFit": [[0.26,1,1,0,0],[0.34,1.1,0.95,-0.008,0],[0.385,1.4,0.88,-0.01,0],[0.418,1.3,1,0.005,0],[0.47,1,1,0.005,0],[0.54,1,1,-0.006,0],[0.65,1,1,0,0]],
         "slim": {"head":[0.88,1.71,-0.023,-0.004],"arm":0.80,"leg":0.91,"trunk":[[0,0.9,0.80,-0.02],[0.2,0.88,0.94,-0.066],[0.45,0.86,0.86,-0.06],[0.9,0.84,0.84,-0.01],[1.1,0.82,0.84,0.02],[1.3,0.84,0.84,0.07],[1.45,0.92,0.78,0.01],[1.6,0.98,0.74,-0.05],[1.7,0.88,0.74,-0.05]]},
         "slots": {
           "head": {"parts":["head"],"hide":["hair"],"face":{"x":0.0089,"y":0.0183,"z":-0.0060,"scale":0.968,"neck":false},"rigid":"head","spring":"hairTail"},
-          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"closedShoulders":true,"armInner":[[0.18,1,1.63],[0.3,1.5,1.63],[0.44,1.6,1.6],[0.51,1.3,1.61],[0.6,1.35,1.61],[0.68,1.35,1.6],[0.77,1,1.59]]},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"armInner":[[0.18,1,1.63],[0.3,1.5,1.63],[0.44,1.6,1.6],[0.51,1.3,1.61],[0.6,1.35,1.61],[0.68,1.35,1.6],[0.77,1,1.59]]},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"closedShoulders":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"]},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"]}
         }
@@ -137,6 +142,7 @@
         "label": "鎧犀",
         "near": "rhino-female-near.glb",
         "far": "rhino-female-far.glb",
+        "armFit": [[0.32,1,1,0,0],[0.38,1,1,0.004,0],[0.44,0.88,0.92,0,0],[0.52,0.92,0.9,0,0],[0.62,1,1,0,0]],
         "slots": {
           "head": {"parts":["head"],"hide":["hair"],"face":{"x":0.0088,"y":0.0251,"z":0.0204,"scale":1.005,"neck":false},"rigid":"head","spring":"hairTail"},
           "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},

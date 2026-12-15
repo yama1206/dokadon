@@ -9,6 +9,7 @@ parser.add_argument('--origin',default='http://127.0.0.1:18762')
 parser.add_argument('--studio',default='')
 parser.add_argument('--channel',default='msedge')
 parser.add_argument('--out',type=Path,default=Path('rabbit-3d-trials/checks'))
+parser.add_argument('--no-screenshots',action='store_true')
 args=parser.parse_args()
 args.out.mkdir(exist_ok=True,parents=True)
 errors=[]
@@ -20,7 +21,7 @@ def ready():
     page.wait_for_function("window.wardrobeTest?.people.length && document.querySelector('#notice').textContent.includes('装着済み')")
 def shot(name):
     page.wait_for_timeout(170)
-    page.locator('canvas').first.screenshot(path=args.out/(name+'.png'))
+    if not args.no_screenshots:page.locator('canvas').first.screenshot(path=args.out/(name+'.png'))
 def check_shoulders():
     # At idle the blended rotations used to collapse one axis to 57% of its bind length.
     page.wait_for_timeout(120)
@@ -77,6 +78,67 @@ def check_rest_pose():
     page.select_option('#motion','idle')
     page.wait_for_timeout(120)
 
+def check_elbows():
+    # Sample actual vertex transforms on both arms. A rotation blend's determinant
+    # is the squared minimum stretch, independent of the pose's translation.
+    result=page.evaluate("""async()=>{
+      const {animate,actions}=await import('./lib/jsm/dokadon/wardrobe-motion.js');
+      const {people,clips}=wardrobeTest, r=people[0], sk=r.clothes.skeleton;
+      const samples=[],sides=new Set(),matrix=r.o.matrix.clone();
+      for(const mesh of r.clothes.stage.children){
+        const {position:p,skinIndex:s,skinWeight:w}=mesh.geometry.attributes;
+        for(let i=0;i<p.count;i++){
+          const x=p.getX(i),a=s.getX(i),b=s.getY(i);
+          if(Math.abs(Math.abs(x)-.432)>.064||p.getY(i)<1.36)continue;
+          if(![a,b].some(k=>sk.bones[k].name.startsWith('elbow')))continue;
+          sides.add(Math.sign(x));
+          samples.push([16*a,16*b,w.getX(i)]);
+        }
+      }
+      let min=1;
+      for(const motion of Object.keys(actions)){
+        for(let i=0;i<15;i++){
+          const input=animate(r,motion,i*(clips[motion]?.duration||1.6)/15,clips);
+          r.clothes.update(0,input,0);
+          r.o.updateMatrixWorld(true);
+          sk.update();
+          const m=sk.boneMatrices;
+          for(const [a,b,w] of samples){
+            for(let j=0;j<16;j++)matrix.elements[j]=w*m[a+j]+(1-w)*m[b+j];
+            min=Math.min(min,matrix.determinant());
+          }
+        }
+      }
+      return {min,sides:sides.size};
+    }""")
+    print('Elbow transforms',result,flush=True)
+    assert result['sides']==2 and result['min']>=.74,result
+
+def check_arm_fit():
+    # Measure cross-sections in the T pose relative to each actual elbow pivot.
+    result=page.evaluate("""()=>{
+      const r=wardrobeTest.people[0],sk=r.clothes.skeleton,rows=[];
+      for(const sign of [-1,1]){
+        const joint=r.J[sign===1?'fArmL':'fArmR'];
+        const pivot=joint.position.clone().setFromMatrixPosition(sk.boneInverses[sk.bones.indexOf(joint)].clone().invert());
+        const y=[],z=[];
+        for(const mesh of r.clothes.stage.children){
+          const {position:p,skinIndex:s}=mesh.geometry.attributes;
+          for(let i=0;i<p.count;i++){
+            if(Math.abs(p.getX(i)-pivot.x)>.013||!sk.bones[s.getX(i)].name.startsWith('elbow'))continue;
+            y.push(p.getY(i)-pivot.y);z.push(p.getZ(i)-pivot.z);
+          }
+        }
+        for(const coords of [y,z]){
+          coords.sort((a,b)=>a-b);
+          const k=Math.floor(coords.length*.04),lo=coords[k],hi=coords[coords.length-1-k];
+          rows.push([(lo+hi)/2,hi-lo]);
+        }
+      }
+      return rows;
+    }""")
+    assert all(abs(offset)<.025 and .055<width<.21 for offset,width in result),result
+
 def bench():
     page.wait_for_timeout(1000)
     session=page.context.new_cdp_session(page)
@@ -102,13 +164,13 @@ with sync_playwright() as pw:
     page.goto((args.studio or args.origin)+'/wardrobe.html')
     ready()
     assert page.evaluate('Object.values(wardrobeTest.clips).every(Boolean)')
-    assert page.evaluate('''wardrobeTest.people.every(r=>r.clothes.skeleton.bones.length===29 &&
+    assert page.evaluate('''wardrobeTest.people.every(r=>r.clothes.skeleton.bones.length===33 &&
         r.clothes.skeleton.bones.every(j=>j.isBone) && r.clothes.stage.children.every(o=>{
             const a=o.geometry.attributes.skinWeight.array;
             for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]+a[i+1]+a[i+2]+a[i+3]-1)>.0001)return false;
             return true;
         }))''')
-    check_shoulders()
+    check_shoulders();check_arm_fit()
     stats=[bench()]
     for i in range(4):
         page.locator('#angles button').nth(i).click()
@@ -123,8 +185,8 @@ with sync_playwright() as pw:
         slot.select_option('forest_rabbit')
         ready()
     page.click('#mix');ready();shot('mixed')
-    page.click('[data-set=stag_beetle]');ready();check_shoulders()
-    page.click('#clear');ready();shot('female');check_shoulders();check_rest_pose()
+    page.click('[data-set=stag_beetle]');ready();check_shoulders();check_arm_fit()
+    page.click('#clear');ready();shot('female');check_shoulders();check_rest_pose();check_arm_fit();check_elbows()
     page.select_option('#sex','male');ready();shot('male');check_shoulders();check_rest_pose()
     assert page.locator('#all').is_enabled()
     for set_id,sex in [(i,s) for i in ['rhino','boar','bull','wolf'] for s in ['male','female']]+[('forest_rabbit','male'),('stag_beetle','male')]:
@@ -132,6 +194,8 @@ with sync_playwright() as pw:
         # One batch for the armor and one for the hunter's own face.
         assert page.evaluate("wardrobeTest.people[0].clothes.stage.children.map(o=>o.name==='face').sort().join()")=='false,true'
         check_shoulders();shot(set_id+'-'+sex)
+        if sex=='female':check_arm_fit()
+        else:assert page.evaluate('wardrobeTest.people[0].clothes.skeleton.bones.length===29')
         for i in range(5):
             slot=page.locator('#slots select').nth(i)
             slot.select_option('none');ready()
@@ -197,7 +261,7 @@ with sync_playwright() as pw:
     page.set_viewport_size({'width':390,'height':844})
     page.click('#crowd');ready()
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    page.screenshot(path=args.out/'mobile.png')
+    if not args.no_screenshots:page.screenshot(path=args.out/'mobile.png')
     stats.append(bench())
     (args.out/'metrics.json').write_text(json.dumps(stats,indent=2),'utf8')
     page.set_viewport_size({'width':1200,'height':820})
@@ -230,7 +294,7 @@ with sync_playwright() as pw:
         game.goto(args.origin+'/hunt3d.html?'+mode,wait_until='domcontentloaded')
         game.wait_for_selector('#ld',state='hidden',timeout=30000)
         game.wait_for_timeout(900)
-        game.screenshot(path=args.out/('game'+str(len(mode))+'.png'))
+        if not args.no_screenshots:game.screenshot(path=args.out/('game'+str(len(mode))+'.png'))
         assert game.evaluate("localStorage.getItem('dokadon3d_forge_v1')")==save
         if mode=='visual=wardrobe':
             assert game.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/wardrobe/rabbit-'))")
@@ -262,7 +326,7 @@ with sync_playwright() as pw:
             game.goto(args.origin+'/hunt3d.html?visual=wardrobe&sex='+sex,wait_until='domcontentloaded')
             game.wait_for_selector('#ld',state='hidden',timeout=30000)
             game.wait_for_timeout(900)
-            game.screenshot(path=args.out/('game-'+set_id+'-'+sex+'.png'))
+            if not args.no_screenshots:game.screenshot(path=args.out/('game-'+set_id+'-'+sex+'.png'))
             assert game.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/wardrobe/%s-%s-'))"%({'forest_rabbit':'rabbit'}.get(set_id,set_id),sex))
             assert game.evaluate("HUNT.H.clothes.stage.children.map(o=>o.name==='face').sort().join()")=='false,true'
             assert game.evaluate("HUNT.H.appearance.face")==20

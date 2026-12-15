@@ -109,11 +109,11 @@ import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?
 import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.59.0';
+import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.59.1';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry,normalizeAppearance,readAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.59.0-rabbit3';
-import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.59.0';
-const T=THREE,VER='0.59.0',$=id=>document.getElementById(id);
+import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry,normalizeAppearance,readAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.59.1-rabbit3';
+import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.59.1';
+const T=THREE,VER='0.59.1',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER,'_blank','noopener'));
 $('pzcharacter').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER+'&mode=character','_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
@@ -816,7 +816,8 @@ function buildTemporaryArmor(J,item){
 }
 
 // ハンターの骨組み（村人なども同じ骨組みと同じモーションで動かせる）。腕は絵に合わせたTポーズの曲げが入った状態で返る
-function makeHunterRig(){return sharedHunterRig(T,BLOCK_HUNTER,wardrobeMode)}
+const wardrobeSex=params.get('sex')==='male'?'male':'female';
+function makeHunterRig(){return sharedHunterRig(T,BLOCK_HUNTER,wardrobeMode,wardrobeSex)}
 async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverride){
  const appearance=equipOverride?normalizeAppearance(appearanceOverride):readAppearance();
  const {o,pivot,body,J,seg,skel}=makeHunterRig();
@@ -830,10 +831,9 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  if(wardrobeMode){
   let clothes;
   try{
-   const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.59.0');
+   const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.59.1');
    const models=await api.catalog();
-   const sex=params.get('sex')==='male'?'male':'female';
-   clothes=api.wardrobe({o,pivot,body,J,seg,skel},models,sex);
+   clothes=api.wardrobe({o,pivot,body,J,seg,skel},models,wardrobeSex);
    const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
    await dress(equip);
    for(const nm in SK.bind)J[nm].rotation.set(0,0,0);
@@ -2007,7 +2007,7 @@ const remoteHead=new T.SphereGeometry(.19,10,8);
 // player's equipment from the local save. The village has separate equipment packets.
 async function loadRemoteBody(model,id){
  const [{newCharacter},{animate}]=await Promise.all([
-  import('./lib/jsm/dokadon/wardrobe.js?v=0.59.0'),import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.59.0')
+  import('./lib/jsm/dokadon/wardrobe.js?v=0.59.1'),import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.59.1')
  ]);
  if(remoteHunters.get(id)!==model)return;
  const avatar=newCharacter({},'female');
