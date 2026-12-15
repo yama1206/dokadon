@@ -1,6 +1,6 @@
 """Split a single textured, Y-up T pose into nine parts using the rabbit template.
 
-The 1200-unit guide runs from ear tip to sole. Pass measured crown, elbow,
+The 1200-unit guide runs from ear tip to sole. Pass measured crown,
 waist and leg landmarks in JSON to adapt other silhouettes. Review every cut.
 """
 import argparse
@@ -11,7 +11,10 @@ import numpy as np
 import trimesh
 
 PARTS = ['head','body','waist','upperArmL','upperArmR','armL','armR','legL','legR']
-GUIDE = dict(neck=222, shoulder=250, elbow=225, belt=425, thigh=695,
+# Fitted coordinates, in metres. Runtime splits crossing triangles exactly
+# (wardrobe-sleeves.js); the source pass preserves every original UV triangle.
+SHOULDER, ELBOW = .275, .432
+GUIDE = dict(neck=222, belt=425, thigh=695,
              leg_width=130, skirt_back=-19, crown=0)
 
 def fit(points, male):
@@ -51,11 +54,12 @@ def split(path, dest, sex, guide):
     labels=np.where(y<guide['belt'],1,2)
     labels[y<guide['neck']+np.clip((z-30)*.16,-10,14)]=0
     labels[(a>145)&(y<guide['neck']+8)]=0
-    arm=(y>guide['shoulder'])&(y<guide['belt']-4)&(a>np.interp(y,[250,298,325,355,390,420],[190,160,147,134,121,115]))
-    labels[arm]=3+2*(a[arm]>guide['elbow']).astype(int)+(x[arm]<0)
+    vertices=fit(points,sex=='male')
+    fitted_x=vertices[m.faces,0].mean(axis=1)-.004
+    arm=(labels==1)&(abs(fitted_x)>SHOULDER)
+    labels[arm]=3+2*(abs(fitted_x[arm])>ELBOW).astype(int)+(fitted_x[arm]<0)
     leg=(y>guide['thigh']+np.interp(a,[0,20,55],[57,15,0]))&(a<guide['leg_width'])&((z>guide['skirt_back'])|(y>900))
     labels[leg]=7+(x[leg]<0)
-    vertices=fit(points,sex=='male')
     result=trimesh.Scene()
     for i,name in enumerate(PARTS):
         faces=m.faces[labels==i]

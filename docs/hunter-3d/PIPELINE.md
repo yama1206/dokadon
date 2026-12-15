@@ -12,7 +12,7 @@
 ## 量産手順
 
 1. Studioの既存生成、または tools/rabbit-image-to-3d.py を使う。入力は front.png / right.png / back.png / left.png。Hunyuan3D 2mv は形状生成。元のComfyUI環境の更新は不要。着色済みでテクスチャ内蔵のGLBにする。桜・紐・顔は原画投影後、側面の境界を確認する。今回の着色・背景処理は個別の試験工程で、汎用自動着色は未実装。
-2. 分割済みであればそのまま次へ。単一メッシュの場合、次のコマンドで9部位の初期形状を作る。Python の numpy、trimesh、Pillow を使用。入力はTポーズでZ方向の中心が0付近のモデル。形状を高さ1200単位に正規化する。--guide で neck、shoulder、elbow、belt、thigh、leg_width、skirt_back、crown を JSON で変更できる。耳のないモデルでは crown を増やして頭頂と肩の距離を調整する。元モデルごとに検品する。
+2. 分割済みであればそのまま次へ。単一メッシュの場合、次のコマンドで9部位の初期形状を作る。Python の numpy、trimesh、Pillow を使用。入力はTポーズでZ方向の中心が0付近のモデル。形状を高さ1200単位に正規化する。--guide で neck、belt、thigh、leg_width、skirt_back、crown を JSON で変更できる。耳のないモデルでは crown を増やして頭頂と肩の距離を調整する。元モデルごとに検品する。
 
 ```powershell
 python tools/split-wardrobe.py source/wolf.glb source/boar.glb --sex female --out staging
@@ -35,6 +35,13 @@ blender -b --factory-startup --python-exit-code 1 -P tools/bake-far-lod.py -- pr
 補足：2026-12-15 以降の支給画像は、兜や頭巾の空洞の中、目のあたりに赤い点が付く（りょうさんの指定）。点の位置を測って catalog の face の高さ・左右・奥行きを決める。点は形状生成と着色の前に、周りの黒で塗りつぶす。防具にも赤い布があるので、探すのは顔の空洞の中だけにする。
 
 補足：胴と腰のように2枠で1つの素体領域を覆う場合は、胴に "hideWith":{"belly":"waist"} を付ける。同じシリーズがそろったときだけ隠れる。肩の毛皮や肩当てが高さ1.68を超える胴には "closedShoulders":true を付ける。緑背景の三面図は、細い指や布の先に緑が残るので着色前に抜く。
+
+### 胴・上腕・前腕の共通境界（v0.59.2）
+
+- Tポーズで体の中心から左右に測り、胴と上腕を |X|=0.275 m、上腕と前腕を |X|=0.432 m で切る。性別、シリーズ、近遠、原画の袖丈で変更しない。GLB 座標では X から 0.004 m を引いて判定する。頭・腰・脚、独立した肩当てや裾飾りはこの切り直しに含めない。
+- split-wardrobe.py の一次分割は体格補正後の三角形の中心で割り振る。旧ガイドの shoulder、elbow は無効。ロード時に wardrobe-sleeves.js が body、upperArmL/R、armL/R の5メッシュを共通の面で再分割する。境界をまたぐ三角形の頂点・法線・UV を補間する。対象は同じマテリアルを共有し position、normal、uv を持つ5部品が一つのGLBにそろったもの。単体輸入や異なる材質の素材は制作時に同じ位置に合わせる。
+- 異なる胴と腕を組み合わせるときは、切り口を各12mm延ばして内側に絞り、素体の継ぎ目も残す。一式装備時は延ばさない。部品調整や非表示設定を変更した場合はその状態でも確認する。
+- 工房で ?set=forest_rabbit&body=stag_beetle&arm=bull のように一式に対して各枠を指定できる。none は素体。新規セットは下記の test-wardrobe-seams.py に自動で含まれる。
 
 補足（大きな肩当て）：肩当てを胴と腕から切り離し、plateL・plateR という部品にして胴の "parts" に入れ、胴に "shoulderPlates":1.1 を付ける。値は腕への追従の上限で、3で腕と完全に同じ動き、1.1で約3分の1。面が腕や胴とつながったままだと伸びるので必ず切り離し、下に見える腕の上側は袖でふさぐ。例は rhino。
 
@@ -60,6 +67,7 @@ blender -b --factory-startup --python-exit-code 1 -P tools/bake-far-lod.py -- pr
 
 ```powershell
 python tools/test-wardrobe.py --origin http://127.0.0.1:18762 --studio http://127.0.0.1:18761
+python tools/test-wardrobe-seams.py --origin http://127.0.0.1:18762
 python tools/test-wardrobe-room.py --origin http://127.0.0.1:18762
 node --test tests/multiplayer-perf.test.mjs
 python tools/rabbit-image-to-3d.py --self-test
