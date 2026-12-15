@@ -67,3 +67,7 @@ ComfyUI出力の dokadon_trial 以下にGLB、作業ディレクトリの rabbit
 - 最初は形状のみ。同じseed、解像度、stepsで比較。前後左右の耳・毛皮・腰装飾・体型、隙間、形状の融合、生成秒数、VRAMを比較。VRAMはPC上で計測する。テクスチャ、軽量化、骨格、装備分割は合格後。
 - 次: PCで旧原画を使った全身GLBを1個出し、Blenderで表裏・腕・腰を確認。結果と画像を共有。その後Tポーズ全身と部位別を生成し、既存ギャラリーに独立した比較モードを作る。モーションと装備IDは保持する。
 - v0.51.0 検証済み。tools/test-wardrobe.py（4体表示含む）、tests/multiplayer-perf.test.mjs、生成グラフの自己テスト。ゲーム側は引き続き visual=wardrobe で試用。
+
+## v0.51.1 クワガタ肩の修正（2026-12-15、experiment/rabbit-image-to-3d → main）
+- stag_beetle の近遠 GLB の body 内に既存の毛皮テクスチャを使った裏当てを追加（各1,280三角形増）。closedShoulders で肩先を丸め、頭の回転から肩を分離。ウサギ胴の形状は変更なし。
+- 腕なし、クワガタ腕、ウサギ腕で正面、横、上方を確認。待機、走行、大剣を近遠で抜き取り確認。tools/test-wardrobe.py 成功。拡大時の毛皮と髪の境界、スマホ実機での見え方は引き続き確認対象。
