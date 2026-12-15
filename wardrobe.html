@@ -19,13 +19,13 @@ input[type=number]{width:25%}input[type=checkbox]{min-height:18px}small{color:#b
 #save{background:#ebbf86;color:#231d19;font-weight:bold}
 @media(max-width:760px){main{display:block;height:auto}header{padding:8px;font-size:12px}section{height:51dvh;min-height:300px;position:sticky;top:0;z-index:2}aside{overflow:visible}nav{top:5px}footer{bottom:5px}nav,footer{gap:3px;left:3px;right:3px}button,select{font-size:13px;padding:6px}#stats{top:45px;font-size:10px}#motion{max-width:41vw}}
 </style>
-<header><a href="./">‹ DOKADON Studio</a><b>3D装着工房</b><span id="version">v0.50.0</span></header>
+<header><a href="./">‹ DOKADON Studio</a><b>3D装着工房</b><span id="version">v0.51.0</span></header>
 <main><section><canvas id="view"></canvas>
 <nav id="angles"><button>正面</button><button>左</button><button>背面</button><button>右</button><button id="spin">自動回転</button></nav>
 <div id="stats"></div>
 <footer><select aria-label="動作" id="motion"></select><button id="pause">停止</button><button id="crowd">4人表示</button><select id="lod" aria-label="描画距離"><option value="auto">自動LOD</option><option value="near">近距離</option><option value="far">遠距離</option></select></footer></section>
 <aside>
-<div class="row"><select id="sex" aria-label="素体"><option value="female">女性素体</option><option value="male">男性素体</option></select><button id="all">兎一式</button><button id="clear">全解除</button><button id="mix">混合例</button></div>
+<div class="row"><select id="sex" aria-label="素体"><option value="female">女性素体</option><option value="male">男性素体</option></select><button id="all">兎一式</button><span id="presets" class="row"></span><button id="clear">全解除</button><button id="mix">混合例</button></div>
 <div id="notice" role="status">読み込み中</div>
 <div id="slots"></div>
 <small>ドラッグで回転、ピンチまたはホイールで拡大。試着はゲームのセーブに影響しません。</small>
@@ -52,4 +52,4 @@ input[type=number]{width:25%}input[type=checkbox]{min-height:18px}small{color:#b
 <small>保存先はこのブラウザーです。出力した catalog.json と追加GLBは img/3d/wardrobe/ 用です。</small>
 <label>設定を読み込む<input id="import" type="file" accept=".json"></label>
 </details>
-</aside></main><script type="module" src="./lib/jsm/dokadon/wardrobe-studio.js"></script></html>
+</aside></main><script type="module" src="./lib/jsm/dokadon/wardrobe-studio.js?v=0.51.0"></script></html>

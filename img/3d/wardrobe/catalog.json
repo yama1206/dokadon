@@ -7,6 +7,20 @@
         "far": "rabbit-far.glb",
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest"],"spring":"fur","openCollar":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"spring":"tassel"},
+          "waist": {"parts":["waist"],"hide":["belly","hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"]}
+        }
+      }
+    },
+    "stag_beetle": {
+      "female": {
+        "label": "クワガタ",
+        "near": "stag_beetle-near.glb",
+        "far": "stag_beetle-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":[],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest"],"spring":"fur"},
           "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"spring":"tassel"},
           "waist": {"parts":["waist"],"hide":["belly","hips"],"spring":"skirt"},
