@@ -109,11 +109,12 @@ import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?
 import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
 import {BossTelegraph} from './boss-telegraph.js';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
+import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.59.4';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.59.2';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
 import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry,normalizeAppearance,readAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.59.2-rabbit3';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.59.2';
-const T=THREE,VER='0.59.3',$=id=>document.getElementById(id);
+const T=THREE,VER='0.59.4',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER,'_blank','noopener'));
 $('pzcharacter').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER+'&mode=character','_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
@@ -2007,7 +2008,7 @@ const remoteHead=new T.SphereGeometry(.19,10,8);
 // player's equipment from the local save. The village has separate equipment packets.
 async function loadRemoteBody(model,id){
  const [{newCharacter},{animate}]=await Promise.all([
-  import('./lib/jsm/dokadon/wardrobe.js?v=0.59.2'),import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.59.3')
+  import('./lib/jsm/dokadon/wardrobe.js?v=0.59.2'),import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.59.4')
  ]);
  if(remoteHunters.get(id)!==model)return;
  const avatar=newCharacter({},'female');
@@ -2017,10 +2018,10 @@ async function loadRemoteBody(model,id){
   model.children[0].visible=model.children[1].visible=false;
   model.add(avatar.o);
   let time=0,speed=0;
-  model.userData.advance=(dt,velocity)=>{
+  model.userData.advance=(dt,velocity,backward)=>{
    speed+=(velocity-speed)*Math.min(1,dt*9);
    time+=dt;
-   const input=animate(avatar,speed>3.5?'run':speed>.15?'walk':'idle',time,H.motionAssets||{});
+   const input=animate(avatar,speed>.15&&backward?'backward':speed>3.5?'run':speed>.15?'walk':'idle',time,H.motionAssets||{});
    avatar.clothes.update(dt,input,10);
   };
   model.userData.release=()=>{avatar.clothes.dispose();avatar.skel.dispose()};
@@ -2044,7 +2045,9 @@ function syncRemoteHunters(players,dt,round,buffered=false){
   const snap=model.userData.round!==round||Math.hypot(player.x-model.position.x,player.z-model.position.z)>3;
   const k=snap||buffered?1:visualAlpha(dt);
   model.userData.round=round;
-  model.userData.advance?.(dt,snap||player.dead?0:Math.min(7,k*Math.hypot(player.x-model.position.x,player.z-model.position.z)/Math.max(.001,dt)));
+  const dx=player.x-model.position.x,dz=player.z-model.position.z;
+  const backward=dx*Math.sin(player.yaw)+dz*Math.cos(player.yaw)<-.5*Math.hypot(dx,dz);
+  model.userData.advance?.(dt,snap||player.dead?0:Math.min(7,k*Math.hypot(dx,dz)/Math.max(.001,dt)),backward);
   model.position.x+=(player.x-model.position.x)*k;model.position.z+=(player.z-model.position.z)*k;
   model.rotation.y=visualAngle(model.rotation.y,player.yaw,k);model.rotation.z=player.dead?Math.PI/2:0;
  }
@@ -2244,6 +2247,8 @@ function step(dt){readInput(dt);
  H.o.position.set(H.x,0,H.z);H.o.rotation.y=H.yaw;applyPose(H,H.pose);
  H.body.quaternion.identity();
  const authoredHunter=H.motionPlayer.apply(H,I,H.motionAssets||{},HC,adt);
+ if(H.clothes&&H.act==='loco'&&!H.dead&&H.drawn&&(H.guard||H.aiming||H.focusMode)&&H.spd>.15&&
+    H.wantDir!=null&&Math.cos(H.wantDir-H.yaw)<-.5)backwardLegs(H.J,H.ph*2*Math.PI);
  H.clothes?.update(adt,{speed:H.spd,yaw:H.yaw,lift:H.body.position.y,attack:H.act==='loco'?0:1},H.o.position.distanceTo(cam.position));
  H.o.updateMatrixWorld(true);alignGrip(authoredHunter,adt);
  const pounce=chargeBoss?.pounce;
