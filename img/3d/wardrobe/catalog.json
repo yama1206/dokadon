@@ -12,6 +12,18 @@
           "waist": {"parts":["waist"],"hide":["belly","hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"]}
         }
+      },
+      "male": {
+        "label": "跳ね兎",
+        "near": "rabbit-male-near.glb",
+        "far": "rabbit-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":-0.005,"y":0.0167,"z":0.0413,"scale":0.992,"neck":false},"rigid":"head"},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
+        }
       }
     },
     "stag_beetle": {
@@ -25,6 +37,18 @@
           "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"spring":"tassel","upperArmProfile":[0.31,0.40,0.49,1.54,-0.02,0.53],"armContour":[[0.245,1],[0.28,1.16],[0.315,1.03],[0.36,0.80],[0.38,0.85],[0.41,1.16],[0.47,0.85],[0.495,0.84],[0.55,1.04],[0.60,1.21],[0.65,1.12],[0.71,1]]},
           "waist": {"parts":["waist"],"hide":["belly","hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"]}
+        }
+      },
+      "male": {
+        "label": "クワガタ",
+        "near": "stag_beetle-male-near.glb",
+        "far": "stag_beetle-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0.0038,"y":0.0157,"z":0.0242,"scale":0.991,"neck":false},"rigid":"head"},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
         }
       }
     },

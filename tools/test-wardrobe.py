@@ -127,7 +127,7 @@ with sync_playwright() as pw:
     page.click('#clear');ready();shot('female');check_shoulders();check_rest_pose()
     page.select_option('#sex','male');ready();shot('male');check_shoulders();check_rest_pose()
     assert page.locator('#all').is_disabled()
-    for set_id,sex in [(i,s) for i in ['rhino','boar','bull'] for s in ['male','female']]:
+    for set_id,sex in [(i,s) for i in ['rhino','boar','bull'] for s in ['male','female']]+[('forest_rabbit','male'),('stag_beetle','male')]:
         page.select_option('#sex',sex);ready();page.click(f'[data-set={set_id}]');ready()
         # One batch for the armor and one for the hunter's own face.
         assert page.evaluate("wardrobeTest.people[0].clothes.stage.children.map(o=>o.name==='face').sort().join()")=='false,true'
