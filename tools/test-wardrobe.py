@@ -126,9 +126,9 @@ with sync_playwright() as pw:
     page.click('[data-set=stag_beetle]');ready();check_shoulders()
     page.click('#clear');ready();shot('female');check_shoulders();check_rest_pose()
     page.select_option('#sex','male');ready();shot('male');check_shoulders();check_rest_pose()
-    assert page.locator('#all').is_disabled()
+    assert page.locator('#all').is_enabled()
     for set_id,sex in [(i,s) for i in ['rhino','boar','bull'] for s in ['male','female']]+[('forest_rabbit','male'),('stag_beetle','male')]:
-        page.select_option('#sex',sex);ready();page.click(f'[data-set={set_id}]');ready()
+        page.select_option('#sex',sex);ready();page.click('#all' if set_id=='forest_rabbit' else f'[data-set={set_id}]');ready()
         # One batch for the armor and one for the hunter's own face.
         assert page.evaluate("wardrobeTest.people[0].clothes.stage.children.map(o=>o.name==='face').sort().join()")=='false,true'
         check_shoulders();shot(set_id+'-'+sex)
@@ -252,18 +252,18 @@ with sync_playwright() as pw:
             assert game.evaluate("localStorage.getItem('dokadon3d_forge_v1')")==save
     # The pages have separate storage, so hand over exactly what the studio saved.
     game.evaluate("v=>localStorage.setItem('dokadon3d_appearance_v1',v)",look)
-    for set_id in ['rhino','boar','bull']:
+    for set_id in ['rhino','boar','bull','forest_rabbit','stag_beetle']:
         game.evaluate("""async id=>{
          const p=await import('./progression.js');
          const items=p.allEquipment.filter(i=>i.modelSet===id&&i.slot!=='weapon');
          localStorage.setItem(p.saveKey,JSON.stringify({crafted:Object.fromEntries(items.map(i=>[i.id,true])),armor:Object.fromEntries(items.map(i=>[i.slot,i.id]))}));
         }""",set_id)
-        for sex in ['female','male']:
+        for sex in ['male'] if set_id in ('forest_rabbit','stag_beetle') else ['female','male']:
             game.goto(args.origin+'/hunt3d.html?visual=wardrobe&sex='+sex,wait_until='domcontentloaded')
             game.wait_for_selector('#ld',state='hidden',timeout=30000)
             game.wait_for_timeout(900)
             game.screenshot(path=args.out/('game-'+set_id+'-'+sex+'.png'))
-            assert game.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/wardrobe/%s-%s-'))"%(set_id,sex))
+            assert game.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/wardrobe/%s-%s-'))"%({'forest_rabbit':'rabbit'}.get(set_id,set_id),sex))
             assert game.evaluate("HUNT.H.clothes.stage.children.map(o=>o.name==='face').sort().join()")=='false,true'
             assert game.evaluate("HUNT.H.appearance.face")==20
     browser.close()
