@@ -164,6 +164,162 @@
           "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
         }
       }
+    },
+    "swamp_frog": {
+      "female": {
+        "label": "毒ガエル",
+        "near": "swamp_frog-female-near.glb",
+        "far": "swamp_frog-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0,"y":0.016,"z":0.0159,"scale":0.988,"neck":false},"rigid":"head"},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
+        }
+      },
+      "male": {
+        "label": "毒ガエル",
+        "near": "swamp_frog-male-near.glb",
+        "far": "swamp_frog-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0,"y":0.016,"z":0.0207,"scale":0.999,"neck":false},"rigid":"head"},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
+        }
+      }
+    },
+    "swamp_croc": {
+      "female": {
+        "label": "沼ワニ",
+        "near": "swamp_croc-female-near.glb",
+        "far": "swamp_croc-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0,"y":0.016,"z":0.0275,"scale":1.02,"neck":false},"rigid":"head"},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
+        }
+      },
+      "male": {
+        "label": "沼ワニ",
+        "near": "swamp_croc-male-near.glb",
+        "far": "swamp_croc-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0,"y":0.016,"z":0.0459,"scale":0.988,"neck":false},"rigid":"head"},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
+        }
+      }
+    },
+    "mushroom": {
+      "female": {
+        "label": "菌王",
+        "near": "mushroom-female-near.glb",
+        "far": "mushroom-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0,"y":0.016,"z":0.0054,"scale":1.0,"neck":false},"rigid":"head"},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
+        }
+      },
+      "male": {
+        "label": "菌王",
+        "near": "mushroom-male-near.glb",
+        "far": "mushroom-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
+        }
+      }
+    },
+    "turtle": {
+      "female": {
+        "label": "大亀",
+        "near": "turtle-female-near.glb",
+        "far": "turtle-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0,"y":0.016,"z":0.0169,"scale":1.03,"neck":false},"rigid":"head"},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
+        }
+      },
+      "male": {
+        "label": "大亀",
+        "near": "turtle-male-near.glb",
+        "far": "turtle-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
+        }
+      }
+    },
+    "thunder_eel": {
+      "female": {
+        "label": "雷鳴",
+        "near": "thunder_eel-female-near.glb",
+        "far": "thunder_eel-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0,"y":0.016,"z":0.0003,"scale":1.0,"neck":false},"rigid":"head","spring":"hairTail","springRange":[0.2,0.42]},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
+        }
+      },
+      "male": {
+        "label": "雷鳴",
+        "near": "thunder_eel-male-near.glb",
+        "far": "thunder_eel-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
+        }
+      }
+    },
+    "sea_dragon": {
+      "female": {
+        "label": "蒼海竜",
+        "near": "sea_dragon-female-near.glb",
+        "far": "sea_dragon-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair"],"face":{"x":0,"y":0.016,"z":0.0075,"scale":0.98,"neck":false},"rigid":"head","spring":"hairTail","springRange":[0.2,0.42]},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
+        }
+      },
+      "male": {
+        "label": "蒼海竜",
+        "near": "sea_dragon-male-near.glb",
+        "far": "sea_dragon-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head","spring":"hairTail","springRange":[0.2,0.42]},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
+        }
+      }
     }
   }
 }

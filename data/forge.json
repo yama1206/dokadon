@@ -164,10 +164,20 @@
   },
   "mushroom": {
     "set": "mushroom",
-    "materials": ["poison_spore", "forest_mushroom"],
+    "materials": ["king_cap", "king_core", "poison_spore", "forest_mushroom"],
     "guaranteedMaterial": "poison_spore",
-    "equipment": ["beetle_hammer", "scorp_helm", "scorp_mail", "scorp_vambrace", "scorp_greaves", "hachi_shuriken", "syaku_dual", "syaku_hammer"],
-    "recipes": []
+    "newMaterials": {
+      "king_cap": {"name": "菌王の傘皮", "color": "#b0503a", "desc": "沼冠の菌王の大きな傘から剥ぎ取った厚い皮。（腐毒の沼地）"},
+      "king_core": {"name": "菌王の菌核", "color": "#d8c070", "desc": "沼冠の菌王の体の芯にある、生命力の詰まった塊。（腐毒の沼地）"}
+    },
+    "drops": {"king_cap": [1, 1, 2], "king_core": [0.5, 1, 1]},
+    "recipes": [
+      {"id": "king_shroom_helm", "name": "菌王の大傘", "slot": "head", "cost": {"king_cap": 2, "king_core": 1}, "defense": 14, "skills": {"regen": 3, "hp_up": 3, "heal_up": 1}},
+      {"id": "king_shroom_mail", "name": "菌王の胴衣", "slot": "body", "cost": {"king_cap": 2, "king_core": 1, "poison_spore": 2}, "defense": 14, "skills": {"hp_up": 5, "regen": 2}},
+      {"id": "king_shroom_vambrace", "name": "菌王の腕甲", "slot": "arm", "cost": {"king_cap": 2, "poison_spore": 2}, "defense": 14, "skills": {"heal_up": 3, "regen": 2, "hp_up": 2}},
+      {"id": "king_shroom_faulds", "name": "菌王の腰巻", "slot": "waist", "cost": {"king_cap": 1, "forest_mushroom": 1}, "defense": 14, "skills": {"hp_up": 3, "heal_up": 3, "regen": 1}},
+      {"id": "king_shroom_greaves", "name": "菌王の脚甲", "slot": "leg", "cost": {"king_cap": 2, "poison_spore": 2}, "defense": 14, "skills": {"heal_up": 3, "regen": 2, "hp_up": 2}}
+    ]
   },
   "forest_rabbit": {
     "set": "forest_rabbit",

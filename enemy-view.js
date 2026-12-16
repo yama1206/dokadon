@@ -95,7 +95,7 @@ function measure(T, root) {
 }
 
 async function makeHunter() {
-  const {newCharacter} = await import('./lib/jsm/dokadon/wardrobe.js?v=0.59.7');
+  const {newCharacter} = await import('./lib/jsm/dokadon/wardrobe.js?v=0.61.0');
   const {animate} = await import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.59.6');
   const avatar = newCharacter({}, 'male');
   await avatar.clothes.dress({}, {}, 'far');

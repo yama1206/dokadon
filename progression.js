@@ -11,7 +11,9 @@ const [catalog, mondan, gear] = await Promise.all([
   load('./data/forge.json'), load('./data/mondan-materials.json'), load('./data/mondan-equipment.json'),
 ]);
 export const bosses = catalog;
-export const materials = {...mondan.materials, ...gear.extraMaterials};
+// ドカドンだけの素材は forge.json のボスの newMaterials に、落ちる確率・数は drops に書く
+export const materials = {...mondan.materials, ...gear.extraMaterials,
+  ...Object.assign({}, ...Object.values(catalog).map(boss => boss.newMaterials))};
 export const weaponTypes = gear.weaponTypes;
 export const armorSlots = {head:'頭', body:'胴', arm:'腕', waist:'腰', leg:'脚'};
 const modelSets = {
@@ -19,6 +21,7 @@ const modelSets = {
   rhino:'rhino', hydra:'hydra', venom:'venom_king', turtle:'turtle', eel:'thunder_eel',
   aqua:'sea_dragon', centi:'centipede', grados:'crystal_king', mole:'mole', felg:'felgnas',
   serpent:'crimson_serpent', dragon:'volcano_dragon', wyv:'frost_wyvern',
+  croc:'swamp_croc',
 };
 const legacyRecipes = new Map(Object.values(bosses).flatMap(boss =>
   boss.recipes.map(recipe => [recipe.id, {...recipe, modelSet:boss.set}])));
@@ -26,7 +29,7 @@ const slots = {arms:'arm', legs:'leg'};
 const all = new Map();
 for (const [id, item] of Object.entries({...gear.weapons, ...gear.armor})) {
   const sourceRecipe = gear.recipes[gear.indexes.recipesByEquipment[id]?.[0]];
-  const set = gear.indexes.armorSetsByPiece[id]?.[0];
+  const set = gear.indexes.armorSetsByPiece[id]?.[0] || (gear.armor[id] && id.startsWith('croc_') ? 'croc' : undefined);
   all.set(id, {id, name:item.name, slot:slots[item.slot] || item.slot, type:item.wtype,
     attack:item.atk, crit:item.crit, defense:item.def, modelSet:modelSets[set],
     element:item.el?.k, boss:item.boss, skills:item.skills, cost:sourceRecipe?.cost ?? null});
@@ -86,8 +89,8 @@ export function materialText(items) {
 }
 
 export function awardHunt(enemy, random = Math.random) {
-  const table = mondan.dropTables[mondan.enemies[enemy].table];
   const boss = bosses[enemy];
+  const table = {...mondan.dropTables[mondan.enemies[enemy].table], ...boss.drops};
   return change(state => {
     const gained = {};
     for (const id of boss.materials) {
@@ -295,7 +298,7 @@ export function skillText(skills) {
 export function skillLevels(equip) {
   const points = {};
   for (const id of Object.values(equip || {})) {
-    for (const [skill, value] of Object.entries(gear.armor[id]?.skills || {})) points[skill] = (points[skill] || 0) + value;
+    for (const [skill, value] of Object.entries(all.get(id)?.skills || {})) points[skill] = (points[skill] || 0) + value;
   }
   return Object.entries(points).map(([id, pts]) => {
     const spec = armorSkills[id];

@@ -21,6 +21,7 @@ with sync_playwright() as p:
     page.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
     page.on('response', lambda r: errors.append(f'{r.status} {r.url}') if r.status >= 400 and 'favicon' not in r.url else None)
     page.goto(base+'enemy-gallery.html')
+    page.wait_for_selector('#enemies option', state='attached')
     ids = page.eval_on_selector_all('#enemies option', 'els=>els.map(e=>e.value)')
     assert len(ids) >= 24, ids
     for i, enemy in enumerate(ids):
