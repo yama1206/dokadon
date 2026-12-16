@@ -157,7 +157,7 @@ def bench():
     print(result,flush=True)
     return result
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(channel=args.channel,args=['--enable-unsafe-swiftshader'])
+    browser=pw.chromium.launch(channel=args.channel,args=['--mute-audio','--enable-unsafe-swiftshader'])
     page=browser.new_page(viewport={'width':1200,'height':820})
     check(page)
     page.set_default_timeout(12000)
@@ -290,13 +290,16 @@ with sync_playwright() as pw:
      localStorage.setItem(p.saveKey,JSON.stringify(data));return JSON.stringify(data);
     }""")
     assert len(json.loads(save)['armor'])==5
-    for mode in ['visual=wardrobe','visual=wardrobe&village','visual=wardrobe&sex=male','']:
+    # The last one is an old link: the box hunter is gone, so it must open the same 3D hunter.
+    for mode in ['','village','sex=male','visual=classic']:
         game.goto(args.origin+'/hunt3d.html?'+mode,wait_until='domcontentloaded')
         game.wait_for_selector('#ld',state='hidden',timeout=30000)
         game.wait_for_timeout(900)
         if not args.no_screenshots:game.screenshot(path=args.out/('game'+str(len(mode))+'.png'))
         assert game.evaluate("localStorage.getItem('dokadon3d_forge_v1')")==save
-        if mode=='visual=wardrobe':
+        assert game.evaluate("HUNT.H.appearance.sex")==('male' if mode=='sex=male' else 'female')
+        assert game.evaluate("!!HUNT.H.clothes.stage")
+        if mode=='':
             assert game.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/wardrobe/rabbit-'))")
             game.keyboard.down('w')
             game.wait_for_timeout(300)
@@ -323,13 +326,30 @@ with sync_playwright() as pw:
          localStorage.setItem(p.saveKey,JSON.stringify({crafted:Object.fromEntries(items.map(i=>[i.id,true])),armor:Object.fromEntries(items.map(i=>[i.slot,i.id]))}));
         }""",set_id)
         for sex in ['male'] if set_id in ('forest_rabbit','stag_beetle') else ['female','male']:
-            game.goto(args.origin+'/hunt3d.html?visual=wardrobe&sex='+sex,wait_until='domcontentloaded')
+            game.goto(args.origin+'/hunt3d.html?sex='+sex,wait_until='domcontentloaded')
             game.wait_for_selector('#ld',state='hidden',timeout=30000)
             game.wait_for_timeout(900)
             if not args.no_screenshots:game.screenshot(path=args.out/('game-'+set_id+'-'+sex+'.png'))
             assert game.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/wardrobe/%s-%s-'))"%({'forest_rabbit':'rabbit'}.get(set_id,set_id),sex))
             assert game.evaluate("HUNT.H.clothes.stage.children.filter(o=>o.name!=='undersuit').map(o=>o.name==='face').sort().join()")==('false' if sex=='male' and set_id in ('mushroom','turtle','thunder_eel','sea_dragon') else 'false,true')
             assert game.evaluate("HUNT.H.appearance.face")==20
+    # The body chosen in the gallery is used without any link option.
+    for sex in ['male','female']:
+        game.evaluate("([v,sex])=>localStorage.setItem('dokadon3d_appearance_v1',JSON.stringify({...JSON.parse(v),sex}))",[look,sex])
+        game.goto(args.origin+'/hunt3d.html',wait_until='domcontentloaded')
+        game.wait_for_selector('#ld',state='hidden',timeout=30000)
+        assert game.evaluate("HUNT.H.appearance.sex")==sex
+    # Armor without a 3D model leaves the undersuit, never a box.
+    bare=game.evaluate("""async()=>{
+     const p=await import('./progression.js'),c=await (await import('./lib/jsm/dokadon/wardrobe.js?v=0.66.0')).catalog();
+     const items=p.allEquipment.filter(i=>i.slot==='body'&&!c[i.modelSet]);
+     localStorage.setItem(p.saveKey,JSON.stringify({crafted:{[items[0].id]:true},armor:{body:items[0].id}}));
+     return items.map(i=>i.name+'/'+i.modelSet);
+    }""")
+    print('No 3D model',len(bare),bare)
+    game.goto(args.origin+'/hunt3d.html',wait_until='domcontentloaded')
+    game.wait_for_selector('#ld',state='hidden',timeout=30000)
+    assert game.evaluate("HUNT.H.clothes.stage.children.map(o=>o.name).sort().join()")=='face,undersuit'
     browser.close()
 print('Browser errors',errors)
 assert not errors

@@ -9,7 +9,7 @@ export function createVillageNet({capture,buildRemote,onChange,toast}){
  const remotes=new Map();                         // id -> {model,target,loading}
  let myReady=false,departing=false,lastControl=null;
 
- function url(extra){const q=new URLSearchParams({v:'0.59.2',...extra});const current=new URLSearchParams(location.search);for(const key of ['netfast','netdebug','quality','visual','sex'])if(current.has(key))q.set(key,current.get(key));return 'hunt3d.html?'+q}
+ function url(extra){const q=new URLSearchParams({v:'0.59.2',...extra});const current=new URLSearchParams(location.search);for(const key of ['netfast','netdebug','quality','sex'])if(current.has(key))q.set(key,current.get(key));return 'hunt3d.html?'+q}
  function remember(){const q=new URLSearchParams(location.search);if(room){q.set('room',role);q.set('code',code)}else{q.delete('room');q.delete('code')}history.replaceState(null,'','?'+q)}
 
  async function open(r,c){if(room)leave();status='connecting';error='';onChange();
@@ -53,10 +53,10 @@ export function createVillageNet({capture,buildRemote,onChange,toast}){
    else room.transport.send({t:'st',s:mine},options)}
   // 仲間の姿
   for(const [id,s] of Object.entries(state.players)){if(id===me||!s)continue;let r=remotes.get(id);
-   if(!r){r={target:s,loading:true,eq:JSON.stringify(s.eq)};remotes.set(id,r);buildRemote(s.eq,id).then(model=>{if(remotes.get(id)!==r){model.dispose();return}r.model=model;r.loading=false}).catch(e=>{console.warn(e)})}
+   if(!r){r={target:s,loading:true,eq:JSON.stringify(s.eq)};remotes.set(id,r);buildRemote(s.eq,id).then(model=>{if(remotes.get(id)!==r){model.dispose();return}r.model=model;r.loading=false}).catch(e=>{console.warn(e);setTimeout(()=>{if(remotes.get(id)===r)remotes.delete(id)},5000)})}
    r.target=s;
    if(!r.loading&&JSON.stringify(s.eq)!==r.eq){// 装備を替えたら作りなおす
-    const old=r.model;r.loading=true;r.eq=JSON.stringify(s.eq);buildRemote(s.eq,id).then(model=>{old.dispose();r.model=model;r.loading=false})}
+    const old=r.model;r.loading=true;r.eq=JSON.stringify(s.eq);buildRemote(s.eq,id).then(model=>{old.dispose();r.model=model;r.loading=false}).catch(e=>{console.warn(e);r.loading=false})}
    if(r.model)r.model.apply(r.target,dt)}
   for(const id of [...remotes.keys()])if(!state.players[id])dropRemote(id)}
 

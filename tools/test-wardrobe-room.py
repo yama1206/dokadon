@@ -9,7 +9,7 @@ args=parser.parse_args()
 code=randrange(100000,999999)
 errors=[]
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(channel=args.channel,args=['--disable-background-timer-throttling','--disable-renderer-backgrounding'])
+    browser=pw.chromium.launch(channel=args.channel,args=['--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding'])
     ctx=browser.new_context(viewport={'width':640,'height':400})
     players=[]
     for i in range(4):
@@ -24,7 +24,7 @@ with sync_playwright() as pw:
               localStorage.setItem(p.saveKey,JSON.stringify({crafted:Object.fromEntries(a.map(i=>[i.id,true])),armor:Object.fromEntries(a.map(i=>[i.slot,i.id]))}));
             }""")
         mode='lguest' if i else 'lhost'
-        page.goto(f'{args.origin}/hunt3d.html?visual=wardrobe&netdebug=1&mode={mode}&code={code}',wait_until='domcontentloaded')
+        page.goto(f'{args.origin}/hunt3d.html?netdebug=1&mode={mode}&code={code}',wait_until='domcontentloaded')
         page.wait_for_selector('#ld',state='hidden',timeout=30000)
         players.append(page)
     for p in players:

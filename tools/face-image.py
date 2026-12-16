@@ -4,7 +4,7 @@ python tools/face-image.py FOLDER   reads FOLDER/faces.json, writes img/3d/wardr
                                     and lib/jsm/dokadon/face-pictures.js. Run from the repository root.
 faces.json: [{"index":5,"file":"male-1","picture":"m1.webp","center":x,"chin":y,"eye":y,
               "outline":[[y,left,right],...],"iris":[[x,y,rx,ry],[x,y,rx,ry]]},...] in picture pixels.
-  index  position in APPEARANCE.face (block-hunter.js)
+  index  position in APPEARANCE.face (appearance.js)
   edge   pixels to stay inside the outline; default 5 when the outline is the inner side of the line
   eyeY, half  height of the eyes and half width there in face units; defaults 1 and .76
   gray   true when the iris has almost no colour

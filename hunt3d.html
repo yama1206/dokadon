@@ -101,7 +101,6 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 <script src="game-content.js"></script>
 <script type="module">
 import * as THREE from 'three';
-import {createRabbitDisplay,loadRabbitAtlas} from './lib/jsm/dokadon/hunter-2d.js?v=2';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js';
@@ -112,12 +111,13 @@ import {BossEffects} from './boss-effects.js?v=0.64.0';
 import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.64.0';
 import {BossTelegraph} from './boss-telegraph.js?v=0.64.0';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.59.6';
+import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.66.0';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.59.6';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
-import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry,normalizeAppearance,readAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.59.2-rabbit3';
-import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.59.2';
-const T=THREE,VER='0.65.0',$=id=>document.getElementById(id);
+import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
+import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.66.0';
+import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
+const T=THREE,VER='0.66.0',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('wardrobe.html?v='+VER,'_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
@@ -126,16 +126,13 @@ const params=new URLSearchParams(location.search);
 // 敵ギャラリー（enemy-gallery.html）から開く表示専用モード。?enemyView=<敵ID>。ゲームと同じ形・動きをそのまま見せる
 const enemyView=globalThis.DOKADON_TRIAL?null:params.get('enemyView');
 if(bossInspect||enemyView)document.body.classList.add('boss-inspect');
-// Keep Studio model-fitting previews and an explicit classic opt-out intact.
-const BLOCK_HUNTER=params.get('visual')!=='classic'&&!globalThis.DOKADON_TRIAL&&!params.has('fit');
-const wardrobeMode=BLOCK_HUNTER&&params.get('visual')==='wardrobe';
+// Studio's trial pages (and ?fit) check parts made by Studio itself, which only the old part loader can show.
+const STUDIO_FIT=!!globalThis.DOKADON_TRIAL||params.has('fit');
 const mode=params.get('mode'), mockMode=mode==='mock', online=['host','guest','lhost','lguest'].includes(mode);
-const rabbit2DRequested=BLOCK_HUNTER&&params.get('visual')==='2.5d'&&!online&&!mockMode;
-let rabbitDisplay=null,rabbit2DStatus='',rabbitRigDebug=null;
 // 拠点の村（?village）。狩りは村のギルドから from=village で始まり、終わると村へ戻る
 const VILLAGE=params.has('village')&&!online&&!mockMode, FROM_VILLAGE=params.get('from')==='village';let VIL=null,VUI=null,VNET=null;
 // 狩りから村へ戻る（部屋でつながっていたら、同じ部屋に戻る）
-function villageURL(){const q=new URLSearchParams({village:'guild',v:VER});for(const key of ['netfast','netdebug','quality','visual','sex','rabbitPreview','rabbitDirections','rabbitBlend','rabbitRigDebug'])if(params.has(key))q.set(key,params.get(key));if(online&&FROM_VILLAGE){q.set('room',{host:'host',guest:'guest',lhost:'lhost',lguest:'lguest'}[mode]);q.set('code',params.get('code'))}return 'hunt3d.html?'+q}
+function villageURL(){const q=new URLSearchParams({village:'guild',v:VER});for(const key of ['netfast','netdebug','quality','sex'])if(params.has(key))q.set(key,params.get(key));if(online&&FROM_VILLAGE){q.set('room',{host:'host',guest:'guest',lhost:'lhost',lguest:'lguest'}[mode]);q.set('code',params.get('code'))}return 'hunt3d.html?'+q}
 let room;
 if(online){
  $('ld').textContent='ルームに接続中…';
@@ -233,29 +230,7 @@ const C={skin:0xf2c9a0,fur:0x7a3a24,furL:0xa85c36,lea:0x5a3a24,leaD:0x3a2618,iro
 
 // ===== ハンター（暴角獣の素材の防具・大剣） =====
 
-function buildHunter(){const o=new T.Group(),pivot=joint('pivot',o,0,0.6,0),body=joint('body',pivot,0,-0.6,0),J={};
- J.hips=joint('hips',body,0,0.95,0);J.spine=joint('spine',J.hips,0,0.1,0);J.chest=joint('chest',J.spine,0,0.2,0);J.neck=joint('neck',J.chest,0,0.27,0);J.head=joint('head',J.neck,0,0.08,0);
- for(const [s,x] of [['L',1],['R',-1]]){J['uArm'+s]=joint('uArm'+s,J.chest,0.2*x,0.2,0);J['fArm'+s]=joint('fArm'+s,J['uArm'+s],0,-0.29,0);J['hand'+s]=joint('hand'+s,J['fArm'+s],0,-0.26,0);
-  J['thigh'+s]=joint('thigh'+s,J.hips,0.1*x,-0.03,0);J['shin'+s]=joint('shin'+s,J['thigh'+s],0,-0.44,0);J['foot'+s]=joint('foot'+s,J['shin'+s],0,-0.43,0)}
- // 腰
- part(J.hips,CYL,C.lea,[0,0,0],[0.18,0.1,0.15]);part(J.hips,new T.CylinderGeometry(0.17,0.27,0.3,14,1,true),C.fur,[0,-0.15,0],null,null,0.014,toon(C.fur,{side:T.DoubleSide}));
- boxPart(J.hips,0.12,0.12,0.03,C.iron,[0,-0.02,0.15]);
- part(J.spine,SPH,C.cloth,[0,0.1,0],[0.15,0.17,0.12]);
- part(J.chest,SPH,C.lea,[0,0.1,0],[0.21,0.22,0.15]);part(J.chest,SPH,C.iron,[0,0.13,0.075],[0.17,0.15,0.09]);
- for(const x of[-0.06,0.06])part(J.chest,SPHL,C.gold,[x,0.06,0.16],[0.018,0.018,0.018],null,0);
- part(J.chest,SPH,C.fur,[0,0.25,-0.02],[0.27,0.1,0.19]);
- part(J.neck,CYL,C.skin,[0,0.03,0],[0.055,0.1,0.055]);
- // 頭（兜の下に顔）
- part(J.head,SPH,C.skin,[0,0.11,0.01],[0.112,0.122,0.112]);
- part(J.head,SPH,C.fur,[0,0.165,-0.015],[0.128,0.1,0.13]);boxPart(J.head,0.22,0.035,0.05,C.iron,[0,0.155,0.095],null,0.008);
- for(const x of[-1,1]){part(J.head,SPH,C.eye,[0.042*x,0.11,0.105],[0.016,0.022,0.01],null,0);
-  part(J.head,taper([V(0.08*x,0.19,0.04),V(0.17*x,0.24,0.06),V(0.21*x,0.34,0.13)],0.035,0.004),C.ivory,null,null,null,0.008)}
- // 腕
- for(const [s,x] of [['L',1],['R',-1]]){part(J['uArm'+s],SPH,C.fur,[0.035*x,0.0,0],[0.115,0.085,0.105]);part(J['uArm'+s],SPH,C.ivory,[0.06*x,0.03,0],[0.08,0.05,0.08],[0,0,-0.4*x]);
-  part(J['uArm'+s],CAP(0.18,0.062),C.cloth,[0,-0.14,0]);part(J['fArm'+s],CAP(0.16,0.06),C.lea,[0,-0.12,0]);part(J['fArm'+s],CYL,C.iron,[0,-0.06,0],[0.07,0.06,0.07]);
-  part(J['hand'+s],SPH,C.leaD,[0,-0.04,0.01],[0.055,0.06,0.055]);
-  part(J['thigh'+s],CAP(0.28,0.088),C.cloth,[0,-0.2,0]);part(J['shin'+s],CAP(0.28,0.074),C.lea,[0,-0.21,0]);part(J['shin'+s],SPH,C.iron,[0,0,0.03],[0.075,0.08,0.07]);
-  part(J['shin'+s],CYL,C.fur,[0,-0.3,0],[0.085,0.1,0.085]);part(J['foot'+s],SPH,C.leaD,[0,0.0,0.05],[0.07,0.055,0.13])}
+function buildSword(){
  // 大剣（暴角獣の角の刃）
  const sw=new T.Group();sw.name='sword';const bm=new T.MeshToonMaterial({color:C.ivory,gradientMap:gtex});
  part(sw,CYL,C.lea,[0,0,-0.15],[0.028,0.36,0.028],[Math.PI/2,0,0],0.008);part(sw,SPH,C.iron,[0,0,-0.34],[0.04,0.04,0.04],null,0.008);
@@ -264,10 +239,10 @@ function buildHunter(){const o=new T.Group(),pivot=joint('pivot',o,0,0.6,0),body
  const tip=new T.Mesh(new T.CylinderGeometry(0,0.13,0.3,3),bm);tip.rotation.set(Math.PI/2,0,Math.PI/2);tip.scale.set(1,1,0.27);tip.position.set(0,-0.03,1.6);tip.castShadow=true;sw.add(tip);
  tip.add(new T.Mesh(tip.geometry,olMat(0.05)));
  for(let i=0;i<4;i++)part(sw,SPHL,C.iron,[0.02,0.08,0.4+i*0.3],[0.02,0.02,0.02],null,0);
- if(BLOCK_HUNTER)fitBlockWeapon(sw,bm);
+ if(!STUDIO_FIT)fitWeaponShape(sw,bm);
  else if(weapon.type!=='greatsword')fitPracticeWeapon(sw,bm);
  else if(weapon.attack)fitForgedBlade(sw,bm,weapon.id);
- return {o,pivot,body,J,sword:sw,bladeMat:bm,rig:{J,names:HN,n:HN.length},bx:0,by:-0.6,bz:0}}
+ return {sword:sw,bladeMat:bm}}
 
 function fitForgedBlade(sword,material,id){
  const profiles={
@@ -289,7 +264,7 @@ function fitForgedBlade(sword,material,id){
 }
 
 function gearColor(item){return sharedGearColor(T,item)}
-function fitBlockWeapon(sword,material){
+function fitWeaponShape(sword,material){
  // Keep the grip and +Z attack axis unchanged; only rebuild the silhouette.
  for(const child of sword.children)child.visible=false;
  material.color.setHex(gearColor(weapon));
@@ -798,81 +773,46 @@ function readHunterEquip(){
  }));
 }
 
-function buildTemporaryArmor(J,item){
- const pieces=[];
- const color=gearColor(item);
- const forms={
-  head:[['head',[.22,.12,.25],[0,.20,-.035]]],
-  body:[['chest',[.49,.46,.31],[0,-.13,.025]],['spine',[.42,.27,.28],[0,.015,.015]]],
-  waist:[['hips',[.47,.19,.32],[0,.015,0]]],
-  arm:[['uArmL',[.24,.19,.22],[.02,-.03,0]],['uArmR',[.24,.19,.22],[-.02,-.03,0]],
-       ['fArmL',[.17,.26,.18],[0,-.14,.014]],['fArmR',[.17,.26,.18],[0,-.14,.014]]],
-  leg:[['shinL',[.21,.39,.20],[0,-.14,.024]],['shinR',[.21,.39,.20],[0,-.14,.024]]],
- };
- for(const [joint,size,at] of forms[item.slot]){
-  const mesh=boxPart(J[joint],...size,color,at,null,0);
-  mesh.name=item.id;
-  mesh.visible=false;
-  mesh.receiveShadow=false;
-  pieces.push(mesh);
- }
- return {meshes:pieces,dispose(){for(const mesh of pieces){mesh.removeFromParent();mesh.geometry.dispose()}}};
-}
-
 // ハンターの骨組み（村人なども同じ骨組みと同じモーションで動かせる）。腕は絵に合わせたTポーズの曲げが入った状態で返る
-const wardrobeSex=params.get('sex')==='male'?'male':'female';
-function makeHunterRig(){return sharedHunterRig(T,BLOCK_HUNTER,wardrobeMode,wardrobeSex)}
+function makeHunterRig(){return sharedHunterRig(T,!STUDIO_FIT)}
 async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverride){
  const appearance=equipOverride?normalizeAppearance(appearanceOverride):readAppearance();
- const {o,pivot,body,J,seg,skel}=makeHunterRig();
+ if(!equipOverride&&['male','female'].includes(params.get('sex')))appearance.sex=params.get('sex');
+ const {o,pivot,body,J,seg,skel}=STUDIO_FIT?makeHunterRig():sharedHunterRig(T,true,true,appearance.sex);
  let sets={};
  try{
   const response=await fetch('img/3d/hunter/catalog.json'+QV);
   if(!response.ok)throw new Error('防具一覧を読み込めません');
   sets=(await response.json()).sets||{};
- }catch(error){if(!BLOCK_HUNTER)throw error;console.warn('防具画像一覧を取得できません',error)}
- const loader=BLOCK_HUNTER?null:new (await import('./lib/jsm/loaders/GLTFLoader.js')).GLTFLoader(),active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
- if(wardrobeMode){
-  let clothes;
+ }catch(error){if(STUDIO_FIT)throw error;console.warn('防具画像一覧を取得できません',error)}
+ const active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
+ if(!STUDIO_FIT){
+  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.66.0');
+  const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
+  const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
   try{
-   const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.61.0');
-   const models=await api.catalog();
-   clothes=api.wardrobe({o,pivot,body,J,seg,skel},models,wardrobeSex);
-   const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
-   await dress(equip);
-   for(const nm in SK.bind)J[nm].rotation.set(0,0,0);
-   return {o,pivot,body,J,sword,bladeMat,sets,equip,clothes,active,base:{dispose:()=>clothes.dispose()},
-    async equipSlot(k,id){if(!await dress({...equip,[k]:id}))return false;equip[k]=id;return true},
-    updateLining(){},rig:{J,names:HN,n:HN.length},bx:0,by:-.6,bz:0,la:-SK.fArm[1],lf:-SK.hand[1],skinned:true,blocky:true,appearance};
-  }catch(error){clothes?.dispose();console.warn('装着モデルを読み込めないため従来表示に戻します',error)}
+   try{await dress(equip)}catch(error){
+    console.warn('防具の3Dモデルを読み込めないため、防具なしで表示します',error);
+    await dress({});
+   }
+  }catch(error){clothes.dispose();throw error}
+  for(const nm in SK.bind)J[nm].rotation.set(0,0,0);
+  return {o,pivot,body,J,sword,bladeMat,sets,equip,clothes,active,base:{dispose:()=>clothes.dispose()},
+   async equipSlot(k,id){if(!await dress({...equip,[k]:id}))return false;equip[k]=id;return true},
+   updateLining(){},rig:{J,names:HN,n:HN.length},bx:0,by:-.6,bz:0,la:-SK.fArm[1],lf:-SK.hand[1],skinned:true,blocky:true,appearance};
  }
- const base=BLOCK_HUNTER?buildBlockMesh(T,o,skel,HN,baseBlocks(appearance),gtex):await loadHunterPart(loader,'base','base',{},seg,skel,o);
+ const loader=new (await import('./lib/jsm/loaders/GLTFLoader.js')).GLTFLoader();
+ const base=await loadHunterPart(loader,'base','base',{},seg,skel,o);
  // Show exposed sections of the undersuit when checking armor fits.
  if(new URLSearchParams(location.search).get('fit')==='pink'){
   base.meshes[0].material=new T.MeshBasicMaterial({color:0xff008c,toneMapped:false});
  }
- const applyLining=BLOCK_HUNTER?()=>{}:hunterLining(base,sets), fitted={};
- let fitKey='';
- const updateLining=()=>{
-  const outfit=Object.fromEntries(SLOTS.map(([slot])=>[slot,fitted[slot]||'none']));
-  if(BLOCK_HUNTER){
-   const key=SLOTS.map(([slot])=>outfit[slot]==='forest_rabbit'?'1':'0').join('');
-   if(key!==fitKey){
-    const next=buildBlockMesh(T,o,skel,HN,baseBlocks(appearance,outfit),gtex);
-    base.dispose();base.meshes=next.meshes;base.dispose=next.dispose;fitKey=key;
-   }
-  }else applyLining(outfit);
- };
+ const applyLining=hunterLining(base,sets), fitted={};
+ const updateLining=()=>applyLining(Object.fromEntries(SLOTS.map(([slot])=>[slot,fitted[slot]||'none'])));
  base.meshes.forEach(mesh=>mesh.visible=true);
  async function equipSlot(key,name){
   const current=revision[key]=(revision[key]||0)+1;
   const item=armorRecipe(name,key), set=item?.modelSet, spec=sets[set]?.parts;
-  if(BLOCK_HUNTER){
-   const visual=armorVisualArgs(T,item,set);
-   const blocks=item?armorBlocks(key,visual.color,visual.seed,visual.set):[];
-   const assets=blocks.length?[buildBlockMesh(T,o,skel,HN,blocks,gtex)]:[];
-   active[key]?.forEach(asset=>asset.dispose());active[key]=assets;equip[key]=name;fitted[key]=set||null;return true;
-  }
   const paired=key==='arm'||key==='leg';
   const keys=paired?[key+'L',key+'R']:[key];
   const extras=key==='body'?['shoulderL','shoulderR']:key==='arm'?['upperArmL','upperArmR']:[];
@@ -885,7 +825,6 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
    return false;
   }
   if(failure)assets.splice(0).forEach(asset=>asset.dispose());
-  if(item&&(!spec||failure))assets.push(buildTemporaryArmor(J,item));
   active[key]?.forEach(asset=>asset.dispose());
   assets.forEach(asset=>asset.meshes.forEach(mesh=>mesh.visible=true));
   active[key]=assets;
@@ -898,7 +837,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
   try{await equipSlot(key,equip[key])}catch(error){console.warn('防具を読み込めません',key,error);equip[key]='none'}
  }));
  updateLining(equip);
- return {o,pivot,body,J,sword,bladeMat,sets,equip,equipSlot,updateLining,active,base,rig:{J,names:HN,n:HN.length},bx:0,by:-0.6,bz:0,la:-SK.fArm[1],lf:-SK.hand[1],skinned:true,blocky:BLOCK_HUNTER,appearance}}
+ return {o,pivot,body,J,sword,bladeMat,sets,equip,equipSlot,updateLining,active,base,rig:{J,names:HN,n:HN.length},bx:0,by:-0.6,bz:0,la:-SK.fArm[1],lf:-SK.hand[1],skinned:true,blocky:false,appearance}}
 
 
 // ---------- ハンター ----------
@@ -2051,7 +1990,7 @@ const remoteHead=new T.SphereGeometry(.19,10,8);
 // player's equipment from the local save. The village has separate equipment packets.
 async function loadRemoteBody(model,id){
  const [{newCharacter},{animate}]=await Promise.all([
-  import('./lib/jsm/dokadon/wardrobe.js?v=0.61.0'),import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.59.6')
+  import('./lib/jsm/dokadon/wardrobe.js?v=0.66.0'),import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.66.0')
  ]);
  if(remoteHunters.get(id)!==model)return;
  const avatar=newCharacter({},'female');
@@ -2083,7 +2022,7 @@ function syncRemoteHunters(players,dt,round,buffered=false){
    const mat=new T.MeshToonMaterial({color:player.id==='p1'?0xe4ba55:0x54bfd2,gradientMap:gtex});
    const body=new T.Mesh(remoteBody,mat),head=new T.Mesh(remoteHead,mat);
    body.position.y=.69;head.position.y=1.57;model.add(body,head);scene.add(model);remoteHunters.set(player.id,model);
-   if(wardrobeMode)loadRemoteBody(model,player.id).catch(console.warn);
+   if(!STUDIO_FIT)loadRemoteBody(model,player.id).catch(console.warn);
   }
   const snap=model.userData.round!==round||Math.hypot(player.x-model.position.x,player.z-model.position.z)>3;
   const k=snap||buffered?1:visualAlpha(dt);
@@ -2234,7 +2173,7 @@ function labelSprite(text){const c=document.createElement('canvas');c.width=128;
  g.fillStyle='#f6e2b0';g.font='bold 26px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,64,26);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
  const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(.6,.225,1);s.renderOrder=5;return s}
 async function buildRemoteHunter(eq,id){const valid={};for(const [slot] of SLOTS)valid[slot]=typeof eq?.[slot]==='string'?eq[slot]:'none';
- const hb=buildHunter(),r=await buildSkinnedHunter(hb.sword,hb.bladeMat,valid,eq?.appearance);
+ const hb=buildSword(),r=await buildSkinnedHunter(hb.sword,hb.bladeMat,valid,eq?.appearance);
  r.J.handR.scale.set(1,1,1);r.J.handL.scale.set(1,1,1);r.J.chest.add(r.sword);r.sword.applyMatrix4(SW_BACK);
  r.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});const label=labelSprite(String(id).toUpperCase());label.position.y=2.25;r.o.add(label);scene.add(r.o);
  const qa=new T.Quaternion(),qb=new T.Quaternion();let first=true;
@@ -2367,7 +2306,7 @@ function updatePerf(ms){
 }
 let last=performance.now(),acc=0;
 function loop(now){const ms=now-last,dt=Math.min(0.05,Math.max(0,ms)/1000);last=now;if(!window.HUNT_MANUAL)step(dt);
- if(paused&&H.sets&&Object.keys(H.sets).length>1){const fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),side=innerWidth>innerHeight?1.1:0;cam.position.set(H.x+fx*3.4-fz*side,1.3,H.z+fz*3.4+fx*side);cam.lookAt(H.x-fz*side,1.0,H.z+fx*side)}rabbitDisplay?.update(cam);renderBattle(dt);rabbitRigDebug?.draw(cam);if(online||mockMode||VILLAGE)updatePerf(ms);requestAnimationFrame(loop)}
+ if(paused&&H.sets&&Object.keys(H.sets).length>1){const fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),side=innerWidth>innerHeight?1.1:0;cam.position.set(H.x+fx*3.4-fz*side,1.3,H.z+fz*3.4+fx*side);cam.lookAt(H.x-fz*side,1.0,H.z+fx*side)}renderBattle(dt);if(online||mockMode||VILLAGE)updatePerf(ms);requestAnimationFrame(loop)}
 function previewBoss(boss){
  bullInit(boss);
  M.o.position.set(0,0,0);
@@ -2475,21 +2414,16 @@ async function openEnemyView(){
 if(enemyView)await openEnemyView();
 else if(!trialBossId||customBoss){
 if(bossInspect){previewBoss(customBoss);$('ld').style.display='none'}else{
-let hb=buildHunter();
-const motionAssets=loadHunterMotions(HN,{blocky:BLOCK_HUNTER});
-if(!/[?&]puppet/.test(location.search))try{hb=await buildSkinnedHunter(hb.sword,hb.bladeMat)}catch(e){console.error('3Dモデルの読み込みに失敗',e)}
+let hb=buildSword();
+const motionAssets=loadHunterMotions(HN,{blocky:!STUDIO_FIT});
+try{hb=await buildSkinnedHunter(hb.sword,hb.bladeMat)}catch(error){
+ $('ld').textContent='ハンターの3Dモデルを読み込めませんでした。通信を確認してください。 ';
+ const again=document.createElement('a');again.href=location.href;again.textContent='もう一度読み込む';again.onclick=e=>{e.preventDefault();location.reload()};$('ld').append(again);
+ throw error;
+}
 const boss=await loadHuntBoss();
 hb.motionAssets=await motionAssets;
 hunterInit(hb);bullInit(boss);initTrail();
- if(rabbit2DRequested&&params.get('rabbitRigDebug')==='1'){
-   try{const {createRigDebugOverlay}=await import('./lib/jsm/dokadon/hunter-2d-rig.js?v=1');rabbitRigDebug=createRigDebugOverlay(T,H,cv)}catch(error){console.warn('2.5D関節試験表示を開始できません',error)}
- }
- if(rabbit2DRequested){
-   try{const atlas=await loadRabbitAtlas(params.get('rabbitDirections')||'auto');
-     rabbitDisplay=createRabbitDisplay(T,H,atlas,{preview:params.get('rabbitPreview')==='1',recipe:armorRecipe,slots:SLOTS,blend:params.get('rabbitBlend')==='1'});
-     rabbit2DStatus=rabbitDisplay?'　2.5D '+rabbitDisplay.count+'方向'+(params.get('rabbitBlend')==='1'?'（補間）':''):'　2.5D素材なし（3D表示）';
-   }catch(error){console.warn('2.5D試作を開始できません',error);rabbit2DStatus='　2.5D読込失敗（3D表示）'}
- }
 if(VILLAGE){M.o.visible=false;M.dead=true;M.x=999;M.z=999;$('pzr').hidden=true;$('pzv').hidden=true;
  const at=VIL.spots.find(s=>s.id===params.get('village')&&s.spawn)||VIL.spots.find(s=>s.id==='gate');const [sx,sz,sy]=at.spawn;H.x=sx;H.z=sz;H.yaw=sy;camYaw=sy}
 else initBattleSync();
@@ -2497,9 +2431,9 @@ if(mobQuest){M.o.visible=false;M.dead=true;M.deadT=-1e9;M.x=999;M.z=999;$('pzr')
 if(!VILLAGE&&!online&&!mockMode&&!bossInspect)try{await initMobs()}catch(error){console.error('雑魚を出せませんでした',error)}
 if(VILLAGE&&/^(l?host|l?guest)$/.test(params.get('room')||'')&&/^[0-9]{6}$/.test(params.get('code')||''))VNET.resume(params.get('room'),params.get('code'));
 H.potions=progress().items.potion||0;
-$('ver').textContent=(previewGear?'試用：'+previewGear.name:weapon.name)+'　ver '+VER+rabbit2DStatus;$('ld').style.display='none';
+$('ver').textContent=(previewGear?'試用：'+previewGear.name:weapon.name)+'　ver '+VER;$('ld').style.display='none';
 setAct(H,'loco',0.01);
-window.HUNT={get VNET(){return VNET},get MOBS(){return MOBS},skillFx,get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,get rabbitDisplay(){return rabbitDisplay},render:()=>{rabbitDisplay?.update(cam);R.render(scene,cam);rabbitRigDebug?.draw(cam)},camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
+window.HUNT={get VNET(){return VNET},get MOBS(){return MOBS},skillFx,get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
 requestAnimationFrame(loop);
 }
 }
