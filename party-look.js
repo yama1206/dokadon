@@ -5,7 +5,7 @@ const text=value=>typeof value==='string'&&value.length<=64?value:'none';
 
 export function cleanLook(look){
  const a=look?.appearance||{},appearance={};
- for(const key of ['face','hair','hairColor','eyes','skin'])appearance[key]=Number.isInteger(a[key])?a[key]:0;
+ for(const key of ['face','hair','hairColor','eyes','skin','helm'])appearance[key]=Number.isInteger(a[key])?a[key]:0;
  appearance.sex=a.sex==='male'?'male':'female';
  return {...Object.fromEntries(SLOTS.map(slot=>[slot,text(look?.[slot])])),weapon:text(look?.weapon),appearance};
 }

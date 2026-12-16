@@ -52,16 +52,18 @@ def check_rest_pose():
     # The reference sheets place each wrist about 1/8 of body height from center.
     # Check posed geometry in character space, independent of camera and zoom.
     assert page.evaluate("""()=>{
-      const r=wardrobeTest.people[0], mesh=r.clothes.stage.children.find(o=>o.name!=='face');
-      const p=mesh.geometry.attributes.position, v=mesh.position.clone();
+      const r=wardrobeTest.people[0];
       let top=-Infinity, bottom=Infinity;
       const wrists=[[],[]];
-      for(let i=0;i<p.count;i++){
-        mesh.getVertexPosition(i,v);
-        top=Math.max(top,v.y);
-        bottom=Math.min(bottom,v.y);
-        if(Math.abs(p.getX(i))>.67 && Math.abs(p.getX(i))<.72 && p.getY(i)>1.4){
-          wrists[Number(v.x>0)].push(Math.abs(v.x));
+      for(const mesh of r.clothes.stage.children){
+        const p=mesh.geometry.attributes.position, v=mesh.position.clone();
+        for(let i=0;i<p.count;i++){
+          mesh.getVertexPosition(i,v);
+          top=Math.max(top,v.y);
+          bottom=Math.min(bottom,v.y);
+          if(mesh.name!=='hair' && mesh.name!=='face' && Math.abs(p.getX(i))>.67 && Math.abs(p.getX(i))<.72 && p.getY(i)>1.4){
+            wrists[Number(v.x>0)].push(Math.abs(v.x));
+          }
         }
       }
       return wrists.every(points=>{
@@ -180,7 +182,7 @@ with sync_playwright() as pw:
         slot=page.locator('#slots select').nth(i)
         slot.select_option('none')
         ready()
-        assert page.evaluate("wardrobeTest.people[0].clothes.stage.children.some(o=>o.name.includes('undersuit'))")
+        assert page.evaluate("wardrobeTest.people[0].clothes.stage.children.some(o=>o.name.includes('undersuit')||o.name==='hair')")
         shot('remove'+str(i))
         slot.select_option('forest_rabbit')
         ready()
@@ -199,12 +201,12 @@ with sync_playwright() as pw:
         for i in range(5):
             slot=page.locator('#slots select').nth(i)
             slot.select_option('none');ready()
-            assert page.evaluate("wardrobeTest.people[0].clothes.stage.children.some(o=>o.name.includes('undersuit'))")
+            assert page.evaluate("wardrobeTest.people[0].clothes.stage.children.some(o=>o.name.includes('undersuit')||o.name==='hair')")
             shot(set_id+'-'+sex+'-remove'+str(i))
             slot.select_option(set_id);ready()
     # Every face can be chosen with armor on; nothing is stored until the button is pressed.
     seen=set()
-    for sex,faces in [('female',range(18,31)),('male',range(5,18))]:
+    for sex,faces in [('female',range(18,34)),('male',range(5,18))]:
         page.select_option('#sex',sex);ready()
         # The drawn faces are gone; whatever does not fit the body falls back to its first face.
         assert page.eval_on_selector_all('#look-face option','o=>o.map(x=>+x.value)')==list(faces)
@@ -214,7 +216,7 @@ with sync_playwright() as pw:
             seen.add(page.evaluate("(()=>{const o=wardrobeTest.people[0].clothes.stage.children.find(o=>o.name==='face');return o.geometry.uuid+o.material.uuid})()"))
             assert page.evaluate("n=>performance.getEntriesByType('resource').some(r=>r.name.includes('/faces/'+n+'.webp'))",f'{sex}-{n+1}')
             if n<3:shot(f'{sex}-face{n+1}')
-    assert len(seen)==26
+    assert len(seen)==29
     assert page.evaluate("localStorage.getItem('dokadon3d_appearance_v1')") is None
     page.select_option('#sex','female');ready()
     assert page.locator('#look-face').input_value()=='18'
@@ -311,7 +313,7 @@ with sync_playwright() as pw:
               if(!H.clothes)return false;
               for(const [slot,id] of Object.entries({...H.equip})){
                 await H.equipSlot(slot,'none');
-                if(!H.clothes.stage.children.some(o=>o.name.includes('undersuit')))return false;
+                if(!H.clothes.stage.children.some(o=>o.name.includes('undersuit')||o.name==='hair'))return false;
                 await H.equipSlot(slot,id);
               }
               return H.clothes.stage.children.length===1;
@@ -349,7 +351,7 @@ with sync_playwright() as pw:
     print('No 3D model',len(bare),bare)
     game.goto(args.origin+'/hunt3d.html',wait_until='domcontentloaded')
     game.wait_for_selector('#ld',state='hidden',timeout=30000)
-    assert game.evaluate("HUNT.H.clothes.stage.children.map(o=>o.name).sort().join()")=='face,undersuit'
+    assert game.evaluate("HUNT.H.clothes.stage.children.map(o=>o.name).sort().join()")=='face,hair,undersuit'
     browser.close()
 print('Browser errors',errors)
 assert not errors

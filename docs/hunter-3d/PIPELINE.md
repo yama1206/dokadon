@@ -61,6 +61,14 @@ blender -b --factory-startup --python-exit-code 1 -P tools/bake-far-lod.py -- pr
 2. `python tools/face-image.py フォルダー` を実行する。`img/3d/wardrobe/faces/` の画像と `lib/jsm/dokadon/face-pictures.js` が書き換わる。faces.json には今までの顔も残しておく（測った値の控え：`docs/hunter-3d/faces/faces.json`。face-pictures.js は全員分を書き直すため）。
 3. 名前と `sex` を appearance.js の `APPEARANCE.face` の末尾に加える。
 
+画像がフォルダーにない顔は、face-pictures.js の今の行をそのまま残す。三面図の女の子の顔は `tools/face-sheet.py` が描く（大きさが足りない絵を測って描き直す例）。
+
+### 髪型を追加する（v0.70.0以降）
+
+1. `lib/jsm/dokadon/hair.js` の `STYLES` の末尾に足す。`front` は前髪で [生え際の角度, 毛先の角度, 毛先の高さ, 幅, {lift,flare}]、`back` は後ろの段、`pull`・`tails`・`braids` は結び髪、`sway` は揺れる範囲。前髪は髪型ごとに別の形にし、毛先は高さ1.75前後（目に少しかかる）にする。
+2. 同じ順で appearance.js の `APPEARANCE.hair` の末尾に名前を足す。並びは保存と通信に使うので途中に入れない。
+3. `python tools/test-hair.py --origin … --shot 画像.png` で確認する。
+
 ## 回帰試験
 
 起動したリポジトリのルートで実施。Playwright と Edge を使い、本来のセーブに触れない新規ブラウザーコンテキストを用いる。Studio は別データディレクトリで起動する。Studio がない場合は --studio を省略して静的ページだけでも確認可能。

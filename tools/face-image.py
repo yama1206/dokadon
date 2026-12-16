@@ -8,6 +8,7 @@ faces.json: [{"index":5,"file":"male-1","picture":"m1.webp","center":x,"chin":y,
   edge   pixels to stay inside the outline; default 5 when the outline is the inner side of the line
   eyeY, half  height of the eyes and half width there in face units; defaults 1 and .76
   gray   true when the iris has almost no colour
+Faces whose picture is not in FOLDER keep their layer and row.
 Everything that is not plain skin becomes a transparent layer.
 """
 import json,sys,pathlib
@@ -54,9 +55,11 @@ def convert(folder,s,out):
      iris=[[f((x-cx)/ux),f((chin-y)/uy),f(rx/ux),f(ry/uy)] for x,y,rx,ry in s['iris']])
 
 def main(folder):
-    folder=pathlib.Path(folder);rows=[]
+    folder=pathlib.Path(folder);rows=[];target=pathlib.Path('lib/jsm/dokadon/face-pictures.js')
+    old={int(r.split(':')[0]):r.rstrip(',') for r in target.read_text(encoding='utf8').splitlines() if r[:1]==' '}
     for s in json.load(open(folder/'faces.json',encoding='utf8')):
+        if not (folder/s['picture']).exists() and s['index'] in old:rows.append(old[s['index']]);continue
         rows.append(f" {s['index']}:"+json.dumps(convert(folder,s,f"img/3d/wardrobe/faces/{s['file']}.webp"),separators=(',',':')))
     text='// Written by tools/face-image.py: the half width of each face by height, where the irises are and how bright.\nexport const PICTURE={\n'+',\n'.join(rows)+'\n};\n'
-    pathlib.Path('lib/jsm/dokadon/face-pictures.js').write_text(text,encoding='utf8',newline='\n')
+    target.write_text(text,encoding='utf8',newline='\n')
 if __name__=='__main__':main(sys.argv[1])
