@@ -380,7 +380,7 @@ function plants(T, scene, tex, time, lite) {
   }
   // しげみ：崖と丘の足元
   const bushes = place(70, 59.5, 82, (x, z, r, a, out) => streamDistance(x, z) > 4.5 && slope(x, z) < .6 && apart(1.6, out)(x, z));
-  for (const b of bushes) { const s = Math.min(rnd(.7, 1.6), (b.r-57.8)*.8); b.s = [s*1.25, s*.85, s*1.25]; b.y += s*.25; b.tint = [rnd(.85, 1.05), rnd(.9, 1.1), .9]; }
+  for (const b of bushes) { const s = Math.min(rnd(.7, 1.6), (b.r-57.8)*.8); b.s = [s*1.25, s*.85, s*1.25]; b.y -= s*.05; b.tint = [rnd(.85, 1.05), rnd(.9, 1.1), .9]; }
   scatter(T, scene, merge(T, [[lump(T, random, 1, .2), (x, y) => { const v = .55+.5*step(-.6, .9, y); return [v*.95, v, v*.75]; }]]), leaf, bushes, pie(4));
 
   // 草：風でゆれる。土の所は少なくする
