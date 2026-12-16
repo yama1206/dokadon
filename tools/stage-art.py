@@ -1,0 +1,235 @@
+"""ステージの地面と遠景の画像を、ComfyUI の Z-Image Turbo で作る（numpy と Pillow が必要）。
+
+  python tools/stage-art.py ground   作業フォルダ [--seeds 3]   地面の元画像 grass / dirt / stone
+  python tools/stage-art.py far      作業フォルダ [--seeds 3]   遠景の元画像（横長）
+  python tools/stage-art.py tile     元画像 出力 [--size 1024]   上下左右の継ぎ目を消す
+  python tools/stage-art.py panorama 左の画像 右の画像 出力      2枚をつなぎ、左右の端もつながる1周分にする
+  python tools/stage-art.py selftest                             継ぎ目消しの計算を確かめる（ComfyUI 不要）
+
+元画像と途中の画像はリポジトリの外に置く。同じ名前のファイルがあれば作り直さない。
+"""
+import argparse, io, json, os, random, time, urllib.parse, urllib.request, uuid
+import numpy as np
+from PIL import Image
+
+COMFY = 'http://127.0.0.1:8188'
+PAINT = ('bright hand-painted fantasy adventure game environment art, rich natural detail, believable materials, '
+         'slightly simplified anime shapes, vivid natural colors')
+GROUND = {
+    'grass': 'seamless game ground texture of wild untamed meadow, strictly top-down view straight from above, '
+             'dense grass blades of mixed length, small clover and moss patches, close shades of natural green, '
+             'evenly distributed, even flat lighting, ',
+    'dirt': 'seamless game ground texture of trampled wilderness earth, strictly top-down view straight from above, '
+            'warm brown soil with small pebbles, thin roots and a few dry grass bits, evenly distributed, even flat lighting, ',
+    'stone': 'seamless game ground texture of a weathered cliff rock surface, strictly top-down view straight from above, '
+             'warm grey layered rock with deep cracks and small moss patches, evenly distributed, even flat lighting, ',
+}
+FAR = ('very wide panoramic view of a vast untamed wilderness valley, horizon line exactly level across the lower third of the picture, '
+       'deep blue summer sky with towering white cumulus clouds, huge layered rocky mountains and sheer mesas fading into blue haze, '
+       'thin distant waterfalls on the cliffs, dense ancient forest with giant trees, '
+       'an unbroken band of forest along the bottom edge, strong sense of scale and depth, '
+       'even midday light, no path, no buildings, no people, no creatures, no foreground objects, ')
+
+
+def call(path, body=None, timeout=60, kind='application/json'):
+    data = None if body is None else body if isinstance(body, bytes) else json.dumps(body).encode()
+    request = urllib.request.Request(COMFY + path, data=data, headers={'Content-Type': kind})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read()
+
+
+def base_graph(prompt, seed, denoise=1):
+    info = json.loads(call('/object_info'))
+
+    def pick(node, field, key):
+        return next(o for o in info[node]['input']['required'][field][0] if key in o.lower())
+    return {
+        '1': {'class_type': 'UNETLoader', 'inputs': {'unet_name': pick('UNETLoader', 'unet_name', 'z_image_turbo'), 'weight_dtype': 'default'}},
+        '2': {'class_type': 'CLIPLoader', 'inputs': {'clip_name': pick('CLIPLoader', 'clip_name', 'qwen_3_4b'), 'type': 'lumina2', 'device': 'default'}},
+        '3': {'class_type': 'VAELoader', 'inputs': {'vae_name': pick('VAELoader', 'vae_name', 'ae.safetensors')}},
+        '4': {'class_type': 'ModelSamplingAuraFlow', 'inputs': {'model': ['1', 0], 'shift': 3}},
+        '5': {'class_type': 'CLIPTextEncode', 'inputs': {'text': prompt, 'clip': ['2', 0]}},
+        '6': {'class_type': 'ConditioningZeroOut', 'inputs': {'conditioning': ['5', 0]}},
+        '8': {'class_type': 'KSampler', 'inputs': {
+            'model': ['4', 0], 'seed': seed, 'steps': 8, 'cfg': 1, 'sampler_name': 'res_multistep', 'scheduler': 'simple',
+            'positive': ['5', 0], 'negative': ['6', 0], 'latent_image': ['7', 0], 'denoise': denoise}},
+        '9': {'class_type': 'VAEDecode', 'inputs': {'samples': ['8', 0], 'vae': ['3', 0]}},
+        '10': {'class_type': 'SaveImage', 'inputs': {'images': ['9', 0], 'filename_prefix': 'dokadon/stage'}},
+    }
+
+
+def run(graph):
+    pid = json.loads(call('/prompt', {'prompt': graph, 'client_id': str(uuid.uuid4())}))['prompt_id']
+    start = time.time()
+    while time.time() - start < 600:
+        time.sleep(1.5)
+        done = json.loads(call('/history/' + pid)).get(pid)
+        if not done:
+            continue
+        if done.get('status', {}).get('status_str') == 'error':
+            raise RuntimeError(json.dumps(done['status'], ensure_ascii=False)[:1000])
+        image = done['outputs']['10']['images'][0]
+        query = urllib.parse.urlencode({k: image[k] for k in ('filename', 'subfolder', 'type')})
+        return Image.open(io.BytesIO(call('/view?' + query))).convert('RGB')
+    raise RuntimeError('10分たっても終わりません')
+
+
+def make(prompt, seed, w, h):
+    graph = base_graph(prompt, seed)
+    graph['7'] = {'class_type': 'EmptySD3LatentImage', 'inputs': {'width': w, 'height': h, 'batch_size': 1}}
+    return run(graph)
+
+
+def upload(image, name):
+    data = io.BytesIO()
+    image.save(data, 'PNG')
+    mark = uuid.uuid4().hex
+    head = f'--{mark}\r\nContent-Disposition: form-data; name="image"; filename="{name}"\r\nContent-Type: image/png\r\n\r\n'
+    body = head.encode() + data.getvalue() + f'\r\n--{mark}--\r\n'.encode()
+    return json.loads(call('/upload/image', body, kind='multipart/form-data; boundary=' + mark))['name']
+
+
+def repaint_middle(image, prompt, seed, width, denoise):
+    """真ん中の縦帯だけを、まわりに合わせて描き直す"""
+    w, h = image.size
+    x = np.abs(np.arange(w) - w / 2)
+    mask = np.clip((width / 2 - x) / (width / 4), 0, 1)
+    mask_image = Image.fromarray((np.repeat(mask[None], h, 0) * 255).astype('uint8')).convert('RGB')
+    key = uuid.uuid4().hex[:10]
+    graph = base_graph(prompt, seed, denoise)
+    graph.update({
+        '20': {'class_type': 'LoadImage', 'inputs': {'image': upload(image, f'dokadon_{key}.png')}},
+        '21': {'class_type': 'LoadImageMask', 'inputs': {'image': upload(mask_image, f'dokadon_{key}_mask.png'), 'channel': 'red'}},
+        '22': {'class_type': 'VAEEncode', 'inputs': {'pixels': ['20', 0], 'vae': ['3', 0]}},
+        '7': {'class_type': 'SetLatentNoiseMask', 'inputs': {'samples': ['22', 0], 'mask': ['21', 0]}},
+    })
+    new, old = np.asarray(run(graph), float), np.asarray(image, float)
+    return Image.fromarray((old + (new - old) * mask[None, :, None]).round().astype('uint8'))
+
+
+def fade(n):
+    t = (np.arange(n) + .5) / n
+    return t * t * (3 - 2 * t)
+
+
+def flatten(a, strength=.85, sigma=.09):
+    """大きな明るさと色のむらを消す（くり返しを目立たなくする）。端は反対側に回り込む"""
+    h, w = a.shape[:2]
+    fy, fx = np.fft.fftfreq(h)[:, None], np.fft.fftfreq(w)[None]
+    low = np.exp(-2 * (np.pi * sigma) ** 2 * ((fx * w) ** 2 + (fy * h) ** 2))
+    out = a.copy()
+    for c in range(3):
+        soft = np.fft.ifft2(np.fft.fft2(a[..., c]) * low).real
+        out[..., c] -= (soft - a[..., c].mean()) * strength
+    return out
+
+
+def wrap(a, axis, band=.16):
+    """終わりの帯を始めの帯に重ねる。ぼけて見えないよう、ばらつきの強さを保つ"""
+    a = np.moveaxis(a, axis, 0)
+    n = len(a)
+    b = int(n * band)
+    t = fade(b).reshape(-1, *[1] * (a.ndim - 1))
+    mean = a.mean((0, 1), keepdims=True)
+    out = a[:n - b].copy()
+    out[:b] = mean + ((a[:b] - mean) * t + (a[n - b:] - mean) * (1 - t)) / np.sqrt(t * t + (1 - t) ** 2)
+    return np.moveaxis(out, 0, axis)
+
+
+def tile(image, size):
+    # 写りの大きなむらは継ぎ目を作る前と後の両方で消す
+    a = flatten(wrap(wrap(flatten(np.asarray(image.convert('RGB'), float)), 0), 1))
+    big = Image.fromarray(np.clip(np.tile(a, (3, 3, 1)), 0, 255).round().astype('uint8'))
+    # 3×3に並べてから縮め、真ん中を取り出すと端の画素もつながる
+    return big.resize((size * 3, size * 3), Image.LANCZOS).crop((size, size, size * 2, size * 2))
+
+
+def join(a, b, band):
+    """a の右端と b の左端を重ねる"""
+    t = fade(band)[None, :, None]
+    return np.concatenate([a[:, :-band], a[:, -band:] * (1 - t) + b[:, :band] * t, b[:, band:]], 1)
+
+
+def panorama(left, right, seed, denoise=.72, band=192, repaint=640):
+    a, b = (np.asarray(i.convert('RGB'), float) for i in (left, right))
+    # 空と森の色を、高さごとの平均でそろえる
+    tone = (a.mean(1) + b.mean(1)) / 2
+    kernel = np.ones(81) / 81
+    for part in (a, b):
+        shift = tone - part.mean(1)
+        shift = np.stack([np.convolve(np.pad(shift[:, c], 40, 'edge'), kernel, 'valid') for c in range(3)], 1)
+        part += shift[:, None]
+    round_image = join(join(a, b, band), a[:, :band], band)[:, band:]  # 右端は a の左端の続きで終わる
+    image = Image.fromarray(np.clip(round_image, 0, 255).round().astype('uint8'))
+    if denoise:
+        w, h = image.size
+        for seam in (a.shape[1] - band - band // 2, w - band // 2):
+            rolled = Image.fromarray(np.roll(np.asarray(image), w // 2 - seam, 1))
+            span = 2048 if w > 2048 else w // 16 * 16
+            x = (w - span) // 2
+            rolled.paste(repaint_middle(rolled.crop((x, 0, x + span, h)), FAR + PAINT, seed, repaint, denoise), (x, 0))
+            image = Image.fromarray(np.roll(np.asarray(rolled), seam - w // 2, 1))
+    return image
+
+
+def edge_ratio(a, axis):
+    """端どうしの差 ÷ 隣どうしの差の平均。1前後なら継ぎ目は見えない"""
+    a = np.moveaxis(np.asarray(a, float), axis, 0)
+    return np.abs(a[0] - a[-1]).mean() / np.abs(np.diff(a, axis=0)).mean()
+
+
+def selftest():
+    rng = np.random.default_rng(1)
+    y, x = np.mgrid[:512, :512]
+    noise = np.asarray(Image.fromarray(rng.integers(0, 255, (128, 128), 'uint8')).resize((512, 512), Image.BICUBIC), float)
+    source = np.stack([noise * .4 + x * .2 + y * .1 + c * 10 for c in range(3)], 2)
+    image = Image.fromarray(np.clip(source, 0, 255).astype('uint8'))
+    result = tile(image, 256)
+    for axis in (0, 1):
+        before, after = edge_ratio(image, axis), edge_ratio(result, axis)
+        print(f'tile axis {axis}: {before:.2f} -> {after:.2f}')
+        assert after < 1.4
+    wide = np.concatenate([source] * 2, 1)
+    p = panorama(Image.fromarray(np.clip(wide, 0, 255).astype('uint8')), Image.fromarray(np.clip(wide[:, ::-1], 0, 255).astype('uint8')), 1, 0)
+    ratio = edge_ratio(p, 1)
+    print('panorama', p.size, f'{ratio:.2f}')
+    assert ratio < 1.6
+    print('OK')
+
+
+def save_new(image, path):
+    with open(path, 'xb') as file:
+        image.save(file, 'PNG')
+    print('作成:', path, image.size, flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('command', choices=['ground', 'far', 'tile', 'panorama', 'selftest'])
+    parser.add_argument('paths', nargs='*')
+    parser.add_argument('--seeds', type=int, default=3)
+    parser.add_argument('--base', default='stage1')
+    parser.add_argument('--size', type=int, default=1024)
+    args = parser.parse_args()
+    if args.command == 'selftest':
+        return selftest()
+    if args.command == 'tile':
+        source, target = args.paths
+        return save_new(tile(Image.open(source), args.size), target)
+    if args.command == 'panorama':
+        left, right, target = args.paths
+        return save_new(panorama(Image.open(left), Image.open(right), random.Random(args.base).randrange(2**31)), target)
+    out = args.paths[0]
+    os.makedirs(out, exist_ok=True)
+    jobs = {k: (v, 1024, 1024) for k, v in GROUND.items()} if args.command == 'ground' else {'far': (FAR, 2048, 768)}
+    for name, (prompt, w, h) in jobs.items():
+        rng = random.Random(f'{args.base}-{name}')
+        for _ in range(args.seeds):
+            seed = rng.randrange(1, 2**31)
+            path = os.path.join(out, f'{name}_{seed}.png')
+            if not os.path.exists(path):
+                save_new(make(prompt + PAINT, seed, w, h), path)
+
+
+if __name__ == '__main__':
+    main()
