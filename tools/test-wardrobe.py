@@ -206,7 +206,7 @@ with sync_playwright() as pw:
             slot.select_option(set_id);ready()
     # Every face can be chosen with armor on; nothing is stored until the button is pressed.
     seen=set()
-    for sex,faces in [('female',range(18,34)),('male',range(5,18))]:
+    for sex,faces in [('female',[*range(18,34),*range(39,44)]),('male',[*range(5,18),*range(34,39)])]:
         page.select_option('#sex',sex);ready()
         # The drawn faces are gone; whatever does not fit the body falls back to its first face.
         assert page.eval_on_selector_all('#look-face option','o=>o.map(x=>+x.value)')==list(faces)
@@ -216,7 +216,7 @@ with sync_playwright() as pw:
             seen.add(page.evaluate("(()=>{const o=wardrobeTest.people[0].clothes.stage.children.find(o=>o.name==='face');return o.geometry.uuid+o.material.uuid})()"))
             assert page.evaluate("n=>performance.getEntriesByType('resource').some(r=>r.name.includes('/faces/'+n+'.webp'))",f'{sex}-{n+1}')
             if n<3:shot(f'{sex}-face{n+1}')
-    assert len(seen)==29
+    assert len(seen)==39
     assert page.evaluate("localStorage.getItem('dokadon3d_appearance_v1')") is None
     page.select_option('#sex','female');ready()
     assert page.locator('#look-face').input_value()=='18'
