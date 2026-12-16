@@ -2,9 +2,11 @@
 
   python tools/stage-art.py ground   作業フォルダ [--seeds 3]   地面の元画像 grass / dirt / stone
   python tools/stage-art.py far      作業フォルダ [--seeds 3]   遠景の元画像（横長）
+  python tools/stage-art.py tree     作業フォルダ [--seeds 3]   木の材料（葉のかたまり・針葉樹の枝・木の見本・樹皮）
   python tools/stage-art.py tile     元画像 出力 [--size 1024]   上下左右の継ぎ目を消す
   python tools/stage-art.py panorama 左の画像 右の画像 出力      2枚をつなぎ、左右の端もつながる1周分にする
   python tools/stage-art.py erase    元画像 出力 x0,y0,x1,y1 ...   四角の中の物（滝など）を消し、岩に描き直す
+  python tools/stage-art.py atlas    葉の茂み しげみ 針葉樹 広葉樹 出力   木の絵4つの背景を抜いて1枚にまとめる
   python tools/stage-art.py selftest                             継ぎ目消しの計算を確かめる（ComfyUI 不要）
 
 元画像と途中の画像はリポジトリの外に置く。同じ名前のファイルがあれば作り直さない。
@@ -25,6 +27,19 @@ GROUND = {
     'stone': 'seamless game ground texture of a weathered cliff rock surface, strictly top-down view straight from above, '
              'warm grey layered rock with deep cracks and small moss patches, evenly distributed, even flat lighting, ',
 }
+PLAIN_BACK = 'isolated on a completely plain flat pure white background, nothing else in the picture, no shadow on the background, no text, '
+TREE = {
+    'leaf': 'one single dense round tuft of broadleaf tree foliage, many small overlapping oak leaves growing outward in all directions, '
+            'leafy irregular outline with single leaves sticking out, sunlit fresh green on top and deep green shade inside and below, '
+            'no trunk, no flowers, centered, fills most of the picture, ',
+    'fir': 'one single fir tree branch seen from above, pointing straight down the picture, the stem starts at the top center, '
+           'wide flat fan of many side twigs with dense short deep green needles, lighter green tips, full symmetrical triangular outline, centered, '
+           'fills most of the picture, ',
+    'tree': 'one single complete majestic old oak tree, full tree from thick roots to crown, wide layered crown made of many separate leafy clumps with gaps '
+            'showing thick branches, side view, centered, ',
+}
+BARK = ('seamless game texture of old tree bark, strictly flat frontal view, rugged vertical ridges and deep furrows, warm grey brown, '
+        'a few small moss patches, evenly distributed, even flat lighting, ')
 FAR = ('very wide panoramic view of a vast untamed wilderness valley, horizon line exactly level across the lower third of the picture, '
        'deep blue summer sky with towering white cumulus clouds, huge layered rocky mountains and sheer mesas fading into blue haze, '
        'dense ancient forest with giant trees, '
@@ -204,6 +219,52 @@ def panorama(left, right, seed, denoise=.72, band=192, repaint=640):
     return image
 
 
+def cutout(image, trunk=True):
+    """白い背景を透明にし、物の大きさに切りそろえる。trunk=False なら下の真ん中の幹も消す"""
+    a = np.asarray(image.convert('RGB'), float)
+    h, w = a.shape[:2]
+    alpha = np.clip((238 - a.min(2)) / 60, 0, 1)
+    if not trunk:
+        y, x = np.mgrid[:h, :w] / h
+        alpha[(y > .64) & (abs(x - .5) < .13) | (y > .77)] = 0
+    ys, xs = np.where(alpha > .5)
+    box = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    a, alpha = a[box], alpha[box]
+    # ふちに残る白を、内側の色で置きかえる
+    color, known = a * (alpha > .97)[..., None], (alpha > .97).astype(float)
+    solid = known > 0
+    for _ in range(24):
+        around = lambda v: sum(np.roll(v, s, ax) for ax in (0, 1) for s in (-1, 1))
+        weight = around(known)
+        new = (known == 0) & (weight > 0)
+        total = around(color)
+        color[new] = total[new] / weight[new][:, None]
+        known[new] = 1
+    color[known == 0] = a[solid].mean(0)
+    # 黄色い葉を緑に寄せ（幹の茶色はそのまま）、暗い所を持ち上げる
+    r, g = color[..., 0], color[..., 1]
+    leaf = np.clip((g * 1.06 - r) / (g * .06 + 1), 0, 1)
+    color[..., 0] = r + (np.minimum(r, g * .8) - r) * leaf
+    color = 255 * (color / 255) ** .8
+    return Image.fromarray(np.dstack([color, alpha * 255]).round().astype('uint8'), 'RGBA')
+
+
+def atlas(crown, tuft, fir, oak, cell=512, gap=8):
+    """木の絵4つを1枚にまとめる（左上：葉の茂み、右上：しげみ、左下：針葉樹、右下：広葉樹の全体）"""
+    sheet = np.zeros((cell * 2, cell * 2, 4), 'uint8')
+    for i, (image, trunk) in enumerate(((crown, False), (tuft, True), (fir, True), (oak, True))):
+        cut = cutout(image, trunk)
+        print('縦横比', round(cut.width / cut.height, 3))
+        size = cell - gap * 2
+        # 色と透明度を別々に縮める（透明な所の色がにじまないように）
+        part = np.dstack([np.asarray(cut.convert('RGB').resize((size, size), Image.LANCZOS)), np.asarray(cut.getchannel('A').resize((size, size), Image.LANCZOS))])
+        y, x = i // 2 * cell, i % 2 * cell
+        sheet[y:y + cell, x:x + cell] = np.pad(part, ((gap, gap), (gap, gap), (0, 0)), 'edge')
+        sheet[y:y + cell, x:x + cell, 3][[0, 1, 2, 3, -1, -2, -3, -4]] = 0
+        sheet[y:y + cell, x:x + cell, 3][:, [0, 1, 2, 3, -1, -2, -3, -4]] = 0
+    return Image.fromarray(sheet, 'RGBA')
+
+
 def edge_ratio(a, axis):
     """端どうしの差 ÷ 隣どうしの差の平均。1前後なら継ぎ目は見えない"""
     a = np.moveaxis(np.asarray(a, float), axis, 0)
@@ -237,7 +298,7 @@ def save_new(image, path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['ground', 'far', 'tile', 'panorama', 'erase', 'selftest'])
+    parser.add_argument('command', choices=['ground', 'far', 'tree', 'tile', 'panorama', 'erase', 'atlas', 'selftest'])
     parser.add_argument('paths', nargs='*')
     parser.add_argument('--seeds', type=int, default=3)
     parser.add_argument('--base', default='stage1')
@@ -251,13 +312,20 @@ def main():
     if args.command == 'panorama':
         left, right, target = args.paths
         return save_new(panorama(Image.open(left), Image.open(right), random.Random(args.base).randrange(2**31)), target)
+    if args.command == 'atlas':
+        *sources, target = args.paths
+        return save_new(atlas(*map(Image.open, sources)), target)
     if args.command == 'erase':
         source, target, *boxes = args.paths
         boxes = [tuple(map(int, b.split(','))) for b in boxes]
         return save_new(erase(Image.open(source), boxes, random.Random(args.base).randrange(2**31)), target)
     out = args.paths[0]
     os.makedirs(out, exist_ok=True)
-    jobs = {k: (v, 1024, 1024) for k, v in GROUND.items()} if args.command == 'ground' else {'far': (FAR, 2048, 768)}
+    jobs = {
+        'ground': {k: (v, 1024, 1024) for k, v in GROUND.items()},
+        'far': {'far': (FAR, 2048, 768)},
+        'tree': {**{k: (v + PLAIN_BACK, 1024, 1024) for k, v in TREE.items()}, 'bark': (BARK, 1024, 1024)},
+    }[args.command]
     for name, (prompt, w, h) in jobs.items():
         rng = random.Random(f'{args.base}-{name}')
         for _ in range(args.seeds):

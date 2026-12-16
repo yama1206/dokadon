@@ -8,7 +8,7 @@ const DIR = './img/3d/stages/meadow/';
 // 遠景の絵の貼り方：1周に何枚分か、絵の下の端の角度（度）
 const FAR = {repeat:2, bottom:-11};
 // 画像が読めない時の色
-const PLAIN = {grass:0x64963c, dirt:0x9c7a4c, cliff:0x77756a, stone:0x8b877a};
+const PLAIN = {grass:0x64963c, dirt:0x9c7a4c, cliff:0x77756a, stone:0x8b877a, bark:0x77634c};
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const step = (a, b, v) => { const t = clamp((v-a)/(b-a), 0, 1); return t*t*(3-2*t); };
@@ -76,7 +76,7 @@ function loadTextures(T) {
     t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true;
     const uniform = out[name] = {value:t};
     new T.TextureLoader().load(DIR+name+'.webp', image => {
-      image.wrapS = image.wrapT = T.RepeatWrapping; image.colorSpace = T.SRGBColorSpace; image.anisotropy = 4; uniform.value = image;
+      image.wrapS = image.wrapT = T.RepeatWrapping; image.colorSpace = T.SRGBColorSpace; image.anisotropy = 4; uniform.value = image; uniform.ready?.(image);
     }, undefined, () => console.warn('地面の画像を読めないため、1色で表示します: '+name));
   }
   return out;
@@ -87,9 +87,9 @@ vec3 stageSide(sampler2D m,vec3 p,vec3 n,float s){
   vec2 w=abs(n.xz)+.001;w*=w;w/=w.x+w.y;
   return texture2D(m,vec2(p.z,p.y)*s).rgb*w.x+texture2D(m,vec2(p.x,p.y)*s).rgb*w.y;
 }`;
-// 場所に合わせて画像を混ぜる材質。kind: land（地形）/ rock（岩）/ leaf（葉）
+// 場所に合わせて画像を混ぜる材質。kind: land（地形）/ rock（岩）
 function natureMaterial(T, tex, kind) {
-  const m = new T.MeshLambertMaterial({vertexColors:true, side:kind === 'leaf' ? T.DoubleSide : T.FrontSide});
+  const m = new T.MeshLambertMaterial({vertexColors:true, });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, {tGrass:tex.grass, tDirt:tex.dirt, tCliff:tex.cliff, tStone:tex.stone});
     s.vertexShader = s.vertexShader
@@ -116,12 +116,6 @@ function natureMaterial(T, tex, kind) {
       rock:`vec3 n=normalize(vSN);vec3 moss=texture2D(tGrass,vSP.xz*.33).rgb;
         vec3 side=mix(stageSide(tCliff,vSP,n,.13)*vec3(2.1,1.8,1.42),texture2D(tStone,vSP.xz*.2).rgb*1.3,smoothstep(.5,.8,n.y));
         diffuseColor.rgb*=mix(side,moss,smoothstep(.8,.95,n.y+(dot(moss,vec3(.33))-.2)*.5));`,
-      leaf:`vec3 n=normalize(vSN);vec3 w=abs(n);w/=w.x+w.y+w.z;
-        vec3 leaf=texture2D(tGrass,vSP.zy*.42).rgb*w.x+texture2D(tGrass,vSP.xz*.42).rgb*w.y+texture2D(tGrass,vSP.xy*.42).rgb*w.z;
-        // 近くの木だけ、ふちを葉の形に欠けさせる
-        float away=distance(cameraPosition,vSP);
-        if(away<60.&&abs(dot(n,normalize(cameraPosition-vSP)))<.4*(1.-away/60.)&&dot(leaf,vec3(.33))<.17)discard;
-        diffuseColor.rgb*=leaf*vec3(1.75,1.7,1.2);`,
     }[kind];
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
@@ -233,14 +227,6 @@ function merge(T, parts) { // [geometry, (x,y,z)=>[r,g,b]]
   g.setAttribute('color', new T.Float32BufferAttribute(color, 3));
   return g;
 }
-function lump(T, random, detail, rough) { // でこぼこの玉。法線はなめらかなまま
-  const g = new T.IcosahedronGeometry(1, detail), p = g.attributes.position, a = random()*9, b = random()*9;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1+rough*(Math.sin(x*3.1+a)*Math.sin(y*3.7+b)+.6*Math.sin(z*4.3+a+b));
-    p.setXYZ(i, x*k, y*k, z*k);
-  }
-  return g;
-}
 function rockGeometry(T, random) {
   const g = new T.IcosahedronGeometry(1, 2), p = g.attributes.position, cuts = [];
   for (let i = 0; i < 9; i++) { const a = random()*6.28, y = random()*1.6-.6, l = Math.hypot(1, y); cuts.push([Math.cos(a)/l, y/l, Math.sin(a)/l, .62+random()*.25]); }
@@ -252,36 +238,108 @@ function rockGeometry(T, random) {
   g.computeVertexNormals();
   return merge(T, [[g, (x, y) => { const v = .82+.2*step(-.6, .5, y); return [v, v, v]; }]]);
 }
-function trunkGeometry(T, random, height, radius) {
-  const pos = [], index = [], lean = random()*.6-.3, SIDES = 8, rows = [[0,1.9],[.07,1.3],[.2,1],[.5,.82],[1,.5]];
-  rows.forEach(([u, k], i) => { for (let j = 0; j <= SIDES; j++) {
-    const a = j/SIDES*Math.PI*2, root = i < 2 ? 1+.35*Math.max(0, Math.sin(a*4))*(i ? .5 : 1) : 1, r = radius*k*root;
-    pos.push(Math.cos(a)*r+lean*u*u*2, u*height, Math.sin(a)*r+lean*u*1.2);
-    if (i && j < SIDES) { const q = i*(SIDES+1)+j, o = q-SIDES-1; index.push(o, q, o+1, o+1, q, q+1); }
-  } });
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(index); g.computeVertexNormals();
-  return g;
+// 木の絵（trees.webp）の置き場所 [列, 上から何段目, 縦横比]
+const CROWN = [0, 0, 1.465], BUSH = [1, 0, 1.093], FIR = [0, 1, 0.92], OAK = [1, 1, 1.187];
+function treePicture(T, materials) {
+  // 読めない時に使う、簡単な形の絵
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 256;
+  const blob = (x, y, r, color) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  for (const [x, y] of [[0, 0], [128, 0], [128, 128]]) for (let i = 0; i < 9; i++) blob(x+64+Math.cos(i*2.4)*32, y+58+Math.sin(i*2.4)*24, 24, i%2 ? '#4f8a35' : '#5f9c3f');
+  g.fillStyle = '#6b5138'; g.fillRect(186, 210, 12, 42); g.fillRect(59, 232, 10, 20);
+  for (let i = 0; i < 4; i++) { g.fillStyle = i%2 ? '#3c7036' : '#47803d'; g.beginPath(); g.moveTo(64, 134+i*22); g.lineTo(30-i*6, 186+i*18); g.lineTo(98+i*6, 186+i*18); g.fill(); }
+  const use = t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; for (const m of materials) m.map = t; };
+  use(new T.CanvasTexture(c));
+  new T.TextureLoader().load(DIR+'trees.webp', use, undefined, () => console.warn('木の画像を読めないため、簡単な絵で表示します'));
 }
-// 木：幹の形と葉の形を別にする（材質が違うため）
-function treeGeometry(T, random, kind, detail) {
-  const bark = y => { const v = .55+.3*step(0, 3, y); return [v, v*.78, v*.58]; };
-  if (kind === 'conifer') {
-    const trunk = trunkGeometry(T, random, 8, .34), tiers = [];
-    for (let i = 0; i < 5; i++) {
-      const r = 2.7-i*.48, y = 2.1+i*1.62, g = new T.ConeGeometry(r, 2.9, detail ? 14 : 9, 1, true), p = g.attributes.position;
-      for (let k = 0; k < p.count; k++) if (p.getY(k) < 0) { const w = 1+.22*((k%2)*2-1); p.setXYZ(k, p.getX(k)*w, p.getY(k)-(k%2)*.35, p.getZ(k)*w); }
-      g.computeVertexNormals(); g.translate(0, y+1.2, 0);
-      tiers.push([g, (x, yy, z) => { const v = .42+.5*step(r*1.05, 0, Math.hypot(x, z))*.4+.24*step(2, 10, yy); return [v*.72, v*.95, v*.85]; }]);
+function foliageMaterial(T) {
+  const m = new T.MeshLambertMaterial({vertexColors:true, side:T.DoubleSide, alphaTest:.5});
+  m.onBeforeCompile = s => {
+    s.fragmentShader = s.fragmentShader
+      // 遠くでも葉がやせないようにし、ふちをくっきりさせる
+      .replace('#include <alphatest_fragment>', `vec2 px=vMapUv*vec2(textureSize(map,0));
+        float mip=max(0.,.5*log2(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px)))));
+        float cut=diffuseColor.a*(1.+mip*.3);if(cut<.45)discard;diffuseColor.a=1.;`)
+      .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
+  };
+  m.customProgramCacheKey = () => 'stage-foliage';
+  return m;
+}
+// 絵を貼った板を集めて、立体の葉の形にする
+function cards(T) {
+  const pos = [], normal = [], uv = [], color = [], index = [];
+  return {
+    // at=絵の下の真ん中, right/up=横と縦の向き（長さ込み）, light(x,y,z)=明るさ, heart=丸みの中心
+    add([col, row], at, right, up, heart, light) {
+      const o = pos.length/3;
+      for (const [u, v] of [[-.5,0],[.5,0],[-.5,1],[.5,1]]) {
+        const p = at.map((value, k) => value+right[k]*u+up[k]*v), n = p.map((value, k) => value-heart[k]), l = Math.hypot(...n) || 1, b = light(...p);
+        pos.push(...p); normal.push(n[0]/l, n[1]/l, n[2]/l); color.push(b, b, b);
+        uv.push((col+.016+(u+.5)*.968)/2, (1-row+.016+v*.968)/2);
+      }
+      index.push(o, o+1, o+2, o+1, o+3, o+2);
+    },
+    done() {
+      const g = new T.BufferGeometry();
+      for (const [name, list, size] of [['position', pos, 3], ['normal', normal, 3], ['uv', uv, 2], ['color', color, 3]]) g.setAttribute(name, new T.Float32BufferAttribute(list, size));
+      g.setIndex(index); return g;
+    },
+  };
+}
+// 幹や枝：点をつないだ管。樹皮の絵を巻く
+function tubes(T, list) {
+  const pos = [], uv = [], index = [], color = [];
+  for (const {points, sides, root} of list) {
+    const base = pos.length/3;
+    points.forEach(([x, y, z, r], i) => { for (let j = 0; j <= sides; j++) {
+      const a = j/sides*Math.PI*2, flare = root && i < 2 ? 1+(i ? .2 : .5)*Math.max(0, Math.sin(a*4+1)) : 1;
+      pos.push(x+Math.cos(a)*r*flare, y, z+Math.sin(a)*r*flare); uv.push(j/sides*(root ? 2 : 1), y*.28);
+      const v = mix(1.05, .6, step(3.5, 6, y)); color.push(v, v, v);
+      if (i && j < sides) { const q = base+i*(sides+1)+j, o = q-sides-1; index.push(o, q, o+1, o+1, q, q+1); }
+    } });
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(color, 3));
+  g.setIndex(index); g.computeVertexNormals(); return g;
+}
+function broadTree(T, random) { // 広葉樹：枝ごとに葉の茂みを付ける
+  const set = cards(T), wood = [{root:true, sides:9, points:[[0,0,0,.9],[0,.4,0,.56],[.06,1.4,0,.43],[.16,2.9,.05,.38],[.1,4.6,.1,.3],[0,6.6,.1,.12]]}];
+  const heart = [0, 5.6, 0], light = (x, y, z) => .72+.5*step(3, 8.6, y)*step(0, 3.6, Math.hypot(x, (y-5.8)*.9, z))+.1;
+  const clump = (x, y, z, size, turns) => { for (let i = 0; i < turns; i++) {
+    // 外を向く板と、少しずらした板を組み合わせる
+    const a = Math.atan2(z, x)+(i ? (i%2 ? 1 : -1)*(.75+random()*.4) : random()*.4-.2), tilt = (y-5.6)*.09+random()*.2-.1, flip = random() < .5 ? -1 : 1, h = size/CROWN[2];
+    const out = [Math.cos(a), 0, Math.sin(a)], up = [-out[0]*Math.sin(tilt)*h, Math.cos(tilt)*h, -out[2]*Math.sin(tilt)*h];
+    set.add(CROWN, [x-up[0]*.5+out[0]*.25, y-up[1]*.5, z-up[2]*.5+out[2]*.25], [-out[2]*size*flip, 0, out[0]*size*flip], up, heart, light);
+  } };
+  for (let i = 0; i < 6; i++) { // 下の大きな枝
+    const a = i*1.047+random()*.4, far = 2.5+random()*.8, y = 4.5+random()*.9, c = Math.cos(a), s = Math.sin(a);
+    wood.push({sides:5, points:[[.1,2.9+i*.22,.05,.26],[c*far*.5,3.9+i*.15,s*far*.5,.17],[c*far,y+.3,s*far,.05]]});
+    clump(c*far, y, s*far, 3.5+random()*.9, 3);
+  }
+  for (let i = 0; i < 5; i++) { const a = i*1.257+.5+random()*.4, far = 1.5+random()*.5; clump(Math.cos(a)*far, 6.5+random()*.6, Math.sin(a)*far, 3.4+random()*.7, 3); }
+  clump(.1, 7.6, .1, 3.4, 4); clump(0, 5.4, 0, 4.4, 3);
+  return {leaf:set.done(), trunk:tubes(T, wood)};
+}
+function firTree(T, random) { // 針葉樹：枝を段ごとに、外へ向けて広げる
+  const set = cards(T), heart = [0, 3, 0], light = (x, y, z) => .7+.4*step(0, 1, Math.hypot(x, z)/Math.max(.6, (9.6-y)*.36))+.15*step(1, 9, y);
+  for (let k = 0; k < 8; k++) {
+    const y = 1.7+k*.96, reach = 2.5*(1-k/9), n = k < 5 ? 6 : 5;
+    for (let i = 0; i < n; i++) {
+      const a = (i+k*.5)/n*Math.PI*2+random()*.25, c = Math.cos(a), s = Math.sin(a), w = reach*1.15, roll = (random()-.5)*.5;
+      set.add(FIR, [0, y+.9, 0], [-s*w, roll*w, c*w], [c*reach, -reach*(.5+random()*.2), s*reach], heart, light);
     }
-    return {trunk:merge(T, [[trunk, (x, y) => bark(y)]]), leaf:merge(T, tiers)};
   }
-  const height = 6.2, parts = [[trunkGeometry(T, random, height, .55), (x, y) => bark(y)]], leaves = [], blobs = detail ? 11 : 5;
-  for (let i = 0; i < blobs; i++) {
-    const a = i*2.4+random(), low = i%2, far = i ? (low ? 2.5 : 1.5) : 0, s = i ? 1.3+random()*.55 : 2.5, g = lump(T, random, i || !detail ? 1 : 2, .16);
-    g.scale(s*1.12, s*.9, s*1.12); g.translate(Math.cos(a)*far, height+(i ? (low ? random()*.9-.5 : 1.9+random()*1.1) : 1.1), Math.sin(a)*far);
-    leaves.push([g, (x, y) => { const v = .5+.62*step(height-1.6, height+3.8, y); return [v*.92, v, v*.72]; }]);
-  }
-  return {trunk:merge(T, parts), leaf:merge(T, leaves)};
+  for (let i = 0; i < 3; i++) { const a = i/3*Math.PI; set.add(FIR, [0, .9, 0], [Math.cos(a)*5.8, 0, Math.sin(a)*5.8], [0, 9.4, 0], heart, light); }
+  return {leaf:set.done(), trunk:tubes(T, [{root:true, sides:8, points:[[0,0,0,.6],[0,.4,0,.4],[0,2,0,.32],[0,9,0,.05]]}])};
+}
+function farTree(T, cell, height) { // 奥の木：木の絵を、向きを変えて3枚立てる
+  const set = cards(T), w = height*cell[2];
+  for (let i = 0; i < 3; i++) { const a = i/3*Math.PI+.3; set.add(cell, [0, 0, 0], [Math.cos(a)*w, 0, Math.sin(a)*w], [0, height, 0], [0, height*.3, 0], () => .95); }
+  return {leaf:set.done()};
+}
+function bushShape(T) {
+  const set = cards(T), w = 2.2, h = w/BUSH[2];
+  for (let i = 0; i < 5; i++) { const a = i*2.51, o = i ? .45 : 0; set.add(BUSH, [Math.cos(a*1.7)*o, -h*.22, Math.sin(a*1.7)*o], [Math.cos(a)*w, 0, Math.sin(a)*w], [0, h*(i ? .88 : 1), 0], [0, -.4, 0], (x, y) => .7+.35*step(-.3, 1.2, y)); }
+  return set.done();
 }
 function tuftGeometry(T) { // 草の株：細い葉6枚
   const pos = [], normal = [], color = [], index = [], random = seeded(77);
@@ -321,8 +379,9 @@ function scatter(T, scene, geometry, material, items, sectors) {
 const pie = n => o => Math.floor((Math.atan2(o.z, o.x)/Math.PI/2+1)*n)%n;
 
 function plants(T, scene, tex, time, lite) {
-  const random = seeded(20261217), rnd = (a, b) => a+random()*(b-a), leaf = natureMaterial(T, tex, 'leaf'), rock = natureMaterial(T, tex, 'rock');
-  const wood = new T.MeshLambertMaterial({vertexColors:true, color:0x8f7a64});
+  const random = seeded(20261217), rnd = (a, b) => a+random()*(b-a), leaf = foliageMaterial(T), rock = natureMaterial(T, tex, 'rock');
+  const wood = new T.MeshLambertMaterial({vertexColors:true, color:0xffe2c0, map:tex.bark.value});
+  tex.bark.ready = image => { wood.map = image; }; treePicture(T, [leaf]);
   const slope = (x, z) => Math.hypot(landHeight(x+.8, z)-landHeight(x-.8, z), landHeight(x, z+.8)-landHeight(x, z-.8))/1.6;
   const place = (count, r0, r1, test) => {
     const out = [];
@@ -352,13 +411,13 @@ function plants(T, scene, tex, time, lite) {
   trees.push(...place(130, 88, 140, (x, z, r, a, out) => gentle(x, z) && apart(5, out)(x, z)));
   for (const t of trees) { const s = t.r < 88 ? rnd(1, 1.55) : rnd(1.2, 1.9), v = rnd(.86, 1.12); t.s = [s, s*rnd(.95, 1.2), s]; t.tint = [v*rnd(.92, 1.08), v, v*.95]; if (t.r > 72 && t.r < 88 && random() < .16) t.s = t.s.map(v => v*1.6); t.conifer = random() < (t.r < 88 ? .35 : .55); t.y -= .25; }
   for (const conifer of [false, true]) for (const close of [true, false]) {
-    const g = treeGeometry(T, random, conifer ? 'conifer' : 'broad', close), list = trees.filter(t => t.conifer === conifer && t.r < 88 === close);
-    scatter(T, scene, g.leaf, leaf, list, pie(4)); scatter(T, scene, g.trunk, wood, list.map(t => ({...t, tint:null})), pie(close ? 4 : 1));
+    const list = trees.filter(t => t.conifer === conifer && t.r < 88 === close), g = !close ? farTree(T, conifer ? FIR : OAK, conifer ? 9.8 : 8.6) : conifer ? firTree(T, random) : broadTree(T, random);
+    scatter(T, scene, g.leaf, leaf, list, pie(4)); if (g.trunk) scatter(T, scene, g.trunk, wood, list.map(t => ({...t, tint:null})), pie(4));
   }
   // しげみ：崖と丘の足元
   const bushes = place(70, 59.5, 82, (x, z, r, a, out) => slope(x, z) < .6 && apart(1.6, out)(x, z));
   for (const b of bushes) { const s = Math.min(rnd(.7, 1.6), (b.r-57.8)*.8); b.s = [s*1.25, s*.85, s*1.25]; b.y -= s*.05; b.tint = [rnd(.85, 1.05), rnd(.9, 1.1), .9]; }
-  scatter(T, scene, merge(T, [[lump(T, random, 1, .2), (x, y) => { const v = .55+.5*step(-.6, .9, y); return [v*.95, v, v*.75]; }]]), leaf, bushes, pie(4));
+  scatter(T, scene, bushShape(T), leaf, bushes, pie(4));
 
   // 草：風でゆれる。土の所は少なくする
   const sight = lite ? 30 : 42; // ここより遠い草は、だんだん小さくして描かない
