@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { openMouth, gripSkin, insideMesh, hingeOf } from './boss-mouth.js?v=0.64.0';
 import { GLTFLoader } from './lib/jsm/loaders/GLTFLoader.js';
 
 const rad = Math.PI / 180;
@@ -18,7 +19,7 @@ function angleAt(keys, time) {
 // flight: true = 羽を広げたまま、[始め, 終わり] = その間だけ後ろばねを出す
 const flying = (clip, time) => clip?.flight === true || Array.isArray(clip?.flight) && time >= clip.flight[0] && time <= clip.flight[1];
 
-export async function loadBossRig(project, modelURL, guides = false) {
+export async function loadBossRig(project, modelURL, guides = false, mouthCfg = null) {
   const root = new THREE.Group();
   root.position.y = project.ground;
   const nodes = new Map();
@@ -26,7 +27,7 @@ export async function loadBossRig(project, modelURL, guides = false) {
   const next = new THREE.Quaternion(), euler = new THREE.Euler();
   const support = new THREE.Box3();
   const parentScale = new THREE.Vector3();
-  let lift = 0;
+  let lift = 0, jaw = null, inside = null;
   for (const part of project.parts) {
     const joint = new THREE.Group(), holder = new THREE.Group();
     joint.position.copy(vec(part.position).add(vec(part.pivot)));
@@ -72,10 +73,23 @@ export async function loadBossRig(project, modelURL, guides = false) {
     root.updateMatrixWorld(true);
     const toRoot = root.matrixWorld.clone().invert(), list = [...nodes.values()];
     const inverses = list.map(({joint}) => toRoot.clone().multiply(joint.matrixWorld).invert());
-    const skeleton = new THREE.Skeleton(list.map(({joint}) => joint), inverses), sources = [];
+    const joints = list.map(({joint}) => joint), headBone = list.findIndex(({part}) => part.role === 'head'), jawBone = list.length;
+    if (mouthCfg && headBone >= 0) { // 口：頭の下に、あごの骨を足す
+      jaw = new THREE.Group(); joints[headBone].add(jaw);
+      jaw.position.copy(vec(hingeOf(mouthCfg)).applyMatrix4(inverses[headBone]));
+      jaw.updateWorldMatrix(true, false); joints.push(jaw);
+      inverses.push(toRoot.clone().multiply(jaw.matrixWorld).invert());
+    }
+    const skeleton = new THREE.Skeleton(joints, inverses), sources = [];
     scene.traverse(child => { if (child.isMesh) sources.push(child); });
     for (const source of sources) {
-      const mesh = new THREE.SkinnedMesh(source.geometry, source.material);
+      let geometry = source.geometry;
+      if (jaw && source === sources[0]) {
+        const mouth = openMouth(geometry, mouthCfg, list.length); inside = insideMesh(mouth.inside, headBone, jawBone);
+        geometry = mouth.geometry; gripSkin(mouth, headBone, jawBone);
+        root.add(inside); inside.bind(skeleton, new THREE.Matrix4());
+      }
+      const mesh = new THREE.SkinnedMesh(geometry, source.material);
       mesh.name = source.name;
       // 絵の色が影で沈みすぎないよう、少しだけ自分の色で明るくする
       mesh.material.emissive.setScalar(.34); mesh.material.emissiveMap = mesh.material.map;
@@ -88,7 +102,7 @@ export async function loadBossRig(project, modelURL, guides = false) {
     for (let i = 0; i < position.count; i++) {
       if (i%24 === 0) body.push(i);
       const entry = list[skinIndex.getX(i)];
-      if (entry.part.role !== 'foot' || skinWeight.getX(i) < .8) continue;
+      if (entry?.part.role !== 'foot' || skinWeight.getX(i) < .8) continue;
       if (!feet.has(entry)) feet.set(entry, []);
       feet.get(entry).push(i);
     }
@@ -162,7 +176,7 @@ export async function loadBossRig(project, modelURL, guides = false) {
     return nodes.get(id)?.joint.localToWorld(vec(offset));
   }
 
-  return {root, nodes, apply, plantFeet, bounds, point, drawGaps, gapLines};
+  return {root, nodes, jaw, inside, apply, plantFeet, bounds, point, drawGaps, gapLines};
 }
 
 export function disposeBossRig(rig) {

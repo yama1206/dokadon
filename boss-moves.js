@@ -167,8 +167,11 @@ export const MOVES = {
   ],
   giant_frog:[
     old('stomp',0,5.8,2), old('butt',0,5.6), old('cprep',6,13,3), old('poison',3,18,3,{...front, poison:6.4}),
-    {id:'tongue', label:'舌のばし', near:4, far:14, w:4, ...front, damage:35, beat:.85, active:.3, dur:1.8, fx:'tongue',
-      shape:c => ({areas:[c.lane(c.front(2),c.front(13.5),.85,.85,1.15)]}), keys:hold(INHALE, .6, SPIT, .83, 1.2, 1.8)},
+    {id:'tongue', label:'舌のばし', near:4, far:16, w:6, ...front, damage:35, beat:.85, active:.3, dur:1.8, fx:'tongue',
+      shape:c => ({areas:[c.lane(c.front(2),c.front(15.5),.85,.85,1.15)]}), keys:hold(INHALE, .6, SPIT, .83, 1.3, 1.9)},
+    {id:'tongueSweep', label:'舌なぎ払い', near:0, far:10, w:5, ...front, damage:31, beat:.95, active:.5, dur:2.1, fx:'tongue',
+      shape:c => { const s = c.random() < .5 ? -1 : 1; return {areas:[-3,-2,-1,0,1,2,3].map((k, i) => c.lane(c.front(1.6,0,s*k*.28), c.front(9.5,0,s*k*.28), .95, .95+i*.065, 1.06+i*.065))}; },
+      keys:[[0,{}],[.6,INHALE,'out'],[.9,{...SPIT,neck:X(0)},'in2'],[1.5,{...SPIT,neck:X(0)}],[2.1,{}]]},
     {id:'bellyFlop', label:'大跳びのしかかり', near:3, far:22, w:3, ...around, damage:46, beat:1.75, active:.24, dur:2.8, fx:'quake',
       shape:dropOn(.5,1.75,3.7), keys:jumps([[.5,1.75]], 4.2, 2.8, .08)},
     {id:'venomSpit', label:'毒弾三連', near:5, far:20, w:3, ...front, damage:27, beat:1.15, active:.8, dur:2.3, fx:'venom',

@@ -1,9 +1,9 @@
 // ===== 新しい攻撃の見た目（音・土けむり・飛ぶ物・根・舌・水） =====
 // 予告と同じスナップショットから作るので、ホストでもゲストでも同じように見える。
 import * as THREE from 'three';
-import {areaProgress} from './boss-battle.js?v=0.63.0';
+import {areaProgress} from './boss-battle.js?v=0.64.0';
 
-const COLORS = {rock:0x7d6f60, mud:0x6b4a2c, venom:0x8fd13a, spore:0xb06ad0, rain:0xb06ad0, water:0x6fc4f0, tongue:0xe0708a, wind:0xe8f4ff,
+const COLORS = {rock:0x7d6f60, mud:0x6b4a2c, venom:0x8fd13a, spore:0xb06ad0, rain:0xb06ad0, water:0x6fc4f0, tongue:0xff6f94, wind:0xe8f4ff,
   mudrush:0x6b4a2c, mudwave:0x6b4a2c, root:0x6a4c30, spike:0x8a7a68};
 const SOUND = {slash:'swing1', tongue:'swing1', wind:'swing1', water:'swing1', rush:'roarS', mudrush:'roarS', howl:'roar'};
 
@@ -14,6 +14,7 @@ export class BossEffects {
     this.scene = scene; this.id = null; this.items = []; this.areas = []; this.marks = new Set();
     this.ball = new THREE.IcosahedronGeometry(1, 1);
     this.cone = new THREE.ConeGeometry(1, 1, 6).translate(0, .5, 0);
+    this.tongue = new THREE.CylinderGeometry(.62, 1, 1, 12).rotateX(Math.PI/2).translate(0, 0, .5);
     this.tube = new THREE.CylinderGeometry(1, 1, 1, 10).rotateX(Math.PI/2).translate(0, 0, .5);
   }
   clear() {
@@ -40,18 +41,34 @@ export class BossEffects {
         mesh.userData.size = [i ? .28 : .42, (i ? 1.1 : 1.9)*area.radius/1.4];
         return mesh;
       });
-      if (fx === 'tongue' || fx === 'water') entry.beam = this.mesh(this.tube, color, fx === 'water' ? .8 : 1);
+      if (fx === 'water') entry.beam = this.mesh(this.tube, color, .8);
+      if (fx === 'tongue' && !this.areas.length) entry.tongue = [this.mesh(this.tongue, color), this.mesh(this.ball, color)];
+      for (const mesh of entry.tongue || []) mesh.material.emissive.set(0x8a2c44);
       this.areas.push(entry);
     }
   }
   once(key, run) { if (!this.marks.has(key)) { this.marks.add(key); run(); } }
+  // 舌：口から伸びて、口へ戻る。なぎ払いは、伸びたまま端から端へ振る
+  lick([tongue, tip], {areas}, now) {
+    const first = areas[0], last = areas.at(-1), sweep = areas.length > 1, out = sweep ? .14 : first.until-first.from, start = sweep ? first.from-out : first.from;
+    const k = now < start ? 0 : now < last.until ? Math.min(1, (now-start)/out) : Math.max(0, 1-(now-last.until)/.26);
+    tongue.visible = tip.visible = k > .02;
+    if (!tongue.visible) return;
+    const turn = sweep ? Math.min(areas.length-1, Math.max(0, (now-first.from)/(last.from-first.from)*(areas.length-1))) : 0;
+    const a = areas[Math.floor(turn)], b = areas[Math.ceil(turn)], f = turn%1;
+    const from = this.mouth?.() || new THREE.Vector3(first.x, 1.25, first.z), reach = new THREE.Vector3(a.endX+(b.endX-a.endX)*f, .55, a.endZ+(b.endZ-a.endZ)*f);
+    const to = from.clone().lerp(reach, k), wide = .3-.08*k;
+    tongue.position.copy(from); tongue.lookAt(to); tongue.scale.set(wide*1.25, wide*.75, Math.max(.01, from.distanceTo(to)));
+    tip.position.copy(to); tip.rotation.copy(tongue.rotation); tip.scale.set(.36, .25, .42);
+  }
   update(snapshot) {
     const attack = snapshot?.boss?.dead ? null : snapshot?.attack;
     if ((attack?.id ?? null) !== this.id) this.begin(attack);
     if (!attack?.fx) return;
     const now = attack.elapsed-attack.windup, {fx} = attack, color = COLORS[fx];
     const at = (x, z, y = 0) => new THREE.Vector3(x, y, z);
-    this.areas.forEach(({area, shot, spikes, beam}, i) => {
+    this.areas.forEach(({area, shot, spikes, beam, tongue}, i) => {
+      if (tongue) this.lick(tongue, attack, now);
       const p = areaProgress(area, now, attack.active);
       if (shot) {
         const s = area.shot, k = (now-area.from)/s.flight+1;
@@ -69,10 +86,9 @@ export class BossEffects {
         mesh.visible = k > .01; mesh.scale.set(r, Math.max(.01, h*k), r);
       }
       if (beam) {
-        // 先へ伸びる。舌は口へ戻り、水は消える
-        const k = now < area.until ? p : fx === 'tongue' ? Math.max(0, 1-(now-area.until)/.2) : 0, r = fx === 'water' ? .42 : .2;
+        const k = now < area.until ? p : 0, r = .42;
         beam.visible = now >= area.from && k > .02;
-        beam.position.set(area.x, fx === 'water' ? .95 : 1.25, area.z);
+        beam.position.set(area.x, 0.95, area.z);
         beam.rotation.y = Math.atan2(area.endX-area.x, area.endZ-area.z);
         beam.scale.set(r, r, Math.max(.01, Math.hypot(area.endX-area.x, area.endZ-area.z)*k));
       }

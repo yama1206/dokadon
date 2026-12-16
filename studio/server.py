@@ -1036,6 +1036,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.file(boss_projects.TRIALS / match[1] / match[2])
             if path in ('/trial/boss-rig.js', '/boss-rig.js'):
                 return self.file(ROOT / 'boss-rig.js')
+            if path in ('/trial/boss-mouth.js', '/boss-mouth.js'):
+                return self.file(ROOT / 'boss-mouth.js')
             if path.startswith('/trial/'):
                 relative = path.removeprefix('/trial/')
                 if relative.startswith('img/studio/'):

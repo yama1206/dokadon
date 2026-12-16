@@ -1,9 +1,9 @@
 // ===== 敵を1体だけ見せる表示（hunt3d.html?enemyView=<敵ID>） =====
 // 形と動きは狩りと同じデータを使う。ここにあるのはカメラ・動きの順番・大きさ比べだけ。
 // enemy-gallery.html の中の枠で動き、準備ができたら親の画面へ操作口（api）を渡す。
-import {LABELS} from './boss-attacks.js?v=0.63.0';
-import {MOVES, moveOf, planMove, placeAt, spinAt, rollAt, gallopAt} from './boss-moves.js?v=0.63.0';
-import {BossEffects} from './boss-effects.js?v=0.63.0';
+import {LABELS} from './boss-attacks.js?v=0.64.0';
+import {MOVES, moveOf, planMove, placeAt, spinAt, rollAt, gallopAt} from './boss-moves.js?v=0.64.0';
+import {BossEffects} from './boss-effects.js?v=0.64.0';
 
 const LOOP = Infinity, HUNTER_HEIGHT = 1.8;
 
@@ -40,7 +40,7 @@ function bossActor(c) {
   const {M, MCL, MB, P, sample, blendOut, setAct, applyPose, bullGait, chargeBoss, updateAuthored} = c;
   const sway = M.rig.n*3, pounce = chargeBoss?.pounce, dashRate = (chargeBoss?.dashSpeed || 15)/7.5;
   // その場で出す攻撃は、飛ぶ物や根なども見せる（体が動く攻撃は、体の動きだけをその場で見せる）
-  const quiet = () => {}, effects = new BossEffects(c.scene, {ring:quiet, dust:quiet, sfx:quiet, shake:quiet});
+  const quiet = () => {}, effects = new BossEffects(c.scene, {ring:quiet, dust:quiet, sfx:quiet, shake:quiet, mouth:() => M.mouthPoint?.()});
   let clock = 0, serial = 0, plan = null;
   const tick = dt => {
     const a = M.act, move = moveOf(c.bossId, a); M.t += dt; clock += dt;

@@ -105,18 +105,19 @@ import {createRabbitDisplay,loadRabbitAtlas} from './lib/jsm/dokadon/hunter-2d.j
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js';
-import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.63.0';
-import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.63.0';
-import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.63.0';
-import {BossEffects} from './boss-effects.js?v=0.63.0';
-import {BossTelegraph} from './boss-telegraph.js?v=0.63.0';
+import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.64.0';
+import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.64.0';
+import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.64.0';
+import {BossEffects} from './boss-effects.js?v=0.64.0';
+import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.64.0';
+import {BossTelegraph} from './boss-telegraph.js?v=0.64.0';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
 import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.59.6';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.59.6';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
 import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry,normalizeAppearance,readAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.59.2-rabbit3';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.59.2';
-const T=THREE,VER='0.63.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.64.0',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER,'_blank','noopener'));
 $('pzcharacter').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER+'&mode=character','_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
@@ -178,7 +179,7 @@ const R=new T.WebGLRenderer({canvas:cv,antialias:true});
 const quality=new FrameQuality(Math.min(1.5,devicePixelRatio||1));
 R.setPixelRatio(quality.ratio);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,0.1,1500);
-const telegraph=new BossTelegraph(scene),bossEffects=new BossEffects(scene,{ring,dust,sfx,shake});
+const telegraph=new BossTelegraph(scene),bossEffects=new BossEffects(scene,{ring,dust,sfx,shake,mouth:()=>M.mouthPoint?.()});
 let authority,localBattle,mockGuest,mockState,transport,snapshot,roomDisconnected=false;
 let sendClock=0,sendPhase='',controlSequence=0,guestRound=null,bossVisual=null;
 const visualFrames=new VisualSnapshots();let sampledVisual=null;
@@ -216,7 +217,7 @@ function sample(c,t,out){const k=c.keys;if(t<=k[0].t){out.set(k[0].p);return out
  for(let i=1;i<k.length;i++)if(t<=k[i].t){const a=k[i-1],b=k[i],u=b.e((t-a.t)/(b.t-a.t||1));for(let j=0;j<out.length;j++)out[j]=a.p[j]+(b.p[j]-a.p[j])*u;return out}
  out.set(k[k.length-1].p);return out}
 function lerpP(a,b,u,out){for(let j=0;j<out.length;j++)out[j]=a[j]+(b[j]-a[j])*u;return out}
-function applyPose(ch,p){const rig=ch.rig;for(let i=0;i<rig.n;i++)rig.J[rig.names[i]].rotation.set(p[i*3],p[i*3+1],p[i*3+2]);const n=rig.n*3;ch.body.position.set(ch.bx,ch.by+p[n],ch.bz+p[n+1]);ch.pivot.rotation.x=p[n+2]}
+function applyPose(ch,p){const rig=ch.rig;for(let i=0;i<rig.n;i++)rig.J[rig.names[i]].rotation.set(p[i*3],p[i*3+1],p[i*3+2]);const n=rig.n*3;ch.body.position.set(ch.bx,ch.by+p[n],ch.bz+p[n+1]);ch.pivot.rotation.x=p[n+2];ch.mouth?.(ch)}
 function setAct(ch,act,blend=0.12){ch.prev.set(ch.pose);const n=ch.rig.n*3+2;ch.prev[n]=wrapA(ch.prev[n]);ch.blendT=0;ch.blendDur=blend;ch.act=act;ch.t=0;ch.hitDone=false;ch.ev={}}
 function blendOut(ch,tgt,dt){if(ch.blendT<ch.blendDur){ch.blendT+=dt;lerpP(ch.prev,tgt,EASE.sio(Math.min(1,ch.blendT/ch.blendDur)),ch.pose)}else ch.pose.set(tgt)}
 
@@ -1386,9 +1387,19 @@ async function buildSkinnedBull(model=null){
   const boss=buildBull();
   boss.pivot.position.set(0,0,0);
   for(const child of boss.body.children)child.visible=false;
-  const mesh=new T.Mesh(geo,source.material);
-  mesh.name='mushroomBody';mesh.castShadow=true;mesh.receiveShadow=true;boss.body.add(mesh);
-  const size=bb.getSize(V());
+  // 口：体の骨と、下くちびるの骨の2本だけ
+  const cfg=MOUTHS.mushroom,cutOpen=openMouth(geo,cfg),trunk=joint('trunk',boss.body,0,0,0),lip=joint('lip',trunk,...hingeOf(cfg)),size=bb.getSize(V());
+  geo=cutOpen.geometry;
+  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(new Uint16Array(cutOpen.jaw.length*4),4));
+  geo.setAttribute('skinWeight',new T.BufferAttribute(new Float32Array(cutOpen.jaw.length*4).map((v,i)=>i%4?0:1),4));
+  gripSkin(cutOpen,0,1);
+  const mesh=new T.SkinnedMesh(geo,source.material),inside=insideMesh(cutOpen.inside,0,1);
+  mesh.name='mushroomBody';mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
+  trunk.updateMatrixWorld(true);boss.body.updateMatrixWorld(true);
+  const skeleton=new T.Skeleton([trunk,lip],[new T.Matrix4(),new T.Matrix4().makeTranslation(0,-cfg.line[0][1],-cfg.line[0][0])]);
+  for(const skin of [mesh,inside]){boss.body.add(skin);skin.bind(skeleton,new T.Matrix4())}
+  const restY=lip.position.y;
+  boss.mouth=m=>{const open=mouthOpen('mushroom',m.act,m.t);lip.position.y=restY-cfg.drop*open;inside.setOpen(open)};
   return {...boss,bx:0,by:0,bz:0,midY:size.y*.54,midZ:0,bodyR:Math.min(size.x,size.z)*.38,skinned:true};
  }
  // 目印を形から測る：4本の足・腹・背・頭・尻尾
@@ -1423,8 +1434,11 @@ async function buildSkinnedBull(model=null){
  const put=(nm,parent,w)=>{W[nm]=V(...w);const pw=parent===body?V(0,0,0):W[parent.name];J[nm]=joint(nm,parent,w[0]-pw.x,w[1]-pw.y,w[2]-pw.z);return J[nm]};
  put('torso',body,[0,midY,midZ]);
  const crocMouth=swampCroc?await import('./croc-jaw.js'):null;
- const neckW=[0,Math.max(midY,hy)+0.1,FZ-0.15];put('neck',J.torso,neckW);put('head',J.neck,[0,hy+0.05,hz-0.25]);
- put('jaw',J.head,crocMouth?crocMouth.hinge.toArray():[0,hy-0.35,hz]);
+ const mouthCfg=crocMouth?null:MOUTHS[huntBoss];
+ const neckW=[0,Math.max(midY,hy)+0.1,FZ-0.15];const bone=(name,at)=>mouthCfg?.bones?[0,mouthCfg.bones[name][1],mouthCfg.bones[name][0]]:at;
+ if(mouthCfg?.bones)[hz,hy]=mouthCfg.bones.head;
+ put('neck',J.torso,bone('neck',neckW));put('head',J.neck,bone('head',[0,hy+0.05,hz-0.25]));
+ put('jaw',J.head,crocMouth?crocMouth.hinge.toArray():mouthCfg?hingeOf(mouthCfg):[0,hy-0.35,hz]);
  for(const [u,l,f] of [['fUL','fLL','fL'],['fUR','fLR','fR'],['bUL','bLL','bL'],['bUR','bLR','bR']]){put(u,J.torso,[F[f][0],legTop,F[f][1]]);put(l,J[u],[F[f][0],legTop*0.48,F[f][1]])}
  if(swampCroc){
   const rootZ=HZ-.23, midTailZ=(rootZ+zmin)*.5;
@@ -1441,6 +1455,8 @@ async function buildSkinnedBull(model=null){
   split=crocMouth.separateCrocJaw(geo);
   geo.dispose();geo=split.upper;pos=geo.attributes.position;n=pos.count;
  }
+ let mouth=null;
+ if(mouthCfg){mouth=openMouth(geo,mouthCfg);geo.dispose();geo=mouth.geometry;pos=geo.attributes.position;n=pos.count}
  const BN=['torso',...MN],bones=BN.map(nm=>J[nm]),bi=new Uint16Array(n*4),bw=new Float32Array(n*4),p=V(),ab=V(),ap=V();
  const dseg=nm=>{const [s0,s1]=seg[nm];ab.subVectors(s1,s0);ap.subVectors(p,s0);const L=ab.lengthSq(),t=L?clamp(ap.dot(ab)/L,0,1):0;return ap.addScaledVector(ab,-t).length()};
  for(let i=0;i<n;i++){p.fromBufferAttribute(pos,i);const c=[];
@@ -1451,8 +1467,11 @@ async function buildSkinnedBull(model=null){
    let d=dseg(nm);if(nm==='torso')d*=0.55;c.push([j,d])});
   c.sort((x,y)=>x[1]-y[1]);let sum=0;const tp=c.slice(0,3).map(([j,d])=>{const w=1/Math.pow(Math.max(d,0.03),4);sum+=w;return [j,w]});tp.forEach(([j,w],q)=>{bi[i*4+q]=j;bw[i*4+q]=w/sum})}
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(bi,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(bw,4));
+ if(mouth)gripSkin(mouth,BN.indexOf('head'),BN.indexOf('jaw'));
  const material=model?source.material:projMat(await loadTex(BULL3D.face.replace('.png','_fill.jpg')+QV),await loadTex(BULL3D.img.replace('.png','_fill.jpg')+QV));
  const skel=new T.Skeleton(bones),sm=new T.SkinnedMesh(geo,material);sm.castShadow=true;sm.frustumCulled=false;o.add(sm);sm.bind(skel,sm.matrixWorld);
+ let inside=null;
+ if(mouth){material.side=T.DoubleSide;inside=insideMesh(mouth.inside,BN.indexOf('head'),BN.indexOf('jaw'));o.add(inside);inside.bind(skel,sm.matrixWorld)}
  if(split){
   const mouthMaterial=new T.MeshBasicMaterial({color:0x39201e,side:T.DoubleSide});
   const attach=(geometry,mat,name,parent)=>{
@@ -1472,8 +1491,8 @@ async function buildSkinnedBull(model=null){
  }
  if(!model){const ol=new T.SkinnedMesh(geo,olMat(0.025));ol.frustumCulled=false;o.add(ol);ol.bind(skel,sm.matrixWorld);}
  // 目（怒ると赤く光る）
- const eyes=[];for(const x of[-1,1]){const e=new T.Mesh(SPH,new T.MeshBasicMaterial({color:0xffd040,transparent:true,opacity:0}));e.name='eye';e.scale.setScalar(0.06);e.position.set(x*0.42,0.12,0.25);J.head.add(e);eyes.push(e)}
- return {o,pivot,body,J,rig:{J,names:MN,n:MN.length},bx:-pv[0],by:-pv[1],bz:-pv[2],skinned:true,FZ,HZ,LX,midY,midZ,bodyR:(top-belly)*0.62,headZ:hz-W.head.z,tailTip:W.tail2.z-zmin}}
+ const eyes=[];for(const x of[-1,1]){const e=new T.Mesh(SPH,new T.MeshBasicMaterial({color:0xffd040,transparent:true,opacity:0}));e.name='eye';e.scale.setScalar(0.06);e.position.set(x*0.42,0.12,0.25);const at=mouthCfg?.eyes;if(at){e.scale.setScalar(at[3]);e.position.set(x*at[0]+(at[4]||0),at[1]-W.head.y,at[2]-W.head.z)}J.head.add(e);eyes.push(e)}
+ return {o,pivot,body,J,rig:{J,names:MN,n:MN.length},bx:-pv[0],by:-pv[1],bz:-pv[2],skinned:true,mouth:mouthCfg&&(m=>{const nod=mouthCfg.nod||1;m.J.neck.rotation.x*=nod;m.J.head.rotation.x*=nod;m.J.jaw.rotation.x*=mouthCfg.gain;inside.setOpen(m.J.jaw.rotation.x)}),mouthPoint:mouthCfg&&(()=>J.jaw.localToWorld(V(0,mouthCfg.floor*-.4,(zmax-W.jaw.z)*.45))),FZ,HZ,LX,midY,midZ,bodyR:(top-belly)*0.62,headZ:hz-W.head.z,tailTip:W.tail2.z-zmin}}
 
 // ---------- 暴角獣のAI ----------
 const M={};
@@ -2422,10 +2441,11 @@ if(!bb3&&selectedBoss){
    bb3=await buildSkinnedBull(new URL(project.skinnedModel,manifest).href);
   }else{
    const {loadBossRig}=await import('./boss-rig.js?v='+VER);
-   const rig=await loadBossRig(project,part=>part.model?new URL(part.model+'?v='+VER,manifest).href:null);
+   const rig=await loadBossRig(project,part=>part.model?new URL(part.model+'?v='+VER,manifest).href:null,false,MOUTHS[selectedBoss]);
    bb3=buildBull();
    for(const child of bb3.o.children)child.visible=false;
    bb3.o.add(rig.root);
+   if(rig.jaw)bb3.mouth=m=>{const open=mouthOpen(selectedBoss,m.act,m.t);rig.jaw.rotation.x=.75*open;rig.inside.setOpen(open)};
    authoredBoss={project,rig};
   }
   $('name').textContent=project.name;
