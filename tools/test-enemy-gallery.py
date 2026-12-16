@@ -52,7 +52,7 @@ with sync_playwright() as p:
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), '横にはみ出しています'
     if shots: page.screenshot(path=str(shots/'phone.png'), full_page=True)
     # ふつうの狩りも今までどおり始まる
-    for query in ('', '?enemy=boar', '?quest=min_goblin'):
+    for query in ('', '?enemy=boar', '?quest=min_slime'):
         page.goto(base+'hunt3d.html'+query); page.wait_for_function('window.HUNT?.M.o', timeout=60000); page.wait_for_timeout(800)
         print('hunt', query or '(暴角獣)', 'ok')
     browser.close()
