@@ -104,8 +104,8 @@ import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js';
-import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.67.0';
-import {PartyLooks,packPose,showPose} from './party-look.js?v=0.67.0';
+import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.68.0';
+import {PartyLooks,packPose,showPose} from './party-look.js?v=0.68.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.64.0';
 import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.64.0';
 import {BossEffects} from './boss-effects.js?v=0.64.0';
@@ -118,7 +118,7 @@ import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.66.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.67.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.68.0',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('wardrobe.html?v='+VER,'_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');

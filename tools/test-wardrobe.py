@@ -189,7 +189,7 @@ with sync_playwright() as pw:
     page.click('#clear');ready();shot('female');check_shoulders();check_rest_pose();check_arm_fit();check_elbows()
     page.select_option('#sex','male');ready();shot('male');check_shoulders();check_rest_pose()
     assert page.locator('#all').is_enabled()
-    for set_id,sex in [(i,s) for i in ['rhino','boar','bull','wolf','swamp_frog','swamp_croc','mushroom','turtle','thunder_eel','sea_dragon'] for s in ['male','female']]+[('forest_rabbit','male'),('stag_beetle','male')]:
+    for set_id,sex in [(i,s) for i in ['rhino','boar','bull','wolf','swamp_frog','swamp_croc','leather','cloth','mushroom','turtle','thunder_eel','sea_dragon'] for s in ['male','female']]+[('forest_rabbit','male'),('stag_beetle','male')]:
         page.select_option('#sex',sex);ready();page.click('#all' if set_id=='forest_rabbit' else f'[data-set={set_id}]');ready()
         # One batch for the armor and one for the hunter's own face.
         assert page.evaluate("wardrobeTest.people[0].clothes.stage.children.filter(o=>o.name!=='undersuit').map(o=>o.name==='face').sort().join()")==('false' if sex=='male' and set_id in ('mushroom','turtle','thunder_eel','sea_dragon') else 'false,true')
@@ -319,7 +319,7 @@ with sync_playwright() as pw:
             assert game.evaluate("localStorage.getItem('dokadon3d_forge_v1')")==save
     # The pages have separate storage, so hand over exactly what the studio saved.
     game.evaluate("v=>localStorage.setItem('dokadon3d_appearance_v1',v)",look)
-    for set_id in ['rhino','boar','bull','wolf','swamp_frog','swamp_croc','mushroom','turtle','thunder_eel','sea_dragon','forest_rabbit','stag_beetle']:
+    for set_id in ['rhino','boar','bull','wolf','swamp_frog','swamp_croc','leather','cloth','mushroom','turtle','thunder_eel','sea_dragon','forest_rabbit','stag_beetle']:
         game.evaluate("""async id=>{
          const p=await import('./progression.js');
          const items=p.allEquipment.filter(i=>i.modelSet===id&&i.slot!=='weapon');

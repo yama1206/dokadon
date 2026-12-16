@@ -37,6 +37,14 @@ for (const [id, item] of Object.entries({...gear.weapons, ...gear.armor})) {
 for (const [id, recipe] of legacyRecipes) {
   all.set(id, {...all.get(id), ...recipe, type:recipe.slot === 'weapon' ? 'greatsword' : undefined});
 }
+// 布シリーズ：もんだんには「布の服」しかないので、残りの部位と作り方はドカドンで足す
+const clothSeries = [
+  ['cloth_cap','布の頭巾','head',2,{goblin_string:1}], ['cloth','布の服','body',3,{goblin_string:2}],
+  ['cloth_gloves','布の手甲','arm',2,{goblin_string:1}], ['cloth_belt','布の腰巻き','waist',2,{goblin_string:1}],
+  ['cloth_boots','布の靴','leg',2,{goblin_string:1}],
+];
+for (const [id, name, slot, defense, cost] of clothSeries) all.set(id, {...all.get(id), id, name, slot, defense, cost, modelSet:'cloth'});
+for (const id of ['leather_cap','leather_vest','leather_gloves','leather_belt','leather_boots']) all.get(id).modelSet = 'leather';
 const practice = Object.fromEntries(Object.entries(weaponTypes).map(([type, spec]) =>
   [type, {...starterWeapon, id:'practice_'+type, name:'訓練用'+spec.name, type, practice:true}]));
 const available = new Map([[starterWeapon.id, starterWeapon], ...Object.values(practice).map(item => [item.id,item]), ...all]);
@@ -274,8 +282,8 @@ export function completeMobQuest(id) {
 
 // 雑魚素材の装備（もんだんのシリーズ。数値とスキルはもんだんのまま）
 export const MOB_GEAR = [
-  {stage:1, name:'草原の雑魚素材', items:['goblin_cap','goblin_vest','goblin_gloves','goblin_belt','goblin_boots',
-    'leather_vest','leather_gloves','goblin_bow','hunter_sword','hunter_shuriken']},
+  {stage:1, name:'草原の雑魚素材', items:['cloth_cap','cloth','cloth_gloves','cloth_belt','cloth_boots','goblin_cap','goblin_vest','goblin_gloves','goblin_belt','goblin_boots',
+    'leather_cap','leather_vest','leather_gloves','leather_belt','leather_boots','goblin_bow','hunter_sword','hunter_shuriken']},
   {stage:2, name:'森林の雑魚素材', items:['beast_hood','beast_vest','beast_gloves','beast_belt','beast_boots',
     'beetle_helm','beetle_vambrace','beetle_greaves','beast_lance','beast_db']},
   {stage:3, name:'沼地の雑魚素材', items:['frog_hood','frog_vest','frog_gloves','frog_belt','frog_boots',
@@ -283,6 +291,7 @@ export const MOB_GEAR = [
 ];
 // ドカドンにまだいないボスの素材を使うレシピは、同じステージの雑魚素材に置きかえる
 const mobCost = {
+  leather_cap:{goblin_hide:2, scrap_iron:1}, leather_belt:{goblin_hide:2, goblin_string:1}, leather_boots:{goblin_hide:2, slime_gel:1},
   beast_vest:{beast_hide:3, hana_petal:1}, beast_belt:{beast_hide:2, hana_petal:1},
   beetle_helm:{hard_shell:2, slime_gel:1}, beetle_vambrace:{hard_shell:2, scrap_iron:1},
 };
