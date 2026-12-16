@@ -87,7 +87,7 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 <div id="pz"><section id="pause-panel" aria-label="メニュー"><div id="eq" hidden></div>
  <label id="weapon-look-control" hidden>武器の見た目 <select id="weapon-look"></select></label>
  <label id="shield-look-control" hidden><input id="shield-look" type="checkbox">左手に盾を装備</label>
- <div id="pause-actions"><button id="pzc">続ける</button><button id="pzr">はじめから</button><button id="pzv">村へ戻る</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具ギャラリー</button><button id="pzcharacter" type="button">外見変更</button></div>
+ <div id="pause-actions"><button id="pzc">続ける</button><button id="pzr">はじめから</button><button id="pzv">村へ戻る</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具ギャラリー</button></div>
 </section></div>
 <div id="room-info" style="position:fixed;top:50px;right:12px;z-index:5;background:#19110ce6;color:#fff3d6;padding:6px 10px;border-radius:5px;pointer-events:none;white-space:pre-line;font-size:clamp(10px,2vw,13px);max-width:70vw" hidden></div>
 <div id="attack-warning" style="position:fixed;top:73px;left:50%;transform:translateX(-50%);z-index:5;background:#590f17e8;color:#fff3d6;padding:7px 13px;border-radius:5px;pointer-events:none" hidden></div>
@@ -117,9 +117,8 @@ import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
 import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry,normalizeAppearance,readAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.59.2-rabbit3';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.59.2';
-const T=THREE,VER='0.64.0',$=id=>document.getElementById(id);
-$('pzgallery').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER,'_blank','noopener'));
-$('pzcharacter').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER+'&mode=character','_blank','noopener'));
+const T=THREE,VER='0.64.1',$=id=>document.getElementById(id);
+$('pzgallery').addEventListener('click',()=>window.open('wardrobe.html?v='+VER,'_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
