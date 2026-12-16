@@ -1491,7 +1491,7 @@ async function buildSkinnedBull(model=null){
  }
  if(!model){const ol=new T.SkinnedMesh(geo,olMat(0.025));ol.frustumCulled=false;o.add(ol);ol.bind(skel,sm.matrixWorld);}
  // 目（怒ると赤く光る）
- const eyes=[];for(const x of[-1,1]){const e=new T.Mesh(SPH,new T.MeshBasicMaterial({color:0xffd040,transparent:true,opacity:0}));e.name='eye';e.scale.setScalar(0.06);e.position.set(x*0.42,0.12,0.25);const at=mouthCfg?.eyes;if(at){e.scale.setScalar(at[3]);e.position.set(x*at[0]+(at[4]||0),at[1]-W.head.y,at[2]-W.head.z)}J.head.add(e);eyes.push(e)}
+ const eyes=[];for(const x of[-1,1]){const e=new T.Mesh(SPH,new T.MeshBasicMaterial({color:0xffd040,transparent:true,opacity:0}));e.name='eye';e.scale.setScalar(0.06);e.position.set(x*0.42,0.12,0.25);const at=mouthCfg?.eyes;if(at){e.scale.setScalar(at[3]);e.position.set(x*at[0]+(at[4]||0),at[1]-W.head.y,at[2]+x*(at[5]||0)-W.head.z)}J.head.add(e);eyes.push(e)}
  return {o,pivot,body,J,rig:{J,names:MN,n:MN.length},bx:-pv[0],by:-pv[1],bz:-pv[2],skinned:true,mouth:mouthCfg&&(m=>{const nod=mouthCfg.nod||1;m.J.neck.rotation.x*=nod;m.J.head.rotation.x*=nod;m.J.jaw.rotation.x*=mouthCfg.gain;inside.setOpen(m.J.jaw.rotation.x)}),mouthPoint:mouthCfg&&(()=>J.jaw.localToWorld(V(0,mouthCfg.floor*-.4,(zmax-W.jaw.z)*.45))),FZ,HZ,LX,midY,midZ,bodyR:(top-belly)*0.62,headZ:hz-W.head.z,tailTip:W.tail2.z-zmin}}
 
 // ---------- 暴角獣のAI ----------
