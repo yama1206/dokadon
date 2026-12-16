@@ -3,7 +3,7 @@ export const LABELS={
   poison:'毒の沼',sporeCast:'毒胞子',capSlam:'飛び上がり踏みつけ',
   crocBite:'噛みつき',crocSweep:'尻尾なぎ払い',
   headLift:'突き上げ',rearKick:'後ろ蹴り',leapSlam:'跳び踏み',
-  shockFan:'連続衝撃波',sideCheck:'横体当たり',
+  shockFan:'連続衝撃波',sideCheck:'横体当たり',airDive:'急降下',
 };
 
 export function isBossAttack(action){ return Object.hasOwn(LABELS,action); }
@@ -89,6 +89,13 @@ export function bossAttackPlan(action,id,boss,player,native,charge,slamRadius) {
       const damage=id==='stag_beetle'?36:id==='forest_rabbit'?32:charge?.damage||42;
       const label=id==='stag_beetle'?'飛行突進':jump?'飛びかかり':LABELS[action];
       return plan(native.cprep.dur*(charge?.windup||1)/speed,duration,damage,[lane],{label,recovery:native.brake.dur/speed});
+    }
+    case 'airDive':{
+      // 始めた時にハンターがいた場所へ落ちる。頭が円の真ん中に来る所へ降りる
+      const spot=atPlayer(3.1), edge=Math.hypot(spot.x,spot.z);
+      if(edge>44){spot.x*=44/edge;spot.z*=44/edge}
+      return plan(native.airDive.slam/speed,.22,44,[spot],
+        {fromX:boss.x,fromZ:boss.z,landX:spot.x-x*1.9,landZ:spot.z-z*1.9});
     }
     case 'poison': return plan(.87,3.38,6,[atPlayer(2.8)],{kind:'poison',interval:.68});
     case 'sporeCast': return plan(.87,3.38,6,[-4,0,4].map(offset=>atPlayer(1.88,offset)),{kind:'poison',interval:.68});

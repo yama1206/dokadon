@@ -1,7 +1,7 @@
 // ===== 敵を1体だけ見せる表示（hunt3d.html?enemyView=<敵ID>） =====
 // 形と動きは狩りと同じデータを使う。ここにあるのはカメラ・動きの順番・大きさ比べだけ。
 // enemy-gallery.html の中の枠で動き、準備ができたら親の画面へ操作口（api）を渡す。
-import {LABELS, grassland} from './boss-attacks.js';
+import {LABELS, grassland} from './boss-attacks.js?v=0.62.0';
 
 const LOOP = Infinity, HUNTER_HEIGHT = 1.8;
 
@@ -18,6 +18,7 @@ function bossMotions({bossId, chargeBoss, MCL, authored}) {
   else if (bossId === 'swamp_croc') for (const act of ['crocBite','crocSweep']) clip(act, LABELS[act]);
   else {
     clip('stomp', LABELS.stomp); clip('butt', LABELS.butt);
+    if (MCL.airDive) clip('airDive', LABELS.airDive);
     charge(bossId === 'stag_beetle' ? '飛行突進' : chargeBoss?.pounce ? '飛びかかり' : '突進');
     if (bossId === 'giant_frog') list.push(['poison', LABELS.poison, [['poison', 1.63]]]);
   }

@@ -106,7 +106,7 @@ import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, eq
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.48.1';
-import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js';
+import {bossAttackPlan,grassland,grasslandAttack,isBossAttack} from './boss-attacks.js?v=0.62.0';
 import {BossTelegraph} from './boss-telegraph.js';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
 import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.59.6';
@@ -114,7 +114,7 @@ import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
 import {baseBlocks,armorBlocks,buildBlockMesh,facetGeometry,hornGeometry,normalizeAppearance,readAppearance} from './lib/jsm/dokadon/block-hunter.js?v=0.59.2-rabbit3';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor,armorVisualArgs} from './lib/jsm/dokadon/hunter-rig.js?v=0.59.2';
-const T=THREE,VER='0.59.8',$=id=>document.getElementById(id);
+const T=THREE,VER='0.62.0',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER,'_blank','noopener'));
 $('pzcharacter').addEventListener('click',()=>window.open('armor-gallery.html?v='+VER+'&mode=character','_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
@@ -1277,6 +1277,7 @@ function mkBullClips(rig){const B=MB;
    [.78,{_r:[1.23,0,-.09]},'out'],[1.04,{_r:[0,0,0]},'in2'],
    [1.18,{_r:[0,0,.04]}],[1.78,{}]],{slam:1.04});
  }
+ if(huntBoss==='stag_beetle')MCL.airDive=clip(rig,B,[[0,{}],[3.3,{}]],{slam:2.05,leave:.5});
  if(swampCroc){
   MCL.crocBite=clip(rig,B,[[0,{}],
    [.46,{neck:[-.18,0,0],head:[-.10,0,0],jaw:[.71,0,0],_r:[-.11,-.22,0]},'out'],
@@ -1508,6 +1509,7 @@ function mDecide(){
  if(poisonFrog&&M.poisonCooldown<=0&&d<18&&r<.66){mStart('poison');return}
  if(chargeBoss&&d>5&&(!chargeBoss.pounce||d<13)&&r<chargeBoss.chance){mStart('cprep');return}
  if(chargeBoss?.pounce&&d>=13){mStart('walk',.3);return}
+ if(MCL.airDive&&d>4&&d<24&&M.lastPattern!=='airDive'&&Math.random()<(M.rage?.5:.36)){mStart('airDive');return}
  if(d<8){if(r<0.45)mStart('butt');else if(r<0.8)mStart('stomp');else mStart('cprep')}
  else if(d<26){if(r<0.5)mStart('cprep');else if(r<0.8||d>12)mStart('walk',0.3);else mStart('stomp')}
  else{if(r<0.6)mStart('cprep');else mStart('walk',0.3)}}
@@ -1616,6 +1618,21 @@ function mUpdate(dt){
   if(M.t>=c.dur)mIdle(0.7);break}
  case 'butt':{if(M.t<0.4)turnTo(toP,2.0);sample(c,M.t,M.tmp);moveClip(M,c,dt*s);if(!M.ev.w&&M.t>0.5){M.ev.w=1;sfx('swing1')}
   if(M.t>=c.dur)mIdle(0.5);break}
+ case 'airDive':{
+  // 急降下：真上へ飛び上がり、ねらった場所の上まで飛んで、大顎から落ちる
+  const attack=authority.attack;sample(c,M.t,M.tmp);
+  if(attack?.attackId!=='airDive'){mIdle(.25);break}
+  turnTo(toP,3);
+  const k=EASE.sio(clamp((M.t-c.leave)/(c.slam-.1-c.leave),0,1));
+  M.x=T.MathUtils.lerp(attack.fromX,attack.landX,k);M.z=T.MathUtils.lerp(attack.fromZ,attack.landZ,k);
+  if(M.t>=c.leave&&!M.ev.rise){M.ev.rise=true;sfx('roarS')}
+  if(M.t>=c.slam-.25&&!M.ev.fall){M.ev.fall=true;sfx('swing1')}
+  if(M.t>=c.slam&&!M.ev.slam){
+   M.ev.slam=true;const {x,z,radius}=attack.areas[0],center=V(x,0,z);
+   sfx('stomp');shake(.5);ring(center,'wave',radius);dust(center,16,radius*.6);
+  }
+  if(M.t>=c.dur){M.spd=0;mIdle(.6)}
+  break}
  case 'flinch':{sample(c,M.t,M.tmp);if(M.t>=c.dur)mIdle(0.2);break}
  case 'knockdown':{if(M.t>=authoredBoss.project.clips.fall.duration)mIdle(0.7);break}
  }
@@ -1977,14 +1994,14 @@ function updateAuthoredBoss(dt){
   roar:'roar',stomp:'attack',butt:'attack',flinch:'flinch',knockdown:'fall',die:'defeat'};
  const rest=project.clips.idle?.duration||1;
  const breathing=M.act==='idle'&&M.t>=rest&&project.clips.breath;
- const clip=(breathing||project.clips[names[M.act]])||project.clips.idle;
+ const clip=(breathing||project.clips[M.act]||project.clips[names[M.act]])||project.clips.idle;
  const locomotion=['wander','walk','dash','turn'].includes(M.act);
  const time=locomotion ? M.ph*(clip?.duration||1) : M.t-(breathing?rest:0);
  const nativeDuration=MCL[M.act]?.dur;
  const clipTime=nativeDuration&&clip ? time/nativeDuration*clip.duration : time;
  rig.apply(clip,clipTime,locomotion||M.act==='idle',Math.min(1,dt*22));
  const down=M.act==='knockdown'||M.act==='die';
- rig.plantFeet(locomotion||down,down);
+ rig.plantFeet(locomotion||down||clip?.plant,down);
  if(!clip||!authority)return;
  const eventsLoop=locomotion||M.act==='idle';
  const eventTime=eventsLoop ? clipTime%clip.duration : clipTime;
@@ -2384,7 +2401,7 @@ if(trialBossId){
 async function loadHuntBoss(){
 let bb3=customBoss;
 if(!bb3&&selectedBoss){
- const manifest=new URL('./img/3d/bosses/'+selectedBoss+'/boss.json',location.href);
+ const manifest=new URL('./img/3d/bosses/'+selectedBoss+'/boss.json?v='+VER,location.href);
  try{
   const response=await fetch(manifest);
   if(!response.ok)throw new Error('Boss manifest: '+response.status);
@@ -2394,8 +2411,8 @@ if(!bb3&&selectedBoss){
    if(!/^[a-z0-9_]+.glb$/.test(project.skinnedModel))throw new Error('Invalid boss model name');
    bb3=await buildSkinnedBull(new URL(project.skinnedModel,manifest).href);
   }else{
-   const {loadBossRig}=await import('./boss-rig.js');
-   const rig=await loadBossRig(project,part=>part.model?new URL(part.model,manifest).href:null);
+   const {loadBossRig}=await import('./boss-rig.js?v='+VER);
+   const rig=await loadBossRig(project,part=>part.model?new URL(part.model+'?v='+VER,manifest).href:null);
    bb3=buildBull();
    for(const child of bb3.o.children)child.visible=false;
    bb3.o.add(rig.root);

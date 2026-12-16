@@ -11,16 +11,19 @@ function angleAt(keys, time) {
   if (end < 0) return keys.at(-1)[1];
   if (end === 0) return keys[0][1];
   const [a, x] = keys[end-1], [b, y] = keys[end];
-  const t = (time-a)/(b-a);
-  return x + (y-x)*t*t*(3-2*t);
+  const t = (time-a)/(b-a), ease = t*t*(3-2*t);
+  return Array.isArray(x) ? x.map((value, i) => value+(y[i]-value)*ease) : x + (y-x)*ease;
 }
+
+// flight: true = 羽を広げたまま、[始め, 終わり] = その間だけ後ろばねを出す
+const flying = (clip, time) => clip?.flight === true || Array.isArray(clip?.flight) && time >= clip.flight[0] && time <= clip.flight[1];
 
 export async function loadBossRig(project, modelURL, guides = false) {
   const root = new THREE.Group();
   root.position.y = project.ground;
   const nodes = new Map();
   const gapLines = new THREE.Group();
-  const next = new THREE.Quaternion();
+  const next = new THREE.Quaternion(), euler = new THREE.Euler();
   const support = new THREE.Box3();
   const parentScale = new THREE.Vector3();
   let lift = 0;
@@ -62,6 +65,35 @@ export async function loadBossRig(project, modelURL, guides = false) {
     const half = vec(part.size).multiplyScalar(.5);
     entry.box = new THREE.Box3(half.clone().negate(),half);
   }));
+  // 1枚の皮のモデル（project.skin）：部品の関節を、そのまま骨として使う
+  const skins = [], soles = [], body = [], vertex = new THREE.Vector3();
+  if (project.skin) {
+    const scene = (await loader.loadAsync(modelURL({model: project.skin}))).scene;
+    root.updateMatrixWorld(true);
+    const toRoot = root.matrixWorld.clone().invert(), list = [...nodes.values()];
+    const inverses = list.map(({joint}) => toRoot.clone().multiply(joint.matrixWorld).invert());
+    const skeleton = new THREE.Skeleton(list.map(({joint}) => joint), inverses), sources = [];
+    scene.traverse(child => { if (child.isMesh) sources.push(child); });
+    for (const source of sources) {
+      const mesh = new THREE.SkinnedMesh(source.geometry, source.material);
+      mesh.name = source.name;
+      // 絵の色が影で沈みすぎないよう、少しだけ自分の色で明るくする
+      mesh.material.emissive.setScalar(.34); mesh.material.emissiveMap = mesh.material.map;
+      mesh.userData.flight = source.name === 'wings';
+      mesh.castShadow = !mesh.userData.flight; mesh.receiveShadow = true; mesh.frustumCulled = false;
+      root.add(mesh); mesh.bind(skeleton, new THREE.Matrix4()); skins.push(mesh);
+    }
+    // 足を地面に合わせるための点（皮の一部だけを調べる）
+    const {position, skinIndex, skinWeight} = skins[0].geometry.attributes, feet = new Map();
+    for (let i = 0; i < position.count; i++) {
+      if (i%24 === 0) body.push(i);
+      const entry = list[skinIndex.getX(i)];
+      if (entry.part.role !== 'foot' || skinWeight.getX(i) < .8) continue;
+      if (!feet.has(entry)) feet.set(entry, []);
+      feet.get(entry).push(i);
+    }
+    for (const points of feet.values()) soles.push(...points.sort((a, b) => position.getY(a)-position.getY(b)).slice(0, 24));
+  }
   root.add(gapLines);
 
   function drawGaps() {
@@ -87,11 +119,15 @@ export async function loadBossRig(project, modelURL, guides = false) {
   function apply(clip, time, loop = false, blend = 1) {
     const t = clip ? (loop ? time % clip.duration : Math.min(time, clip.duration)) : 0;
     lift += (angleAt(clip?.lift, t) - lift) * blend;
+    const airborne = flying(clip, t);
+    for (const mesh of skins) if (mesh.userData.flight) mesh.visible = airborne;
     for (const [id, { part, axis, joint, holder }] of nodes) {
-      holder.visible = !part.flightWing || clip?.flight === true;
-      const angle = Math.min(part.limits[1], Math.max(part.limits[0], angleAt(clip?.tracks?.[id], t)));
-      next.setFromAxisAngle(axis, angle*rad);
-      joint.quaternion.slerp(next, blend);
+      holder.visible = !part.flightWing || airborne;
+      const value = angleAt(clip?.tracks?.[id], t);
+      if (Array.isArray(value)) next.setFromEuler(euler.set(value[0]*rad, value[1]*rad, value[2]*rad, 'YXZ'));
+      else next.setFromAxisAngle(axis, Math.min(part.limits[1], Math.max(part.limits[0], value))*rad);
+      // 羽ばたきは速いので、なめらかにつなぐと振れ幅が消えてしまう
+      joint.quaternion.slerp(next, skins.length && part.flightWing ? 1 : blend);
     }
   }
 
@@ -100,7 +136,12 @@ export async function loadBossRig(project, modelURL, guides = false) {
     if (!active) return;
     root.updateWorldMatrix(true,true);
     let floor = Infinity;
-    for (const {part,holder,box} of nodes.values()) {
+    if (skins.length) {
+      const [mesh] = skins;
+      mesh.bindMatrixInverse.copy(mesh.matrixWorld).invert(); // updateWorldMatrix では更新されない
+      for (const i of wholeBody ? body : soles)
+        floor = Math.min(floor, mesh.applyBoneTransform(i, vertex.fromBufferAttribute(mesh.geometry.attributes.position, i)).applyMatrix4(mesh.matrixWorld).y);
+    } else for (const {part,holder,box} of nodes.values()) {
       if ((wholeBody || part.role === 'foot') && box) floor = Math.min(floor,support.copy(box).applyMatrix4(holder.matrixWorld).min.y);
     }
     if (!Number.isFinite(floor)) return;
@@ -113,6 +154,7 @@ export async function loadBossRig(project, modelURL, guides = false) {
     root.updateWorldMatrix(true, true);
     const box = new THREE.Box3();
     for (const {mesh} of nodes.values()) if (mesh) box.expandByObject(mesh, true);
+    for (const mesh of skins) if (mesh.visible) box.expandByObject(mesh, true);
     return box;
   }
 
@@ -127,6 +169,7 @@ export function disposeBossRig(rig) {
   const textures = new Set();
   rig.root.traverse(node => {
     node.geometry?.dispose();
+    node.skeleton?.dispose();
     const materials = Array.isArray(node.material) ? node.material : [node.material];
     for (const material of materials) {
       if (!material) continue;
