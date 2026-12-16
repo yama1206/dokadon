@@ -2,6 +2,10 @@ const HOST = 'p1';
 const HUNTER_RADIUS = .4;
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
+// 仲間の姿勢（party-look.js）。決まった長さの整数の列だけを通す
+export const POSE_LENGTH=62;
+export const validPose=pose=>Array.isArray(pose)&&pose.length===POSE_LENGTH&&pose.every(n=>Number.isInteger(n)&&Math.abs(n)<=10000);
+
 export function activeAttackArea(area,elapsed){
   return elapsed>=(area.from??0)&&elapsed<(area.until??Infinity);
 }
@@ -79,7 +83,7 @@ export class BossAuthority {
   updatePlayer(id,player) {
     if(!player||![player.x,player.z,player.hp,player.yaw].every(Number.isFinite))return;
     this.players.set(id,{id,x:clamp(player.x,-49,49),z:clamp(player.z,-49,49),hp:clamp(player.hp,0,150),
-      yaw:player.yaw,dead:player.hp<=0});
+      yaw:player.yaw,dead:player.hp<=0,...(validPose(player.pose)?{pose:player.pose}:{})});
   }
 
   target(x,z,locked=true) {
@@ -90,7 +94,8 @@ export class BossAuthority {
 
   start(attack,target) {
     if(this.attack||!target)return false;
-    this.attack={...attack,id:++this.serial,targetPlayerId:target.id,target:{...target},at:this.clock};
+    const {pose,...spot}=target;
+    this.attack={...attack,id:++this.serial,targetPlayerId:target.id,target:spot,at:this.clock};
     this.phase='telegraph';
     return true;
   }
@@ -113,9 +118,10 @@ export class BossAuthority {
 }
 
 export class LocalBattlePlayer {
-  constructor(transport,{state,hit,onSnapshot=()=>{}}) {
+  constructor(transport,{state,hit,pose=()=>null,onSnapshot=()=>{}}) {
     this.transport=transport;
     this.state=state;
+    this.pose=pose;
     this.hit=hit;
     this.onSnapshot=onSnapshot;
     this.lastSequence=0;
@@ -127,7 +133,7 @@ export class LocalBattlePlayer {
   }
 
   sendState(options) {
-    const player=this.state(),sequence=++this.stateSequence;
+    const pose=this.pose(),player={...this.state(),...(pose?{pose}:{})},sequence=++this.stateSequence;
     // Keep initial, health-changing and periodic recovery states reliable.
     if(!options?.latestOnly||player.hp!==this.lastHp||sequence-this.lastReliableState>=20){
       options=undefined;this.lastReliableState=sequence;this.lastHp=player.hp;

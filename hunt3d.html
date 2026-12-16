@@ -104,7 +104,8 @@ import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js';
-import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.64.0';
+import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.67.0';
+import {PartyLooks,packPose,showPose} from './party-look.js?v=0.67.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.64.0';
 import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.64.0';
 import {BossEffects} from './boss-effects.js?v=0.64.0';
@@ -117,7 +118,7 @@ import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.66.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.66.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.67.0',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('wardrobe.html?v='+VER,'_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
@@ -230,7 +231,7 @@ const C={skin:0xf2c9a0,fur:0x7a3a24,furL:0xa85c36,lea:0x5a3a24,leaD:0x3a2618,iro
 
 // ===== ハンター（暴角獣の素材の防具・大剣） =====
 
-function buildSword(){
+function buildSword(item=weapon){
  // 大剣（暴角獣の角の刃）
  const sw=new T.Group();sw.name='sword';const bm=new T.MeshToonMaterial({color:C.ivory,gradientMap:gtex});
  part(sw,CYL,C.lea,[0,0,-0.15],[0.028,0.36,0.028],[Math.PI/2,0,0],0.008);part(sw,SPH,C.iron,[0,0,-0.34],[0.04,0.04,0.04],null,0.008);
@@ -239,12 +240,13 @@ function buildSword(){
  const tip=new T.Mesh(new T.CylinderGeometry(0,0.13,0.3,3),bm);tip.rotation.set(Math.PI/2,0,Math.PI/2);tip.scale.set(1,1,0.27);tip.position.set(0,-0.03,1.6);tip.castShadow=true;sw.add(tip);
  tip.add(new T.Mesh(tip.geometry,olMat(0.05)));
  for(let i=0;i<4;i++)part(sw,SPHL,C.iron,[0.02,0.08,0.4+i*0.3],[0.02,0.02,0.02],null,0);
- if(!STUDIO_FIT)fitWeaponShape(sw,bm);
- else if(weapon.type!=='greatsword')fitPracticeWeapon(sw,bm);
- else if(weapon.attack)fitForgedBlade(sw,bm,weapon.id);
+ if(!STUDIO_FIT)fitWeaponShape(sw,bm,item);
+ else if(item.type!=='greatsword')fitPracticeWeapon(sw,bm,item);
+ else if(item.attack)fitForgedBlade(sw,bm,item);
  return {sword:sw,bladeMat:bm}}
 
-function fitForgedBlade(sword,material,id){
+function fitForgedBlade(sword,material,weapon){
+ const id=weapon.id;
  const profiles={
   bull_gs:{color:0xd8ac69,points:[[-.10,.13],[-.17,.69],[-.14,1.27],[.02,1.73],[.20,1.33],[.17,.80],[.11,.13]]},
   stag_gs:{color:0xa28a6e,points:[[-.09,.13],[-.17,.52],[-.19,1.05],[-.12,1.49],[.09,1.74],[.17,1.41],[.11,1.25],[.23,1.02],[.13,.89],[.21,.65],[.12,.13]]},
@@ -264,7 +266,7 @@ function fitForgedBlade(sword,material,id){
 }
 
 function gearColor(item){return sharedGearColor(T,item)}
-function fitWeaponShape(sword,material){
+function fitWeaponShape(sword,material,weapon){
  // Keep the grip and +Z attack axis unchanged; only rebuild the silhouette.
  for(const child of sword.children)child.visible=false;
  material.color.setHex(gearColor(weapon));
@@ -324,7 +326,7 @@ function fitWeaponShape(sword,material){
  }
 }
 
-function fitPracticeWeapon(sword,material){
+function fitPracticeWeapon(sword,material,weapon){
  for(const child of sword.children)child.visible=false;
  material.color.setHex(gearColor(weapon));
  const bar=(w,h,d,at,rotation)=>boxPart(sword,w,h,d,0xffffff,at,rotation,0,material);
@@ -1984,57 +1986,65 @@ function updateAuthoredBoss(dt){
 }
 
 const remoteHunters=new Map();
+// 狩りの仲間：位置・向き・体力・姿勢は毎回の同期、装備と顔は PartyLooks で届く
+let partyLooks=null;
 const remoteBody=new T.CapsuleGeometry(.27,.84,4,8);
-const remoteHead=new T.SphereGeometry(.19,10,8);
-// Battle snapshots only carry position, facing and HP. Never guess another
-// player's equipment from the local save. The village has separate equipment packets.
-async function loadRemoteBody(model,id){
- const [{newCharacter},{animate}]=await Promise.all([
-  import('./lib/jsm/dokadon/wardrobe.js?v=0.66.0'),import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.66.0')
- ]);
- if(remoteHunters.get(id)!==model)return;
- const avatar=newCharacter({},'female');
+async function loadRemoteBody(model,id,look,key){
+ const data=model.userData;
+ data.loading=true;data.lookKey=key;
  try{
-  await avatar.clothes.dress({}, {}, 'far');
-  if(remoteHunters.get(id)!==model){avatar.clothes.dispose();return}
-  model.children[0].visible=model.children[1].visible=false;
-  model.add(avatar.o);
+  const [mate,{animate}]=await Promise.all([dressRemoteHunter(look,id),import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.66.0')]);
+  if(remoteHunters.get(id)!==model){mate.dispose();return}
+  data.mate?.dispose();data.mate=mate;model.add(mate.o);
+  model.children[0].visible=false;
   let time=0,speed=0;
-  model.userData.advance=(dt,velocity,backward)=>{
-   speed+=(velocity-speed)*Math.min(1,dt*9);
-   time+=dt;
-   const input=animate(avatar,speed>.15&&backward?'backward':speed>3.5?'run':speed>.15?'walk':'idle',time,H.motionAssets||{});
-   avatar.clothes.update(dt,input,10);
+  data.advance=(dt,velocity,backward,player,first)=>{
+   speed+=(velocity-speed)*Math.min(1,dt*9);time+=dt;
+   if(player.pose)mate.hold(showPose(mate,HN,player.pose,first?1:Math.min(1,dt*18),_q));
+   else{animate(mate,speed>.15&&backward?'backward':speed>3.5?'run':speed>.15?'walk':'idle',time,H.motionAssets||{});mate.hold(false)}
+   mate.clothes?.update(dt,{speed,yaw:player.yaw,lift:mate.body.position.y},model.position.distanceTo(cam.position));
   };
-  model.userData.release=()=>{avatar.clothes.dispose();avatar.skel.dispose()};
- }catch(error){avatar.clothes.dispose();console.warn('通信相手の簡易表示を継続します',error)}
+ }catch(error){
+  // 姿が作れないときだけ、居場所が分かるように目印を出す
+  if(!data.mate)model.children[0].visible=true;
+  setTimeout(()=>{if(data.lookKey===key)data.lookKey=null},5000);
+  console.warn('仲間の姿を読み込めませんでした',error);
+ }finally{data.loading=false}
 }
 function syncRemoteHunters(players,dt,round,buffered=false){
  const others=players.filter(player=>player.id!==transport.id);
  for(const [id,model] of remoteHunters){
   if(others.some(player=>player.id===id))continue;
-  model.userData.release?.();scene.remove(model);model.children[0].material.dispose();remoteHunters.delete(id);
+  model.userData.mate?.dispose();scene.remove(model);model.children[0].material.dispose();remoteHunters.delete(id);
  }
  for(const player of others){
   let model=remoteHunters.get(player.id);
   if(!model){
    model=new T.Group();
-   const mat=new T.MeshToonMaterial({color:player.id==='p1'?0xe4ba55:0x54bfd2,gradientMap:gtex});
-   const body=new T.Mesh(remoteBody,mat),head=new T.Mesh(remoteHead,mat);
-   body.position.y=.69;head.position.y=1.57;model.add(body,head);scene.add(model);remoteHunters.set(player.id,model);
-   if(!STUDIO_FIT)loadRemoteBody(model,player.id).catch(console.warn);
+   const mark=new T.Mesh(remoteBody,new T.MeshToonMaterial({color:player.id==='p1'?0xe4ba55:0x54bfd2,gradientMap:gtex}));
+   mark.position.y=.69;mark.visible=false;model.add(mark);scene.add(model);remoteHunters.set(player.id,model);
+   model.userData.age=0;
   }
-  const snap=model.userData.round!==round||Math.hypot(player.x-model.position.x,player.z-model.position.z)>3;
+  const data=model.userData,look=partyLooks?.looks[player.id];
+  data.age+=dt;
+  // 装備が届かない相手（古い版など）は、少し待ってから素体で出す
+  if(!data.loading&&(look||data.age>4)){
+   const key=JSON.stringify(look||null);
+   if(key!==data.lookKey)loadRemoteBody(model,player.id,look,key);
+  }
+  const snap=data.round!==round||Math.hypot(player.x-model.position.x,player.z-model.position.z)>3;
   const k=snap||buffered?1:visualAlpha(dt);
-  model.userData.round=round;
+  data.round=round;
   const dx=player.x-model.position.x,dz=player.z-model.position.z;
   const backward=dx*Math.sin(player.yaw)+dz*Math.cos(player.yaw)<-.5*Math.hypot(dx,dz);
-  model.userData.advance?.(dt,snap||player.dead?0:Math.min(7,k*Math.hypot(dx,dz)/Math.max(.001,dt)),backward);
+  data.advance?.(dt,snap||player.dead?0:Math.min(7,k*Math.hypot(dx,dz)/Math.max(.001,dt)),backward,player,snap);
   model.position.x+=(player.x-model.position.x)*k;model.position.z+=(player.z-model.position.z)*k;
-  model.rotation.y=visualAngle(model.rotation.y,player.yaw,k);model.rotation.z=player.dead?Math.PI/2:0;
+  model.rotation.y=visualAngle(model.rotation.y,player.yaw,k);model.rotation.z=player.dead&&!player.pose?Math.PI/2:0;
  }
 }
 
+const hunterLook=()=>({...(H.equip||{}),weapon:weapon.id,appearance:normalizeAppearance(H.appearance)});
+const sharedPose=()=>online&&H.J?packPose(H,HN):null;
 function localPlayerState(){return {x:H.x,z:H.z,hp:H.hp,yaw:H.yaw}}
 function showLocalHit(attack,area,progress){
  if(attack.kind==='roar'){
@@ -2099,7 +2109,8 @@ function initBattleSync(){
    return true;
   });
  }
- localBattle=new LocalBattlePlayer(transport,{state:localPlayerState,hit:showLocalHit,onSnapshot:presentSnapshot});
+ localBattle=new LocalBattlePlayer(transport,{state:localPlayerState,pose:sharedPose,hit:showLocalHit,onSnapshot:presentSnapshot});
+ if(online)partyLooks=new PartyLooks(transport,hunterLook);
  transport.onDisconnect(()=>{
   if(FROM_VILLAGE){location.href=villageURL();return}
   roomDisconnected=true;
@@ -2130,9 +2141,9 @@ function stepMockGuest(dt){
 }
 
 function syncBattle(dt){
- sendClock+=dt;
+ sendClock+=dt;partyLooks?.update(dt);
  if(authority){
-  authority.updatePlayer(transport.id,localPlayerState());
+  authority.updatePlayer(transport.id,{...localPlayerState(),pose:sharedPose()});
   const frame=authority.snapshot({x:M.x,z:M.z,yaw:M.yaw,y:M.o.position.y,t:M.t,ph:M.ph,act:M.act,
    hp:M.hp,maxHp:M.maxHp,dead:Boolean(M.dead),deadT:M.deadT,aggro:M.aggro,rage:M.rage,seen:M.seen,
    pose:Array.from(M.pose),round:huntNumber});
@@ -2168,14 +2179,25 @@ function syncBattle(dt){
 // ===== 村のマルチプレイ：自分の姿を送る・仲間の姿を作る =====
 const r3=v=>Math.round(v*1000)/1000;
 function captureHunter(){const q=[];for(const nm of HN){const o=H.J[nm].quaternion;q.push(r3(o.x),r3(o.y),r3(o.z),r3(o.w))}
- const b=H.body.position,bq=H.body.quaternion;return {x:r3(H.x),z:r3(H.z),yaw:r3(H.yaw),b:[r3(b.x),r3(b.y),r3(b.z),r3(bq.x),r3(bq.y),r3(bq.z),r3(bq.w),r3(H.pivot.rotation.x)],q,eq:{...(H.equip||{}),appearance:normalizeAppearance(H.appearance)}}}
+ const b=H.body.position,bq=H.body.quaternion;return {x:r3(H.x),z:r3(H.z),yaw:r3(H.yaw),b:[r3(b.x),r3(b.y),r3(b.z),r3(bq.x),r3(bq.y),r3(bq.z),r3(bq.w),r3(H.pivot.rotation.x)],q,eq:hunterLook()}}
 function labelSprite(text){const c=document.createElement('canvas');c.width=128;c.height=48;const g=c.getContext('2d');g.fillStyle='#2a1a10cc';g.beginPath();g.roundRect(4,4,120,40,10);g.fill();g.strokeStyle='#d8b060';g.lineWidth=3;g.stroke();
  g.fillStyle='#f6e2b0';g.font='bold 26px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,64,26);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
  const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(.6,.225,1);s.renderOrder=5;return s}
-async function buildRemoteHunter(eq,id){const valid={};for(const [slot] of SLOTS)valid[slot]=typeof eq?.[slot]==='string'?eq[slot]:'none';
- const hb=buildSword(),r=await buildSkinnedHunter(hb.sword,hb.bladeMat,valid,eq?.appearance);
- r.J.handR.scale.set(1,1,1);r.J.handL.scale.set(1,1,1);r.J.chest.add(r.sword);r.sword.applyMatrix4(SW_BACK);
- r.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});const label=labelSprite(String(id).toUpperCase());label.position.y=2.25;r.o.add(label);scene.add(r.o);
+// 届いた装備・武器・性別と顔で、仲間ひとり分の姿を作る（村と狩りで共通）
+async function dressRemoteHunter(look,id){const valid={};for(const [slot] of SLOTS)valid[slot]=typeof look?.[slot]==='string'?look[slot]:'none';
+ const item=equipment(look?.weapon),held=item?.slot==='weapon'?item:equipment('starter');
+ const hb=buildSword(held),r=await buildSkinnedHunter(hb.sword,hb.bladeMat,valid,look?.appearance);
+ r.J.handR.scale.set(1,1,1);r.J.handL.scale.set(1,1,1);
+ const blades=[[r.sword,'handR',0]];if(held.type==='dual')blades.push([r.sword.clone(),'handL',-.2]);
+ let inHand=null;
+ // 武器を背中に負うか、手に持つか
+ const hold=on=>{if(on===inHand)return;inHand=on;
+  for(const [blade,hand,side] of blades){blade.position.set(0,0,0);blade.quaternion.identity();blade.scale.set(1,1,1);
+   if(on){blade.position.set(0,-.075,.01);r.J[hand].add(blade)}else{r.J.chest.add(blade);blade.applyMatrix4(SW_BACK);blade.position.x+=side}}};
+ hold(false);
+ r.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});const label=labelSprite(String(id).toUpperCase());label.position.y=2.25;r.o.add(label);
+ return {...r,hold,dispose(){r.o.removeFromParent();label.material.map.dispose();label.material.dispose();for(const list of Object.values(r.active||{}))list.forEach(a=>a.dispose());r.base?.dispose()}}}
+async function buildRemoteHunter(eq,id){const r=await dressRemoteHunter(eq,id);scene.add(r.o);
  const qa=new T.Quaternion(),qb=new T.Quaternion();let first=true;
  return {apply(s,dt){if(!s||!Array.isArray(s.q))return;const k=first?1:Math.min(1,dt*14);first=false;
    r.o.position.x+=(s.x-r.o.position.x)*k;r.o.position.z+=(s.z-r.o.position.z)*k;r.o.rotation.y+=Math.atan2(Math.sin(s.yaw-r.o.rotation.y),Math.cos(s.yaw-r.o.rotation.y))*k;
@@ -2183,7 +2205,7 @@ async function buildRemoteHunter(eq,id){const valid={};for(const [slot] of SLOTS
    HN.forEach((nm,i)=>{qb.fromArray(s.q,i*4);if(Number.isFinite(qb.w))r.J[nm].quaternion.slerp(qb.normalize(),k)});
    r.clothes?.update(dt,{yaw:s.yaw,lift:s.b?.[1]||0},r.o.position.distanceTo(cam.position));
   },
-  dispose(){scene.remove(r.o);for(const list of Object.values(r.active||{}))list.forEach(a=>a.dispose());r.base?.dispose()}}}
+  dispose:r.dispose}}
 const NO_INPUT={mx:0,my:0,dx:0,dz:0,atk:false,atkHeld:false,tri:false,cir:false,both:false,r2:false,triHeld:false,cirHeld:false,r2Held:false,l2Held:false,r1Held:false,roll:false,sheathe:false,focus:false,guard:false,item:false};
 function villageInput(dt){
  const busy=VUI.busy(),talk=!busy&&(I.roll||I.sheathe);

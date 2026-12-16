@@ -30,6 +30,11 @@ function verify(BossAuthority,LocalBattlePlayer,VisualSnapshots,FrameQuality,pee
  sender.sendState({latestOnly:true,fast:true});sender.sendState({latestOnly:true,fast:true});hp=80;sender.sendState({latestOnly:true,fast:true});
  check(!sent[0][1]&&sent[1][1].fast&&!sent[2][1],'health state reliability');
  results.push('player sequence and HP priority');
+ const pose=Array(62).fill(3);
+ host.updatePlayer('p3',{x:1,z:1,yaw:0,hp:100,pose});check(host.players.get('p3').pose===pose,'pose shared');
+ host.start({windup:1,active:1,recovery:1,areas:[]},host.players.get('p3'));check(!host.attack.target.pose,'pose not repeated in attacks');host.cancel();
+ for(const bad of [pose.slice(1),[...pose.slice(1),NaN],[...pose.slice(1),1e9],'x']){host.updatePlayer('p3',{x:1,z:1,yaw:0,hp:100,pose:bad});check(!host.players.get('p3').pose,'bad pose dropped')}
+ results.push('hunter poses validated and shared');
  // 3 guests + host, deterministic 50ms cadence, 100ms nominal RTT,
  // 0-80ms extra jitter, 3% loss on the disposable stream; reliable delivery ordered.
  const attack={id:1,windup:.5,active:.5,elapsed:.5,areas:[{kind:'circle',x:0,z:0,radius:2}]};
