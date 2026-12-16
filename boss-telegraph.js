@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {activeAttackArea} from './boss-battle.js';
+import {activeAttackArea,areaProgress} from './boss-battle.js?v=0.63.0';
 
 export class BossTelegraph {
   constructor(scene) {
@@ -8,6 +8,9 @@ export class BossTelegraph {
     this.disc=new THREE.CircleGeometry(1,40).rotateX(-Math.PI/2);
     this.markerRing=new THREE.RingGeometry(.55,.70,36).rotateX(-Math.PI/2);
     this.warning=new THREE.MeshBasicMaterial({color:0xff192b,transparent:true,opacity:.40,side:THREE.DoubleSide,depthWrite:false});
+    // 広がる輪：通る範囲をうすく塗り、今いる所だけ輪で見せる
+    this.band=new THREE.RingGeometry(.93,1.05,64).rotateX(-Math.PI/2);
+    this.faint=new THREE.MeshBasicMaterial({color:0xff192b,transparent:true,opacity:.17,side:THREE.DoubleSide,depthWrite:false});
     this.marker=new THREE.Mesh(this.markerRing,this.warning);
     this.line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),
       new THREE.LineBasicMaterial({color:0xff303c,depthTest:false,transparent:true,opacity:.85}));
@@ -19,7 +22,7 @@ export class BossTelegraph {
   clearAreas() {
     for(const {mesh,active} of this.shapes){
       this.group.remove(mesh,active);
-      if(mesh.geometry!==this.disc)mesh.geometry.dispose();
+      if(mesh.geometry!==this.disc&&mesh.geometry!==this.band)mesh.geometry.dispose();
       active.material.dispose();
     }
     this.shapes=[];
@@ -29,7 +32,7 @@ export class BossTelegraph {
     this.clearAreas();
     if(!attack)return;
     for(const area of attack.areas){
-      const lane=area.kind==='lane';
+      const lane=area.kind==='lane', ring=area.kind==='ring';
       let geometry=this.disc, yaw=0;
       if(lane){
         const length=Math.hypot(area.endX-area.x,area.endZ-area.z), r=area.radius;
@@ -40,13 +43,15 @@ export class BossTelegraph {
         geometry=new THREE.ShapeGeometry(outline,12).rotateX(-Math.PI/2);
         yaw=Math.atan2(area.endX-area.x,area.endZ-area.z);
       }
-      const mesh=new THREE.Mesh(geometry,this.warning);
+      const mesh=new THREE.Mesh(geometry,ring?this.faint:this.warning);
       mesh.position.set(area.x,.106,area.z);
       if(lane)mesh.rotation.y=yaw;else mesh.scale.setScalar(area.radius);
-      const active=new THREE.Mesh(this.disc,new THREE.MeshBasicMaterial({
-        color:attack.kind==='poison'?0x9d5ac4:0xff5042,transparent:true,opacity:.30,depthWrite:false,side:THREE.DoubleSide,
+      const active=new THREE.Mesh(ring?this.band:this.disc,new THREE.MeshBasicMaterial({
+        color:attack.kind==='poison'?0x9d5ac4:0xff5042,transparent:true,opacity:ring?.75:.30,depthWrite:false,side:THREE.DoubleSide,
       }));
       active.scale.setScalar(area.radius);
+      // 半透明の地面の模様より後に描く（先に描かれると、予告が薄く見える）
+      mesh.renderOrder=2;active.renderOrder=3;
       this.group.add(mesh,active);
       this.shapes.push({area,mesh,active});
     }
@@ -74,11 +79,11 @@ export class BossTelegraph {
       this.line.frustumCulled=false;
     }
     const elapsed=attack.elapsed-attack.windup;
-    const progress=THREE.MathUtils.clamp(elapsed/attack.active,0,1);
     for(const {area,mesh,active} of this.shapes){
       mesh.visible=telegraph||attacking&&elapsed<(area.from??0);
       active.visible=attacking&&activeAttackArea(area,elapsed);
-      const lane=area.kind==='lane';
+      const lane=area.kind==='lane', progress=areaProgress(area,elapsed,attack.active);
+      if(area.kind==='ring'){mesh.visible=telegraph||attacking&&elapsed<area.until;active.scale.setScalar(area.inner+(area.radius-area.inner)*progress)}
       active.position.set(lane?THREE.MathUtils.lerp(area.x,area.endX,progress):area.x,.104,
         lane?THREE.MathUtils.lerp(area.z,area.endZ,progress):area.z);
     }

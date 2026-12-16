@@ -1,7 +1,9 @@
 // ===== 敵を1体だけ見せる表示（hunt3d.html?enemyView=<敵ID>） =====
 // 形と動きは狩りと同じデータを使う。ここにあるのはカメラ・動きの順番・大きさ比べだけ。
 // enemy-gallery.html の中の枠で動き、準備ができたら親の画面へ操作口（api）を渡す。
-import {LABELS, grassland} from './boss-attacks.js?v=0.62.0';
+import {LABELS} from './boss-attacks.js?v=0.63.0';
+import {MOVES, moveOf, planMove, placeAt, spinAt, rollAt, gallopAt} from './boss-moves.js?v=0.63.0';
+import {BossEffects} from './boss-effects.js?v=0.63.0';
 
 const LOOP = Infinity, HUNTER_HEIGHT = 1.8;
 
@@ -9,18 +11,13 @@ const LOOP = Infinity, HUNTER_HEIGHT = 1.8;
 function bossMotions({bossId, chargeBoss, MCL, authored}) {
   const list = [['idle','待機',[['idle',LOOP]]], ['walk','歩く',[['walk',LOOP]]]];
   const clip = (act, label) => list.push([act, label, [[act, MCL[act].dur]]]);
-  const charge = label => list.push(['charge', label, [
+  const charge = () => list.push(['charge', bossId === 'stag_beetle' ? '飛行突進' : chargeBoss?.pounce ? '飛びかかり' : '突進', [
     ['cprep', MCL.cprep.dur*(chargeBoss?.windup || 1)], ['dash', chargeBoss?.pounce || 1.4], ['brake', MCL.brake.dur]]]);
-  if (grassland[bossId]) {
-    for (const act of ['stomp','butt','headLift','rearKick','leapSlam','shockFan','sideCheck']) clip(act, LABELS[act]);
-    charge('突進');
-  } else if (bossId === 'mushroom') for (const act of ['capSlam','sporeCast']) clip(act, LABELS[act]);
-  else if (bossId === 'swamp_croc') for (const act of ['crocBite','crocSweep']) clip(act, LABELS[act]);
-  else {
-    clip('stomp', LABELS.stomp); clip('butt', LABELS.butt);
-    if (MCL.airDive) clip('airDive', LABELS.airDive);
-    charge(bossId === 'stag_beetle' ? '飛行突進' : chargeBoss?.pounce ? '飛びかかり' : '突進');
-    if (bossId === 'giant_frog') list.push(['poison', LABELS.poison, [['poison', 1.63]]]);
+  // 攻撃は boss-moves.js の表の順。rage は体力が半分を切ってから使う
+  for (const move of MOVES[bossId]) {
+    if (move.id === 'cprep') charge();
+    else if (move.id === 'poison') list.push(['poison', LABELS.poison, [['poison', 1.63]]]);
+    else clip(move.id, (move.label || LABELS[move.id])+(move.rage ? '（怒り）' : ''));
   }
   clip('roar', '咆哮'); clip('flinch', 'ひるみ');
   if (authored) list.push(['knockdown', '転倒', [['knockdown', authored.project.clips.fall.duration+.7]]]);
@@ -42,24 +39,35 @@ function mobMotions(d) {
 function bossActor(c) {
   const {M, MCL, MB, P, sample, blendOut, setAct, applyPose, bullGait, chargeBoss, updateAuthored} = c;
   const sway = M.rig.n*3, pounce = chargeBoss?.pounce, dashRate = (chargeBoss?.dashSpeed || 15)/7.5;
-  let clock = 0;
+  // その場で出す攻撃は、飛ぶ物や根なども見せる（体が動く攻撃は、体の動きだけをその場で見せる）
+  const quiet = () => {}, effects = new BossEffects(c.scene, {ring:quiet, dust:quiet, sfx:quiet, shake:quiet});
+  let clock = 0, serial = 0, plan = null;
   const tick = dt => {
-    const a = M.act; M.t += dt; clock += dt;
+    const a = M.act, move = moveOf(c.bossId, a); M.t += dt; clock += dt;
     if (a === 'idle') {
       const o = bullGait(null, M.ph, 0, 'walk'); o[sway] += Math.sin(clock*1.8)*.03; o[4] = Math.sin(clock*.9)*.15; M.tmp.set(o);
     } else if (a === 'walk') { M.ph += dt; M.tmp.set(bullGait(null, M.ph, 1, 'walk')); }
     else if (a === 'dash') { M.ph += dt*dashRate; M.tmp.set(bullGait(null, M.ph, 1, 'gallop')); }
     else if (a === 'cprep') sample(MCL.cprep, M.t/(chargeBoss?.windup || 1), M.tmp);
     else if (a === 'poison') sample(MCL.stomp, M.t*1.48, M.tmp);
+    else if (move && gallopAt(move, M.t)) { M.ph += dt*2.2; M.tmp.set(bullGait(null, M.ph, 1, 'gallop')); }
     else if (MCL[a]) sample(MCL[a], M.t, M.tmp);
     else M.tmp.set(P(M.rig, MB));
     blendOut(M, M.tmp, dt);
     M.o.position.set(0, pounce && a === 'dash' ? .8*Math.sin(Math.PI*Math.min(1, M.t/pounce)) : 0, 0);
-    M.o.rotation.y = 0;
+    M.o.rotation.set(0, move ? plan ? placeAt(plan, move, M.t).yaw : spinAt(move, M.t) : 0, 0);
+    if (move?.roll) c.rollBoss(rollAt(move, M.t), true);
+    effects.update(plan && {attack:{...plan, elapsed:M.t}});
     applyPose(M, M.pose); M.o.updateMatrixWorld(true);
     if (dt > 0) updateAuthored(dt);
   };
-  return {o:M.o, motions:bossMotions(c), start:(act, first) => setAct(M, act, first ? .01 : .2), tick};
+  return {o:M.o, motions:bossMotions(c), tick,
+    start(act, first) {
+      setAct(M, act, first ? .01 : .2);
+      const move = moveOf(c.bossId, act);
+      plan = move && planMove(move, {x:0, z:0, yaw:0}, {x:0, z:8});
+      if (plan?.path.length) plan = null; else if (plan) plan.id = ++serial;
+    }};
 }
 function mobActor({mobs, id}) {
   const m = mobs.spawn(id, 0, 0, {yaw:0, scale:1}), d = m.d;

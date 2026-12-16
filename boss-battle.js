@@ -6,7 +6,18 @@ export function activeAttackArea(area,elapsed){
   return elapsed>=(area.from??0)&&elapsed<(area.until??Infinity);
 }
 
+// 当たりが動く攻撃（直線・広がる輪）が、どこまで進んだか。from と until があれば、その間だけで進む
+export function areaProgress(area,elapsed,active){
+  const timed=area.until!==undefined;
+  const start=timed?area.from??0:0, length=timed?area.until-start:active;
+  return clamp((elapsed-start)/length,0,1);
+}
+
 export function attackAreaContains(area, x, z, progress, hunterRadius = HUNTER_RADIUS) {
+  if(area.kind==='ring'){
+    const front=area.inner+(area.radius-area.inner)*progress;
+    return Math.abs(Math.hypot(x-area.x,z-area.z)-front)<=area.width+hunterRadius;
+  }
   const traveling = area.kind === 'lane';
   const cx = traveling ? area.x + (area.endX-area.x)*progress : area.x;
   const cz = traveling ? area.z + (area.endZ-area.z)*progress : area.z;
@@ -141,9 +152,8 @@ export class LocalBattlePlayer {
     const key=attack.id+':'+(attack.interval?Math.floor(elapsed/attack.interval):0);
     if(key===this.lastHit)return;
     const {x,z,hp}=this.state();
-    const progress=clamp(elapsed/attack.active,0,1);
-    const area=attack.areas.find(part=>activeAttackArea(part,elapsed)&&attackAreaContains(part,x,z,progress));
-    if(hp>0&&area&&this.hit(attack,area,progress)){
+    const area=attack.areas.find(part=>activeAttackArea(part,elapsed)&&attackAreaContains(part,x,z,areaProgress(part,elapsed,attack.active)));
+    if(hp>0&&area&&this.hit(attack,area,areaProgress(area,elapsed,attack.active))){
       this.lastHit=key;
       if(this.transport.id!==HOST)this.sendState();
     }

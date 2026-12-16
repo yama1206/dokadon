@@ -9,28 +9,10 @@ export const LABELS={
 export function isBossAttack(action){ return Object.hasOwn(LABELS,action); }
 
 export const grassland={
-  meadow_bull:{tempo:1,damage:1,reach:1,favorites:{headLift:1.55,shockFan:1.35}},
-  boar:{tempo:.84,damage:.92,reach:.90,favorites:{sideCheck:1.7,leapSlam:1.6,cprep:1.5}},
-  rhino:{tempo:1.16,damage:1.16,reach:1.10,favorites:{stomp:1.6,rearKick:1.6,shockFan:1.5}},
+  meadow_bull:{tempo:1,damage:1,reach:1},
+  boar:{tempo:.84,damage:.92,reach:.90},
+  rhino:{tempo:1.16,damage:1.16,reach:1.10},
 };
-
-export function grasslandAttack(id,distance,angle,last,random=Math.random){
-  const turn=Math.abs(angle), config=grassland[id];
-  if(distance>26)return random()<.46&&turn<.7?'cprep':'walk';
-  let choices;
-  if(turn>2.16&&distance<7.2*config.reach)choices=[['rearKick',6],['leapSlam',2],['sideCheck',1]];
-  else if(turn>.72&&distance<6.5*config.reach)choices=[['sideCheck',5],['leapSlam',2],['rearKick',turn>1.75?2:0]];
-  else if(turn>.55)return 'turn';
-  else if(distance<5.6*config.reach)choices=[['stomp',3],['butt',3],['headLift',3],['leapSlam',2],['shockFan',1]];
-  else if(distance<12*config.reach)choices=[['cprep',4],['shockFan',4],['headLift',distance<8.4*config.reach?3:0],['walk',1]];
-  else choices=[['cprep',3],['walk',2]];
-  const options=choices.filter(([action,weight])=>weight>0&&action!==last);
-  const pool=options.length?options:choices;
-  const weighted=pool.map(([action,weight])=>[action,weight*(config.favorites[action]||1)]);
-  let roll=random()*weighted.reduce((total,[,weight])=>total+weight,0);
-  for(const [action,weight] of weighted){if((roll-=weight)<0)return action}
-  return weighted.at(-1)[0];
-}
 
 export function bossAttackPlan(action,id,boss,player,native,charge,slamRadius) {
   const dx=player.x-boss.x,dz=player.z-boss.z, distance=Math.hypot(dx,dz);
