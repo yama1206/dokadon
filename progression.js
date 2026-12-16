@@ -210,7 +210,7 @@ export function ownedEquipment(state = progress()) {
 // ステージは前のステージの大型モンスターをすべて狩ると開く。テストモード（集会所の題字を5回タップ）なら全部開く
 export const STAGES = [
   {n:1, name:'草原', bosses:['meadow_bull','boar','rhino'],
-    mobs:['goblin','goblin_archer','slime','field_rat','wild_boar']},
+    mobs:['slime','field_rat','wild_boar']}, // ゴブリンとゴブリン弓兵は、いったん出さない（戻すときはここに足す）
   {n:2, name:'緑風の森林', bosses:['wolf','stag_beetle','forest_rabbit'],
     mobs:['forest_wolf','beetle','spore_mushroom','hanayari','mahibana']},
   {n:3, name:'沼地', bosses:['giant_frog','swamp_croc','mushroom'],
@@ -220,7 +220,8 @@ export const STAGES = [
 // ドカドンの雑魚ID → もんだんの魔物ID（キノコの雑魚だけ、ボスの「沼冠の菌王」とIDが重なるので名前を変えている）
 const mobSource = {spore_mushroom:'mushroom'};
 const mondanId = id => mobSource[id] || id;
-export const mobName = id => mondan.enemies[mondanId(id)]?.name || id;
+const ownName = {slime:'スライム'}; // 三面図が青いので「グリーン」を外した
+export const mobName = id => ownName[id] || mondan.enemies[mondanId(id)]?.name || id;
 export const stageOf = id => STAGES.find(stage => stage.bosses.includes(id) || stage.mobs.includes(id))?.n || 1;
 export function testMode() { try { return localStorage.getItem('dokadon_test') === '1'; } catch { return false; } }
 export function toggleTestMode() {
@@ -254,7 +255,7 @@ export const MOB_QUESTS = Object.fromEntries(STAGES.flatMap(stage => stage.mobs.
   ...mobQuestReward[mob],
 }])));
 // ステージの雑魚をまとめて退治（どの雑魚でも数える）
-const mixedReward = {1:{money:420, mats:{goblin_hide:2, slime_gel:2}}, 2:{money:520, mats:{beast_hide:2, hard_shell:2}},
+const mixedReward = {1:{money:420, mats:{boar_hide:2, slime_gel:2}}, 2:{money:520, mats:{beast_hide:2, hard_shell:2}},
   3:{money:520, mats:{toxic_gland:2, swamp_moss:2}}};
 for (const stage of STAGES) if (stage.mobs.length) MOB_QUESTS['mix_'+stage.n] = {id:'mix_'+stage.n, stage:stage.n, mob:'any', count:15,
   name:stage.name+'の雑魚退治', ...mixedReward[stage.n]};
@@ -303,6 +304,14 @@ const mobCost = {
   beetle_helm:{hard_shell:2, slime_gel:1}, beetle_vambrace:{hard_shell:2, scrap_iron:1},
 };
 for (const [id, cost] of Object.entries(mobCost)) if (all.has(id)) all.get(id).cost = cost;
+// ゴブリンが出ない間は、その素材を草原の雑魚の素材に読みかえる（ステージに戻せば元のレシピに戻る）
+const standIn = {goblin_hide:'boar_hide', goblin_string:'herb', scrap_iron:'slime_gel'};
+if (!STAGES.some(stage => stage.mobs.includes('goblin'))) for (const item of all.values()) {
+  if (!item.cost || !Object.keys(item.cost).some(id => standIn[id])) continue;
+  const cost = {};
+  for (const [id, quantity] of Object.entries(item.cost)) cost[standIn[id] || id] = (cost[standIn[id] || id] || 0)+quantity;
+  item.cost = cost;
+}
 
 // ===== 防具スキル（もんだんと同じ：ポイント10・15・20で1〜3段階） =====
 export const armorSkills = gear.armorSkills;
