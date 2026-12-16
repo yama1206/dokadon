@@ -4,6 +4,7 @@
   python tools/stage-art.py far      作業フォルダ [--seeds 3]   遠景の元画像（横長）
   python tools/stage-art.py tile     元画像 出力 [--size 1024]   上下左右の継ぎ目を消す
   python tools/stage-art.py panorama 左の画像 右の画像 出力      2枚をつなぎ、左右の端もつながる1周分にする
+  python tools/stage-art.py erase    元画像 出力 x0,y0,x1,y1 ...   四角の中の物（滝など）を消し、岩に描き直す
   python tools/stage-art.py selftest                             継ぎ目消しの計算を確かめる（ComfyUI 不要）
 
 元画像と途中の画像はリポジトリの外に置く。同じ名前のファイルがあれば作り直さない。
@@ -26,9 +27,11 @@ GROUND = {
 }
 FAR = ('very wide panoramic view of a vast untamed wilderness valley, horizon line exactly level across the lower third of the picture, '
        'deep blue summer sky with towering white cumulus clouds, huge layered rocky mountains and sheer mesas fading into blue haze, '
-       'thin distant waterfalls on the cliffs, dense ancient forest with giant trees, '
+       'dense ancient forest with giant trees, '
        'an unbroken band of forest along the bottom edge, strong sense of scale and depth, '
-       'even midday light, no path, no buildings, no people, no creatures, no foreground objects, ')
+       'even midday light, no water, no path, no buildings, no people, no creatures, no foreground objects, ')
+ERASE = ('very wide panoramic view of layered dry rocky cliffs and mesas with solid weathered rock faces, forest below, '
+         'blue summer sky with white clouds, even midday light, ')
 
 
 def call(path, body=None, timeout=60, kind='application/json'):
@@ -93,8 +96,37 @@ def repaint_middle(image, prompt, seed, width, denoise):
     """真ん中の縦帯だけを、まわりに合わせて描き直す"""
     w, h = image.size
     x = np.abs(np.arange(w) - w / 2)
-    mask = np.clip((width / 2 - x) / (width / 4), 0, 1)
-    mask_image = Image.fromarray((np.repeat(mask[None], h, 0) * 255).astype('uint8')).convert('RGB')
+    return repaint(image, np.repeat(np.clip((width / 2 - x) / (width / 4), 0, 1)[None], h, 0), prompt, seed, denoise)
+
+
+def erase(image, boxes, seed, denoise=.7, span=2048):
+    """四角の左右の色で物を塗りつぶしてから、岩として描き直す。幅の広い絵は分けて作る"""
+    a = np.asarray(image.convert('RGB'), float).copy()
+    h, w = a.shape[:2]
+    for x0, y0, x1, y1 in boxes:
+        t = np.linspace(0, 1, x1 - x0)[None, :, None]
+        left, right = (a[y0:y1, [(x + i) % w for i in range(-4, 5)]].mean(1)[:, None] for x in (x0 - 5, x1 + 5))
+        a[y0:y1, [x % w for x in range(x0, x1)]] = left * (1 - t) + right * t
+    left_boxes = sorted(boxes)
+    while left_boxes:
+        start = max(0, left_boxes[0][0] - 200)
+        part = [b for b in left_boxes if b[2] < start + span - 60]
+        left_boxes = [b for b in left_boxes if b not in part]
+        rolled = np.roll(a, -start, 1)
+        mask = np.zeros((h, span))
+        y, x = np.mgrid[:h, :span]
+        for x0, y0, x1, y1 in part:
+            out = np.maximum(np.maximum(x0 - start - x, x - x1 + start), np.maximum(y0 - y, y - y1))
+            mask = np.maximum(mask, np.clip(1 - out / 14, 0, 1))
+        piece = Image.fromarray(rolled[:, :span].round().astype('uint8'))
+        rolled[:, :span] = np.asarray(repaint(piece, mask, ERASE + PAINT, seed, denoise), float)
+        a = np.roll(rolled, start, 1)
+    return Image.fromarray(a.round().astype('uint8'))
+
+
+def repaint(image, mask, prompt, seed, denoise):
+    """mask（0〜1）の所だけを描き直す"""
+    mask_image = Image.fromarray((mask * 255).astype('uint8')).convert('RGB')
     key = uuid.uuid4().hex[:10]
     graph = base_graph(prompt, seed, denoise)
     graph.update({
@@ -104,7 +136,7 @@ def repaint_middle(image, prompt, seed, width, denoise):
         '7': {'class_type': 'SetLatentNoiseMask', 'inputs': {'samples': ['22', 0], 'mask': ['21', 0]}},
     })
     new, old = np.asarray(run(graph), float), np.asarray(image, float)
-    return Image.fromarray((old + (new - old) * mask[None, :, None]).round().astype('uint8'))
+    return Image.fromarray((old + (new - old) * mask[..., None]).round().astype('uint8'))
 
 
 def fade(n):
@@ -205,7 +237,7 @@ def save_new(image, path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['ground', 'far', 'tile', 'panorama', 'selftest'])
+    parser.add_argument('command', choices=['ground', 'far', 'tile', 'panorama', 'erase', 'selftest'])
     parser.add_argument('paths', nargs='*')
     parser.add_argument('--seeds', type=int, default=3)
     parser.add_argument('--base', default='stage1')
@@ -219,6 +251,10 @@ def main():
     if args.command == 'panorama':
         left, right, target = args.paths
         return save_new(panorama(Image.open(left), Image.open(right), random.Random(args.base).randrange(2**31)), target)
+    if args.command == 'erase':
+        source, target, *boxes = args.paths
+        boxes = [tuple(map(int, b.split(','))) for b in boxes]
+        return save_new(erase(Image.open(source), boxes, random.Random(args.base).randrange(2**31)), target)
     out = args.paths[0]
     os.makedirs(out, exist_ok=True)
     jobs = {k: (v, 1024, 1024) for k, v in GROUND.items()} if args.command == 'ground' else {'far': (FAR, 2048, 768)}

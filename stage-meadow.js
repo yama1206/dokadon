@@ -30,32 +30,11 @@ float stageWave(vec2 p){
   return .55*(1.-smoothstep(42.,53.,length(p)))*(.45*sin(.13*p.x+.07*p.y+.6)+.35*sin(-.08*p.x+.15*p.y+2.1)+.2*sin(.21*p.x-.11*p.y+4.));
 }`;
 
-const FALL = 2.45, EXIT = .75; // 滝と、小川が出ていく谷の向き
+const VALLEY = .75; // 谷へ開けている向き
 const edgeAt = a => 60.5+1.9*Math.sin(3*a+1)+1.1*Math.sin(7*a+2)+.55*Math.sin(23*a)+.35*Math.sin(41*a+1);
-const cliffAt = a => Math.max(step(-.25, .3, Math.sin(2*a+2.8)+.4*Math.sin(5*a+1.9)), 1-step(.16, .4, Math.abs(Math.atan2(Math.sin(a-FALL), Math.cos(a-FALL)))));
+const cliffAt = a => Math.max(step(-.25, .3, Math.sin(2*a+2.8)+.4*Math.sin(5*a+1.9)), 0);
 
-// 小川：滝つぼから広場の外をまわり、谷へ抜ける
-const STREAM = (() => {
-  const points = [];
-  for (let r = edgeAt(FALL)+.8; r > 55.6; r -= .9) points.push([Math.cos(FALL)*r, Math.sin(FALL)*r]);
-  for (let a = FALL; a > EXIT; a -= .03) points.push([Math.cos(a)*(55.2+.5*Math.sin(a*9)), Math.sin(a)*(55.2+.5*Math.sin(a*9))]);
-  const bend = points.length;
-  for (let r = 56; r < 190; r += 4) { const a = EXIT-.04*Math.sin((r-56)*.05); points.push([Math.cos(a)*r, Math.sin(a)*r]); }
-  return {points, bend};
-})();
-function near(points, from, x, z) {
-  let best = 1e9;
-  for (let i = Math.max(1, from); i < points.length; i++) {
-    const [ax, az] = points[i-1], [bx, bz] = points[i], dx = bx-ax, dz = bz-az;
-    const t = clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz), 0, 1);
-    best = Math.min(best, Math.hypot(x-ax-dx*t, z-az-dz*t));
-  }
-  return best;
-}
-const POOL = [Math.cos(FALL)*59.6, Math.sin(FALL)*59.6]; // 滝つぼ
-const streamDistance = (x, z) => Math.hypot(x, z) < 49 ? 99 : Math.min(near(STREAM.points, 1, x, z), Math.max(0, Math.hypot(x-POOL[0], z-POOL[1])-2));
-
-// 動かない地形の高さ（起伏は含まない）。半径57より内側は、小川のくぼみ以外は0
+// 動かない地形の高さ（起伏は含まない）。半径57より内側は0
 export function landHeight(x, z) {
   const r = Math.hypot(x, z);
   if (r < 50) return 0;
@@ -68,8 +47,9 @@ export function landHeight(x, z) {
     y = mix(hill, cliff, c);
   }
   y -= 34*step(128, 190, r);
-  y *= step(4, 24, near(STREAM.points, STREAM.bend, x, z)) || 0;
-  return y-.75*(1-step(1.1, 3, streamDistance(x, z)));
+  // 谷の所は低いままにして、遠くの山が見えるようにする
+  const off = x*Math.cos(VALLEY)+z*Math.sin(VALLEY) > 0 ? Math.abs(z*Math.cos(VALLEY)-x*Math.sin(VALLEY)) : 99;
+  return y*step(3, 24, off);
 }
 
 // ---------- 全部の絵を起伏に合わせて持ち上げる ----------
@@ -212,10 +192,10 @@ function buildLand(T, material) {
   const rings = inner.length+outer.length, count = 1+rings*SEG;
   const pos = new Float32Array(count*3), color = new Float32Array(count*3).fill(1), splat = new Float32Array(count*2), index = [];
   const put = (i, x, z) => {
-    const r = Math.hypot(x, z), water = streamDistance(x, z), y = landHeight(x, z);
+    const r = Math.hypot(x, z), y = landHeight(x, z);
     pos.set([x, y+wave(x, z), z], i*3);
-    splat[i*2] = Math.max(dirtAt(x, z)*(r < 46 ? 1 : 0), .62*(1-step(2.6, 5.2, water)));
-    splat[i*2+1] = Math.max(1-step(1.8, 3.6, water), r > 24 && r < 58 ? .85*step(.86, .98, Math.sin(x*.21+1.1)*Math.sin(z*.19+.4)+.12*Math.sin(x*1.1+z*.7)) : 0);
+    splat[i*2] = r < 46 ? dirtAt(x, z) : 0;
+    splat[i*2+1] = r > 24 && r < 58 ? .85*step(.86, .98, Math.sin(x*.21+1.1)*Math.sin(z*.19+.4)+.12*Math.sin(x*1.1+z*.7)) : 0;
     // 大きな色のむらと、崖の足元の暗さ
     const tone = 1.02+.07*Math.sin(x*.07+z*.05)+.05*Math.sin(x*.16-z*.13+2), foot = r > 50 ? 1-.22*(1-step(0, 5, Math.abs(r-edgeAt(Math.atan2(z, x)))))*cliffAt(Math.atan2(z, x)) : 1;
     color.set([tone*foot*.98, tone*foot, tone*foot*.94], i*3);
@@ -357,29 +337,26 @@ function plants(T, scene, tex, time, lite) {
   // 岩：広場の外（半径58より外）だけ。カメラとボスの届く所には置かない
   const rocks = [];
   const addRock = (x, z, s, tall = 1) => rocks.push({x, z, y:landHeight(x, z)-s*.18, turn:random()*6.28, s:[s*rnd(.9, 1.35), s*rnd(.75, 1.05)*tall, s*rnd(.9, 1.25)], tint:Array(3).fill(rnd(.88, 1.1))});
-  for (const o of place(46, 60, 72, (x, z, r, a, out) => r-edgeAt(a) < (cliffAt(a) > .2 ? .3 : 7) && streamDistance(x, z) > 5 && apart(3.2, out)(x, z))) {
+  for (const o of place(46, 60, 72, (x, z, r, a, out) => r-edgeAt(a) < (cliffAt(a) > .2 ? .3 : 7) && apart(3.2, out)(x, z))) {
     const s = Math.min(rnd(1, 3.1), (o.r-57.6)/1.4); if (s > .5) addRock(o.x, o.z, s);
   }
-  for (const o of place(9, 78, 108, (x, z, r, a, out) => streamDistance(x, z) > 20 && apart(22, out)(x, z))) { // 岩の柱
+  for (const o of place(9, 78, 108, (x, z, r, a, out) => Math.abs(z*Math.cos(VALLEY)-x*Math.sin(VALLEY)) > 14 && apart(22, out)(x, z))) { // 岩の柱
     const s = rnd(3.4, 5.2); addRock(o.x, o.z, s, rnd(2.4, 3.6)); addRock(o.x+s, o.z+s*.5, s*.6, 1.4);
-  }
-  for (const i of STREAM.points.keys()) if (i < STREAM.bend && i%3 === 0) { // 小川の岸の小石
-    const [x, z] = STREAM.points[i], k = 1+rnd(1.9, 2.6)/Math.hypot(x, z); rocks.push({x:x*k, z:z*k, y:landHeight(x*k, z*k), turn:random()*6, s:[rnd(.3, .7), rnd(.2, .4), rnd(.3, .6)]});
   }
   const boulders = [rockGeometry(T, random), rockGeometry(T, random)];
   boulders.forEach((g, i) => scatter(T, scene, g, rock, rocks.filter((_, k) => k%2 === i), pie(4)));
 
   // 木：近くは細かい形、遠くは軽い形
-  const dry = (x, z) => streamDistance(x, z) > 6 && slope(x, z) < .55, trees = [];
-  trees.push(...place(44, 64, 88, (x, z, r, a, out) => r-edgeAt(a) > 7 && dry(x, z) && apart(5.5, out)(x, z)));
-  trees.push(...place(130, 88, 140, (x, z, r, a, out) => dry(x, z) && apart(5, out)(x, z)));
+  const gentle = (x, z) => slope(x, z) < .55, trees = [];
+  trees.push(...place(44, 64, 88, (x, z, r, a, out) => r-edgeAt(a) > 7 && gentle(x, z) && apart(5.5, out)(x, z)));
+  trees.push(...place(130, 88, 140, (x, z, r, a, out) => gentle(x, z) && apart(5, out)(x, z)));
   for (const t of trees) { const s = t.r < 88 ? rnd(1, 1.55) : rnd(1.2, 1.9), v = rnd(.86, 1.12); t.s = [s, s*rnd(.95, 1.2), s]; t.tint = [v*rnd(.92, 1.08), v, v*.95]; if (t.r > 72 && t.r < 88 && random() < .16) t.s = t.s.map(v => v*1.6); t.conifer = random() < (t.r < 88 ? .35 : .55); t.y -= .25; }
   for (const conifer of [false, true]) for (const close of [true, false]) {
     const g = treeGeometry(T, random, conifer ? 'conifer' : 'broad', close), list = trees.filter(t => t.conifer === conifer && t.r < 88 === close);
     scatter(T, scene, g.leaf, leaf, list, pie(4)); scatter(T, scene, g.trunk, wood, list.map(t => ({...t, tint:null})), pie(close ? 4 : 1));
   }
   // しげみ：崖と丘の足元
-  const bushes = place(70, 59.5, 82, (x, z, r, a, out) => streamDistance(x, z) > 4.5 && slope(x, z) < .6 && apart(1.6, out)(x, z));
+  const bushes = place(70, 59.5, 82, (x, z, r, a, out) => slope(x, z) < .6 && apart(1.6, out)(x, z));
   for (const b of bushes) { const s = Math.min(rnd(.7, 1.6), (b.r-57.8)*.8); b.s = [s*1.25, s*.85, s*1.25]; b.y -= s*.05; b.tint = [rnd(.85, 1.05), rnd(.9, 1.1), .9]; }
   scatter(T, scene, merge(T, [[lump(T, random, 1, .2), (x, y) => { const v = .55+.5*step(-.6, .9, y); return [v*.95, v, v*.75]; }]]), leaf, bushes, pie(4));
 
@@ -398,62 +375,13 @@ function plants(T, scene, tex, time, lite) {
   };
   blades.customProgramCacheKey = () => 'stage-blades';
   const grass = place(lite ? 3000 : 5600, 3, 66, (x, z, r, a) => {
-    if (streamDistance(x, z) < 2.6 || r > 50 && landHeight(x, z) > 7 || random() < .93*dirtAt(x, z)) return false;
+    if (r > 50 && landHeight(x, z) > 7 || random() < .93*dirtAt(x, z)) return false;
     return Math.sin(x*.31+z*.12)+Math.sin(z*.37-x*.15+2)+rnd(-1.4, 1.4) > -.4;
   });
   for (const o of grass) { const s = rnd(.75, 1.35)*(o.r > 49 ? 1.7 : 1), v = rnd(.82, 1.15); o.s = [s, s*rnd(.8, 1.2), s]; o.tint = [.20*v*rnd(.85, 1.3), .36*v, .055*v]; }
   const tufts = scatter(T, scene, tuftGeometry(T), blades, grass, o => Math.floor((o.x+66)/22)*8+Math.floor((o.z+66)/22));
   for (const mesh of tufts) { mesh.receiveShadow = true; mesh.userData.full = mesh.count; mesh.userData.sight = sight; }
   return tufts;
-}
-
-// ---------- 水 ----------
-function waterMaterial(T, time, fall) {
-  return new T.ShaderMaterial({transparent:true, depthWrite:false, fog:true, side:T.DoubleSide, uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog), time},
-    vertexShader:`#include <common>
-      #include <fog_pars_vertex>
-      varying vec2 vU;void main(){vU=uv;vec3 transformed=position;
-      #include <project_vertex>
-      #include <fog_vertex>
-      }`,
-    fragmentShader:`#include <common>
-      #include <fog_pars_fragment>
-      uniform float time;varying vec2 vU;
-      void main(){
-        float s=vU.x,v=vU.y-time*${fall ? '7.' : '1.5'},edge=abs(s-.5)*2.;
-        ${fall ? 'v*=.28;' : ''}
-        float w=sin(v*${fall ? '.8+s*21.' : '1.7+s*7.'}+sin(v*.6+s*9.)*1.6)+sin(v*${fall ? '1.7-s*34.' : '2.9-s*11.'}+2.);
-        float foam=smoothstep(${fall ? '.1,.7' : '1.45,1.75'},w);
-        ${fall ? '' : 'foam=max(foam,(1.-smoothstep(1.,5.,vU.y+w*.6))*.85);'}
-        foam=max(foam,smoothstep(.72,.95,edge+w*.06)*${fall ? '.3' : '.75'});
-        vec3 c=mix(${fall ? 'vec3(.22,.50,.66)' : 'vec3(.05,.27,.36)'},vec3(.80,.93,.97),foam);
-        gl_FragColor=vec4(c,${fall ? '.95*(1.-smoothstep(.8,1.,edge+w*.05))' : 'mix(.72,.92,foam)*(1.-smoothstep(.94,1.,edge))'});
-        #include <colorspace_fragment>
-        #include <fog_fragment>
-      }`});
-}
-function ribbon(T, rows) { // rows: [左, 右, 長さ方向の位置]
-  const pos = [], uv = [], index = [];
-  rows.forEach(([a, b, v], i) => { pos.push(...a, ...b); uv.push(0, v, 1, v); if (i) { const o = i*2; index.push(o-2, o-1, o, o-1, o+1, o); } });
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(index);
-  return g;
-}
-function water(T, scene, time) {
-  const pts = STREAM.points, rows = []; let length = 0;
-  pts.forEach(([x, z], i) => {
-    const [ax, az] = pts[Math.max(0, i-1)], [bx, bz] = pts[Math.min(pts.length-1, i+1)], d = Math.hypot(bx-ax, bz-az), nx = -(bz-az)/d, nz = (bx-ax)/d;
-    if (i) length += Math.hypot(x-pts[i-1][0], z-pts[i-1][1]);
-    const half = 2.15+2*(1-step(2, 5.5, Math.hypot(x-POOL[0], z-POOL[1]))), y = -.3-34*step(128, 190, Math.hypot(x, z));
-    rows.push([[x+nx*half, y, z+nz*half], [x-nx*half, y, z-nz*half], length]);
-  });
-  const stream = new T.Mesh(ribbon(T, rows), waterMaterial(T, time, false)); stream.renderOrder = 1; scene.add(stream);
-  const c = Math.cos(FALL), s = Math.sin(FALL), e = edgeAt(FALL), drop = []; let v = 0, before = null;
-  for (let out = 8; out > -1.4; out -= .35) { // 崖の形にそって落とす
-    const r = e+out, side = w => [c*r-s*w-c*.55, 0, s*r+c*w-s*.55], y = Math.max(-.3, ...[-2.2, 0, 2.2].map(w => landHeight(c*r-s*w, s*r+c*w)+.3));
-    if (before !== null) v += Math.hypot(.35, before-y); before = y;
-    const l = side(2.3), k = side(-2.3); l[1] = k[1] = y; drop.push([l, k, v]);
-  }
-  const fall = new T.Mesh(ribbon(T, drop), waterMaterial(T, time, true)); fall.renderOrder = 2; scene.add(fall);
 }
 
 export function buildStage({T, scene, lite = false}) {
@@ -467,7 +395,6 @@ export function buildStage({T, scene, lite = false}) {
   shadow.bias = -.0006; shadow.normalBias = .03;
   scene.add(sun, sun.target); scene.userData.sun = sun;
   scene.add(buildLand(T, natureMaterial(T, tex, 'land')));
-  water(T, scene, time);
   const tufts = plants(T, scene, tex, time, lite);
   let share = 1;
   return {
