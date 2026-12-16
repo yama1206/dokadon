@@ -1,7 +1,7 @@
 // ===== 村の画面（話しかける表示・ギルド／鍛冶屋／よろず屋の窓） =====
 import {STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, weaponTypes, practiceWeapon, starterWeapon, currentWeapon, equipWeapon} from './progression.js';
 
-const BOSS_NAME={meadow_bull:'草原の暴角獣',boar:'轟牙の大猪',rhino:'草原の鎧犀',wolf:'古狼',stag_beetle:'古森の大顎クワガタ',forest_rabbit:'古森の跳ね兎',giant_frog:'毒ガエル',swamp_croc:'沼喰いワニ',mushroom:'沼冠の菌王'};
+const BOSS_NAME={meadow_bull:'草原の暴角獣',boar:'轟牙の大猪',rhino:'草原の鎧犀',wolf:'古狼',stag_beetle:'古森の大顎クワガタ',forest_rabbit:'古森の跳ね兎',giant_frog:'毒ガエル',swamp_croc:'沼喰いワニ',mushroom:'沼冠の菌王',turtle:'水瀑の大亀',thunderEel:'雷鳴の大鯰',aquarios:'蒼海竜アクアリオス'};
 const QUESTS=STAGES.map(st=>[`ステージ${st.n} · ${st.name}`,st.bosses.map(id=>[id,bosses[id]?.name||BOSS_NAME[id]||id]),st]);
 
 const css=`
@@ -80,6 +80,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
    if(!open){html+=`<div class="row"><strong>🔒 まだ行けません</strong><small>ステージ${st.n-1}の大型モンスター3体をすべて狩ると開きます</small><button type="button" disabled>未解放</button></div>`;continue}
    if(guildTab==='boss')for(const [id,name] of list){const ok=Boolean(bosses[id]);const now=inRoom&&net.quest===id;const done=s.cleared[id];
     html+=`<div class="row"><strong>狩猟：${name}${now?'　【受注中】':''}${done?'　✔':''}</strong><small>報酬金 ${huntRewardMoney[id]}文 ＋ 素材</small><button type="button" data-hunt="${id}" ${ok&&!now?'':'disabled'}>${inRoom?'受注する':'受注して出発'}</button></div>`}
+   else if(!st.mobs.length)html+='<div class="row"><small>雑魚の討伐の依頼はありません</small></div>';
    else for(const q of Object.values(MOB_QUESTS).filter(q=>q.stage===st.n).sort((a,b)=>(b.mob==='any')-(a.mob==='any'))){const done=s.cleared[q.id];
     const what=q.mob==='any'?`${st.name}の雑魚をどれでも ${q.count}体`:`${q.name.replace(/の討伐$/,'')} ${q.count}体`;
     html+=`<div class="row"><strong>討伐：${what}${done?'　✔':''}</strong><small>報酬金 ${q.money}文 ＋ ${materialText(q.mats)}　倒した雑魚の素材も手に入ります${inRoom?'（今はひとりで受けるクエストです）':''}</small><button type="button" data-mob="${q.id}" ${inRoom?'disabled':''}>受注して出発</button></div>`}}

@@ -2,7 +2,7 @@
 // 1体につき10種類。old は前からある攻撃（形は boss-attacks.js）、それ以外はここだけで完結する。
 // 時間はすべて動きの時間（秒）。beat＝最初に当たる時、active＝当たる時間の合計、dur＝動きの終わり。
 // shape(c) が当たる場所（areas）と体の移動（path）を返す。area の from/until は beat からの秒。
-// keys があるものは共通の四つ足の骨の動き。ウサギとクワガタは boss.json の clips に同じ名前の動きがある。
+// keys があるものは共通の四つ足の骨の動き。ウサギ・クワガタとステージ4の3体は boss.json の clips に同じ名前の動きがある。
 
 const X = v => [v, 0, 0];
 const legs = (f, fl, b, bl) => ({fUL:X(f), fUR:X(f), fLL:X(fl), fLR:X(fl), bUL:X(b), bUR:X(b), bLL:X(bl), bLR:X(bl)});
@@ -249,6 +249,53 @@ export const MOVES = {
         return {...c.circle({x:c.target.x+Math.sin(a)*r, z:c.target.z+Math.cos(a)*r}, 1.6, t, t+.2), shot:{y:13, sky:true, flight:.7}};
       })}),
       keys:[[0,{}],[.5,{_r:[-.3,0,0]},'out'],[.8,{_r:[.25,0,-.12]}],[1.2,{_r:[-.1,0,.14]}],[1.6,{_r:[.1,0,-.14]}],[2,{_r:[-.1,0,.14]}],[2.4,{_r:[.1,0,-.14]}],[2.8,{_r:[-.1,0,.1]}],[3.9,{}]]},
+  ],
+  turtle:[
+    old('stomp',0,7), old('butt',0,7), old('cprep',7,26,3),
+    {id:'shellSpin', label:'甲羅回転', near:4, far:20, w:4, ...around, damage:42, beat:1.05, active:1.5, dur:3.6, fx:'splashrush', spin:[.95,2.65,4],
+      shape:c => {
+        const to = c.beyond(c.target, 4);
+        return {path:[{a:1.05,b:2.55,x0:c.here.x,z0:c.here.z,...c.end(to)}], areas:[c.lane(c.here,to,2.4,1.05,2.55)]};
+      }},
+    {id:'quakeRing', label:'地響きの輪（転がって抜ける）', near:0, far:13, w:3, ...around, damage:40, beat:1.3, active:1, dur:3, fx:'wave', shape:wave(12, 1.3, 2.3)},
+    {id:'snapBite', label:'首のばしかみつき', near:0, far:8, w:4, ...front, damage:38, beat:.86, active:.25, dur:1.9, fx:'slash',
+      shape:c => ({path:[c.step(.74,.9,2)], areas:[c.lane(c.front(2.8),c.front(6.6),1.35,.86,1.11)]})},
+    {id:'tailSwing', label:'尾なぎ払い', near:0, far:7, w:8, ...behind, damage:34, beat:.75, active:.4, dur:1.8, fx:'slash',
+      shape:c => ({areas:[c.circle(c.front(-2.9),2.7,.75,1.15)]})},
+    {id:'waterJet', label:'水鉄砲', near:6, far:22, w:4, ...front, damage:37, beat:1.1, active:.9, dur:2.6, fx:'water',
+      shape:c => ({areas:[c.lane(c.front(3),c.front(21),1.15,1.1,2)]})},
+    {id:'mossRock', label:'苔岩とばし', near:6, far:22, w:3, ...front, damage:35, beat:1.35, active:.6, dur:2.3, fx:'rock', shape:shots([[0,0],[-3.2,.6],[3.2,.6]], 1.8, 1.35, .2, 2.4)},
+    {id:'shellDrop', label:'大甲羅落とし', rage:true, near:3, far:22, w:5, ...around, damage:52, beat:1.8, active:.22, dur:3, fx:'quake', shape:dropOn(.6,1.8,3.9)},
+  ],
+  thunderEel:[
+    old('stomp',0,6.8), old('butt',0,7), old('cprep',7,28,4),
+    {id:'shockRing', label:'放電の輪（転がって抜ける）', near:0, far:13, w:3, ...around, damage:36, beat:1.2, active:.95, dur:2.8, fx:'thunder', shape:wave(12, 1.2, 2.15)},
+    {id:'boltLine', label:'雷柱の列', near:6, far:24, w:3, ...front, damage:42, beat:1.05, active:1.14, dur:2.5, fx:'thunder', shape:line(7, 2.6, 1.45, 1.05, .15)},
+    {id:'gulp', label:'大口かみつき', near:0, far:8.5, w:4, ...front, damage:41, beat:.84, active:.26, dur:1.9, fx:'slash',
+      shape:c => ({path:[c.step(.7,.86,2.6)], areas:[c.lane(c.front(3),c.front(7.4),1.5,.84,1.1)]})},
+    {id:'tailWhip', label:'尾びれなぎ払い', near:0, far:7, w:4, ...around, damage:36, beat:.7, active:.5, dur:2, fx:'slash', spin:[.55,1.25,1],
+      shape:c => ({areas:[c.circle(c.here,5.6,.7,1.2)]})},
+    {id:'thunderRush', label:'帯電蛇行突進', near:7, far:24, w:4, ...front, damage:39, beat:.8, active:1.5, dur:3.2, fx:'thunderrush',
+      shape:rush(zig, [[.8,1.3],[1.3,1.8],[1.8,2.3]], 1.8)},
+    {id:'thunderFan', label:'雷撃三筋', near:4, far:17, w:3, ...front, damage:34, beat:1.1, active:.7, dur:2.4, fx:'thunder', shape:fan([-.42,0,.42], 16, 1.3, 1.1, 1.8)},
+    {id:'thunderRain', label:'落雷', rage:true, near:0, far:26, w:5, ...around, damage:36, beat:1.2, active:2.2, dur:3.9, fx:'thunder',
+      shape:c => ({areas:Array.from({length:12}, (_, i) => {
+        const a = i*2.4+c.random(), r = i%4 ? 2.6+c.random()*6.5 : 0, t = 1.2+i*.175;
+        return c.circle({x:c.target.x+Math.sin(a)*r, z:c.target.z+Math.cos(a)*r}, 1.8, t, t+.22);
+      })})},
+  ],
+  aquarios:[
+    old('stomp',0,6.8), old('butt',0,6.6), old('cprep',7,28,3),
+    {id:'waterBreath', label:'水流ブレス', near:6, far:23, w:4, ...front, damage:43, beat:1.1, active:.9, dur:2.6, fx:'water',
+      shape:c => ({areas:[c.lane(c.front(3),c.front(22),1.2,1.1,2)]})},
+    {id:'breathSweep', label:'なぎ払いブレス', near:3, far:14, w:3, ...front, damage:36, beat:1, active:.8, dur:2.6, fx:'water',
+      shape:c => ({areas:[3,2,1,0,-1,-2,-3].map((k, i) => c.lane(c.front(2.6,0,k*.2), c.front(14,0,k*.2), 1.15, 1+i*.11, 1.14+i*.11))})},
+    {id:'waterBalls', label:'水弾三連', near:5, far:21, w:3, ...front, damage:33, beat:1.13, active:.76, dur:2.4, fx:'splash', shape:shots([[0,0],[-3,.5],[3,.5]], 1.75, 1.13, .28, 2.3)},
+    {id:'tailSpin', label:'尾の回転なぎ払い', near:0, far:6.2, w:4, ...around, damage:37, beat:.62, active:.5, dur:1.8, fx:'slash', spin:[.5,1.15,1],
+      shape:c => ({areas:[c.circle(c.here,4.9,.62,1.12)]})},
+    {id:'diveLeap', label:'飛びかかり', near:5, far:19, w:4, ...front, damage:44, beat:1.5, active:.22, dur:2.6, fx:'quake', shape:dropOn(.55,1.5,3.1,1.6)},
+    {id:'whirlRing', label:'渦の輪（転がって抜ける）', near:0, far:13, w:2, ...around, damage:37, beat:1.2, active:.95, dur:2.9, fx:'splash', shape:wave(12, 1.2, 2.15)},
+    {id:'tsunami', label:'津波', rage:true, near:3, far:21, w:5, ...front, damage:46, beat:1.4, active:1.1, dur:3.2, fx:'tsunami', shape:fan([-.55,0,.55], 20, 1.9, 1.4, 2.5)},
   ],
 };
 

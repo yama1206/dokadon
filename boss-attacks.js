@@ -30,7 +30,7 @@ export function bossAttackPlan(action,id,boss,player,native,charge,slamRadius) {
     radius,
   });
   const atPlayer=(radius,lateral=0)=>({kind:'circle',x:player.x+z*lateral,z:player.z-x*lateral,radius});
-  const authored=id==='stag_beetle'||id==='forest_rabbit';
+  const authored=['stag_beetle','forest_rabbit','turtle','thunderEel','aquarios'].includes(id);
   const plan=(windup,active,damage,areas,extra={})=>{
     const recovery=Math.max(.30,(native[action]?.dur||1.65)/speed-windup-active);
     return {attackId:action,label:LABELS[action],yaw:facing,animationSpeed:speed,kind:'down',windup,active,recovery,

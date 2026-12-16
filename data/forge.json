@@ -247,5 +247,20 @@
         "attack": 16
       }
     ]
+  },
+  "turtle": {
+    "set": "turtle",
+    "materials": ["turtle_moss", "shell_heart", "crab_shell"],
+    "recipes": []
+  },
+  "thunderEel": {
+    "set": "thunder_eel",
+    "materials": ["eel_skin", "thunder_core", "eel_sac"],
+    "recipes": []
+  },
+  "aquarios": {
+    "set": "sea_dragon",
+    "materials": ["aqua_horn", "aqua_fin", "water_scale"],
+    "recipes": []
   }
 }
