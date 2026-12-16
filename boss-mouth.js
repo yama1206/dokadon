@@ -8,6 +8,7 @@ import * as THREE from 'three';
 // side：[ここまで動く, ここから外は動かない]　roof/floor：口の中の高さと深さ
 // up：線から上へ [ここまで硬い, ここで動かない]　bones：首と頭の骨の位置 [z, y]（形から測った位置が合わない時）　nod：首の上下にかける数
 // eyes：怒った時に光る目 [左右, 高さ, 前, 大きさ, 中心のずれ, 左右での前後の差]
+// taper：side を口の先で何倍に細くするか　own：もう口の中がある形。切らずに口の奥の皮を伸ばし、この半分の幅の舌だけ足す　arch：口の線を左右で下げる量
 // chin：下あごが薄い顔を下へふくらませる量　gain：動きの表の開き具合にかける数
 export const MOUTHS = {
   meadow_bull:{line:[[1.62,1.5],[2.4,1.5]], ramp:.3, fall:[.3,.6], roof:.08, floor:.1, color:0x4a1a18, tongue:.6, gain:.7},
@@ -16,6 +17,9 @@ export const MOUTHS = {
   wolf:{eyes:[.115,1.885,1.28,.03], bones:{neck:[.62,1.55], head:[1.02,1.82]}, line:[[1.14,1.71],[1.24,1.695],[1.34,1.68],[1.47,1.655],[1.6,1.655]], ramp:.12, fall:[.1,.26], roof:.05, floor:.035, chin:.05, nod:.85, color:0x5a1a1c, tongue:.7, teeth:[.055,.014,5], gain:1},
   giant_frog:{eyes:[.43,1.47,.95,.055], line:[[.5,.96],[.62,.98],[.8,1.05],[1,1.12],[1.2,1.18],[1.4,1.215]], ramp:.45, fall:[.3,.72], roof:.06, floor:.1, color:0x7a2438, tongue:.5, nod:.5, gain:1},
   mushroom:{line:[[.6,1.31],[1.3,1.31]], ramp:.22, fall:[.1,.42], side:[.22,.48], roof:.06, floor:.06, color:0x241016, teeth:[.09,.035,5], drop:.34, gain:1},
+  turtle:{line:[[2.1,1.04],[2.35,.98],[2.55,.98],[2.65,1.03],[2.74,1],[2.84,.91],[2.95,.88]], ramp:.3, fall:[.14,.32], roof:.07, floor:.04, color:0x6a2a2c, tongue:.6, gain:1},
+  thunderEel:{line:[[2.78,.57],[3,.605],[3.2,.65],[3.4,.65],[3.75,.66]], ramp:.3, fall:[.34,.54], own:.24, arch:.9, floor:.16, color:0x5c2630, tongue:.7, gain:1},
+  aquarios:{line:[[2.46,1.77],[2.72,1.71],[2.88,1.645],[2.99,1.6],[3.2,1.58]], ramp:.16, fall:[.16,.3], side:[.3,.36], taper:.28, roof:.05, floor:.03, chin:.03, color:0x5a2030, tongue:.7, teeth:[.055,.016,5], gain:1},
   forest_rabbit:{line:[[1.5,1.47],[1.68,1.47],[1.86,1.5],[2,1.52]], ramp:.16, fall:[.1,.24], roof:.06, floor:.035, chin:.03, color:0x6a2428, tongue:.6, teeth:[.085,.026,1], gain:1},
 };
 
@@ -30,6 +34,8 @@ export function mouthLine(cfg, z) {
 const hinge = cfg => cfg.line[0];
 export const hingeOf = cfg => [0, hinge(cfg)[1], hinge(cfg)[0]];
 
+// 口の先ほど細い顔は、side も細くする
+const narrow = (cfg, z) => cfg.taper ? 1-(1-cfg.taper)*Math.min(1, Math.max(0, (z-cfg.line[0][0])/(cfg.line.at(-1)[0]-cfg.line[0][0]))) : 1;
 // その点が、どれだけ頭とあごに固くついてくるか
 function grip(cfg, x, y, z) {
   const [hz] = hinge(cfg);
@@ -37,7 +43,7 @@ function grip(cfg, x, y, z) {
   const along = smooth((z-hz)/cfg.ramp), [hard, end] = cfg.fall;
   const off = y-mouthLine(cfg, z), [upHard, upEnd] = cfg.up || [.5, .9];
   const down = off > 0 ? 1-smooth((off-upHard)/(upEnd-upHard)) : 1-smooth((-off-hard)/(end-hard));
-  const side = cfg.side ? 1-smooth((Math.abs(x)-cfg.side[0])/(cfg.side[1]-cfg.side[0])) : 1;
+  const side = cfg.side ? 1-smooth((Math.abs(x)/narrow(cfg, z)-cfg.side[0])/(cfg.side[1]-cfg.side[0])) : 1;
   return along*down*side;
 }
 
@@ -86,6 +92,7 @@ export function openMouth(source, cfg, bones = 0) {
     let parts = [face];
     const gaps = face.map(gap), near = Math.max(...face.map(v => v[2])) > hz && Math.min(...gaps) < above && Math.max(...gaps) > -reach*1.1;
     if (near) {
+      if (cfg.own) { for (const v of face) put(v, v[2] >= hz && gap(v)+(cfg.arch || 0)*v[0]*v[0] < 0 ? -1 : 1); continue; }
       for (const z of zs) parts = slice(parts, v => v[2]-z);
       for (const x of xs) parts = slice(parts, v => v[0]-x);
       parts = parts.flatMap(p => p.every(v => v[2] >= hz-1e-6) ? [0, ...ys].reduce((list, y) => slice(list, v => gap(v)-y), [p]) : [p]);
@@ -129,16 +136,17 @@ export function gripSkin({geometry, jaw, head}, headBone, jawBone) {
 }
 
 function mouthInside(cfg, rim) {
-  const [hz] = hinge(cfg), zf = Math.max(...rim.flatMap(([a, b]) => [a[2], b[2]])), NZ = 18, NX = 10;
+  const [hz] = hinge(cfg), zf = cfg.own ? cfg.line.at(-1)[0]-.12 : Math.max(...rim.flatMap(([a, b]) => [a[2], b[2]])), NZ = 18, NX = 10;
   // 筒のような体（drop）は、ふちのない奥まで同じ幅で口の中を作る
   const limit = cfg.drop ? cfg.side[1] : cfg.side ? cfg.side[0]*1.1 : Infinity;
   const zs = cfg.drop ? Math.max(hz, ...rim.flat().filter(v => Math.abs(Math.abs(v[0])-limit) < .03).map(v => v[2])) : hz;
   const width = z => {
+    if (cfg.own) return [-cfg.own, cfg.own];
     let lo = 0, hi = 0;
     for (const [a, b] of rim) {
       if ((a[2]-z)*(b[2]-z) > 0) continue;
       const t = a[2] === b[2] ? 0 : (z-a[2])/(b[2]-a[2]), x = a[0]+(b[0]-a[0])*t;
-      if (Math.abs(x) <= limit) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+      if (Math.abs(x) <= limit*narrow(cfg, z)) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
     }
     if (cfg.drop && z < zs) return [-limit, limit];
     return [lo, hi];
@@ -154,7 +162,7 @@ function mouthInside(cfg, rim) {
     const deep = (1-u**4)*Math.min(1, row.t*5)*(1-row.t**5);
     return [x, mouthLine(cfg, row.z)+side*(side > 0 ? cfg.roof : cfg.floor)*deep, row.z, side < 0 ? at(x, row.z) : 0, cfg.color, .4+.6*row.t];
   };
-  for (const side of [1, -1]) for (let i = 0; i < NZ; i++) for (let j = 0; j < NX; j++) {
+  if (!cfg.own) for (const side of [1, -1]) for (let i = 0; i < NZ; i++) for (let j = 0; j < NX; j++) {
     const q = [point(side, rows[i], j), point(side, rows[i], j+1), point(side, rows[i+1], j+1), point(side, rows[i+1], j)];
     for (const k of [0, 1, 2, 0, 2, 3]) put(...q[k]);
   }
@@ -205,11 +213,15 @@ export function insideMesh({geometry, jaw}, headBone, jawBone) {
   return mesh;
 }
 
-// 骨の動きの表にあごがないボス（菌王・兎）の、口の開き方（0〜1）。[時間, 開き] の並び
+// 骨の動きの表にあごがないボス（菌王・兎・ステージ4）の、口の開き方（0〜1）。[時間, 開き] の並び
 const ROAR = [[.45,0],[.75,1],[2,1],[2.4,0]], SHOUT = (a, b) => [[a-.25,0],[a,1],[b,1],[b+.35,0]];
+const HURT = [[0,0],[.15,.7],[.6,.4],[1.2,0]], DYING = [[0,0],[.5,1],[1.6,.4]];
 const OPEN = {
   mushroom:{roar:ROAR, flinch:[[0,0],[.15,.7],[.6,.4],[1.2,0]], die:[[0,0],[.5,1],[1.6,.5]], capButt:SHOUT(.6,1), capSpin:SHOUT(.7,1.5), sporeCast:SHOUT(.5,1),
     capSlam:SHOUT(.6,1.1), rootSpikes:SHOUT(.8,1.4), rootCage:SHOUT(.8,1.4), sporeShot:SHOUT(.7,1.5), tripleStomp:SHOUT(.5,1.8), quakeRing:SHOUT(.9,1.7), sporeRain:SHOUT(.8,2.2)},
+  turtle:{roar:ROAR, flinch:HURT, die:DYING, butt:SHOUT(.5,.75), stomp:SHOUT(.9,1.3), snapBite:[[.2,0],[.55,1],[.8,1],[.92,.05],[1.5,0]], waterJet:SHOUT(1.02,2), quakeRing:SHOUT(.9,1.5), mossRock:SHOUT(.7,1.1), shellDrop:SHOUT(.75,1.4)},
+  thunderEel:{roar:ROAR, flinch:HURT, die:DYING, butt:SHOUT(.5,.75), stomp:SHOUT(.9,1.25), cprep:SHOUT(.5,1.2), gulp:[[.1,0],[.5,1],[.8,1],[.96,.05],[1.6,0]], shockRing:SHOUT(1.1,2), boltLine:SHOUT(1,1.9), thunderRush:SHOUT(.7,2.4), thunderFan:SHOUT(1.05,1.8), thunderRain:SHOUT(.6,3.1)},
+  aquarios:{roar:ROAR, flinch:HURT, die:DYING, butt:SHOUT(.5,.8), stomp:SHOUT(.9,1.3), waterBreath:SHOUT(1.02,2), breathSweep:SHOUT(.94,1.85), waterBalls:[[.45,0],[.58,1],[.72,.1],[.86,1],[1,.1],[1.15,1],[1.5,0]], diveLeap:SHOUT(.7,1.5), whirlRing:SHOUT(.9,1.6), tsunami:SHOUT(.95,2.2)},
   forest_rabbit:{roar:ROAR, flinch:[[0,0],[.15,.7],[.8,0]], die:[[0,0],[.5,.8],[1.6,.35]], butt:SHOUT(.4,.8), cprep:SHOUT(.4,.8), spinKick:SHOUT(.5,.9), moonDrop:SHOUT(.45,.8), earWhip:SHOUT(.5,.9), sideKick:SHOUT(.45,.8)},
 };
 export function mouthOpen(boss, act, t) {

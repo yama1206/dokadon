@@ -10,6 +10,11 @@ async function load(path) {
 const [catalog, mondan, gear] = await Promise.all([
   load('./data/forge.json'), load('./data/mondan-materials.json'), load('./data/mondan-equipment.json'),
 ]);
+// もんだんの「雷鳴の大鰻」は、ドカドンではデンキナマズ。セーブが壊れないよう ID はそのままにして、名前だけ変える
+const catfish = text => text.replace('雷電ウナギ', '雷鳴の大鯰').replace('大鰻', '大鯰').replace('雷鰻', '雷鯰');
+for (const table of [mondan.materials, gear.weapons, gear.armor, gear.extraMaterials, mondan.enemies]) {
+  for (const item of Object.values(table || {})) for (const key of ['name', 'desc']) if (item[key]?.includes?.('鰻') || item[key]?.includes?.('雷電ウナギ')) item[key] = catfish(item[key]);
+}
 export const bosses = catalog;
 // ドカドンだけの素材は forge.json のボスの newMaterials に、落ちる確率・数は drops に書く
 export const materials = {...mondan.materials, ...gear.extraMaterials,
@@ -160,7 +165,8 @@ export const shopItems = {
   potion: {name:'回復薬', price:60, max:10, heal:50, text:'体力を50回復する。狩りの中で納刀して飲む。'},
 };
 export const huntRewardMoney = {meadow_bull:400, boar:420, rhino:480, wolf:600, stag_beetle:620,
-  forest_rabbit:580, giant_frog:800, swamp_croc:840, mushroom:900};
+  forest_rabbit:580, giant_frog:800, swamp_croc:840, mushroom:900,
+  turtle:1050, thunderEel:1000, aquarios:1100};
 export function awardMoney(enemy) {
   const gain = huntRewardMoney[enemy] || 300;
   return change(state => { state.money += gain; return gain; });
@@ -209,6 +215,7 @@ export const STAGES = [
     mobs:['forest_wolf','beetle','spore_mushroom','hanayari','mahibana']},
   {n:3, name:'沼地', bosses:['giant_frog','swamp_croc','mushroom'],
     mobs:['poison_frog','leech','carnivore_plant','bloater','parasite']},
+  {n:4, name:'蒼流の水辺', bosses:['turtle','thunderEel','aquarios'], mobs:[]}, // 雑魚はまだいない
 ];
 // ドカドンの雑魚ID → もんだんの魔物ID（キノコの雑魚だけ、ボスの「沼冠の菌王」とIDが重なるので名前を変えている）
 const mobSource = {spore_mushroom:'mushroom'};
@@ -249,7 +256,7 @@ export const MOB_QUESTS = Object.fromEntries(STAGES.flatMap(stage => stage.mobs.
 // ステージの雑魚をまとめて退治（どの雑魚でも数える）
 const mixedReward = {1:{money:420, mats:{goblin_hide:2, slime_gel:2}}, 2:{money:520, mats:{beast_hide:2, hard_shell:2}},
   3:{money:520, mats:{toxic_gland:2, swamp_moss:2}}};
-for (const stage of STAGES) MOB_QUESTS['mix_'+stage.n] = {id:'mix_'+stage.n, stage:stage.n, mob:'any', count:15,
+for (const stage of STAGES) if (stage.mobs.length) MOB_QUESTS['mix_'+stage.n] = {id:'mix_'+stage.n, stage:stage.n, mob:'any', count:15,
   name:stage.name+'の雑魚退治', ...mixedReward[stage.n]};
 export const mobQuestTarget = q => q.mob === 'any' ? STAGES[q.stage-1].name+'の雑魚' : mobName(q.mob);
 export const mobMaterials = new Set(STAGES.flatMap(stage => stage.mobs.flatMap(mob =>
