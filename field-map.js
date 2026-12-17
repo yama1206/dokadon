@@ -1,7 +1,7 @@
 // ===== 歩き回れる広いマップの形 =====
 // もんだん（2D）の FIXED_MAPS と同じ並びのエリアと道を、3Dの広さに直したもの。見た目は field-meadow.js・field-forest.js・field-swamp.js・field-shore.js が作る。
 // 形は決まった種から作るので、いつも同じになる。座標は x が東、z が南。戦いの計算は高さ0の平らな地面のまま。
-import {clamp, seeded} from './stage-kit.js?v=0.101.0';
+import {clamp, seeded} from './stage-kit.js?v=0.102.0';
 
 export const TILE = 2.2; // もんだんの1マスを何mにするか
 const STEP = 2.5;        // 段1つ分の高さ（見た目だけ）

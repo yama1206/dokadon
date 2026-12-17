@@ -1,6 +1,6 @@
 // ===== ステージ2「緑風の森林」の巨木・きのこ・光と絵（field-forest.js が使う） =====
 // 遠景は img/3d/stages/forest/far.webp を置き換えるだけで替わる。石と崖の絵は草原と同じ物を使う。
-import {cards, merge, mix, step, tubes} from './stage-kit.js?v=0.101.0';
+import {cards, merge, mix, step, tubes} from './stage-kit.js?v=0.102.0';
 
 export const DIR = './img/3d/stages/forest/', SHARED = './img/3d/stages/meadow/';
 // 画像と、読めない時の色

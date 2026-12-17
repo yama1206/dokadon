@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="./no-zoom.js?v=0.101.0"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="./no-zoom.js?v=0.102.0"></script>
 <title>禍獣討伐録</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
@@ -24,7 +24,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 #mobq{position:absolute;top:44px;left:50%;transform:translateX(-50%);font-size:17px;letter-spacing:.08em;color:#ffe9a8;display:none}
 #loot{position:absolute;left:14px;bottom:150px;display:grid;gap:4px;font-size:14px;color:#f6e2b0}
 #loot div{background:#1a0f08c8;border:1px solid #8a6438;border-radius:5px;padding:3px 9px;transition:opacity .6s}
-#pot{position:absolute;top:46px;left:16px;font-size:14px}
+#pot{position:absolute;top:46px;left:16px;font-size:14px}#pot.on{top:43px;left:8px;padding:2px 8px;border:1px solid #ffd86a;border-radius:6px;background:#1a0f08d0}
 body.village #hp,body.village #st,body.village #pot,body.village #name{display:none}
 #hunter-profile{position:absolute;top:calc(13px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));max-width:55vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 9px;border-radius:4px;background:#24190ec7;color:#f7e6b7;font-size:13px}
 #back{position:absolute;right:12px;top:10px;pointer-events:auto;background:#2a1a10cc;color:#f0d8a0;border:2px solid #b08840;border-radius:6px;padding:6px 12px;font:14px serif}
@@ -33,6 +33,8 @@ body.village #hp,body.village #st,body.village #pot,body.village #name{display:n
 @media(orientation:portrait){#tc{--u:clamp(44px,12.5vw,70px)}}
 #tc.on{display:block}
 body:has(#tc.on) #help{display:none}
+/* スマホでコントローラーを使う時：説明は長いのでメニューで見せる */
+@media(max-height:500px),(max-width:650px){#help{display:none}}
 body:has(#tc.on) #ver{right:auto;left:50%;transform:translateX(-50%);bottom:2px}
 #stk{position:absolute;left:calc(env(safe-area-inset-left,0px) + 18px);bottom:var(--b);width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);border-radius:50%;border:2px solid #ffe6a073;background:#140f1e80}
 #stk i{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;background:#ffe6a099}
@@ -98,7 +100,7 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
  <label id="weapon-look-control" hidden>武器の見た目 <select id="weapon-look"></select></label>
  <label id="shield-look-control" hidden><input id="shield-look" type="checkbox">左手に盾を装備</label>
  <label id="cam-far-control">カメラの距離 <input id="cam-far" type="range" min="60" max="160" step="10"><output id="cam-far-text" for="cam-far"></output></label>
- <div id="pause-actions"><button id="pzc">続ける</button><button id="pzr">はじめから</button><button id="pzv">村へ戻る</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具ギャラリー</button></div>
+ <div id="pause-actions"><button id="pzc">続ける</button><button id="pzk" type="button">操作の設定</button><button id="pzr">はじめから</button><button id="pzv">村へ戻る</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具ギャラリー</button></div>
  <p id="pause-help"></p>
 </section></div>
 <div id="attack-warning" style="position:fixed;top:73px;left:50%;transform:translateX(-50%);z-index:5;background:#590f17e8;color:#fff3d6;padding:7px 13px;border-radius:5px;pointer-events:none" hidden></div>
@@ -115,7 +117,7 @@ import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.88.0';
-import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.101.0';
+import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.102.0';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.94.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.88.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.94.0';
@@ -127,13 +129,14 @@ import {BossTelegraph} from './boss-telegraph.js?v=0.89.1';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
 import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.66.0';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.59.6';
-import { weaponMoves, moveNames, controlHelp } from './lib/jsm/dokadon/hunter-moves.js?v=0.101.0';
-import {activePad,createPadNav,padDown,padName,padStick,runPadNav} from './pad-nav.js?v=0.101.0';
-import {loadWeaponModel,poseGear,rigBow} from './lib/jsm/dokadon/weapon-models.js?v=0.101.0';
+import { weaponMoves, moveNames, controlHelp } from './lib/jsm/dokadon/hunter-moves.js?v=0.102.0';
+import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.102.0';
+import {activePad,createPadNav,padDown,padStick,runPadNav} from './pad-nav.js?v=0.102.0';
+import {loadWeaponModel,poseGear,rigBow} from './lib/jsm/dokadon/weapon-models.js?v=0.102.0';
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.88.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.101.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.102.0',$=id=>document.getElementById(id);
 // コントローラーからは新しいタブを開けないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 $('pzgallery').addEventListener('click',e=>{const url='wardrobe.html?v='+VER;
  if(navigator.userActivation?.isActive!==false){window.open(url,'_blank','noopener');return}
@@ -820,7 +823,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  }catch(error){if(STUDIO_FIT)throw error;console.warn('防具画像一覧を取得できません',error)}
  const active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
  if(!STUDIO_FIT){
-  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.101.0');
+  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.102.0');
   const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
   const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
   try{
@@ -1928,39 +1931,52 @@ function attackPress(tri,cir,dt){
   const out=atkBuf?.btn||null;atkBuf={btn:b,age:0};return out}
  if(atkBuf){atkBuf.age+=dt;if(atkBuf.age>=.06){const out=atkBuf.btn;atkBuf=null;return out}}
  return null}
-function readInput(dt=1/60){let mx=0,my=0;if(K.KeyA||!mockMode&&K.ArrowLeft)mx-=1;if(K.KeyD||!mockMode&&K.ArrowRight)mx+=1;if(K.KeyW||!mockMode&&K.ArrowUp)my+=1;if(K.KeyS||!mockMode&&K.ArrowDown)my-=1;
- // キーボード・マウス（モンハンPC版の配置）＋前からのキー
- let tri=prs('Mouse0')|prs('KeyJ')|prs('KeyZ'),cir=prs('Mouse2')|prs('KeyL')|prs('KeyX'),r2=prs('KeyR')|prs('KeyG');
- let triHeld=K.Mouse0||K.KeyJ||K.KeyZ,cirHeld=K.Mouse2||K.KeyL||K.KeyX,r2Held=K.KeyR||K.KeyG;
- let roll=prs('Space')|prs('KeyK'),sh=prs('KeyE')|prs('KeyF'),fo=prs('KeyB')|prs('KeyQ'),item=prs('KeyV');
- let l2Held=K.KeyC||K.AltLeft||K.AltRight,r1Held=K.ShiftLeft||K.ShiftRight,both=false;
-// コントローラー（もんだんと同じ配置）：R1 攻撃、□ もう一つの攻撃、R2 技、L2 ガード・狙う、× 回避、△ 納刀、L1 回復、L3 走る、R3 注目
+const keyHeld=a=>KEYS[a].some(c=>K[c]),keyHit=a=>KEYS[a].some(c=>K['p'+c]);
+function readInput(dt=1/60){let mx=keyHeld('right')-keyHeld('left'),my=keyHeld('up')-keyHeld('down');
+ if(!mockMode){mx+=Boolean(K.ArrowRight)-Boolean(K.ArrowLeft);my+=Boolean(K.ArrowUp)-Boolean(K.ArrowDown)}
+ // 割り当ては controls.js（はじめの配置はモンハンワイルズに合わせる。設定の「操作」で変えられる）
+ let tri=keyHit('tri'),cir=keyHit('cir'),both=keyHit('both'),r2=keyHit('r2'),roll=keyHit('roll'),item=keyHit('item'),fo=keyHit('lock'),talk=keyHit('talk');
+ let sh=keyHit('sheathe')&&H.drawn,next=keyHit('next')-keyHit('prev'),bar=keyHeld('bar'),menu=keyHit('equip')&&!paused?'equip':'';
+ let triHeld=keyHeld('tri'),cirHeld=keyHeld('cir'),r2Held=keyHeld('r2'),l2Held=keyHeld('aim'),r1Held=keyHeld('dash');
+ if(keyHit('run'))padRun=true;
+ for(const a in KEYS)for(const c of KEYS[a])K['p'+c]=false;
  const gp=activePad();
- if(gp){const b=i=>padDown(gp,i),bp=i=>b(i)&&!padPrev[i],[lx,ly]=padStick(gp,0),[rx,ry]=padStick(gp,1),cross=[b(15)-b(14),b(12)-b(13)];
-  mx+=lx+cross[0];my+=cross[1]-ly;if(!paused){camYawV-=rx*2.6;camPitch=clamp(camPitch+ry*1.2*dt,.02,.95)}
-  if(bp(10))padRun=true;else if(!lx&&!ly&&!cross[0]&&!cross[1])padRun=false;
-  const shield=MOVESET.r2==='guard';
-  if(VILLAGE)r1Held=r1Held||b(5);else{if(bp(5))tri=1;triHeld=triHeld||b(5)}
-  if(bp(2))cir=1;cirHeld=cirHeld||b(2);
-  if(shield){r2Held=r2Held||b(6);both=bp(7)}else{if(bp(7))r2=1;r2Held=r2Held||b(7);l2Held=l2Held||b(6)}
-  r1Held=r1Held||padRun;if(bp(0))roll=1;if(bp(3))sh=1;if(bp(4))item=1;if(bp(11))fo=1;
-  const menu=bp(9)?'menu':bp(8)?'equip':'';
-  if(menu&&!VUI?.busy()&&!NAV.busy()){if(!paused)pause(true,menu);else pause(false)}
-  let used=lx||ly||rx||ry;for(let i=0;i<17;i++){const on=b(i);if(on&&!padPrev[i])audio();used=used||on;padPrev[i]=on}
+ if(gp){const b=i=>i!=null&&padDown(gp,i),bp=i=>b(i)&&!padPrev[i],on=a=>b(PAD[a]),hit=a=>bp(PAD[a]),[lx,ly]=padStick(gp,0),[rx,ry]=padStick(gp,1);
+  mx+=lx;my-=ly;if(OPTIONS.dpadMove){mx+=b(15)-b(14);my+=b(12)-b(13)}
+  if(!paused&&!controlsBox()){camYawV-=rx*2.6;camPitch=clamp(camPitch+ry*1.2*dt,.02,.95)}
+  if(hit('run'))padRun=true;
+  // アイテムを選ぶボタンを押している間は、○で次、□で前（攻撃もアイテムの使用もしない）
+  if(on('bar')&&!VILLAGE){bar=true;next+=hit('cir')-hit('item')}
+  else{cir=cir||hit('cir');cirHeld=cirHeld||on('cir');item=item||hit('item')}
+  next+=hit('next')-hit('prev');
+  tri=tri||hit('tri');triHeld=triHeld||on('tri');both=both||hit('both');r2=r2||hit('r2');r2Held=r2Held||on('r2');l2Held=l2Held||on('aim');r1Held=r1Held||on('dash');
+  roll=roll||hit('roll');sh=sh||hit('sheathe')&&H.drawn;fo=fo||hit('lock');talk=talk||hit('talk');
+  menu=bp(9)?'menu':hit('equip')&&!paused?'equip':menu;
+  let used=lx||ly||rx||ry;for(let i=0;i<Math.max(18,gp.buttons.length);i++){const down=b(i);if(down&&!padPrev[i])audio();used=used||down;padPrev[i]=down}
   if(used){DEV='pad';$('tc').classList.remove('on')}}
+ if(menu&&!VUI?.busy()&&!NAV.busy()&&!controlsBox())pause(!paused,menu);
+ if(!mx&&!my)padRun=false;r1Held=r1Held||padRun;
  if(TOUCH.stick){mx+=TOUCH.sx;my-=TOUCH.sy}
  if(TOUCH.triP){tri=1;TOUCH.triP=false}if(TOUCH.cirP){cir=1;TOUCH.cirP=false}if(TOUCH.r2P){r2=1;TOUCH.r2P=false}if(TOUCH.bothP){both=true;TOUCH.bothP=false}
  r1Held=r1Held||TOUCH.run;triHeld=triHeld||TOUCH.tri;cirHeld=cirHeld||TOUCH.cir;r2Held=r2Held||TOUCH.r2;l2Held=l2Held||TOUCH.aim;
  if(TOUCH.roll){roll=1;TOUCH.roll=false}if(TOUCH.item){item=1;TOUCH.item=false}if(TOUCH.sh){sh=1;TOUCH.sh=false}if(TOUCH.fo){fo=1;TOUCH.fo=false}
+ // 武器を出している時のアイテムのボタンは、納刀
+ if(item&&H.drawn&&!VILLAGE){sh=true;item=false}
  const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
  const press=both?'both':attackPress(!!tri,!!cir,dt);
  const fx=Math.sin(camYaw),fz=Math.cos(camYaw);I.mx=mx;I.my=my;I.dx=fx*my-fz*mx;I.dz=fz*my+fx*mx;
  Object.assign(I,{tri:press==='tri',cir:press==='cir',both:press==='both',r2:!!r2,triHeld:!!triHeld,cirHeld:!!cirHeld,r2Held:!!r2Held,l2Held:!!l2Held,r1Held:!!r1Held,
-  atk:!!(tri||cir||r2||both),atkHeld:!!(triHeld||cirHeld||r2Held),roll:!!roll,item:!!item,sheathe:!!sh,focus:!!fo,guard:!!r2Held})}
+  atk:!!(tri||cir||r2||both),atkHeld:!!(triHeld||cirHeld||r2Held),roll:!!roll,item:!!item,next,bar:!!bar,talk:!!talk,sheathe:!!sh,focus:!!fo,guard:!!r2Held})}
 // マウス：クリックでマウス操作（ポインタロック）。ロック中は動かしてカメラ、左右クリックで攻撃
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('mousedown',e=>{if(document.pointerLockElement!==cv)return;K['pMouse'+e.button]=true;K['Mouse'+e.button]=true;DEV='key';audio()});
-addEventListener('mouseup',e=>{K['Mouse'+e.button]=false});
+cv.addEventListener('mousedown',e=>{if(document.pointerLockElement!==cv)return;if(e.button)e.preventDefault();K['pMouse'+e.button]=true;K['Mouse'+e.button]=true;DEV='key';audio()});
+addEventListener('mouseup',e=>{if(e.button>2&&document.pointerLockElement===cv)e.preventDefault();K['Mouse'+e.button]=false});
+cv.addEventListener('wheel',e=>{if(e.deltaY&&!paused)K[e.deltaY>0?'pWheelDown':'pWheelUp']=true},{passive:true});
+// ほかの画面へ移った時は、押したままにしない
+addEventListener('blur',()=>{for(const c in K)K[c]=false});
+// コントローラーが切れたら、タッチのボタンを戻してメニューを出す
+addEventListener('gamepaddisconnected',()=>{padPrev={};padRun=false;if(DEV!=='pad'||activePad())return;
+ DEV=matchMedia('(pointer:coarse)').matches?'touch':'key';if(DEV==='touch')$('tc').classList.add('on');if(!paused&&!VUI?.busy())pause(true,'menu')});
 addEventListener('mousemove',e=>{if(document.pointerLockElement!==cv)return;camYaw-=e.movementX*.0032;camPitch=clamp(camPitch+e.movementY*.0024,0.02,0.95)});
 // 画面をなぞってカメラ（タッチはなぞる向きと逆に回す）
 {let drag=null;const tilt=e=>{const {x,y,r}=TOUCH.stick,dx=e.clientX-x,dy=e.clientY-y,l=Math.hypot(dx,dy),m=Math.min(1,l/(r*.75));TOUCH.sx=l?dx/l*m:0;TOUCH.sy=l?dy/l*m:0;$('stk').firstChild.style.transform=`translate(${TOUCH.sx*r*.6}px,${TOUCH.sy*r*.6}px)`};
@@ -1979,13 +1995,13 @@ if(VILLAGE){mkBtn('話す\n調べる',0,0,1.6,()=>TOUCH.roll=true,null,true);mkB
  mkBtn('回避',1.7,0,1,()=>TOUCH.roll=true);
  if(shield)mkBtn('ガード',2.8,0,1,()=>{TOUCH.r2=true},()=>{TOUCH.r2=false});
  else mkBtn(MOVESET.aim?'狙う':'構え',2.8,0,1,()=>{TOUCH.aim=true},()=>{TOUCH.aim=false});
- mkBtn(two,1.7,1.1,1,()=>{TOUCH.cir=true;TOUCH.cirP=true},()=>{TOUCH.cir=false});
+ if(two!==one)mkBtn(two,1.7,1.1,1,()=>{TOUCH.cir=true;TOUCH.cirP=true},()=>{TOUCH.cir=false});
  mkBtn('回復',2.8,1.1,1,()=>TOUCH.item=true);
  if(shield)mkBtn(three,0,1.7,1.1,()=>TOUCH.bothP=true);
  else mkBtn({dual:'鬼人化',tachi:'気刃',hammer:'溜め',bow:'射撃'}[weapon.type]||'技',0,1.7,1.1,()=>{TOUCH.r2=true;TOUCH.r2P=true},()=>{TOUCH.r2=false});
  if(!shield&&three)mkBtn(three,1.2,2.2,.9,()=>TOUCH.bothP=true);
  mkBtn('納刀',0,2.9,.85,()=>TOUCH.sh=true);mkBtn('注目',2.8,2.2,.8,()=>TOUCH.fo=true);}
-let paused=false;const controls=()=>VILLAGE?VUI?.help(DEV)||'':controlHelp(weapon.type,DEV,padName);
+let paused=false;const controls=()=>VILLAGE?VUI?.help(DEV)||'':controlHelp(weapon.type,DEV,a=>inputName(a,DEV));
 function pause(on,by=''){
  if(!on&&equipView?.busy)return;
  paused=on;$('help').hidden=on;
@@ -1994,7 +2010,7 @@ function pause(on,by=''){
  if(!on){if(equipView)showEquipSlots();$('back').focus({preventScroll:true})}
  else (by!=='menu'&&$('eq').querySelector('button')||$('pzc')).focus({preventScroll:true});
 }
-$('back').onclick=()=>pause(true);$('pzc').onclick=()=>pause(false);$('pzr').onclick=()=>{restart();pause(false)};$('pzt').onclick=()=>{location.href='index.html'};$('pzv').onclick=()=>{location.href=villageURL()};
+$('back').onclick=()=>pause(true);$('pzc').onclick=()=>pause(false);$('pzk').onclick=()=>openControls(()=>{$('pause-help').textContent='操作　'+controls()});$('pzr').onclick=()=>{restart();pause(false)};$('pzt').onclick=()=>{location.href='index.html'};$('pzv').onclick=()=>{location.href=villageURL()};
 
 // ===== カメラ =====
 const camT=V(0,1.5,0);let camDist=6.5,camFar=readCamera()/100,camShow=0;
@@ -2277,25 +2293,34 @@ async function buildRemoteHunter(eq,id){const r=await dressRemoteHunter(eq,id);s
    r.clothes?.update(dt,{yaw:s.yaw,lift:s.b?.[1]||0},r.o.position.distanceTo(cam.position));
   },
   dispose:r.dispose}}
-const NO_INPUT={mx:0,my:0,dx:0,dz:0,atk:false,atkHeld:false,tri:false,cir:false,both:false,r2:false,triHeld:false,cirHeld:false,r2Held:false,l2Held:false,r1Held:false,roll:false,sheathe:false,focus:false,guard:false,item:false};
+const NO_INPUT={mx:0,my:0,dx:0,dz:0,atk:false,atkHeld:false,tri:false,cir:false,both:false,r2:false,triHeld:false,cirHeld:false,r2Held:false,l2Held:false,r1Held:false,roll:false,sheathe:false,focus:false,guard:false,item:false,next:0,bar:false,talk:false};
 function villageInput(dt){
- const busy=VUI.busy(),talk=!busy&&(I.roll||I.sheathe);
+ const busy=VUI.busy(),talk=!busy&&(I.talk||I.roll||I.item);
  if(busy)Object.assign(I,NO_INPUT);else Object.assign(I,{atk:false,atkHeld:false,tri:false,cir:false,both:false,r2:false,triHeld:false,cirHeld:false,r2Held:false,l2Held:false,roll:false,sheathe:false,focus:false,guard:false,item:false});
  VUI.update(dt,H,talk,DEV);VIL.update(dt,H);VNET?.update(dt)}
-// 回復薬：納刀中に□（V・回復ボタン）。飲む間は歩きが遅く、攻撃を受けると中断
+// アイテム（ワイルズ式）：納刀中にアイテムのボタンで使う。飲んでいる間に少しずつ回復し、回避するか攻撃を受けると途中で止まる
+const ITEM_IDS=Object.keys(shopItems),DRINK=1.1;let itemAt=0,itemShow=0;
 function drinkStep(dt){
- if(I.item&&!H.drawn&&!H.dead&&H.act==='loco'&&!(H.drinkT>0)&&H.potions>0){H.drinkT=1.1;H.potions--;useItem('potion').catch(console.error);sfx('charge1')}
- if(H.drinkT>0){Object.assign(I,{atk:false,tri:false,cir:false,both:false,r2:false,roll:false,sheathe:false});I.dx*=.3;I.dz*=.3;I.mx*=.3;I.my*=.3;
-  H.drinkT-=dt;if(H.drinkT<=0){const heal=Math.round(shopItems.potion.heal*(1+(skillFx().heal||0)/100));H.hp=Math.min(H.maxHp,H.hp+heal);H.hpR=Math.max(H.hpR,H.hp);dmgNum(V(H.x,2.0,H.z),'+'+heal,false,'h');sfx('charge2')}}
- $('pot').textContent='回復薬 ×'+(H.potions||0)+(H.drinkT>0?'　ごくごく…':'')}
+ if(I.next){itemAt=((itemAt+I.next)%ITEM_IDS.length+ITEM_IDS.length)%ITEM_IDS.length;itemShow=1.5}itemShow-=dt;
+ const id=ITEM_IDS[itemAt];
+ if(I.item&&id==='potion'&&!H.drawn&&!H.dead&&H.act==='loco'&&!(H.drinkT>0)&&H.potions>0){H.drinkT=DRINK;H.healed=0;H.potions--;useItem('potion').catch(console.error);sfx('charge1')}
+ if(H.drinkT>0){
+  if(I.roll&&H.st>=20){H.drinkT=0;if(H.healed>=1)dmgNum(V(H.x,2.0,H.z),'+'+Math.round(H.healed),false,'h')}
+  else{Object.assign(I,{atk:false,tri:false,cir:false,both:false,r2:false,roll:false,sheathe:false});I.dx*=.3;I.dz*=.3;I.mx*=.3;I.my*=.3;
+   H.drinkT-=dt;const total=Math.round(shopItems.potion.heal*(1+(skillFx().heal||0)/100)),part=total*clamp((1-H.drinkT/DRINK-.25)/.75,0,1);
+   H.hp=Math.min(H.maxHp,H.hp+part-H.healed);H.hpR=Math.max(H.hpR,H.hp);H.healed=part;
+   if(H.drinkT<=0){dmgNum(V(H.x,2.0,H.z),'+'+total,false,'h');sfx('charge2')}}}
+ const on=I.bar||itemShow>0,arrows=on&&ITEM_IDS.length>1;
+ $('pot').classList.toggle('on',on);
+ $('pot').textContent=(arrows?'‹ ':'')+shopItems[id].name+' ×'+(H.potions||0)+(arrows?' ›':'')+(H.drinkT>0?'　ごくごく…':on&&DEV!=='touch'?`　${inputName('item',DEV)} で使う`:'')}
 // 部屋のことは、メニューを開いた時だけ見せる
 function showRoom(text){const el=$('room-info'),info=text?text+(perfInfo?'\n'+perfInfo:''):'';el.hidden=!info;if(el.textContent!==info)el.textContent=info}
 // コントローラーでボタンを選ぶ（メニュー・村の窓・切断の画面）
 const NAV=createPadNav({
- root:()=>!$('ld').hidden&&$('ld').style.display!=='none'&&$('ld').querySelector('a')?$('ld'):paused?$('pause-panel'):VUI?.busy()?VUI.panel:null,
- back(){if(!paused)VUI?.back();else if(equipView){if(!equipView.busy)showEquipSlots(equipView.key)}else pause(false)},
- tab(by){if(!paused)VUI?.tab(by);else if(equipView&&!equipView.busy){const i=SLOTS.findIndex(([key])=>key===equipView.key),[key,label]=SLOTS[(i+by+SLOTS.length)%SLOTS.length];equipView={key,label,selected:H.equip[key],busy:false,error:''};drawEq();$('eq').querySelector('[aria-pressed="true"]')?.focus()}}});
-function step(dt){readInput(dt);NAV.update(dt);if(paused)Object.assign(I,NO_INPUT);
+ root:()=>!$('ld').hidden&&$('ld').style.display!=='none'&&$('ld').querySelector('a')?$('ld'):controlsBox()||(paused?$('pause-panel'):VUI?.busy()?VUI.panel:null),
+ back(){if(controlsBox())closeControls();else if(!paused)VUI?.back();else if(equipView){if(!equipView.busy)showEquipSlots(equipView.key)}else pause(false)},
+ tab(by){if(controlsBox())return;if(!paused)VUI?.tab(by);else if(equipView&&!equipView.busy){const i=SLOTS.findIndex(([key])=>key===equipView.key),[key,label]=SLOTS[(i+by+SLOTS.length)%SLOTS.length];equipView={key,label,selected:H.equip[key],busy:false,error:''};drawEq();$('eq').querySelector('[aria-pressed="true"]')?.focus()}}});
+function step(dt){const menu=paused||VUI?.busy();readInput(dt);NAV.update(dt);if(paused||menu)Object.assign(I,NO_INPUT); // 画面を閉じたボタンは、攻撃や会話に使わない
  if(roomDisconnected||paused&&!online){if(VILLAGE)VNET?.update(dt);return}
  if(VILLAGE&&VUI)villageInput(dt);
  if(!VILLAGE)drinkStep(dt);

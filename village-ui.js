@@ -1,6 +1,7 @@
 // ===== 村の画面（話しかける表示・ギルド／鍛冶屋／よろず屋の窓） =====
 import {STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, weaponTypes, practiceWeapon, starterWeapon, currentWeapon, equipWeapon} from './progression.js';
-import {padName} from './pad-nav.js?v=0.101.0';
+import {padName} from './pad-nav.js?v=0.102.0';
+import {inputName, keyLabel, padLabel} from './controls.js?v=0.102.0';
 
 const BOSS_NAME={meadow_bull:'草原の暴角獣',boar:'轟牙の大猪',rhino:'草原の鎧犀',wolf:'古狼',stag_beetle:'古森の大顎クワガタ',forest_rabbit:'古森の跳ね兎',giant_frog:'毒ガエル',swamp_croc:'沼喰いワニ',mushroom:'沼冠の菌王',turtle:'水瀑の大亀',thunderEel:'雷鳴の大鯰',aquarios:'蒼海竜アクアリオス'};
 const QUESTS=STAGES.map(st=>[`ステージ${st.n} · ${st.name}`,st.bosses.map(id=>[id,bosses[id]?.name||BOSS_NAME[id]||id]),st]);
@@ -50,7 +51,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
  const panel=document.createElement('div');panel.id='vpanel';panel.innerHTML='<section class="vp" role="dialog"></section>';document.body.append(panel);
  const box=panel.firstChild;
  let guildTab='boss',open=null,near=null,toastT=0,smithBefore='',forgeLoaded=false,forgeHost=null,dev='key',picking=false;
- const key=(d,what)=>d==='pad'?padName(what==='ok'?0:1):d==='touch'?{ok:'調べる',back:'戻る'}[what]:{ok:'Space',back:'Esc'}[what];
+ const key=(d,what)=>d==='pad'?(what==='ok'?padLabel('talk'):padName(1)):d==='touch'?{ok:'調べる',back:'戻る'}[what]:{ok:keyLabel('talk'),back:'Esc'}[what];
 
  function say(text){toast.textContent=text;toast.style.opacity=1;toastT=2.6}
  function foot(extra=''){return `<div class="vfoot"><span>${extra}</span><button type="button" data-close>戻る（${key(dev,'back')}）</button></div>`}
@@ -128,7 +129,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   for(const [id,it] of Object.entries(shopItems)){const have=s.items[id]||0;
    html+=`<div class="row"><strong>${it.name}　<span style="font-weight:normal">${it.price}文</span></strong><small>${it.text}　ポーチ ${have}/${it.max}　ボックス ${s.box[id]||0}</small><button type="button" data-buy="${id}" ${s.money<it.price?'disabled':''}>買う</button></div>`}
   html+=`<p class="msg" role="status">${msg}</p></div>`;
-  show(html+foot(`狩りで納刀中に ${dev==='pad'?padName(4):'V・回復ボタン'} で飲めます`),'よろず屋',`所持金 ${s.money}文`);
+  show(html+foot(`狩りで納刀中に ${dev==='touch'?'回復ボタン':inputName('item',dev)} で飲めます`),'よろず屋',`所持金 ${s.money}文`);
   box.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{let m;try{const where=await buyItem(b.dataset.buy);m=`${shopItems[b.dataset.buy].name}を買いました。`+(where==='box'?'（ポーチがいっぱいなのでボックスへ）':'')}catch(e){m=e.message}shop(m);box.querySelector(`[data-buy="${b.dataset.buy}"]`)?.focus()})}
  // 鍛冶屋（今までの鍛冶屋の画面をそのまま入れる）
  async function smith(){const s=progress();smithBefore=JSON.stringify([s.weapon,s.armor]);
@@ -170,6 +171,6 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
    near=null;let best=1e9;for(const s of spots){const dd=Math.hypot(H.x-s.x,H.z-s.z);if(dd<s.r&&dd<best){best=dd;near=s}}
    if(near){const verb=near.id==='gate'&&net?.status==='in'&&net.quest?(net.ready?'準備完了を取り消す':'準備完了にする'):near.verb;prompt.style.display='flex';prompt.innerHTML=`<b>${key(d,'ok')}</b>${near.name}<small>${verb}</small>`}else prompt.style.display='none';
    if(talk&&near)enter(near)},
-  help(d){return d==='pad'?`左スティック 移動　${padName(5)} 走る　右スティック カメラ　${padName(0)} 話す・調べる　${padName(8)} 装備　${padName(9)} メニュー`:d==='touch'?'左下のスティックで移動　画面をなぞってカメラ　話す・調べるボタンで話す':'WASD 移動　Shift 走る　マウス／ドラッグ カメラ　Space・E 話す・調べる'},
+  help(d){return d==='pad'?`左スティック 移動　${padLabel('dash')} 走る　右スティック カメラ　${padLabel('talk')} 話す・調べる　${padLabel('equip')} 装備　${padName(9)} メニュー`:d==='touch'?'左下のスティックで移動　画面をなぞってカメラ　話す・調べるボタンで話す':`${['up','left','down','right'].map(keyLabel).join('')} 移動　${keyLabel('dash')} 走る　マウス／ドラッグ カメラ　${keyLabel('talk')} 話す・調べる`},
  };
 }

@@ -1,9 +1,9 @@
 // ===== コントローラーで画面のボタンを選ぶ（タイトル・支度・村・メニュー・ギャラリーで共通） =====
 // もんだんと同じ決まり：十字キー／左スティックで選ぶ、下のボタンで決定、右のボタンで戻る、L1・R1 でタブ、右スティックで送る。
 const NAMES = {
-  ps:['×','○','□','△','L1','R1','L2','R2','SHARE','OPTIONS','L3','R3'],
-  switch:['B','A','Y','X','L','R','ZL','ZR','−','+','L押しこみ','R押しこみ'],
-  xbox:['A','B','X','Y','LB','RB','LT','RT','BACK','START','L押しこみ','R押しこみ'],
+  ps:['×','○','□','△','L1','R1','L2','R2','SHARE','OPTIONS','L3','R3','十字↑','十字↓','十字←','十字→','PS','タッチパッド'],
+  switch:['B','A','Y','X','L','R','ZL','ZR','−','+','L押しこみ','R押しこみ','十字↑','十字↓','十字←','十字→','HOME','キャプチャー'],
+  xbox:['A','B','X','Y','LB','RB','LT','RT','BACK','START','L押しこみ','R押しこみ','十字↑','十字↓','十字←','十字→','Xbox','共有'],
 };
 let last = null;
 // 今使っているコントローラー（何台かある時は、さわった物）
@@ -11,17 +11,31 @@ export function activePad() {
   let pads = []; try { pads = [...(navigator.getGamepads?.() || [])].filter(p => p?.connected); } catch {}
   const used = pads.find(p => p.buttons.some(b => b.pressed) || Math.hypot(p.axes[0] || 0, p.axes[1] || 0) > .5);
   if (used) last = used.index;
-  return pads.find(p => p.index === last) || pads[0] || null;
+  // スマホの部品がコントローラーとして見えることがあるので、ボタンのそろった物を先に
+  return pads.find(p => p.index === last) || pads.find(p => p.buttons.length >= 10) || pads[0] || null;
 }
-export const padDown = (pad, i) => Boolean(pad?.buttons[i] && (pad.buttons[i].pressed || pad.buttons[i].value > .35));
+// 標準の並びで届かないコントローラーは、十字キーが10番目の軸で届くことがある（上から右回りに -1〜1、はなすと1より大きい）
+const HAT = {12:[7, 0, 1], 15:[1, 2, 3], 13:[3, 4, 5], 14:[5, 6, 7]};
+const hat = pad => { const v = pad.mapping === 'standard' ? 9 : pad.axes[9] ?? 9; return v > 1.1 || v === 0 ? -1 : Math.round((v+1)*3.5); };
+export const padDown = (pad, i) => Boolean(pad && (pad.buttons[i]?.pressed || pad.buttons[i]?.value > .35 || HAT[i]?.includes(hat(pad))));
 // 丸い遊び（少しの傾きは0にして、ななめも素直に）
 export function padStick(pad, side) {
-  const x = pad?.axes[side*2] || 0, y = pad?.axes[side*2+1] || 0, m = Math.hypot(x, y); if (m < .2) return [0, 0];
+  const [a, b] = !side ? [0, 1] : pad && pad.mapping !== 'standard' && pad.axes.length >= 10 ? [2, 5] : [2, 3];
+  const x = pad?.axes[a] || 0, y = pad?.axes[b] || 0, m = Math.hypot(x, y); if (m < .2) return [0, 0];
   const k = Math.min(1, (m-.2)/.8)/m; return [x*k, y*k];
+}
+// 操作の設定で、次に押したボタンを受け取る（その間は画面のボタン選びを止める）
+let capture = null, held = null;
+export function capturePad(run) { capture = run; held = null; }
+// コントローラーだけで遊ぶと、画面にさわらないのでスマホの画面が消える。使っている間は消えないようにする
+let awake = null, asked = -1e9;
+async function keepAwake() {
+  if (awake || document.hidden || !navigator.wakeLock || performance.now()-asked < 5000) return; asked = performance.now();
+  try { awake = await navigator.wakeLock.request('screen'); awake.addEventListener('release', () => { awake = null; }); } catch {}
 }
 export function padName(i) {
   const id = (activePad()?.id || '').toLowerCase();
-  return NAMES[/xbox|xinput/.test(id) ? 'xbox' : /playstation|dualshock|dualsense|sony|054c|wireless controller/.test(id) ? 'ps' : /nintendo|switch|pro controller|joy-con|057e/.test(id) ? 'switch' : 'xbox'][i];
+  return NAMES[/xbox|xinput/.test(id) ? 'xbox' : /playstation|dualshock|dualsense|sony|054c|wireless controller/.test(id) ? 'ps' : /nintendo|switch|pro controller|joy-con|057e/.test(id) ? 'switch' : 'xbox'][i] || 'ボタン'+(i+1);
 }
 
 const PICK = 'button,a[href],input:not([type=hidden]),select,textarea,summary,[data-pad]';
@@ -36,7 +50,7 @@ export function createPadNav({root = () => document.body, back, start, tab, look
   if (!document.getElementById('pad-style')) {
     const css = document.createElement('style'); css.id = 'pad-style';
     css.textContent = `.pad-focus{outline:3px solid #ffd86a!important;outline-offset:2px!important}
-#pad-hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);transform:translateX(-50%);z-index:60;padding:4px 14px;border-radius:14px;background:#1a0f08e0;color:#f6e2b0;font:13px sans-serif;pointer-events:none;white-space:nowrap}#pad-hint[hidden]{display:none}
+#pad-hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);transform:translateX(-50%);z-index:60;max-width:96vw;overflow:hidden;padding:4px 14px;border-radius:14px;background:#1a0f08e0;color:#f6e2b0;font:13px sans-serif;pointer-events:none;white-space:nowrap}#pad-hint[hidden]{display:none}
 #pad-keys{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:#000a}
 #pad-keys section{box-sizing:border-box;max-width:96vw;max-height:96vh;overflow:auto;padding:14px;border:1px solid #b08840;border-radius:10px;background:#1c110b;color:#f6e2b0;font:16px sans-serif}
 #pad-keys output{display:block;min-height:1.5em;margin:0 0 10px;padding:6px 12px;border:1px solid #6a4c2c;border-radius:6px;font-size:22px;letter-spacing:.08em}
@@ -122,7 +136,12 @@ export function createPadNav({root = () => document.body, back, start, tab, look
     // 1コマごとに呼ぶ。root が null の間は、押した・離したを覚えるだけ
     update(dt) {
       const pad = activePad(); if (!pad) { prev = []; return; }
-      const now = Array.from({length:17}, (_, i) => padDown(pad, i)), was = prev, edge = i => now[i] && !was[i]; prev = now;
+      const now = Array.from({length:Math.max(18, pad.buttons.length)}, (_, i) => padDown(pad, i)), was = prev, edge = i => now[i] && !was[i]; prev = now;
+      if (now.some((v, i) => v && !was[i])) keepAwake();
+      if (capture) { // 決定で押していたボタンは、一度はなすまで受け取らない
+        held = held ? held.map((v, i) => v && now[i]) : now;
+        const i = now.findIndex((v, n) => v && !held[n]); if (i >= 0) capture(i); return;
+      }
       const [x, y] = padStick(pad, 0), [rx, ry] = padStick(pad, 1), target = area();
       const dir = now[12] ? 'up' : now[13] ? 'down' : now[14] ? 'left' : now[15] ? 'right' : Math.max(Math.abs(x), Math.abs(y)) < .5 ? null : Math.abs(x) > Math.abs(y) ? x > 0 ? 'right' : 'left' : y > 0 ? 'down' : 'up';
       if (!target) { if (seen) leave(); seen = null; way = dir; wait = .35; return; }

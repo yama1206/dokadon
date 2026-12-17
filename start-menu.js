@@ -1,10 +1,11 @@
 import {progress, savedHunter, saveHunter} from './progression.js?v=0.88.0';
 import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.88.0';
-import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.101.0';
-import {runPadNav} from './pad-nav.js?v=0.101.0';
+import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.102.0';
+import {runPadNav} from './pad-nav.js?v=0.102.0';
+import {closeControls, controlsBox, openControls} from './controls.js?v=0.102.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.101.0';
+const home='hunt3d.html?village&v=0.102.0';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
@@ -41,7 +42,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.101.0');
+  const module=await import('./hunter-preview.js?v=0.102.0');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);
@@ -72,6 +73,7 @@ $('new').onclick=()=>setup('new');
 $('continue').onclick=()=>{if(progress().hunterName)location.href=home;else setup('continue')};
 $('settings-open').onclick=()=>{refreshMenu();$('quality').value=readGraphics();$('camera').value=readCamera();$('camera-text').textContent=cameraText(readCamera());panel('settings')};
 $('edit').onclick=()=>setup('edit');
+$('keys').onclick=()=>openControls();
 $('cancel').onclick=()=>{revision++;display?.cancel();refreshMenu();panel(closeOnReturn)};
 document.querySelectorAll('[data-menu]').forEach(el=>el.onclick=()=>{refreshMenu();panel('menu')});
 $('quality').onchange=()=>{try{saveGraphics($('quality').value);notice('画質設定を保存しました。')}catch{notice('画質設定を保存できませんでした。')}};
@@ -119,5 +121,6 @@ $('hunter-form').onsubmit=async e=>{
 refreshMenu();
 runPadNav({
  first:()=>!$('menu').hidden?$($('continue').disabled?'new':'continue'):$($('setup').hidden?'quality':'hunter-name'),
- back(){if(!$('setup').hidden)$('cancel').click();else if(!$('settings').hidden)$('settings').querySelector('[data-menu]').click();else location.href='index.html'},
- tab:by=>{if(!$('setup').hidden)setAngle((angle+by+angles.length)%angles.length)}});
+ root:()=>controlsBox()||document.body,
+ back(){if(controlsBox())closeControls();else if(!$('setup').hidden)$('cancel').click();else if(!$('settings').hidden)$('settings').querySelector('[data-menu]').click();else location.href='index.html'},
+ tab:by=>{if(!controlsBox()&&!$('setup').hidden)setAngle((angle+by+angles.length)%angles.length)}});

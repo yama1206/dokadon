@@ -1,10 +1,10 @@
 // ===== ステージ3「沼地」の広いマップの景色：にごった水に浮かぶ、ぬかるみの島々 =====
 // 形（エリア・道・水たまり・木の場所）は field-map.js、部品は field-kit.js。木の形と水の色は stage-swamp.js にある。
 import {buildSky, buildWater, bushShape, farTree, floating, foliageMaterial, growGrass, lightUp, lilyPads, loadTextures, mistBanks, mix, natureMaterial, patchShaders,
-  rockGeometry, scatter, seeThrough, seeded, step, treePicture, tubes, useLift} from './stage-kit.js?v=0.101.0';
-import {BOG, DIR, LOOK, MANGROVE, PICTURES, REED, deadTree, mangrove, mushroomGroup} from './stage-swamp.js?v=0.101.0';
-import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, tentGeometry} from './field-kit.js?v=0.101.0';
-import {TILE, createField} from './field-map.js?v=0.101.0';
+  rockGeometry, scatter, seeThrough, seeded, step, treePicture, tubes, useLift} from './stage-kit.js?v=0.102.0';
+import {BOG, DIR, LOOK, MANGROVE, PICTURES, REED, deadTree, mangrove, mushroomGroup} from './stage-swamp.js?v=0.102.0';
+import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, tentGeometry} from './field-kit.js?v=0.102.0';
+import {TILE, createField} from './field-map.js?v=0.102.0';
 
 const WATER = -.24; // 水面の高さ
 
