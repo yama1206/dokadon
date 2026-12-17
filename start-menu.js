@@ -1,9 +1,9 @@
-import {progress, savedHunter, saveHunter} from './progression.js?v=0.83.0';
-import {APPEARANCE, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.82.0';
+import {progress, savedHunter, saveHunter} from './progression.js?v=0.84.0';
+import {APPEARANCE, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.84.0';
 import {readGraphics, saveGraphics} from './game-settings.js?v=0.83.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.83.0';
+const home='hunt3d.html?village&v=0.84.0';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
@@ -15,6 +15,12 @@ function refreshMenu(){
  $('save-label').textContent=!saved?'セーブデータはありません。':name?'猟師：'+name:'既存のセーブがあります。';
  $('new').disabled=false;$('continue').disabled=!saved;$('edit').hidden=!saved;
 }
+function chooseHair(){
+ const list=APPEARANCE.hair.map((item,i)=>({item,i})).filter(({item})=>!item.sex||item.sex===draft.sex);
+ if(!list.some(({i})=>i===draft.hair))draft.hair=list[0].i;
+ $('hair-pick').replaceChildren(...list.map(({item,i})=>new Option(item.name,i)));
+ $('hair-pick').value=draft.hair;
+}
 function chooseFaces(){
  const list=APPEARANCE.face.map((f,i)=>({i,f})).filter(({f})=>!f.sex||f.sex===draft.sex);
  if(!list.some(({i})=>i===draft.face))draft.face=list[0].i;
@@ -25,7 +31,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.83.0');
+  const module=await import('./hunter-preview.js?v=0.84.0');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   await display.update({...draft});
@@ -39,8 +45,7 @@ function setup(next){
  $('hunter-name').value=mode==='new'?'':progress().hunterName;
  $('hunter-name').setCustomValidity('');
  $('body-type').value=draft.sex;
- $('hair-pick').replaceChildren(...APPEARANCE.hair.map((item,i)=>new Option(item.name,i)));
- $('hair-pick').value=draft.hair;
+ chooseHair();
  chooseFaces();
  $('overwrite').hidden=mode!=='new'||!expectedSave;
  $('replace-save').checked=false;$('replace-save').required=!$('overwrite').hidden;
@@ -54,7 +59,7 @@ $('edit').onclick=()=>setup('edit');
 $('cancel').onclick=()=>{revision++;display?.cancel();refreshMenu();panel(closeOnReturn)};
 document.querySelectorAll('[data-menu]').forEach(el=>el.onclick=()=>{refreshMenu();panel('menu')});
 $('quality').onchange=()=>{try{saveGraphics($('quality').value);notice('画質設定を保存しました。')}catch{notice('画質設定を保存できませんでした。')}};
-$('body-type').onchange=()=>{draft.sex=$('body-type').value;chooseFaces();preview()};
+$('body-type').onchange=()=>{draft.sex=$('body-type').value;chooseFaces();chooseHair();preview()};
 $('face-pick').onchange=()=>{draft.face=Number($('face-pick').value);preview()};
 $('hair-pick').onchange=()=>{draft.hair=Number($('hair-pick').value);preview()};
 for(const which of ['face','full'])$(which+'-view').onclick=()=>{

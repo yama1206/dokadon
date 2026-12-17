@@ -30,6 +30,15 @@ with sync_playwright() as pw:
                 assert r and r['ok'] and r['tri']<(16000 if lod=='near' else 6000),(sex,lod,i,r)
     # With the headgear shown the armour keeps its own hair.
     page.select_option('#look-helm','0');ready();page.wait_for_timeout(100);assert page.evaluate(CHECK) is None
+    # Female cloth cap uses the selected hair; male and closed headgear are unchanged.
+    page.goto(f'{args.origin}/wardrobe.html?set=cloth&sex=female');ready()
+    assert page.locator('#look-hair option').count()==11
+    for lod in ('near','far'):
+        page.select_option('#lod',lod);ready()
+        for i in ('8','9','10'):
+            page.select_option('#look-hair',i);ready()
+            r=page.evaluate(CHECK)
+            assert r and r['ok'] and any('head' in n for n in r['names']),(lod,i,r)
     if args.shot:
         import io
         from PIL import Image
