@@ -3,7 +3,7 @@ import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance} from '
 import {readGraphics, saveGraphics} from './game-settings.js?v=0.83.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.88.0';
+const home='hunt3d.html?village&v=0.89.0';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
@@ -16,10 +16,10 @@ function refreshMenu(){
  $('new').disabled=false;$('continue').disabled=!saved;$('edit').hidden=!saved;
 }
 const hairFields=[['hair-pick','hair'],['hair-front','hairFront'],['hair-back','hairBack']];
-const angles=['front','side','back'],angleLabels=['正面','横','後ろ'];let angle=0;
+const angles=['front','side','back'],angleLabels=['正面','横','後ろ'];let angle=0,showCloth=true;
 function setAngle(next){
  angle=next;display?.angle(angles[angle]);
- $('rotate-view').textContent='向き：'+angleLabels[angle];
+ $('rotate-view').textContent=angleLabels[angle];
  $('rotate-view').setAttribute('aria-label','プレビューを回転：'+angleLabels[angle]);
 }
 function chooseHair(){
@@ -40,11 +40,11 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.88.0');
+  const module=await import('./hunter-preview.js?v=0.89.0');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);
-  await display.update({...draft});
+  await display.update({...draft},{showCloth});
   if(tick===revision)$('preview-status').textContent='';
  }catch(e){if(tick===revision)$('preview-status').textContent='3Dプレビューを表示できません。名前と外見は選べます。';console.warn(e)}
 }
@@ -56,7 +56,7 @@ function setup(next){
  $('hunter-name').setCustomValidity('');
  $('body-type').value=draft.sex;
  chooseHair();
- $('hair-details').open=!!(draft.hairFront||draft.hairBack);setAngle(0);
+ $('hair-details').open=!!(draft.hairFront||draft.hairBack);setAngle(0);setCloth(true);
  chooseFaces();
  for(const [id,key] of [['hair-color','hairColor'],['skin-pick','skin']]){
   $(id).replaceChildren(...APPEARANCE[key].map((option,i)=>new Option(option.name,i)));
@@ -81,6 +81,18 @@ for(const [id,key] of hairFields)$(id).onchange=()=>{
  if(key==='hair'){draft.hairFront=0;draft.hairBack=0;chooseHair();setAngle(0)}
  else setAngle(key==='hairBack'?2:0);
  preview();
+};
+function setCloth(next){
+ showCloth=next;
+ $('preview-cloth').setAttribute('aria-pressed',String(next));
+ $('preview-cloth').textContent=next?'布防具あり':'布防具なし';
+}
+$('preview-cloth').onclick=()=>{setCloth(!showCloth);preview()};
+for(const button of document.querySelectorAll('[data-pick]'))button.onclick=()=>{
+ const select=$(button.dataset.pick),n=select.options.length;
+ if(n<2)return;
+ select.selectedIndex=(select.selectedIndex+Number(button.dataset.step)+n)%n;
+ select.dispatchEvent(new Event('change',{bubbles:true}));
 };
 $('rotate-view').onclick=()=>setAngle((angle+1)%angles.length);
 $('hair-color').onchange=()=>{draft.hairColor=Number($('hair-color').value);preview()};

@@ -9,7 +9,8 @@ export function hunterPreview(canvas){
  scene.add(new T.HemisphereLight(0xfff6ed,0xaab7cf,2));
  const key=new T.DirectionalLight(0xffe9cc,1.65);key.position.set(2,4,5);scene.add(key);
  const sets=catalog();let current=null,serial=0,view='face',angle='front';
- const outfit=Object.fromEntries(Object.entries(starterArmorSet).map(([slot,id])=>[slot,armorRecipe(id,slot).modelSet]));
+ const clothed=Object.fromEntries(Object.entries(starterArmorSet).map(([slot,id])=>[slot,armorRecipe(id,slot).modelSet]));
+ const unarmored=Object.fromEntries(Object.keys(clothed).map(slot=>[slot,'none']));
  function draw(){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(!w||!h)return;
@@ -25,12 +26,12 @@ export function hunterPreview(canvas){
   frame(next){view=next;draw()},
   angle(next){if(next!==angle){angle=next;draw()}},
   cancel(){serial++;if(current){dispose(current);current=null}},
-  async update(look){
+  async update(look,{showCloth=true}={}){
    const rev=++serial,models=await sets;
    if(rev!==serial)return;
    const r=newCharacter(models,look.sex);
    try{
-    await r.clothes.dress(outfit,{appearance:{...look,helm:0}});
+    await r.clothes.dress(showCloth?clothed:unarmored,{appearance:{...look,helm:0}});
     if(rev!==serial){dispose(r);return}
     for(const j of Object.values(r.J))j.rotation.set(0,0,0);
     for(const [name,angles] of Object.entries(r.clothes.idlePose))r.J[name]?.rotation.fromArray(angles);
