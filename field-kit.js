@@ -1,6 +1,6 @@
 // ===== 広いマップの景色の共通部品：地形の網、場所さがし、野営の道具、描く物のしぼりこみ =====
 // 形は field-map.js、ステージごとの見た目は field-meadow.js・field-forest.js・field-swamp.js・field-shore.js。
-import {SIGHT, clamp, merge, mix, stageOf, step} from './stage-kit.js?v=0.103.0';
+import {SIGHT, clamp, merge, mix, stageOf, step} from './stage-kit.js?v=0.104.0';
 
 export const BLOCK = 44; // 画面の外と遠い所を描かないための、ひとまとまりの大きさ
 export const block = o => Math.floor(o.x/BLOCK)+':'+Math.floor(o.z/BLOCK);

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="./no-zoom.js?v=0.103.0"></script><!-- ホーム画面に追加した時、全部の画面を1つのアプリとして開く --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/title/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="禍獣討伐録"><meta name="theme-color" content="#171c16">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="./no-zoom.js?v=0.104.0"></script><!-- ホーム画面に追加した時、全部の画面を1つのアプリとして開く --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/title/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="禍獣討伐録"><meta name="theme-color" content="#171c16">
 <title>禍獣討伐録</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
@@ -117,7 +117,7 @@ import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.88.0';
-import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.103.0';
+import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.104.0';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.94.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.88.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.94.0';
@@ -129,14 +129,15 @@ import {BossTelegraph} from './boss-telegraph.js?v=0.89.1';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
 import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.66.0';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.59.6';
-import { weaponMoves, moveNames, controlHelp } from './lib/jsm/dokadon/hunter-moves.js?v=0.103.0';
-import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.103.0';
-import {activePad,createPadNav,padDown,padStick,runPadNav} from './pad-nav.js?v=0.103.0';
-import {loadWeaponModel,poseGear,rigBow} from './lib/jsm/dokadon/weapon-models.js?v=0.103.0';
+import { weaponMoves, moveNames, controlHelp } from './lib/jsm/dokadon/hunter-moves.js?v=0.104.0';
+import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.104.0';
+import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.104.0';
+import {activePad,createPadNav,padDown,padStick,runPadNav} from './pad-nav.js?v=0.104.0';
+import {loadWeaponModel,poseGear,rigBow} from './lib/jsm/dokadon/weapon-models.js?v=0.104.0';
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.88.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.103.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.104.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 $('pzgallery').addEventListener('click',e=>{const url='wardrobe.html?v='+VER;
  if(matchMedia('(display-mode:browser)').matches&&navigator.userActivation?.isActive!==false){window.open(url,'_blank','noopener');return}
@@ -823,7 +824,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  }catch(error){if(STUDIO_FIT)throw error;console.warn('防具画像一覧を取得できません',error)}
  const active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
  if(!STUDIO_FIT){
-  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.103.0');
+  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.104.0');
   const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
   const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
   try{
@@ -1943,7 +1944,7 @@ function readInput(dt=1/60){let mx=keyHeld('right')-keyHeld('left'),my=keyHeld('
  const gp=activePad();
  if(gp){const b=i=>i!=null&&padDown(gp,i),bp=i=>b(i)&&!padPrev[i],on=a=>b(PAD[a]),hit=a=>bp(PAD[a]),[lx,ly]=padStick(gp,0),[rx,ry]=padStick(gp,1);
   mx+=lx;my-=ly;if(OPTIONS.dpadMove){mx+=b(15)-b(14);my+=b(12)-b(13)}
-  if(!paused&&!controlsBox()){camYawV-=rx*2.6;camPitch=clamp(camPitch+ry*1.2*dt,.02,.95)}
+  if(!paused&&!controlsBox()&&!cloudBox()){camYawV-=rx*2.6;camPitch=clamp(camPitch+ry*1.2*dt,.02,.95)}
   if(hit('run'))padRun=true;
   // アイテムを選ぶボタンを押している間は、○で次、□で前（攻撃もアイテムの使用もしない）
   if(on('bar')&&!VILLAGE){bar=true;next+=hit('cir')-hit('item')}
@@ -1954,7 +1955,7 @@ function readInput(dt=1/60){let mx=keyHeld('right')-keyHeld('left'),my=keyHeld('
   menu=bp(9)?'menu':hit('equip')&&!paused?'equip':menu;
   let used=lx||ly||rx||ry;for(let i=0;i<Math.max(18,gp.buttons.length);i++){const down=b(i);if(down&&!padPrev[i])audio();used=used||down;padPrev[i]=down}
   if(used){DEV='pad';$('tc').classList.remove('on')}}
- if(menu&&!VUI?.busy()&&!NAV.busy()&&!controlsBox())pause(!paused,menu);
+ if(menu&&!VUI?.busy()&&!NAV.busy()&&!controlsBox()&&!cloudBox())pause(!paused,menu);
  if(!mx&&!my)padRun=false;r1Held=r1Held||padRun;
  if(TOUCH.stick){mx+=TOUCH.sx;my-=TOUCH.sy}
  if(TOUCH.triP){tri=1;TOUCH.triP=false}if(TOUCH.cirP){cir=1;TOUCH.cirP=false}if(TOUCH.r2P){r2=1;TOUCH.r2P=false}if(TOUCH.bothP){both=true;TOUCH.bothP=false}
@@ -2317,10 +2318,10 @@ function drinkStep(dt){
 function showRoom(text){const el=$('room-info'),info=text?text+(perfInfo?'\n'+perfInfo:''):'';el.hidden=!info;if(el.textContent!==info)el.textContent=info}
 // コントローラーでボタンを選ぶ（メニュー・村の窓・切断の画面）
 const NAV=createPadNav({
- root:()=>!$('ld').hidden&&$('ld').style.display!=='none'&&$('ld').querySelector('a')?$('ld'):controlsBox()||(paused?$('pause-panel'):VUI?.busy()?VUI.panel:null),
- back(){if(controlsBox())closeControls();else if(!paused)VUI?.back();else if(equipView){if(!equipView.busy)showEquipSlots(equipView.key)}else pause(false)},
- tab(by){if(controlsBox())return;if(!paused)VUI?.tab(by);else if(equipView&&!equipView.busy){const i=SLOTS.findIndex(([key])=>key===equipView.key),[key,label]=SLOTS[(i+by+SLOTS.length)%SLOTS.length];equipView={key,label,selected:H.equip[key],busy:false,error:''};drawEq();$('eq').querySelector('[aria-pressed="true"]')?.focus()}}});
-function step(dt){const menu=paused||VUI?.busy();readInput(dt);NAV.update(dt);if(paused||menu)Object.assign(I,NO_INPUT); // 画面を閉じたボタンは、攻撃や会話に使わない
+ root:()=>!$('ld').hidden&&$('ld').style.display!=='none'&&$('ld').querySelector('a')?$('ld'):cloudBox()||controlsBox()||(paused?$('pause-panel'):VUI?.busy()?VUI.panel:null),
+ back(){if(cloudBox())closeCloud();else if(controlsBox())closeControls();else if(!paused)VUI?.back();else if(equipView){if(!equipView.busy)showEquipSlots(equipView.key)}else pause(false)},
+ tab(by){if(cloudBox()||controlsBox())return;if(!paused)VUI?.tab(by);else if(equipView&&!equipView.busy){const i=SLOTS.findIndex(([key])=>key===equipView.key),[key,label]=SLOTS[(i+by+SLOTS.length)%SLOTS.length];equipView={key,label,selected:H.equip[key],busy:false,error:''};drawEq();$('eq').querySelector('[aria-pressed="true"]')?.focus()}}});
+function step(dt){const menu=paused||VUI?.busy()||cloudBox();readInput(dt);NAV.update(dt);if(paused||menu||cloudBox())Object.assign(I,NO_INPUT); // 画面を閉じたボタンは、攻撃や会話に使わない
  if(roomDisconnected||paused&&!online){if(VILLAGE)VNET?.update(dt);return}
  if(VILLAGE&&VUI)villageInput(dt);
  if(!VILLAGE)drinkStep(dt);
@@ -2567,6 +2568,8 @@ if(mobQuest){M.o.visible=false;M.dead=true;M.deadT=-1e9;M.x=999;M.z=999;$('pzr')
 if(!VILLAGE&&!online&&!mockMode&&!bossInspect)try{await initMobs()}catch(error){console.error('雑魚を出せませんでした',error)}
 if(VILLAGE&&/^(l?host|l?guest)$/.test(params.get('room')||'')&&/^[0-9]{6}$/.test(params.get('code')||''))VNET.resume(params.get('room'),params.get('code'));
 H.potions=progress().items.potion||0;
+// クラウド保存：狩りの間は送るだけ。ほかの端末で進んでいた時に聞くのは、村にいる時
+if(top===self&&!mockMode&&!trialBossId)startCloud({ask:()=>VILLAGE&&!paused&&!VUI?.busy(),applied:()=>location.reload()});
 $('ver').textContent=(previewGear?'試用：'+previewGear.name:weapon.name)+'　ver '+VER;$('ld').style.display='none';
 setAct(H,'loco',0.01);
 window.HUNT={get VNET(){return VNET},get MOBS(){return MOBS},skillFx,get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,get STAGE(){return STAGE},get FIELD(){return FIELD},get FBOSS(){return FBOSS},render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};

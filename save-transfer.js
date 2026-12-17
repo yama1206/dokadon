@@ -1,5 +1,5 @@
 // ===== セーブデータの引き継ぎ：2台を直接つないで送る（8けたの番号）か、ファイルで移す。どこのサーバーにも保存しない =====
-import {peerLibrary, opening} from './peer-battle.js?v=0.103.0';
+import {peerLibrary, opening} from './peer-battle.js?v=0.104.0';
 import {progress, savedHunter, saveKey} from './progression.js?v=0.88.0';
 import {APPEARANCE_KEY, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.88.0';
 
@@ -9,9 +9,11 @@ const id = v => typeof v === 'string' && /^[\w-]{1,64}$/.test(v) && !['__proto__
 const count = v => Number.isSafeInteger(v) && v >= 0 && v <= 99_999_999;
 const pick = (from, ok) => Object.fromEntries(Object.entries(plain(from) || {}).filter(([k, v]) => id(k) && ok(v)));
 
+// 送る中身（クラウドでも同じ形を使う）
+export const payload = () => JSON.stringify({game:GAME, version:1, save:progress(), look:readAppearance()});
 export function exportSave() {
   if (!savedHunter()) throw new Error('この端末には、まだセーブデータがありません。');
-  return JSON.stringify({game:GAME, version:1, at:new Date().toISOString(), save:progress(), look:readAppearance()});
+  return JSON.stringify({...JSON.parse(payload()), at:new Date().toISOString()});
 }
 // 外から来た物なので、決まった形の所だけを取り出す
 export function readTransfer(text) {
@@ -26,10 +28,10 @@ export function readTransfer(text) {
     items:pick(from.items, count), box:pick(from.box, count), cleared:pick(from.cleared, count),
     hunterName:Array.from(name).length <= 16 && !/[\p{Cc}\p{Cf}]/u.test(name) ? name : '',
   };
-  const at = new Date(data.at);
+  const at = new Date(data.at ?? NaN);
   return {save, look:normalizeAppearance(plain(data.look) || {}), at:isNaN(at) ? null : at};
 }
-export const summary = (save, at) => `猟師：${save.hunterName || '名前なし'}　所持金：${save.money}文　狩ったボス：${Object.values(save.cleared).filter(Boolean).length}種` + (at ? `\n送った日時：${at.toLocaleString('ja-JP')}` : '');
+export const summary = (save, at) => `猟師：${save.hunterName || '名前なし'}　所持金：${save.money}文　狩ったボス：${Object.values(save.cleared).filter(Boolean).length}種` + (at ? `\n保存した日時：${at.toLocaleString('ja-JP')}` : '');
 
 const locked = run => navigator.locks ? navigator.locks.request(saveKey, run) : run();
 const put = (k, v) => v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
@@ -42,6 +44,7 @@ const now = () => JSON.stringify({save:localStorage.getItem(saveKey), look:local
 export const importSave = ({save, look}) => locked(() => swap(JSON.stringify(save), JSON.stringify(look), localStorage.getItem(saveKey) ? now() : null));
 // 引き継ぐ前のセーブ（1つ前だけ）に戻す。もう一度押すと、引き継いだ方へ戻る
 export function backupSave() { try { const b = JSON.parse(localStorage.getItem(BACKUP)); return b?.save ? b : null; } catch { return null; } }
+export const keepBackup = ({save, look}) => put(BACKUP, JSON.stringify({save:JSON.stringify(save), look:JSON.stringify(look)}));
 export const restoreBackup = () => locked(() => { const b = backupSave(); if (!b) throw new Error('前のセーブがありません。'); swap(b.save, b.look ?? null, now()); });
 
 // ---------- 番号で送る・受け取る ----------

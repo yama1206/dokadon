@@ -1,12 +1,13 @@
 import {progress, savedHunter, saveHunter} from './progression.js?v=0.88.0';
 import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.88.0';
-import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.103.0';
-import {runPadNav} from './pad-nav.js?v=0.103.0';
-import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.103.0';
-import {closeControls, controlsBox, openControls} from './controls.js?v=0.103.0';
+import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.104.0';
+import {runPadNav} from './pad-nav.js?v=0.104.0';
+import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.104.0';
+import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.104.0';
+import {closeControls, controlsBox, openControls} from './controls.js?v=0.104.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.103.0';
+const home='hunt3d.html?village&v=0.104.0';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
@@ -43,7 +44,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.103.0');
+  const module=await import('./hunter-preview.js?v=0.104.0');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);
@@ -71,7 +72,10 @@ function setup(next){
  panel('setup');preview();
 }
 $('new').onclick=()=>setup('new');
-$('continue').onclick=()=>{if(progress().hunterName)location.href=home;else setup('continue')};
+$('continue').onclick=async()=>{
+ // ほかの端末で進んだ分を、先に読みこむ（つながらない時は待たない）
+ if(cloudInfo()){$('continue').disabled=true;notice('クラウドを確かめています…');await Promise.race([cloudReady,new Promise(r=>setTimeout(r,5000))]);$('continue').disabled=false;notice('');if(cloudBox())return}
+ if(progress().hunterName)location.href=home;else setup('continue')};
 $('settings-open').onclick=()=>{refreshMenu();$('quality').value=readGraphics();$('camera').value=readCamera();$('camera-text').textContent=cameraText(readCamera());panel('settings')};
 $('edit').onclick=()=>setup('edit');
 $('keys').onclick=()=>openControls();
@@ -80,8 +84,12 @@ let sending=null,turn=0;
 function stopSending(){turn++;sending?.stop();sending=null;$('sending').hidden=true;$('send-code').hidden=false;$('send-code').disabled=false}
 function openTransfer(message=''){
  stopSending();const has=!!savedHunter();$('send-code').disabled=$('send-file').disabled=!has;
- $('restore').hidden=!backupSave();$('transfer-main').hidden=false;$('transfer-check').hidden=true;panel('transfer');
+ $('restore').hidden=!backupSave();drawCloud();$('transfer-main').hidden=false;$('transfer-check').hidden=true;panel('transfer');
  notice(message||(has?'':'この端末にはまだセーブがありません。受け取ることはできます。'));
+}
+function drawCloud(){
+ const c=cloudInfo();$('cloud-off').hidden=!!c;$('cloud-linked').hidden=!c;if(!$('cloud-name').value)$('cloud-name').value=progress().hunterName;
+ if(c)$('cloud-state').textContent=`クラウド保存：つながっています（名前：${c.name}）\n最後に合わせた時：${c.at?new Date(c.at).toLocaleString('ja-JP'):'まだ'}`+(c.status?'\n'+c.status:'');
 }
 const tried=run=>async()=>{try{await run()}catch(e){notice(e?.message||'うまくいきませんでした。')}};
 function check(got){
@@ -90,6 +98,12 @@ function check(got){
  $('check-yes').onclick=tried(async()=>{await importSave(got);refreshMenu();openTransfer('引き継ぎました。「続きから」で遊べます。')});
 }
 $('transfer-open').onclick=()=>openTransfer();
+$('cloud-on').onclick=tried(async()=>{
+ $('cloud-on').disabled=true;notice('クラウドを確かめています…');
+ try{await connectCloud($('cloud-name').value,$('cloud-pass').value);if(!cloudInfo())notice('')}finally{$('cloud-on').disabled=false}
+});
+$('cloud-now').onclick=tried(async()=>{notice('合わせています…');const r=await syncCloud();drawCloud();notice({same:'もう同じセーブになっています。',sent:'クラウドに保存しました。',got:'クラウドのセーブを読みこみました。'}[r]||'')});
+$('cloud-stop').onclick=()=>{disconnectCloud();openTransfer('この端末のクラウド保存をやめました。クラウドとこの端末のセーブは、どちらも残っています。')};
 $('transfer-back').onclick=()=>{stopSending();refreshMenu();panel('settings')};
 $('check-no').onclick=()=>openTransfer('引き継ぎをやめました。セーブは変わっていません。');
 $('send-stop').onclick=()=>openTransfer();
@@ -160,8 +174,10 @@ $('hunter-form').onsubmit=async e=>{
  }catch(e){notice(e.message||'保存できませんでした。')}finally{$('enter').disabled=false}
 };
 refreshMenu();
+const cloudReady=startCloud({ask:()=>true,auto:()=>!$('menu').hidden||!$('transfer').hidden,applied(){
+ $('cloud-pass').value='';refreshMenu();if(!$('transfer').hidden)openTransfer('クラウドとつながりました。');else if(!$('menu').hidden)notice('クラウドのセーブを読みこみました。')}});
 runPadNav({
- first:()=>!$('menu').hidden?$($('continue').disabled?'new':'continue'):$(!$('setup').hidden?'hunter-name':!$('transfer').hidden?($('transfer-main').hidden?'check-no':$('send-code').disabled?'receive-number':'send-code'):'quality'),
- root:()=>controlsBox()||document.body,
- back(){if(controlsBox())closeControls();else if(!$('setup').hidden)$('cancel').click();else if(!$('transfer').hidden)$($('transfer-check').hidden?'transfer-back':'check-no').click();else if(!$('settings').hidden)$('settings').querySelector('[data-menu]').click();else location.href='index.html'},
- tab:by=>{if(!controlsBox()&&!$('setup').hidden)setAngle((angle+by+angles.length)%angles.length)}});
+ first:()=>!$('menu').hidden?$($('continue').disabled?'new':'continue'):$(!$('setup').hidden?'hunter-name':!$('transfer').hidden?($('transfer-main').hidden?'check-no':cloudInfo()?'cloud-now':'cloud-name'):'quality'),
+ root:()=>cloudBox()||controlsBox()||document.body,
+ back(){if(cloudBox())closeCloud();else if(controlsBox())closeControls();else if(!$('setup').hidden)$('cancel').click();else if(!$('transfer').hidden)$($('transfer-check').hidden?'transfer-back':'check-no').click();else if(!$('settings').hidden)$('settings').querySelector('[data-menu]').click();else location.href='index.html'},
+ tab:by=>{if(!cloudBox()&&!controlsBox()&&!$('setup').hidden)setAngle((angle+by+angles.length)%angles.length)}});

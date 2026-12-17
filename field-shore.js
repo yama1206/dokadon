@@ -1,10 +1,10 @@
 // ===== ステージ4「蒼流の水辺」の広いマップの景色：滝つぼから流れる川と、東に広がる湖 =====
 // 形（エリア・道・川・浅瀬・岩と木の場所）は field-map.js、部品は field-kit.js。柳・つた・水の色は stage-shore.js にある。
 import {buildSky, buildWater, bushShape, farTree, floating, foliageMaterial, growGrass, lightUp, lilyPads, loadTextures, mistBanks, mix, natureMaterial, patchShaders,
-  rockGeometry, scatter, seeThrough, seeded, steepness, step, treePicture, useLift} from './stage-kit.js?v=0.103.0';
-import {DIR, IRIS, LAKE, LOOK, PICTURES, TREE, ivyCurtain, willow} from './stage-shore.js?v=0.103.0';
-import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, pillarGeometry, tentGeometry} from './field-kit.js?v=0.103.0';
-import {TILE, createField} from './field-map.js?v=0.103.0';
+  rockGeometry, scatter, seeThrough, seeded, steepness, step, treePicture, useLift} from './stage-kit.js?v=0.104.0';
+import {DIR, IRIS, LAKE, LOOK, PICTURES, TREE, ivyCurtain, willow} from './stage-shore.js?v=0.104.0';
+import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, pillarGeometry, tentGeometry} from './field-kit.js?v=0.104.0';
+import {TILE, createField} from './field-map.js?v=0.104.0';
 
 const WATER = -.24, TOP = 15, BED = -1.7;              // 水面、滝の上、川底の高さ
 const FALLS = [[75, 11], [69.6, 3.6], [80.2, 4.6]];    // 滝の場所（マス）と幅（m）
