@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { openMouth, gripSkin, insideMesh, hingeOf } from './boss-mouth.js?v=0.77.2';
+import { openMouth, gripSkin, insideMesh, hingeOf } from './boss-mouth.js?v=0.77.3';
 import { GLTFLoader } from './lib/jsm/loaders/GLTFLoader.js';
 
 const rad = Math.PI / 180;

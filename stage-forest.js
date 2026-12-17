@@ -2,7 +2,7 @@
 // 仕組みは stage-kit.js。ここは森の形と、置く物を決める。
 // 遠景は img/3d/stages/forest/far.webp を置き換えるだけで替わる。石と崖の絵は草原と同じ物を使う。
 import {apart, buildLand, buildSky, bushShape, cards, farTree, foliageMaterial, growGrass, lightUp, loadTextures, merge, mix, natureMaterial, patchShaders, pie, placer,
-  rockGeometry, scatter, seeded, stageOf, steepness, step, treePicture, tubes} from './stage-kit.js?v=0.77.2';
+  rockGeometry, scatter, seeded, stageOf, steepness, step, treePicture, tubes} from './stage-kit.js?v=0.77.3';
 
 const DIR = './img/3d/stages/forest/', SHARED = './img/3d/stages/meadow/';
 // 画像と、読めない時の色
