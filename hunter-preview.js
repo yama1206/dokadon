@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {starterArmorSet,armorRecipe} from './progression.js?v=0.87.0';
-import {catalog,newCharacter} from './lib/jsm/dokadon/wardrobe.js?v=0.87.0';
+import {starterArmorSet,armorRecipe} from './progression.js?v=0.88.0';
+import {catalog,newCharacter} from './lib/jsm/dokadon/wardrobe.js?v=0.88.0';
 
 export function hunterPreview(canvas){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
@@ -8,20 +8,22 @@ export function hunterPreview(canvas){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.03,30);
  scene.add(new T.HemisphereLight(0xfff6ed,0xaab7cf,2));
  const key=new T.DirectionalLight(0xffe9cc,1.65);key.position.set(2,4,5);scene.add(key);
- const sets=catalog();let current=null,serial=0,view='face';
+ const sets=catalog();let current=null,serial=0,view='face',angle='front';
  const outfit=Object.fromEntries(Object.entries(starterArmorSet).map(([slot,id])=>[slot,armorRecipe(id,slot).modelSet]));
  function draw(){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(!w||!h)return;
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
-  const full=view==='full',aim=full?.99:1.61,distance=(full?4.55:1.2)*Math.max(1,.78/camera.aspect);
-  camera.position.set(full?.16:.06,aim+.02,distance);camera.lookAt(0,aim,0);
+  const full=view==='full',aim=full?.99:1.70,distance=(full?4.55:1.2)*Math.max(1,.78/camera.aspect);
+  const turn=angle==='back'?Math.PI:angle==='side'?Math.PI/2:0;
+  camera.position.set((full?.16:.06)*Math.cos(turn)+distance*Math.sin(turn),aim+.02,distance*Math.cos(turn));camera.lookAt(0,aim,0);
   renderer.render(scene,camera);
  }
  function dispose(r){r.o.removeFromParent();r.clothes.dispose();r.skel.dispose()}
  const observer=new ResizeObserver(draw);observer.observe(canvas);
  return {
   frame(next){view=next;draw()},
+  angle(next){if(next!==angle){angle=next;draw()}},
   cancel(){serial++;if(current){dispose(current);current=null}},
   async update(look){
    const rev=++serial,models=await sets;

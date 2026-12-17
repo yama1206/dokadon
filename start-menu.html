@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>禍獣討伐録 | 猟師の支度</title><link rel="stylesheet" href="start-menu.css?v=0.83.0">
+<title>禍獣討伐録 | 猟師の支度</title><link rel="stylesheet" href="start-menu.css?v=0.88.0">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
 <body><main>
-<header><a href="index.html?v=0.83.0">‹ タイトルへ</a><span>禍獣討伐録</span></header>
+<header><a href="index.html?v=0.88.0">‹ タイトルへ</a><span>禍獣討伐録</span></header>
 <section class="card narrow" id="menu" aria-labelledby="menu-heading">
 <p class="kicker">猟火の里</p><h1 id="menu-heading" tabindex="-1">狩りの支度</h1>
 <p id="save-label">セーブデータを確認中…</p>
@@ -27,7 +27,14 @@
 <label for="hunter-name">猟師の名前</label><input id="hunter-name" required maxlength="32" autocomplete="off" placeholder="16文字まで">
 <label for="body-type">素体</label><select id="body-type"><option value="male">男性</option><option value="female">女性</option></select>
 <label for="face-pick">顔</label><select id="face-pick"></select>
-<label for="hair-pick">髪型</label><select id="hair-pick"></select>
+<label for="hair-pick">髪型セット</label><select id="hair-pick"></select>
+<details id="hair-details">
+<summary>前髪と後ろ髪を組み合わせる</summary>
+<div class="hair-parts">
+<label>前髪<select id="hair-front"></select></label>
+<label>後ろ髪<select id="hair-back"></select></label>
+</div>
+</details>
 <label for="hair-color">髪色</label><select id="hair-color"></select>
 <label for="skin-pick">肌色</label><select id="skin-pick"></select>
 <label class="warning" id="overwrite" hidden><input type="checkbox" id="replace-save"> 今のセーブを上書きして最初から始める</label>
@@ -36,8 +43,8 @@
 <button type="button" id="cancel">戻る</button>
 </form></div>
 <div class="viewer"><canvas id="preview" aria-label="布装備一式を着た猟師の3Dプレビュー"></canvas>
-<p id="preview-status" role="status"></p><div class="view-controls"><button type="button" id="face-view" aria-pressed="true">顔を見る</button><button type="button" id="full-view" aria-pressed="false">全身を見る</button></div></div>
+<p id="preview-status" role="status"></p><div class="view-controls"><button type="button" id="face-view" aria-pressed="true">顔を見る</button><button type="button" id="full-view" aria-pressed="false">全身を見る</button><button type="button" id="rotate-view" aria-label="プレビューを回転：正面">向き：正面</button></div></div>
 </section>
 <p id="notice" role="status"></p>
-</main><script type="module" src="start-menu.js?v=0.87.0"></script>
+</main><script type="module" src="start-menu.js?v=0.88.0"></script>
 </body></html>
