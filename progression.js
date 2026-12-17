@@ -20,7 +20,8 @@ export const bosses = catalog;
 // ドカドンだけの素材は forge.json のボスの newMaterials に、落ちる確率・数は drops に書く
 export const materials = {...mondan.materials, ...gear.extraMaterials,
   ...Object.assign({}, ...Object.values(catalog).map(boss => boss.newMaterials))};
-export const weaponTypes = gear.weaponTypes;
+// 禍獣討伐録では手裏剣を廃止。移植元データは残し、ゲーム側で除外する。
+export const weaponTypes = Object.fromEntries(Object.entries(gear.weaponTypes).filter(([type]) => type !== 'shuriken'));
 export const armorSlots = {head:'頭', body:'胴', arm:'腕', waist:'腰', leg:'脚'};
 const modelSets = {
   bull:'bull', wolf:'wolf', boar:'boar', stag:'stag_beetle', toad:'swamp_frog', rabbit:'forest_rabbit',
@@ -34,6 +35,7 @@ const legacyRecipes = new Map(Object.values(bosses).flatMap(boss =>
 const slots = {arms:'arm', legs:'leg'};
 const all = new Map();
 for (const [id, item] of Object.entries({...gear.weapons, ...gear.armor})) {
+  if (item.slot === 'weapon' && !Object.hasOwn(weaponTypes, item.wtype)) continue;
   const sourceRecipe = gear.recipes[gear.indexes.recipesByEquipment[id]?.[0]];
   const set = gear.indexes.armorSetsByPiece[id]?.[0] || (gear.armor[id] && id.startsWith('croc_') ? 'croc' : undefined);
   all.set(id, {id, name:item.name, slot:slots[item.slot] || item.slot, type:item.wtype,
@@ -95,7 +97,7 @@ function normalizeName(name) {
 }
 function stateFrom(stored) {
   return { materials: stored?.materials || {}, crafted: stored?{...stored.crafted,[starterArmor]:true}:{...starterOwnership},
-    armor: stored?(stored.armor||{body:starterArmor}):{...starterArmorSet}, weapon: stored?.weapon || starterWeapon.id,
+    armor: stored?(stored.armor||{body:starterArmor}):{...starterArmorSet}, weapon: available.get(stored?.weapon)?.slot === 'weapon' ? stored.weapon : starterWeapon.id,
     money: stored?.money ?? 300, items: stored?.items || {potion: 2}, box: stored?.box || {},
     cleared: stored?.cleared || inferCleared(stored), hunterName:normalizeName(stored?.hunterName) };
 }
@@ -326,11 +328,11 @@ export function completeMobQuest(id) {
 // 雑魚素材の装備（もんだんのシリーズ。数値とスキルはもんだんのまま）
 export const MOB_GEAR = [
   {stage:1, name:'草原の雑魚素材', items:['cloth_cap','cloth','cloth_gloves','cloth_belt','cloth_boots','goblin_cap','goblin_vest','goblin_gloves','goblin_belt','goblin_boots',
-    'leather_cap','leather_vest','leather_gloves','leather_belt','leather_boots','goblin_bow','hunter_sword','hunter_shuriken']},
+    'leather_cap','leather_vest','leather_gloves','leather_belt','leather_boots','goblin_bow','hunter_sword']},
   {stage:2, name:'森林の雑魚素材', items:['beast_hood','beast_vest','beast_gloves','beast_belt','beast_boots',
     'beetle_helm','beetle_vambrace','beetle_greaves','beast_lance','beast_db']},
   {stage:3, name:'沼地の雑魚素材', items:['frog_hood','frog_vest','frog_gloves','frog_belt','frog_boots',
-    'frog_lance','frog_shuriken']},
+    'frog_lance']},
 ];
 // ドカドンにまだいないボスの素材を使うレシピは、同じステージの雑魚素材に置きかえる
 const mobCost = {
