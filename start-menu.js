@@ -1,13 +1,13 @@
-import {progress, savedHunter, saveHunter} from './progression.js?v=0.109.0';
-import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.109.0';
+import {progress, savedHunter, saveHunter} from './progression.js?v=0.109.1';
+import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.109.1';
 import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.104.0';
 import {runPadNav} from './pad-nav.js?v=0.104.0';
-import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.109.0';
-import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.109.0';
+import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.109.1';
+import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.109.1';
 import {closeControls, controlsBox, openControls} from './controls.js?v=0.108.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.109.0';
+const home='hunt3d.html?village&v=0.109.1';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
@@ -44,7 +44,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.109.0');
+  const module=await import('./hunter-preview.js?v=0.109.1');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);
