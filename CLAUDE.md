@@ -1,6 +1,7 @@
 # 禍獣討伐録（旧：ドカドン 3D）Claude Code 引き継ぎ
 
 @AGENTS.md
+@docs/GAME_DESIGN.md
 @docs/hunter-3d/PIPELINE.md
 @docs/hunter-3d/WORK_STATUS.md
 
