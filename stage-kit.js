@@ -366,6 +366,78 @@ export function floating(T, random, time, count, color) { // ただよう光の�
   return dots;
 }
 
+// 遠景の絵をさかさに映す水面。paint（GLSL）で col と alpha を決める。back=映った色、vD=深さ、p=場所、see=見る向き、dist=距離、calm=近さ
+// thick: かすみが始まる距離と終わる距離、low: 映す絵の下の端（水平線のあたり）
+export function buildWater(T, sky, {level, height, steps, time, haze, thick, low, uniforms = {}, define = '', paint}) {
+  const SEG = 160, pos = [], deep = [], index = [];
+  steps.forEach((r, k) => { for (let j = 0; j <= SEG; j++) {
+    const a = j/SEG*Math.PI*2, x = Math.cos(a)*r, z = Math.sin(a)*r;
+    pos.push(x, level, z); deep.push(level-height(x, z));
+    if (k && j < SEG) { const q = k*(SEG+1)+j, o = q-SEG-1; index.push(o, o+1, q, o+1, q+1, q); }
+  } });
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('deep', new T.Float32BufferAttribute(deep, 1)); g.setIndex(index);
+  const far = sky.material.uniforms, water = new T.Mesh(g, new T.ShaderMaterial({transparent:true, depthWrite:false, fog:false,
+    uniforms:{time, map:far.map, ready:far.ready, seam:far.seam, span:far.span, bottom:far.bottom, repeat:far.repeat, haze:{value:new T.Color(haze)}, ...uniforms},
+    vertexShader:'attribute float deep;varying float vD;varying vec3 vP;void main(){vD=deep;vP=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+    fragmentShader:`uniform float time,ready,seam,span,bottom,repeat;uniform sampler2D map;uniform vec3 haze;${define}varying float vD;varying vec3 vP;
+      void main(){
+        if(vD<0.)discard;
+        vec2 p=vP.xz;vec3 see=vP-cameraPosition;float dist=length(see);see/=dist;
+        float calm=1.-smoothstep(20.,90.,dist);
+        vec2 w=vec2(sin(p.x*1.3+p.y*.7+time*.9)+.6*sin(p.y*2.3-p.x*.9+time*1.3),sin(p.y*1.5-p.x*.6+time*.8)+.6*sin(p.x*2.1+p.y*1.1-time*1.1))*.014*(.35+calm);
+        vec3 d=normalize(vec3(see.x+w.x,abs(see.y)+.02+abs(w.y),see.z+w.y));
+        vec3 back=vec3(.62,.68,.48);
+        if(ready>.5){
+          float v=(degrees(asin(clamp(d.y,-1.,1.)))-bottom)/span,x=fract(atan(d.z,d.x)/6.2831853*repeat+.5)*(1.-seam);
+          back=textureLod(map,vec2(x,clamp(v,${low.toFixed(2)},.99)),0.).rgb;
+        }
+        ${paint}
+        col=mix(col,haze,smoothstep(${thick[0].toFixed(1)},${thick[1].toFixed(1)},dist)*.85);
+        gl_FragColor=vec4(col,alpha);
+        #include <colorspace_fragment>
+      }`}));
+  water.frustumCulled = false; water.renderOrder = 1;
+  return water;
+}
+
+// ゆっくり流れる霧や水けむり。spots: [{a 向き, r 中心からの距離, y 高さ, w 横, h 縦}]、sway: 左右にただよう大きさ
+export function mistBanks(T, spots, time, {color, alpha, sway}) {
+  const pos = [], side = [], tall = [], index = [];
+  spots.forEach(({a, r, y, w, h}, i) => {
+    for (const [u, v] of [[-1,-1],[1,-1],[-1,1],[1,1]]) { pos.push(a, y, r); side.push(u, v, w, i); tall.push(h); }
+    index.push(i*4, i*4+1, i*4+2, i*4+1, i*4+3, i*4+2);
+  });
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('side', new T.Float32BufferAttribute(side, 4)); g.setAttribute('tall', new T.Float32BufferAttribute(tall, 1)); g.setIndex(index);
+  const fog = new T.Mesh(g, new T.ShaderMaterial({transparent:true, depthWrite:false, side:T.DoubleSide, fog:false, uniforms:{time, color:{value:new T.Color(color)}},
+    vertexShader:`attribute vec4 side;attribute float tall;uniform float time;varying vec3 vB;
+      void main(){float a=position.x+sin(time*.05+side.w)*${sway.toFixed(4)};vec3 at=vec3(cos(a)*position.z,position.y,sin(a)*position.z),see=at-cameraPosition;
+        vec3 right=normalize(vec3(-see.z,0.,see.x));
+        vB=vec3(side.xy,smoothstep(10.,26.,length(see.xz))*(.7+.3*sin(time*.21+side.w*1.9)));
+        gl_Position=projectionMatrix*viewMatrix*vec4(at+right*side.x*side.z+vec3(0.,side.y*tall,0.),1.);}`,
+    fragmentShader:`uniform vec3 color;varying vec3 vB;void main(){float e=max(0.,1.-dot(vB.xy,vB.xy));
+        gl_FragColor=vec4(color,e*e*${alpha.toFixed(2)}*vB.z);
+        #include <colorspace_fragment>
+      }`}));
+  fog.frustumCulled = false; fog.renderOrder = 2;
+  return fog;
+}
+
+// はすの葉：切れこみのある丸い葉と、ひとつの花
+export function lilyPads(T, random, flower) {
+  const parts = [];
+  for (const [x, z, r] of [[0, 0, .62], [.95, .3, .46], [-.5, .85, .5], [.35, -.95, .38], [-1, -.35, .33]]) {
+    const turn = random()*6.28, v = .85+random()*.3;
+    parts.push([new T.CircleGeometry(r, 14, .22, 5.84).rotateX(-Math.PI/2).rotateY(turn).translate(x, .03+random()*.02, z), (px, y, pz) => { const e = Math.hypot(px-x, pz-z)/r; return [v*mix(.34, .2, e), v*mix(.5, .36, e), v*.1]; }]);
+  }
+  for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 7; i++) {
+    const a = i*.8976+ring*.45;
+    parts.push([new T.ConeGeometry(.07, .3, 4).scale(1, 1, .45).translate(0, .15, 0).rotateX(ring ? .45 : 1.05).rotateY(a).translate(.12, .07, .1), flower]);
+  }
+  return merge(T, parts);
+}
+
 export function lightUp(T, scene, {fog, sky, ground, fill, sun:color, power}) {
   scene.fog = new T.Fog(...fog);
   scene.add(new T.HemisphereLight(sky, ground, fill));

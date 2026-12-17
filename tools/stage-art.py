@@ -11,6 +11,7 @@
 
 --place forest を付けると、ステージ2の森林用の絵になる（tree は葉・シダ・つた・巨木・樹皮。atlas もこの順に渡す）。
 --place swamp はステージ3の沼地用（tree は葉・ガマ・たれる苔・マングローブ・樹皮）。
+--place shore はステージ4の水辺用（tree は柳の葉・アヤメ・つた・柳の木・樹皮）。
 元画像と途中の画像はリポジトリの外に置く。同じ名前のファイルがあれば作り直さない。
 """
 import argparse, io, json, os, random, time, urllib.parse, urllib.request, uuid
@@ -100,7 +101,31 @@ SWAMP = {
            'horizon level across the lower third, mysterious but beautiful mood, strong sense of depth, '
            'no path, no buildings, no people, no creatures, no foreground objects, ',
 }
-PLACES = {'meadow': {'ground': GROUND, 'tree': TREE, 'bark': BARK, 'far': FAR}, 'forest': FOREST, 'swamp': SWAMP}
+# ステージ4「蒼流の水辺」の言葉（--place shore）。石と崖は草原の絵を使う
+SHORE = {
+    'ground': {
+        'grass': 'seamless game ground texture of a lush lakeside meadow, strictly top-down view straight from above, short soft fresh green grass, '
+                 'clover and a few tiny white and blue flowers, close shades of cool fresh green, evenly distributed, even flat lighting, ',
+        'dirt': 'seamless game ground texture of a clean lake beach, strictly top-down view straight from above, fine pale beige sand with many small smooth '
+                'rounded river pebbles in white, grey and pale blue, evenly distributed, even flat lighting, ',
+    },
+    'tree': {
+        'leaf': 'one single dense drooping tuft of weeping willow foliage, many long thin hanging twigs with small narrow fresh green leaves, '
+                'leafy irregular outline, sunlit light green on top and cool green shade below, no trunk, no flowers, centered, fills most of the picture, ',
+        'reed': 'one single clump of blue iris water plants, many long narrow upright green blades and several blue violet iris flowers spreading slightly from '
+                'one center point at the bottom, side view, no water, no soil, no pot, centered, fills most of the picture, ',
+        'ivy': 'one single hanging curtain of lush green ivy and fern leaves with a few small white flowers, hanging straight down from the top edge, '
+               'strands of different length, pointed irregular lower outline, centered, fills most of the picture, ',
+        'tree': 'one single complete big old weeping willow tree, thick short trunk, wide round crown of long hanging fresh green branches, side view, '
+                'no water, no ground, centered, ',
+    },
+    'bark': BARK,
+    'far': 'very wide panoramic view of a vast crystal clear turquoise lake surrounded by tall rocky mountains, several tall white waterfalls falling from distant cliffs, '
+           'bright blue summer sky with white cumulus clouds in the upper part of the picture, green forested shores fading into blue haze, calm blue water in an '
+           'unbroken band along the bottom edge, horizon line exactly level across the lower third, strong sense of scale and depth, fresh and clear mood, '
+           'no path, no buildings, no boats, no people, no creatures, no foreground objects, ',
+}
+PLACES = {'meadow': {'ground': GROUND, 'tree': TREE, 'bark': BARK, 'far': FAR}, 'forest': FOREST, 'swamp': SWAMP, 'shore': SHORE}
 
 
 def call(path, body=None, timeout=60, kind='application/json'):

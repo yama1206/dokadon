@@ -2,8 +2,8 @@
 // 仕組みは stage-kit.js。ここは沼の形と、置く物を決める。
 // 水は広場の外だけ。広場の中の水は、毒の沼の技と見まちがえないように入れない。
 // 遠景は img/3d/stages/swamp/far.webp を置き換えるだけで替わる（水面にも映る）。石と崖の絵は草原と同じ物を使う。
-import {apart, buildLand, buildSky, bushShape, cards, farTree, floating, foliageMaterial, growGrass, lightUp, loadTextures, merge, mix, natureMaterial, patchShaders, pie, placer,
-  rockGeometry, scatter, seeded, stageOf, step, treePicture, tubes} from './stage-kit.js?v=0.87.0';
+import {apart, buildLand, buildSky, buildWater, bushShape, cards, farTree, floating, foliageMaterial, growGrass, lightUp, lilyPads, loadTextures, merge, mistBanks, mix, natureMaterial, patchShaders, pie, placer,
+  rockGeometry, scatter, seeded, stageOf, step, treePicture, tubes} from './stage-kit.js?v=0.93.0';
 
 const DIR = './img/3d/stages/swamp/', SHARED = './img/3d/stages/meadow/';
 // 画像と、読めない時の色
@@ -41,31 +41,8 @@ const LOOK = {name:'swamp', grass:'vec3(.86,.8,1.5)', dirt:1.45, dirtSize:.34, w
         base*=mix(vec3(.86,.9,.9),vec3(1.12,1.1,1.),smoothstep(-.7,.8,sin(p.x*.17+sin(p.y*.13)*1.5)+sin(p.y*.21)));`};
 
 // ---------- 水 ----------
-// 遠景の絵をさかさに映した、にごった水。浅い所は底がすけ、うき草がただよう
-function swampWater(T, sky, tex, time) {
-  const SEG = 160, steps = [56,57.5,59,60,61,62,63,64.2,65.6,67.2,69,71,73.5,76,79,82,86,90,95,101,108,118,135,165], pos = [], deep = [], index = [];
-  steps.forEach((r, k) => { for (let j = 0; j <= SEG; j++) {
-    const a = j/SEG*Math.PI*2, x = Math.cos(a)*r, z = Math.sin(a)*r;
-    pos.push(x, WATER, z); deep.push(WATER-landHeight(x, z));
-    if (k && j < SEG) { const q = k*(SEG+1)+j, o = q-SEG-1; index.push(o, o+1, q, o+1, q+1, q); }
-  } });
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('deep', new T.Float32BufferAttribute(deep, 1)); g.setIndex(index);
-  const far = sky.material.uniforms, water = new T.Mesh(g, new T.ShaderMaterial({transparent:true, depthWrite:false, fog:false,
-    uniforms:{time, map:far.map, ready:far.ready, seam:far.seam, span:far.span, bottom:far.bottom, repeat:far.repeat, weed:tex.grass, haze:{value:new T.Color(FOG)}},
-    vertexShader:'attribute float deep;varying float vD;varying vec3 vP;void main(){vD=deep;vP=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
-    fragmentShader:`uniform float time,ready,seam,span,bottom,repeat;uniform sampler2D map,weed;uniform vec3 haze;varying float vD;varying vec3 vP;
-      void main(){
-        if(vD<0.)discard;
-        vec2 p=vP.xz;vec3 see=vP-cameraPosition;float dist=length(see);see/=dist;
-        float calm=1.-smoothstep(20.,90.,dist);
-        vec2 w=vec2(sin(p.x*1.3+p.y*.7+time*.9)+.6*sin(p.y*2.3-p.x*.9+time*1.3),sin(p.y*1.5-p.x*.6+time*.8)+.6*sin(p.x*2.1+p.y*1.1-time*1.1))*.014*(.35+calm);
-        vec3 d=normalize(vec3(see.x+w.x,abs(see.y)+.02+abs(w.y),see.z+w.y));
-        vec3 back=vec3(.62,.68,.48);
-        if(ready>.5){
-          float v=(degrees(asin(clamp(d.y,-1.,1.)))-bottom)/span,x=fract(atan(d.z,d.x)/6.2831853*repeat+.5)*(1.-seam);
-          back=textureLod(map,vec2(x,clamp(v,.24,.99)),0.).rgb;
-        }
+// にごった水。浅い所は底がすけ、うき草がただよう
+const BOG = `
         float f=.16+.72*pow(1.-clamp(-see.y,0.,1.),3.);
         vec3 col=mix(mix(vec3(.13,.12,.055),vec3(.045,.065,.04),smoothstep(0.,1.1,vD)),back,f);
         // うき草のかたまり
@@ -73,35 +50,7 @@ function swampWater(T, sky, tex, time) {
         float n=sin(q.x*.31+sin(q.y*.27)*1.8)*sin(q.y*.35+sin(q.x*.22)*1.6)+.3*sin(q.x*1.1+sin(q.y*.9)*1.3)*sin(q.y*1.3+sin(q.x*.7));vec3 leaf=texture2D(weed,q*.3).rgb;
         float float_=smoothstep(.42,.56,n+(dot(leaf,vec3(.33))-.15)*1.1);
         col=mix(col,leaf*vec3(1.25,1.45,1.2),float_*.92);
-        col=mix(col,haze,smoothstep(45.,150.,dist)*.85);
-        gl_FragColor=vec4(col,max(smoothstep(0.,.34,vD)*.95,float_*smoothstep(.02,.1,vD)));
-        #include <colorspace_fragment>
-      }`}));
-  water.frustumCulled = false; water.renderOrder = 1;
-  return water;
-}
-function fogBanks(T, random, time, count) { // 水の上をゆっくり流れる、低い霧
-  const pos = [], side = [], index = [];
-  for (let i = 0; i < count; i++) {
-    const a = i/count*Math.PI*2+random()*.2, r = 66+random()*24;
-    for (const [u, v] of [[-1,-1],[1,-1],[-1,1],[1,1]]) { pos.push(a, 1.1+random()*.01, r); side.push(u, v, 9+i*7%6, i); }
-    index.push(i*4, i*4+1, i*4+2, i*4+1, i*4+3, i*4+2);
-  }
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('side', new T.Float32BufferAttribute(side, 4)); g.setIndex(index);
-  const fog = new T.Mesh(g, new T.ShaderMaterial({transparent:true, depthWrite:false, side:T.DoubleSide, fog:false, uniforms:{time, color:{value:new T.Color(0xc9d3a8)}},
-    vertexShader:`attribute vec4 side;uniform float time;varying vec3 vB;
-      void main(){float a=position.x+sin(time*.05+side.w)*.09;vec3 at=vec3(cos(a)*position.z,position.y,sin(a)*position.z),see=at-cameraPosition;
-        vec3 right=normalize(vec3(-see.z,0.,see.x));
-        vB=vec3(side.xy,smoothstep(10.,26.,length(see.xz))*(.7+.3*sin(time*.21+side.w*1.9)));
-        gl_Position=projectionMatrix*viewMatrix*vec4(at+right*side.x*side.z+vec3(0.,side.y*2.3,0.),1.);}`,
-    fragmentShader:`uniform vec3 color;varying vec3 vB;void main(){float e=max(0.,1.-dot(vB.xy,vB.xy));
-        gl_FragColor=vec4(color,e*e*.38*vB.z);
-        #include <colorspace_fragment>
-      }`}));
-  fog.frustumCulled = false; fog.renderOrder = 2;
-  return fog;
-}
+        float alpha=max(smoothstep(0.,.34,vD)*.95,float_*smoothstep(.02,.1,vD));`;
 
 // ---------- 木と草 ----------
 function mangrove(T, random) { // ねじれた幹、水に立つ弓なりの根、たれた葉と苔
@@ -136,18 +85,6 @@ function deadTree(T, random) { // 枯れ木：葉のない、曲がった枝
     list.push({sides:5, tall:.16, shade:() => [1.2, 1.15, 1.05], points:[[.3,y,.3,.2],[.3+c*f*.5,y+.5,.3+s*f*.5,.14],[.3+c*f*.8,y+1.5,.3+s*f*.8,.08],[.3+c*f*1.25,y+1.8,.3+s*f*1.25,.015]]});
   }
   return tubes(T, list);
-}
-function lilyPads(T, random) { // はすの葉：切れこみのある丸い葉と、ひとつの花
-  const parts = [];
-  for (const [x, z, r] of [[0, 0, .62], [.95, .3, .46], [-.5, .85, .5], [.35, -.95, .38], [-1, -.35, .33]]) {
-    const turn = random()*6.28, v = .85+random()*.3;
-    parts.push([new T.CircleGeometry(r, 14, .22, 5.84).rotateX(-Math.PI/2).rotateY(turn).translate(x, .03+random()*.02, z), (px, y, pz) => { const e = Math.hypot(px-x, pz-z)/r; return [v*mix(.34, .2, e), v*mix(.5, .36, e), v*.1]; }]);
-  }
-  for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 7; i++) {
-    const a = i*.8976+ring*.45;
-    parts.push([new T.ConeGeometry(.07, .3, 4).scale(1, 1, .45).translate(0, .15, 0).rotateX(ring ? .45 : 1.05).rotateY(a).translate(.12, .07, .1), (x, y) => [.95, .55+y*.9, .75+y*.5]]);
-  }
-  return merge(T, parts);
 }
 function mushroomGroup(T) { // 大きなきのこ：3本ひと組。かさの点と裏がほのかに光る
   const parts = [], spots = [[0, .98], [.9, .72], [2.2, .78], [3.4, .7], [4.6, .8], [5.6, .68]];
@@ -205,7 +142,7 @@ function plants(T, scene, tex, time, lite) {
 
   const pads = place(lite ? 34 : 54, 62, 80, (x, z, r, a, out) => landHeight(x, z) < -.75 && apart(2.6, out)(x, z));
   for (const p of pads) { const s = rnd(.8, 1.5); p.y = WATER; p.s = [s, s, s]; p.tint = gray(.85, 1.15); }
-  scatter(T, scene, lilyPads(T, random), new T.MeshLambertMaterial({vertexColors:true, side:T.DoubleSide}), pads, pie(4));
+  scatter(T, scene, lilyPads(T, random, (x, y) => [.95, .55+y*.9, .75+y*.5]), new T.MeshLambertMaterial({vertexColors:true, side:T.DoubleSide}), pads, pie(4));
 
   // 大きなきのこ：岸と島に
   const caps = place(16, 61, 78, (x, z, r, a, out) => landHeight(x, z) > -.5 && apart(6, out)(x, z) && apart(3, near)(x, z));
@@ -226,8 +163,10 @@ export function buildStage({T, scene, lite = false}) {
   const time = {value:0}, random = seeded(9), tex = loadTextures(T, PICTURES), sky = buildSky(T, {file:DIR+'far.webp', repeat:2, bottom:-9.5, haze:[.48, .55, .36, .6]});
   scene.add(sky); scene.userData.sky = sky;
   lightUp(T, scene, {fog:[FOG, 34, 185], sky:0xeef2d2, ground:0x6d6f4c, fill:1.85, sun:0xfff0c0, power:2.1});
-  scene.add(buildLand(T, natureMaterial(T, tex, 'land', LOOK), LAND), swampWater(T, sky, tex, time));
+  scene.add(buildLand(T, natureMaterial(T, tex, 'land', LOOK), LAND), buildWater(T, sky, {level:WATER, height:landHeight, time, haze:FOG, thick:[45, 150], low:.24, uniforms:{weed:tex.grass}, define:'uniform sampler2D weed;', paint:BOG,
+    steps:[56,57.5,59,60,61,62,63,64.2,65.6,67.2,69,71,73.5,76,79,82,86,90,95,101,108,118,135,165]}));
+  const banks = lite ? 12 : 20, mist = Array.from({length:banks}, (_, i) => ({a:i/banks*Math.PI*2+random()*.2, r:66+random()*24, y:1.1, w:9+i*7%6, h:2.3})); // 水の上の低い霧
   const count = lite ? 45 : 95, dots = floating(T, random, time, count, [.75, 1, .72]);
-  scene.add(fogBanks(T, random, time, lite ? 12 : 20), dots);
+  scene.add(mistBanks(T, mist, time, {color:0xc9d3a8, alpha:.38, sway:.09}), dots);
   return stageOf({height:(x, z) => Math.max(landHeight(x, z), WATER), time, tufts:plants(T, scene, tex, time, lite), quality:ratio => dots.geometry.setDrawRange(0, Math.ceil(count*ratio))});
 }
