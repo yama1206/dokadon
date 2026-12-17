@@ -45,7 +45,7 @@ function render() {
     const stats = isWeapon ? `攻撃 +${recipe.attack}${recipe.crit ? '・会心 '+recipe.crit+'%' : ''}` :
       `防御 ${recipe.defense}${recipe.skills ? '　'+skillText(recipe.skills) : ''}`;
     detail.textContent = owned ? stats : (recipe.cost ? materialText(recipe.cost) : '作成レシピなし') + (recipe.skills ? '　'+skillText(recipe.skills) : '');
-    if (group && !stageOpen(group.stage, state) && !owned) detail.textContent = `ステージ${group.stage}が開くと素材が集まります　` + detail.textContent;
+    if (group && !stageOpen(group.stage, state) && !owned) detail.textContent = `狩場${group.stage}が開くと素材が集まります　` + detail.textContent;
     const button = document.createElement('button');
     button.textContent = equipped ? '装備中' : owned ? '装備' : canForge(state, recipe) ? '作る'
       : !recipe.cost || Object.keys(recipe.cost).some(id => !dropped.has(id) && !state.materials[id]) ? '試用のみ' : '素材不足';

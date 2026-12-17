@@ -1,6 +1,6 @@
 // ===== 拠点の村（3D・夕暮れ） =====
 // 建物は木組み・瓦屋根・漆喰を手描き風テクスチャで作り、動かない物は材質ごとに1つにまとめて軽くする。
-// 北が +z。広場の中心が (0,0)。ギルドは北、鍛冶屋は東、アイテム屋は西、村の門は南。
+// 北が +z。広場の中心が (0,0)。討伐衆は北、鍛冶処は東、道具屋は西、里の門は南。
 export function buildVillage(ctx){
 const {T,scene,gtex,olMat}=ctx;
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -147,8 +147,8 @@ function path(x0,z0,x1,z1,wd){const L=Math.hypot(x1-x0,z1-z0),g=new T.PlaneGeome
 path(0,-40,0,-10,4.5);path(10,2,16,4,4);path(-10,2,-16,4,4);path(0,10,0,16,5);
 
 // ---------- 主な施設 ----------
-// ギルド集会所（2階建て、正面に石段と掲示板とのぼり）
-const guild=building({x:0,z:22,w:15,d:9,h:3.3,rise:2.6,ov:1.3,base:1.1,upper:true,noren:'集会所',norenColor:'#7a1e1e',sign:'集会所'});
+// 討伐衆討伐所（2階建て、正面に石段と掲示板とのぼり）
+const guild=building({x:0,z:22,w:15,d:9,h:3.3,rise:2.6,ov:1.3,base:1.1,upper:true,noren:'討伐所',norenColor:'#7a1e1e',sign:'討伐所'});
 for(let k=0;k<4;k++){const hh=(k+1)*0.275;bx(root,6,hh,0.5,M.stone,[0,hh/2,17.3-0.25-(3-k)*0.5],null,1.2,0.015)}block(0,16.3,3.1,1.05,0);
 // 掲示板
 const board=new T.Group();board.position.set(-5.2,0,13.6);board.rotation.y=0.25;root.add(board);
@@ -160,8 +160,8 @@ pillar(-5.2,13.6,1.9);
 const flags=[];
 // （のぼり旗はなし）
 
-// 鍛冶屋（正面が開いた工房。奥に炉）
-const smith=building({x:20,z:4,rot:Math.PI/2,w:10,d:8,h:3.4,rise:2.2,ov:1.2,base:0.35,front:'open',sign:'鍛冶屋'});
+// 鍛冶処（正面が開いた工房。奥に炉）
+const smith=building({x:20,z:4,rot:Math.PI/2,w:10,d:8,h:3.4,rise:2.2,ov:1.2,base:0.35,front:'open',sign:'鍛冶処'});
 const forgeG=new T.Group();smith.add(forgeG);forgeG.position.set(-2.2,0.35,1.6);
 bx(forgeG,2.4,2.0,2.0,M.stone,[0,1.0,0],null,1.2,0.02);add(forgeG,new T.PlaneGeometry(1.0,0.7),M.coal,[0,0.9,-1.01],[0,Math.PI,0],null,0);
 bx(forgeG,1.0,5.6,1.0,M.stone,[0,4.8,0.3],null,1.2,0.02);
@@ -171,8 +171,8 @@ for(let i=0;i<4;i++){const sw=add(smith,new T.BoxGeometry(0.08,1.6,0.22),M.iron,
 bx(smith,2.4,0.12,0.2,M.beam,[2.8,0.35+2.5,3.7],null,1,0.01);
 for(const [bxp,bzp] of [[3.8,-1],[4.2,0.2]]){add(smith,CYL8,M.wood2,[bxp,0.35+0.45,bzp],null,[0.35,0.9,0.35],0.02)}
 
-// アイテム屋（よろず屋。店先に棚と品物）
-const shop=building({x:-20,z:4,rot:-Math.PI/2,w:10,d:8,h:3.2,rise:2.0,ov:1.2,base:0.35,front:'open',sign:'よろず屋',roof:'thatch'});
+// 道具屋（万屋。店先に棚と品物）
+const shop=building({x:-20,z:4,rot:-Math.PI/2,w:10,d:8,h:3.2,rise:2.0,ov:1.2,base:0.35,front:'open',sign:'万屋',roof:'thatch'});
 bx(shop,7,1.0,1.0,M.plank,[0,0.35+0.5,-3.2],null,2,0.015);bx(shop,7.2,0.1,1.2,M.beam,[0,0.35+1.05,-3.2],null,1,0.012);
 for(let i=0;i<9;i++){const px=-3+i*0.75,k=i%3;if(Math.abs(px)<0.9)continue;add(shop,k===0?SPH:CYL8,[M.pot,M.pot2,M.straw][k],[px,0.35+1.1+(k===0?0.18:0.15),-3.2+rr(-.2,.2)],null,k===0?[0.22,0.2,0.22]:k===1?[0.16,0.3,0.16]:[0.28,0.22,0.28],0.012)}
 for(let r=0;r<3;r++){bx(shop,7,0.1,0.8,M.plank,[0,0.35+0.8+r*0.8,3.2],null,2,0.01);for(let i=0;i<10;i++)add(shop,i%2?CYL8:SPH,i%3?M.pot:M.pot2,[-3.2+i*0.7,0.35+1.0+r*0.8,3.2],null,i%2?[0.13,0.28,0.13]:[0.17,0.17,0.17],0.01)}
@@ -184,7 +184,7 @@ eave(shop,8,1.6,0.35+3.0,0.7,-4.05,-1);
 const houses=[[-16,-15,0.75,8,6,'thatch'],[16,-15,-0.75,8,6,'tile'],[-17,19,0.45,7,6,'tile'],[17,19,-0.45,7,6,'thatch'],[-27,-4,1.35,7,6,'tile'],[27,-3,-1.45,7,6,'tile'],[-22,-21,0.9,6,5,'thatch'],[22,-21,-0.9,6,5,'thatch']];
 for(const [hx,hz,hr,w,d,roof] of houses){const rot=Math.atan2(hx,hz)+Math.PI;building({x:hx,z:hz,rot,w,d,h:3.0,rise:roof==='thatch'?2.6:1.9,ov:roof==='thatch'?1.0:1.0,roof,base:0.4})}
 
-// 村の門（南）
+// 里の門（南）
 {const gate=new T.Group();gate.position.set(0,0,-29);root.add(gate);for(const s of [-1,1]){bx(gate,0.6,6,0.6,M.beam,[s*3.4,3,0],null,1,0.02);bx(gate,0.8,0.6,0.8,M.stone,[s*3.4,0.3,0],null,1,0.02)}
  bx(gate,9,0.5,0.6,M.beam,[0,5.4,0],null,1,0.02);bx(gate,8,0.35,0.45,M.beam,[0,4.4,0],null,1,0.02);gable(gate,8.5,1.6,5.65,0.8,0.6,'tile');
  const gt=textTex('猟火の里',{w:512,h:140,bg:'#3a2414',fg:'#f2d890',size:90,vertical:false,border:'#c8a050'});add(gate,box(2.8,0.75,0.1,0),[M.beam,M.beam,M.beam,M.beam,M.beam,new T.MeshToonMaterial({map:gt,gradientMap:gtex})],[0,4.9,-0.35],[0,0,0],null,0.02);
@@ -238,7 +238,7 @@ scene.fog=new T.Fog(0xc88a78,55,300);
 scene.add(new T.HemisphereLight(0xa89ad0,0x6a4a30,1.05));
 const sun=new T.DirectionalLight(0xffb070,2.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-26;sc.right=26;sc.top=26;sc.bottom=-26;sc.near=1;sc.far=160;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.04;
 scene.add(sun);scene.add(sun.target);scene.userData.sun=sun;scene.userData.sunOff=[-42,26,34];
-// 灯り（たき火・炉・ギルド・店）
+// 灯り（たき火・炉・討伐衆・店）
 const fireLight=new T.PointLight(0xff8a3a,60,22,1.6);fireLight.position.set(0,1.6,0);scene.add(fireLight);
 const forgeLight=new T.PointLight(0xff5a20,45,14,1.6);forgeLight.position.copy(toWorld(smith,-2.2,1.5,0.2));scene.add(forgeLight);
 const guildLight=new T.PointLight(0xffb060,40,16,1.6);guildLight.position.set(0,3,15);scene.add(guildLight);
@@ -266,7 +266,7 @@ function updParticles(dt,time){for(const {o,list} of PS)for(const p of list){p.t
  const u=p.t/o.life;p.s.position.addScaledVector(p.v,dt);if(o.sway){p.s.position.x+=Math.sin(time*2+p.v.y*9)*dt*.6;p.s.material.rotation+=dt*2}
  p.s.scale.setScalar(o.size[0]+(o.size[1]-o.size[0])*u);p.s.material.opacity=o.op*Math.sin(Math.PI*Math.min(1,u*1.2))}}
 
-// ---------- 村人（鍛冶屋の親方・よろず屋の娘・受付嬢） ----------
+// ---------- 里人（鍛冶処の親方・万屋の娘・受付嬢） ----------
 const skin=tm('skin',null,0xf0c8a0),hair=tm('hair',null,0x2a1a14);
 function villager(o){const g=new T.Group();g.position.set(o.x,o.y||0,o.z);g.rotation.y=o.ry;scene.add(g);
  const prof=[V(0,0),V(.36,0),V(.33,.5),V(.26,.95),V(.2,1.15),V(.08,1.25),V(0,1.25)].map(v=>new T.Vector2(v.x,v.y));
@@ -312,14 +312,14 @@ function seatSmith(v,pose){const fy=0.35,S=v.SMITH;v.o.position.y=fy-S.drop;
 const _m4=new T.Matrix4(),_q=new T.Quaternion(),_q2=new T.Quaternion(),_e=V(),_up=V(0,1,0);
 function gaze(head,target){head.parent.updateMatrixWorld(true);head.updateMatrixWorld(true);head.getWorldPosition(_e);
  _m4.lookAt(target,_e,_up);_q.setFromRotationMatrix(_m4);head.parent.getWorldQuaternion(_q2);head.quaternion.copy(_q2.invert().multiply(_q))}
-// 絵から作った3Dの村人が読みこめたら、仮の村人と入れ替える
+// 絵から作った3Dの里人が読みこめたら、仮の里人と入れ替える
 const NPC3D=[];
 if(ctx.hunterKit)import('./village-npc.js'+(ctx.ver?'?v='+ctx.ver:'')).then(({loadVillager,poseVillager,SMITH})=>{
  const specs=[['smith',0,{scale:1.0,face:0,kind:'smith',fist:['R']}],['shop',1,{scale:0.9,face:Math.PI/2,kind:'cheer'}],['guild',2,{scale:0.92,face:Math.PI,kind:'bow'}]];
  for(const [id,i,o] of specs)loadVillager(ctx,id,o).then(v=>{v.SMITH=SMITH;const old=NPC[i];old.g.visible=false;
   v.o.position.copy(old.g.position);v.o.rotation.y=o.face;scene.add(v.o);v.kind=o.kind;v.pose=poseVillager;v.face=o.face;
   if(o.kind==='smith')seatSmith(v,poseVillager);
-  NPC3D[i]=v}).catch(e=>console.warn('村人の3Dを読み込めません',id,e))});
+  NPC3D[i]=v}).catch(e=>console.warn('里人の3Dを読み込めません',id,e))});
 
 // ---------- 小物（樽・木箱・俵・薪・桶） ----------
 function barrel(x,z,s=1){const g=new T.Group();g.position.set(x,0,z);root.add(g);const prof=[[.3,0],[.36,.2],[.38,.45],[.36,.7],[.3,.9]].map(([a,b])=>new T.Vector2(a*s,b*s));add(g,new T.LatheGeometry(prof,12),M.wood2,null,null,null,0.02);
@@ -352,7 +352,7 @@ function bake(){root.updateMatrixWorld(true);const groups=new Map();const kill=[
   for(const g of geos){P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);U.set(g.attributes.uv.array,o*2);o+=g.attributes.position.count}
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(P,3));geo.setAttribute('normal',new T.BufferAttribute(N,3));geo.setAttribute('uv',new T.BufferAttribute(U,2));geo.computeBoundingSphere();
   const mesh=new T.Mesh(geo,mat);mesh.castShadow=!(mat.isMeshBasicMaterial);mesh.receiveShadow=true;root.add(mesh);if(ol>0)mesh.add(new T.Mesh(geo,olMat(ol)))}}
-// アイテムボックス（集会所の前・装備と道具の出し入れ）
+// 道具蔵（討伐所の前・装備と道具の出し入れ）
 const boxPos=V(5.6,0,12.6);
 {const g=new T.Group();g.position.set(boxPos.x,groundY(boxPos.x,boxPos.z),boxPos.z);g.rotation.y=Math.PI+0.35;root.add(g);
  bx(g,1.7,0.78,1.0,M.wood2,[0,0.42,0],null,1);bx(g,1.78,0.1,1.08,M.dark,[0,0.06,0]);
@@ -365,15 +365,15 @@ bake();
 
 // ---------- 施設（話しかける場所） ----------
 const SPOTS=[
- {id:'guild',name:'集会所',verb:'依頼を受ける',x:0,z:14.2,r:3.4,spawn:[0,11.5,Math.PI]},
- {id:'guild',name:'クエスト掲示板',verb:'依頼を見る',x:-5.2,z:12.2,r:2.6},
- {id:'smith',name:'鍛冶屋',verb:'武器・防具を作る',x:smithPos.x-1.6,z:smithPos.z,r:3.0,spawn:[12,4,-Math.PI/2]},
- {id:'shop',name:'よろず屋',verb:'道具を買う',x:shopPos.x+2.6,z:shopPos.z,r:3.0,spawn:[-12,4,Math.PI/2]},
- {id:'box',name:'アイテムボックス',verb:'装備・持ち物を替える',x:boxPos.x,z:boxPos.z-1.2,r:2.2,spawn:[boxPos.x-0.4,boxPos.z-2.6,0]},
- {id:'gate',name:'村の門',verb:'（狩りへは集会所で依頼を受けてね）',x:0,z:-26,r:3.2,spawn:[0,-20,0]},
+ {id:'guild',name:'討伐所',verb:'依頼を受ける',x:0,z:14.2,r:3.4,spawn:[0,11.5,Math.PI]},
+ {id:'guild',name:'依頼掲示板',verb:'依頼を見る',x:-5.2,z:12.2,r:2.6},
+ {id:'smith',name:'鍛冶処',verb:'武器・防具を作る',x:smithPos.x-1.6,z:smithPos.z,r:3.0,spawn:[12,4,-Math.PI/2]},
+ {id:'shop',name:'万屋',verb:'道具を買う',x:shopPos.x+2.6,z:shopPos.z,r:3.0,spawn:[-12,4,Math.PI/2]},
+ {id:'box',name:'道具蔵',verb:'装備・持ち物を替える',x:boxPos.x,z:boxPos.z-1.2,r:2.2,spawn:[boxPos.x-0.4,boxPos.z-2.6,0]},
+ {id:'gate',name:'里の門',verb:'（狩りへは討伐所で依頼を受けてね）',x:0,z:-26,r:3.2,spawn:[0,-20,0]},
 ];
 
-// ---------- 当たり判定（ハンターを押し戻す） ----------
+// ---------- 当たり判定（狩人を押し戻す） ----------
 function collide(p,r=0.42){for(const b of BOXES){const dx=p.x-b.x,dz=p.z-b.z;const lx=dx*b.c-dz*b.s,lz=dx*b.s+dz*b.c;// 回転をもどす
   if(Math.abs(lx)<b.hw+r&&Math.abs(lz)<b.hd+r){const px=b.hw+r-Math.abs(lx),pz=b.hd+r-Math.abs(lz);let nx=lx,nz=lz;if(px<pz)nx=Math.sign(lx)*(b.hw+r);else nz=Math.sign(lz)*(b.hd+r);
    p.x=b.x+nx*b.c+nz*b.s;p.z=b.z-nx*b.s+nz*b.c}}

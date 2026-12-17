@@ -1,6 +1,6 @@
 // ===== セーブデータの引き継ぎ：2台を直接つないで送る（8けたの番号）か、ファイルで移す。どこのサーバーにも保存しない =====
-import {peerLibrary, opening} from './peer-battle.js?v=0.104.0';
-import {progress, savedHunter, saveKey} from './progression.js?v=0.107.0';
+import {peerLibrary, opening} from './peer-battle.js?v=0.108.0';
+import {progress, savedHunter, saveKey} from './progression.js?v=0.108.0';
 import {APPEARANCE_KEY, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.107.0';
 
 const BACKUP = 'dokadon3d_transfer_backup_v1', PREFIX = 'dokadon3d-save-', GAME = 'dokadon-save', LIMIT = 200_000;
@@ -31,7 +31,7 @@ export function readTransfer(text) {
   const at = new Date(data.at ?? NaN);
   return {save, look:normalizeAppearance(plain(data.look) || {}), at:isNaN(at) ? null : at};
 }
-export const summary = (save, at) => `猟師：${save.hunterName || '名前なし'}　所持金：${save.money}文　狩ったボス：${Object.values(save.cleared).filter(Boolean).length}種` + (at ? `\n保存した日時：${at.toLocaleString('ja-JP')}` : '');
+export const summary = (save, at) => `狩人：${save.hunterName || '名前なし'}　所持金：${save.money}文　狩った大型獣：${Object.values(save.cleared).filter(Boolean).length}種` + (at ? `\n保存した日時：${at.toLocaleString('ja-JP')}` : '');
 
 const locked = run => navigator.locks ? navigator.locks.request(saveKey, run) : run();
 const put = (k, v) => v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="./no-zoom.js?v=0.104.0"></script><!-- ホーム画面に追加した時、全部の画面を1つのアプリとして開く --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/title/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="禍獣討伐録"><meta name="theme-color" content="#171c16">
-<title>禍獣討伐録 | 敵ギャラリー</title>
+<title>禍獣討伐録 | 獣生態録</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;color:#e9e9ee;background:#14171e}
 *{box-sizing:border-box}body{margin:0;min-height:100dvh}
@@ -36,14 +36,14 @@ h2{font-size:13px;color:#d6b176;letter-spacing:.08em;margin:0 0 10px}
 </style>
 </head>
 <body>
-<header><h1><small>禍獣討伐録 / ENEMY GALLERY</small>敵ギャラリー</h1><a class="button" href="index.html">タイトルへ</a></header>
+<header><h1><small>禍獣討伐録 / 獣生態録</small>獣生態録</h1><a class="button" href="index.html">タイトルへ</a></header>
 <main>
 <div class="stage" id="stage"><iframe id="view" title="敵の3D表示。ドラッグで回転、ピンチで拡大縮小"></iframe><div id="status" role="status"></div><div class="stage-meta"><span><strong id="model-name">—</strong><br><span id="info">—</span></span><span>ドラッグで回転<br>ピンチ・ホイールで拡大</span></div></div>
 <div class="panel">
 <section><h2>敵をえらぶ</h2><div class="nav"><button id="prev" aria-label="前の敵">‹</button><select id="enemies" aria-label="敵"></select><button id="next" aria-label="次の敵">›</button></div><p id="count"></p><div class="tabs" id="tabs"></div><div class="list" id="list"></div></section>
 <section><h2>動き</h2><div class="motions" id="motions"></div><div class="play"><button id="pause" aria-pressed="false">止める</button><button id="nudge">コマ送り</button><select id="speed" aria-label="再生の速さ"><option value="1">ふつう</option><option value="0.5">半分の速さ</option><option value="0.25">ゆっくり</option></select></div></section>
 <section><h2>見る向き</h2><div class="controls"><button data-yaw="0">正面</button><button data-yaw="0.785">ななめ</button><button data-yaw="1.5708">真横</button><button data-yaw="3.1416">背面</button><button data-yaw="0" data-pitch="1.45">真上</button><button id="auto" aria-pressed="false">自動回転</button></div><div class="range"><label for="zoom">拡大</label><input id="zoom" type="range" min="0.5" max="5" step="0.05" value="1"><output id="zoom-value">1.00×</output></div></section>
-<section><h2>表示</h2><div class="actions"><button id="compare" aria-pressed="false">ハンターと比べる</button><button id="field" aria-pressed="false">狩り場で見る</button></div><div class="actions"><button id="share">確認リンクをコピー</button><a id="hunt" class="button" style="text-align:center">実際に戦う</a></div></section>
+<section><h2>表示</h2><div class="actions"><button id="compare" aria-pressed="false">狩人と比べる</button><button id="field" aria-pressed="false">狩場で見る</button></div><div class="actions"><button id="share">確認リンクをコピー</button><a id="hunt" class="button" style="text-align:center">実際に戦う</a></div></section>
 <p class="note">ゲームの狩りと同じ3Dモデル・同じ動きを表示します。見るだけなので、セーブや素材には影響しません。確認リンクには、敵・動き・向き・拡大が入ります。</p>
 </div></main>
 <script type="module">
@@ -61,12 +61,12 @@ const keep={yaw:Number(params.get('yaw')??.65),pitch:Number(params.get('pitch')?
 for(const key of ['yaw','pitch','zoom'])if(!Number.isFinite(keep[key]))keep[key]={yaw:.65,pitch:.12,zoom:1}[key];
 let wanted=params.get('motion')||'idle';
 function button(label,pressed,click){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(pressed));b.onclick=click;return b}
-for(const stage of STAGES){const group=document.createElement('optgroup');group.label='ステージ'+stage.n+' '+stage.name;
- for(const e of enemies.filter(e=>e.stage===stage)){const o=document.createElement('option');o.value=e.id;o.textContent=(e.boss?'【ボス】':'')+e.name;group.append(o)}$('enemies').append(group)}
+for(const stage of STAGES){const group=document.createElement('optgroup');group.label='狩場'+stage.n+' '+stage.name;
+ for(const e of enemies.filter(e=>e.stage===stage)){const o=document.createElement('option');o.value=e.id;o.textContent=(e.boss?'【大型獣】':'')+e.name;group.append(o)}$('enemies').append(group)}
 function drawList(){
  $('tabs').replaceChildren(...STAGES.map(s=>button(s.name,s.n===tab,()=>{tab=s.n;drawList()})));
  const rows=[];
- for(const boss of [true,false]){const h=document.createElement('h3');h.textContent=boss?'ボス':'ザコ';rows.push(h,
+ for(const boss of [true,false]){const h=document.createElement('h3');h.textContent=boss?'大型獣':'小型獣';rows.push(h,
   ...enemies.filter(e=>e.stage.n===tab&&e.boss===boss).map(e=>button(e.name,e===current,()=>choose(e))))}
  $('list').replaceChildren(...rows);
 }
@@ -82,11 +82,11 @@ function sync(){
  $('speed').value=String(s.speed);$('zoom').value=s.zoom;$('zoom-value').value=s.zoom.toFixed(2)+'×';
  clearTimeout(timer);timer=setTimeout(()=>history.replaceState(null,'',link()),250);
 }
-function send(next){if(!view)return;view.set(next).catch(error=>{console.error(error);$('status').textContent='ハンターを読み込めませんでした'})}
+function send(next){if(!view)return;view.set(next).catch(error=>{console.error(error);$('status').textContent='狩人を読み込めませんでした'})}
 function choose(e){
  if(!e)return;if(current&&view)wanted='idle';
  current=e;view=null;tab=e.stage.n;drawList();$('enemies').value=e.id;$('motions').replaceChildren();
- $('count').textContent=(enemies.indexOf(e)+1)+' / '+enemies.length+' 体　ステージ'+e.stage.n+' '+e.stage.name+'の'+(e.boss?'ボス':'ザコ');
+ $('count').textContent=(enemies.indexOf(e)+1)+' / '+enemies.length+' 体　狩場'+e.stage.n+' '+e.stage.name+'の'+(e.boss?'大型獣':'小型獣');
  $('model-name').textContent=e.name;$('info').textContent='—';$('status').textContent='読み込んでいます…';
  const hunt=new URLSearchParams(e.boss?{enemy:e.id}:{quest:'min_'+e.id});$('hunt').href='hunt3d.html?'+hunt;$('hunt').hidden=!e.boss&&!MOB_QUESTS['min_'+e.id];
  const q=new URLSearchParams({enemyView:e.id,enemy:e.boss?e.id:e.stage.bosses[0],v:VER});

@@ -100,11 +100,11 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
  <label id="weapon-look-control" hidden>武器の見た目 <select id="weapon-look"></select></label>
  <label id="shield-look-control" hidden><input id="shield-look" type="checkbox">左手に盾を装備</label>
  <label id="cam-far-control">カメラの距離 <input id="cam-far" type="range" min="60" max="160" step="10"><output id="cam-far-text" for="cam-far"></output></label>
- <div id="pause-actions"><button id="pzc">続ける</button><button id="pzk" type="button">操作の設定</button><button id="pzr">はじめから</button><button id="pzv">村へ戻る</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具ギャラリー</button><button id="pzweapon" type="button">武器ギャラリー</button></div>
+ <div id="pause-actions"><button id="pzc">続ける</button><button id="pzk" type="button">操作の設定</button><button id="pzr">はじめから</button><button id="pzv">里へ帰還</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具目録</button><button id="pzweapon" type="button">武器目録</button></div>
  <p id="pause-help"></p>
 </section></div>
 <div id="attack-warning" style="position:fixed;top:73px;left:50%;transform:translateX(-50%);z-index:5;background:#590f17e8;color:#fff3d6;padding:7px 13px;border-radius:5px;pointer-events:none" hidden></div>
-<section id="boss-inspect" hidden aria-label="ボスの動きを確認">
+<section id="boss-inspect" hidden aria-label="大型獣の動きを確認">
 <strong id="boss-inspect-name"></strong>
 <div><button type="button" data-boss-motion="idle" aria-pressed="true">待機</button><button type="button" data-boss-motion="walk" aria-pressed="false">歩行</button><button type="button" data-boss-motion="dash" aria-pressed="false">突進</button></div>
 <div><button type="button" data-boss-zoom=".8">拡大</button><button type="button" data-boss-zoom="1.25">縮小</button><a href="/#monster">工房に戻る</a></div>
@@ -116,7 +116,7 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
- completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.107.0';
+ completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.108.0';
 import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.104.0';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.94.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.88.0';
@@ -129,8 +129,8 @@ import {BossTelegraph} from './boss-telegraph.js?v=0.89.1';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
 import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.66.0';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.59.6';
-import { weaponMoves, moveNames, controlHelp } from './lib/jsm/dokadon/hunter-moves.js?v=0.104.0';
-import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.104.0';
+import { weaponMoves, moveNames, controlHelp } from './lib/jsm/dokadon/hunter-moves.js?v=0.108.0';
+import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.108.0';
 import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.107.0';
 import {activePad,createPadNav,padDown,padStick,runPadNav} from './pad-nav.js?v=0.104.0';
 import {buildModelSword,mountGear,SW_BACK,holdWeapon,alignGrip} from './lib/jsm/dokadon/weapon-grip.js?v=0.106.0';
@@ -138,7 +138,7 @@ import {loadWeaponModel,poseGear} from './lib/jsm/dokadon/weapon-models.js?v=0.1
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.107.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.107.1',$=id=>document.getElementById(id);
+const T=THREE,VER='0.108.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -150,19 +150,19 @@ const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
 const params=new URLSearchParams(location.search);
-// 敵ギャラリー（enemy-gallery.html）から開く表示専用モード。?enemyView=<敵ID>。ゲームと同じ形・動きをそのまま見せる
+// 獣生態録（enemy-gallery.html）から開く表示専用モード。?enemyView=<敵ID>。ゲームと同じ形・動きをそのまま見せる
 const enemyView=globalThis.DOKADON_TRIAL?null:params.get('enemyView');
 if(bossInspect||enemyView)document.body.classList.add('boss-inspect');
 // Studio's trial pages (and ?fit) check parts made by Studio itself, which only the old part loader can show.
 const STUDIO_FIT=!!globalThis.DOKADON_TRIAL||params.has('fit');
 const mode=params.get('mode'), mockMode=mode==='mock', online=['host','guest','lhost','lguest'].includes(mode);
-// 拠点の村（?village）。狩りは村のギルドから from=village で始まり、終わると村へ戻る
+// 拠点の村（?village）。狩りは村の討伐衆から from=village で始まり、終わると里へ帰還
 const VILLAGE=params.has('village')&&!online&&!mockMode, FROM_VILLAGE=params.get('from')==='village';let VIL=null,VUI=null,VNET=null;
-// 狩りから村へ戻る（部屋でつながっていたら、同じ部屋に戻る）
+// 狩りから里へ帰還（部屋でつながっていたら、同じ部屋に戻る）
 function villageURL(){const q=new URLSearchParams({village:'guild',v:VER});for(const key of ['netfast','netdebug','quality','sex'])if(params.has(key))q.set(key,params.get(key));if(online&&FROM_VILLAGE){q.set('room',{host:'host',guest:'guest',lhost:'lhost',lguest:'lguest'}[mode]);q.set('code',params.get('code'))}return 'hunt3d.html?'+q}
 let room;
 if(online){
- $('ld').textContent='ルームに接続中…';
+ $('ld').textContent='共闘部屋に接続中…';
  try{
   const {createPeerRoom}=await import('./peer-battle.js?v='+VER);
   room=await createPeerRoom(mode,params.get('code'),params.get('enemy')||'meadow_bull',{retry:params.get('from')==='village'?(mode.endsWith('host')?15:30):0});
@@ -173,7 +173,7 @@ if(online){
   throw error;
  }
 }
-// 雑魚の討伐クエスト（?quest=min_xxx）：大型モンスターは出さず、雑魚を決まった数だけ倒す
+// 小型獣の討伐討伐依頼（?quest=min_xxx）：大型獣は出さず、小型獣を決まった数だけ倒す
 const mobQuest=!online&&!mockMode&&!VILLAGE?MOB_QUESTS[params.get('quest')]:null;
 const requestedBoss=room?.bossId||params.get('enemy');
 const selectedBoss=requestedBoss!=='meadow_bull'&&Object.hasOwn(bosses,requestedBoss)?requestedBoss:'';
@@ -199,7 +199,7 @@ const weaponType=weaponTypes[weapon.type], ranged=Boolean(weaponType.bow);
 const MOVESET=weaponMoves(weapon.type), BOTH_INPUT=JSON.stringify(MOVESET).includes('"both"');
 let huntNumber=0;
 let authoredBoss=null;
-// ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
+// ===== 本物の3Dでモンハン風に試作する：狩人1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
 const lightGraphics=readGraphics()==='light';
@@ -259,7 +259,7 @@ function ik2(up,lo,a,b,tgt,poleW){up.getWorldPosition(_S);_d.subVectors(tgt,_S);
 // ---------- 色 ----------
 const C={skin:0xf2c9a0,fur:0x7a3a24,furL:0xa85c36,lea:0x5a3a24,leaD:0x3a2618,iron:0x8a929c,ivory:0xeadfc4,cloth:0x3a3550,gold:0xc8a040,hoof:0x2c2420,eye:0x18100c};
 
-// ===== ハンター（暴角獣の素材の防具・大剣） =====
+// ===== 狩人（暴角獣の素材の防具・大剣） =====
 
 function buildSword(item=weapon,model=null){
  if(model&&!STUDIO_FIT)return buildModelSword(model,gtex);
@@ -379,7 +379,7 @@ function fitPracticeWeapon(sword,material,weapon){
  }
 }
 
-// ---------- ハンターの姿勢 ----------
+// ---------- 狩人の姿勢 ----------
 const hp0=(o)=>Object.assign({uArmL:[0,0,0.12],uArmR:[0,0,-0.12],fArmL:[-0.2,0,0],fArmR:[-0.2,0,0]},o);
 const STAND=hp0({uArmL:[.025,0,.14],uArmR:[.025,0,-.14],fArmL:[-.08,0,-.065],fArmR:[-.08,0,.065],handL:[.025,0,.015],handR:[.025,0,-.015]});
 const GUARD={spine:[0.06,-0.28,0],chest:[0.04,-0.12,0],head:[0,0.36,0],uArmR:[-0.55,0,-0.22],fArmR:[-0.95,0,0],handR:[0.95,0,0],uArmL:[-0.5,0,0.3],fArmL:[-1,0,0],
@@ -802,7 +802,7 @@ function readHunterEquip(){
  }));
 }
 
-// ハンターの骨組み（村人なども同じ骨組みと同じモーションで動かせる）。腕は絵に合わせたTポーズの曲げが入った状態で返る
+// 狩人の骨組み（里人なども同じ骨組みと同じモーションで動かせる）。腕は絵に合わせたTポーズの曲げが入った状態で返る
 function makeHunterRig(){return sharedHunterRig(T,!STUDIO_FIT)}
 async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverride){
  const appearance=equipOverride?normalizeAppearance(appearanceOverride):readAppearance();
@@ -816,7 +816,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  }catch(error){if(STUDIO_FIT)throw error;console.warn('防具画像一覧を取得できません',error)}
  const active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
  if(!STUDIO_FIT){
-  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.107.1');
+  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.108.0');
   const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
   const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
   try{
@@ -869,7 +869,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  return {o,pivot,body,J,sword,bladeMat,sets,equip,equipSlot,updateLining,active,base,rig:{J,names:HN,n:HN.length},bx:0,by:-0.6,bz:0,la:-SK.fArm[1],lf:-SK.hand[1],skinned:true,blocky:false,appearance}}
 
 
-// ---------- ハンター ----------
+// ---------- 狩人 ----------
 const H={};
 function hunterInit(b){Object.assign(H,b);if(H.sets)drawEq();if(H.skinned){H.J.handR.scale.set(1,1,1);H.J.handL.scale.set(1,1,1)}scene.add(H.o);mkHunterClips(H.rig);
  if(weapon.type==='dual')H.offhand=H.sword.clone();
@@ -1283,7 +1283,7 @@ async function buildSkinnedBull(model=null){
  let source=null;
  gl.scene.updateMatrixWorld(true);
  gl.scene.traverse(mesh=>{if(mesh.isMesh&&!source)source=mesh});
- if(!source)throw new Error('ボスの形状がありません');
+ if(!source)throw new Error('大型獣の形状がありません');
  let geo=source.geometry.clone().applyMatrix4(source.matrixWorld);
  if(!geo.hasAttribute('normal'))geo.computeVertexNormals();
  let pos=geo.attributes.position,n=pos.count;
@@ -1611,7 +1611,7 @@ async function finishHunt(){
  try{reward=previewGear?'試用戦闘のため素材報酬なし':materialText(await awardHunt(huntBoss))}
  catch(error){console.error(error);reward='素材を保存できませんでした。'}
  if(!previewGear)try{reward+='　報酬金 '+await awardMoney(huntBoss)+'文';await markCleared(huntBoss)}catch(error){console.error(error)}
- setTimeout(()=>{if(hunt===huntNumber)showMsg('狩猟完了！',reward+(FROM_VILLAGE?'　まもなく村へ戻ります':''))},1800);
+ setTimeout(()=>{if(hunt===huntNumber)showMsg('討伐達成！',reward+(FROM_VILLAGE?'　まもなく里へ帰還します':''))},1800);
  if(FROM_VILLAGE)setTimeout(()=>{if(hunt===huntNumber)location.href=villageURL()},11000);
 }
 
@@ -1622,7 +1622,7 @@ function skillFx(){const eq=H.equip||readHunterEquip(),key=JSON.stringify(eq);if
  for(const sk of skillLevels(eq))if(sk.level&&map[sk.id])fx[map[sk.id]]=sk.value;
  return skillCache=fx}
 
-// ===== 雑魚（もんだんの小さな魔物）：狩り場にいる群れと、討伐クエスト =====
+// ===== 小型獣（もんだんの小さな魔物）：狩場にいる群れと、討伐討伐依頼 =====
 let MOBS=null,mobKills=0,mobDone=false,mobRefill=0;
 const lootEls=[];
 function lootLine(text){const el=document.createElement('div');el.textContent=text;$('loot').append(el);lootEls.push(el);
@@ -1649,7 +1649,7 @@ async function initMobs(){
   for(let i=0;i<2;i++){const id=others[Math.floor(Math.random()*others.length)];spawnPack(id,rollPack(id))}
   $('name').textContent=mobQuest.name;$('name').style.opacity=1;mobHud();
  }else{
-  // 大型モンスターの狩り場にも、そのステージの雑魚がところどころにいる
+  // 大型獣の狩場にも、その狩場の小型獣がところどころにいる
   const pool=[...stage.mobs].sort(()=>Math.random()-.5);
   for(const id of pool.slice(0,4))spawnPack(id,rollPack(id));
   if(FIELD&&pool.length)for(let i=0;i<7;i++)spawnPack(pool[i%pool.length],rollPack(pool[i%pool.length]));
@@ -1672,7 +1672,7 @@ function mobQuestStep(dt){
 async function finishMobQuest(){
  mobDone=true;let reward='';
  try{const r=await completeMobQuest(mobQuest.id);reward=`報酬金 ${r.money}文　${materialText(r.mats)}`}catch(error){console.error(error);reward='報酬を保存できませんでした。'}
- setTimeout(()=>showMsg('クエストクリア！',reward+(FROM_VILLAGE?'　まもなく村へ戻ります':'')),900);
+ setTimeout(()=>showMsg('討伐達成！',reward+(FROM_VILLAGE?'　まもなく里へ帰還します':'')),900);
  if(FROM_VILLAGE)setTimeout(()=>{location.href=villageURL()},9000);
 }
 // 暴角獣の当たり判定（体の球）
@@ -1759,7 +1759,7 @@ function updateShots(dt){
   if(hit&&!shot.pierce||shot.left<=0){scene.remove(shot.mesh);shots.splice(i,1)}
  }
 }
-// 当たり判定の球：大型モンスター＋雑魚
+// 当たり判定の球：大型獣＋小型獣
 function hitSpheres(){const out=M.dead?[]:mSpheres();if(MOBS)out.push(...MOBS.spheres());return out}
 function checkSwordHit(){const c=HC[H.act],w=c?.hits?c.hits[H.hitIdx]:c?.hit;if(!w||H.hitDone||!H.inHand)return;if(H.t<w[0]||H.t>w[1])return;
  const sw=H.sword,sph=hitSpheres();if(!sph.length)return;
@@ -1819,7 +1819,7 @@ function sfx(k){if(!AC)return;const t=AC.currentTime,out=AC.destination;
  else if(k==='sheathe'){nz(0.12,'highpass',3000,5000,0.15)}}
 
 // ===== 景色 =====
-// ステージごとの景色。ここにないステージと、敵ギャラリー・Studio はかんたんな草原（buildWorld）のまま。
+// 狩場ごとの景色。ここにない狩場と、獣生態録・Studio はかんたんな草原（buildWorld）のまま。
 // もんだんの2Dマップと同じ並びの、歩き回れる広いマップ（field-*.js）
 const SCENERY={1:'./field-meadow.js',2:'./field-forest.js',3:'./field-swamp.js',4:'./field-shore.js'};
 let STAGE=null;
@@ -1849,7 +1849,7 @@ function buildWorld(){
  for(let i=0;i<900;i++){g.fillStyle=['#78b050','#64983f','#80b858','#5d8f3a'][i%4];const x=Math.random()*256,y=Math.random()*256;g.beginPath();g.ellipse(x,y,rnd(2,7),rnd(1,3),rnd(0,3),0,7);g.fill()}
  const gt=new T.CanvasTexture(gc);gt.wrapS=gt.wrapT=T.RepeatWrapping;gt.repeat.set(70,70);gt.colorSpace=T.SRGBColorSpace;gt.anisotropy=4;
  const ground=new T.Mesh(new T.PlaneGeometry(900,900).rotateX(-Math.PI/2),new T.MeshToonMaterial({color:0xffffff,map:gt,gradientMap:gtex}));ground.receiveShadow=true;scene.add(ground);
- // 土の広場（狩り場）
+ // 土の広場（狩場）
  const dc=document.createElement('canvas');dc.width=dc.height=256;const d=dc.getContext('2d');const rg=d.createRadialGradient(128,128,20,128,128,128);rg.addColorStop(0,'rgba(196,170,118,0.85)');rg.addColorStop(0.6,'rgba(170,150,96,0.55)');rg.addColorStop(1,'rgba(150,140,90,0)');d.fillStyle=rg;d.fillRect(0,0,256,256);
  const dt=new T.CanvasTexture(dc);dt.colorSpace=T.SRGBColorSpace;
  for(const [x,z,r] of [[0,0,34],[18,20,14],[-22,-10,12],[8,-30,10]]){const m=new T.Mesh(new T.CircleGeometry(r,40).rotateX(-Math.PI/2),new T.MeshToonMaterial({map:dt,transparent:true,depthWrite:false,gradientMap:gtex}));m.position.set(x,0.02,z);m.receiveShadow=true;scene.add(m)}
@@ -1896,7 +1896,7 @@ function readInput(dt=1/60){let mx=keyHeld('right')-keyHeld('left'),my=keyHeld('
   mx+=lx;my-=ly;if(OPTIONS.dpadMove){mx+=b(15)-b(14);my+=b(12)-b(13)}
   if(!paused&&!controlsBox()&&!cloudBox()){camYawV-=rx*2.6;camPitch=clamp(camPitch+ry*1.2*dt,.02,.95)}
   if(hit('run'))padRun=true;
-  // アイテムを選ぶボタンを押している間は、○で次、□で前（攻撃もアイテムの使用もしない）
+  // 道具を選ぶボタンを押している間は、○で次、□で前（攻撃も道具の使用もしない）
   if(on('bar')&&!VILLAGE){bar=true;next+=hit('cir')-hit('item')}
   else{cir=cir||hit('cir');cirHeld=cirHeld||on('cir');item=item||hit('item')}
   next+=hit('next')-hit('prev');
@@ -1911,7 +1911,7 @@ function readInput(dt=1/60){let mx=keyHeld('right')-keyHeld('left'),my=keyHeld('
  if(TOUCH.triP){tri=1;TOUCH.triP=false}if(TOUCH.cirP){cir=1;TOUCH.cirP=false}if(TOUCH.r2P){r2=1;TOUCH.r2P=false}if(TOUCH.bothP){both=true;TOUCH.bothP=false}
  r1Held=r1Held||TOUCH.run;triHeld=triHeld||TOUCH.tri;cirHeld=cirHeld||TOUCH.cir;r2Held=r2Held||TOUCH.r2;l2Held=l2Held||TOUCH.aim;
  if(TOUCH.roll){roll=1;TOUCH.roll=false}if(TOUCH.item){item=1;TOUCH.item=false}if(TOUCH.sh){sh=1;TOUCH.sh=false}if(TOUCH.fo){fo=1;TOUCH.fo=false}
- // 武器を出している時のアイテムのボタンは、納刀
+ // 武器を出している時の道具のボタンは、納刀
  if(item&&H.drawn&&!VILLAGE){sh=true;item=false}
  const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
  const press=both?'both':attackPress(!!tri,!!cir,dt);
@@ -2149,7 +2149,7 @@ function initBattleSync(){
  if(authority&&FIELD)authority.limit=Math.max(FIELD.size.x,FIELD.size.z);
  localBattle=new LocalBattlePlayer(transport,{state:localPlayerState,pose:sharedPose,hit:showLocalHit,onSnapshot:presentSnapshot});
  if(online)partyLooks=new PartyLooks(transport,hunterLook);
- // 広いマップのお知らせ（ボスが逃げた、眠ったなど）は、ホストから仲間へ
+ // 広いマップのお知らせ（大型獣が逃げた、眠ったなど）は、ホストから仲間へ
  if(online&&!authority)transport.onMessage((from,message)=>{if(from==='p1'&&message?.type==='field-note'&&typeof message.text==='string')FHUD?.say(message.text.slice(0,60))});
  transport.onDisconnect(()=>{
   if(FROM_VILLAGE){location.href=villageURL();return}
@@ -2212,7 +2212,7 @@ function syncBattle(dt){
  }
 }
 
-// ===== 村のマルチプレイ：自分の姿を送る・仲間の姿を作る =====
+// ===== 村の共闘：自分の姿を送る・仲間の姿を作る =====
 const r3=v=>Math.round(v*1000)/1000;
 function captureHunter(){const q=[];for(const nm of HN){const o=H.J[nm].quaternion;q.push(r3(o.x),r3(o.y),r3(o.z),r3(o.w))}
  const b=H.body.position,bq=H.body.quaternion;return {x:r3(H.x),z:r3(H.z),yaw:r3(H.yaw),b:[r3(b.x),r3(b.y),r3(b.z),r3(bq.x),r3(bq.y),r3(bq.z),r3(bq.w),r3(H.pivot.rotation.x)],q,eq:hunterLook()}}
@@ -2249,7 +2249,7 @@ function villageInput(dt){
  const busy=VUI.busy(),talk=!busy&&(I.talk||I.roll||I.item);
  if(busy)Object.assign(I,NO_INPUT);else Object.assign(I,{atk:false,atkHeld:false,tri:false,cir:false,both:false,r2:false,triHeld:false,cirHeld:false,r2Held:false,l2Held:false,roll:false,sheathe:false,focus:false,guard:false,item:false});
  VUI.update(dt,H,talk,DEV);VIL.update(dt,H);VNET?.update(dt)}
-// アイテム（ワイルズ式）：納刀中にアイテムのボタンで使う。飲んでいる間に少しずつ回復し、回避するか攻撃を受けると途中で止まる
+// 道具（ワイルズ式）：納刀中に道具のボタンで使う。飲んでいる間に少しずつ回復し、回避するか攻撃を受けると途中で止まる
 const ITEM_IDS=Object.keys(shopItems),DRINK=1.1;let itemAt=0,itemShow=0;
 function drinkStep(dt){
  if(I.next){itemAt=((itemAt+I.next)%ITEM_IDS.length+ITEM_IDS.length)%ITEM_IDS.length;itemShow=1.5}itemShow-=dt;
@@ -2286,14 +2286,14 @@ function step(dt){const menu=paused||VUI?.busy()||cloudBox();readInput(dt);NAV.u
   authority.step(adt);mUpdate(adt);
  }
  if(MOBS){MOBS.update(adt,H);mobQuestStep(dt);
-  // 広いマップでは、遠くと後ろの雑魚は描かない
+  // 広いマップでは、遠くと後ろの小型獣は描かない
   if(FIELD)for(const m of MOBS.list){const dx=m.x-cam.position.x,dz=m.z-cam.position.z,d=Math.hypot(dx,dz);m.o.visible=d<12||d<75&&dx*Math.sin(camYaw)+dz*Math.cos(camYaw)>0}}
  if(!H.dead&&skillFx().regen&&H.hp<H.maxHp)H.hp=Math.min(H.maxHp,H.hp+skillFx().regen*dt);
  const holding=HC[H.act]?.hold!==undefined;
  if(!holding&&H.charge){H.charge=0;H.bladeMat.emissive.set(0)}
  if(!holding&&H.bladeMat.emissive.r>0&&!H.charge)H.bladeMat.emissive.set(0);
  if(HC[H.act]?.glow)H.bladeMat.emissive.set(0x902018);else if(H.demon&&!H.charge)H.bladeMat.emissive.set(0x401010);
- // ハンターと暴角獣の体を重ねない
+ // 狩人と暴角獣の体を重ねない
  const encounter=authority||snapshot;
  const attackNow=encounter?.attack;
  const charging=encounter?.phase==='attack'&&attackNow?.attackId==='cprep'||attackNow?.path?.length>0&&encounter.phase!=='recovery';
@@ -2422,7 +2422,7 @@ function previewBoss(boss){
  requestAnimationFrame(frame);
 }
 
-if(VILLAGE){document.body.classList.add('village');const hunterName=progress().hunterName;if(hunterName){$('hunter-profile').textContent='猟師：'+hunterName;$('hunter-profile').hidden=false}const [{buildVillage},{createVillageUI}]=await Promise.all([import('./village.js?v='+VER),import('./village-ui.js?v='+VER)]);
+if(VILLAGE){document.body.classList.add('village');const hunterName=progress().hunterName;if(hunterName){$('hunter-profile').textContent='狩人：'+hunterName;$('hunter-profile').hidden=false}const [{buildVillage},{createVillageUI}]=await Promise.all([import('./village.js?v='+VER),import('./village-ui.js?v='+VER)]);
  VIL=buildVillage({T,scene,gtex,olMat,ver:VER,hunterKit:{makeHunterRig,loadHunterPart,HN,SK,loadHunterMotions,createHunterMotionPlayer}});const {createVillageNet}=await import('./village-net.js?v='+VER);
  VNET=createVillageNet({capture:captureHunter,buildRemote:buildRemoteHunter,onChange:()=>{VUI?.refresh();if(VUI)showRoom(VUI.room())},toast:t=>VUI?.say(t)});
  VUI=createVillageUI({spots:VIL.spots,exitPointer:()=>document.exitPointerLock?.(),ver:VER,net:VNET,applyArmor:applyEquip})}
@@ -2430,9 +2430,9 @@ else await buildScenery();
 let customBoss=null;
 if(trialBossId){
  try{
-  if(!/^[a-f0-9]{32}$/.test(trialBossId))throw new Error('ボスIDが無効です');
+  if(!/^[a-f0-9]{32}$/.test(trialBossId))throw new Error('大型獣IDが無効です');
   const response=await fetch('/api/bosses/'+trialBossId);
-  if(!response.ok)throw new Error('生成済みのボスがありません');
+  if(!response.ok)throw new Error('生成済みの大型獣がありません');
   const {name,model}=await response.json();
   customBoss=await buildSkinnedBull(model);
   $('name').textContent=name;
@@ -2442,7 +2442,7 @@ if(trialBossId){
   console.error(error);
  }
 }
-// 選ばれたボスの3Dを読み込む（狩りと敵ギャラリーで共用）
+// 選ばれた大型獣の3Dを読み込む（狩りと獣生態録で共用）
 async function loadHuntBoss(){
 let bb3=customBoss;
 if(!bb3&&selectedBoss){
@@ -2496,7 +2496,7 @@ if(bossInspect){previewBoss(customBoss);$('ld').style.display='none'}else{
 let hb=buildSword(weapon,STUDIO_FIT?null:await loadWeaponModel(weapon,QV));const {gear:weaponGear,arrow:weaponArrow}=hb;
 const motionAssets=loadHunterMotions(HN,{blocky:!STUDIO_FIT});
 try{hb=await buildSkinnedHunter(hb.sword,hb.bladeMat)}catch(error){
- $('ld').textContent='ハンターの3Dモデルを読み込めませんでした。通信を確認してください。 ';
+ $('ld').textContent='狩人の3Dモデルを読み込めませんでした。通信を確認してください。 ';
  const again=document.createElement('a');again.href=location.href;again.textContent='もう一度読み込む';again.onclick=e=>{e.preventDefault();location.reload()};$('ld').append(again);runPadNav({root:()=>$('ld')});
  throw error;
 }
@@ -2515,7 +2515,7 @@ if(VILLAGE){M.o.visible=false;M.dead=true;M.x=999;M.z=999;$('pzr').hidden=true;$
  const at=VIL.spots.find(s=>s.id===params.get('village')&&s.spawn)||VIL.spots.find(s=>s.id==='gate');const [sx,sz,sy]=at.spawn;H.x=sx;H.z=sz;H.yaw=sy;camYaw=sy}
 else initBattleSync();
 if(mobQuest){M.o.visible=false;M.dead=true;M.deadT=-1e9;M.x=999;M.z=999;$('pzr').hidden=true}
-if(!VILLAGE&&!online&&!mockMode&&!bossInspect)try{await initMobs()}catch(error){console.error('雑魚を出せませんでした',error)}
+if(!VILLAGE&&!online&&!mockMode&&!bossInspect)try{await initMobs()}catch(error){console.error('小型獣を出せませんでした',error)}
 if(VILLAGE&&/^(l?host|l?guest)$/.test(params.get('room')||'')&&/^[0-9]{6}$/.test(params.get('code')||''))VNET.resume(params.get('room'),params.get('code'));
 H.potions=progress().items.potion||0;
 // クラウド保存：狩りの間は送るだけ。ほかの端末で進んでいた時に聞くのは、村にいる時

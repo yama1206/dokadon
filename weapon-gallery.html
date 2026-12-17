@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="禍獣討伐録">
 <meta name="theme-color" content="#171c16">
 <link rel="icon" href="data:,">
-<title>禍獣討伐録 | 武器ギャラリー</title>
+<title>禍獣討伐録 | 武器目録</title>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <style>
 *{box-sizing:border-box}
@@ -85,7 +85,7 @@ label select,#time{flex:1}
 </style>
 </head>
 <body>
-<header><a href="./">‹ タイトルへ</a><b>武器ギャラリー</b><span>v0.107.0</span></header>
+<header><a href="./">‹ タイトルへ</a><b>武器目録</b><span>v0.108.0</span></header>
 <main>
 <section>
 <nav aria-label="見る方向">
@@ -112,7 +112,7 @@ label select,#time{flex:1}
 <button data-mode="solo">武器単体</button><button data-mode="fit">試着</button><button data-mode="compare">元絵と比較</button>
 </div>
 <div id="fit" class="block" hidden>
-<h2>ハンター試着</h2>
+<h2>狩人試着</h2>
 <div class="row"><select id="sex" aria-label="素体"><option value="male">男性素体</option><option value="female">女性素体</option></select><select id="armor" aria-label="防具一式"></select></div>
 <label>動作<select id="motion"></select><button id="play">再生</button></label>
 <div class="row"><input id="time" type="range" aria-label="動作の位置" min="0" max="1" step=".001"><small id="stamp"></small></div>
@@ -121,6 +121,6 @@ label select,#time{flex:1}
 <small class="block" id="info">ドラッグで回転、ホイールで拡大、右ドラッグで移動。スマホは2本指で移動・拡大できます。<br>試着はゲームの装備やセーブに影響しません。</small>
 </aside>
 </main>
-<script type="module" src="./lib/jsm/dokadon/weapon-gallery.js?v=0.107.1"></script>
+<script type="module" src="./lib/jsm/dokadon/weapon-gallery.js?v=0.108.0"></script>
 </body>
 </html>

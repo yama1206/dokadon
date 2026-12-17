@@ -1,4 +1,4 @@
-const PROTOCOL = 3; // 狩り場の形や送る中身を変えたら上げる（違う版どうしはつながらない）
+const PROTOCOL = 3; // 狩場の形や送る中身を変えたら上げる（違う版どうしはつながらない）
 // Low-latency state channel is enabled by default; netfast=0 selects reliable-only mode.
 const fastEnabled=()=>new URLSearchParams(location.search).get('netfast')!=='0';
 const PREFIX = 'dokadon3d-room-';
@@ -189,7 +189,7 @@ async function guestRoom(Peer,code) {
 export async function createPeerRoom(mode,code,bossId,{retry=0}={}) {
   if(mode==='lhost'||mode==='lguest')return localRoom(mode,code,bossId,retry);
   const Peer=await peerLibrary();
-  // 村と狩り場を行き来するときは、相手の準備ができるまで少し待ってつなぎ直す
+  // 村と狩場を行き来するときは、相手の準備ができるまで少し待ってつなぎ直す
   const until=Date.now()+retry*1000;
   for(;;){
     try{return mode==='host'?await hostRoom(Peer,bossId,code):await guestRoom(Peer,code)}

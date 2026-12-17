@@ -1,5 +1,5 @@
-// ===== 広いマップでのボスの動き（もんだんの FIELD_BOSS をもとにした） =====
-// エリアを歩き回る → ハンターに気づくと戦う → 弱ると別のエリアへ逃げる → 最後は巣で眠る。
+// ===== 広いマップでの大型獣の動き（もんだんの FIELD_BOSS をもとにした） =====
+// エリアを歩き回る → 狩人に気づくと戦う → 弱ると別のエリアへ逃げる → 最後は巣で眠る。
 // 戦っている間の技選びは今までどおり hunt3d.html が行い、ここは M.act が wander / flee / sleep の間を受け持つ。
 const RULE = {sight:28, near:12, flee:[.7, .45], napAt:.22, napTime:40, napRegen:.004, napHealMax:.1, stay:[18, 30], lost:75};
 
@@ -37,12 +37,12 @@ export function createFieldBoss({M, field, target, players, mStart, setAct, walk
     return false;
   }
   function wake(text) {
-    say(text || (self.found ? 'こちらに気づいた！' : 'ボスを見つけた！'));
+    say(text || (self.found ? 'こちらに気づいた！' : '大型獣を見つけた！'));
     Object.assign(self, {mode:null, go:null, found:true}); M.aggro = true; mStart('roar', .3);
   }
   function flee(area, nap) {
     Object.assign(self, {mode:'flee', area, nap, go:field.flow(area)});
-    say(nap ? 'ボスが弱って、巣（エリア'+area.n+'）へ逃げていく！' : 'ボスがエリア'+area.n+'「'+area.name+'」へ移動していく！');
+    say(nap ? '大型獣が弱って、巣（エリア'+area.n+'）へ逃げていく！' : '大型獣がエリア'+area.n+'「'+area.name+'」へ移動していく！');
     setAct(M, 'flee', .25);
   }
   // 技を選ぶ前に呼ぶ。true なら、この回は技を出さない
@@ -57,7 +57,7 @@ export function createFieldBoss({M, field, target, players, mStart, setAct, walk
       flee(pick(list.slice(0, 2))[1], false); return true;
     }
     if (!prey) { roam(2); return true; }
-    if (field.inStart(prey.x, prey.z) || away(prey, M) > RULE.lost) { say('ボスは見失ったようだ'); roam(3); return true; }
+    if (field.inStart(prey.x, prey.z) || away(prey, M) > RULE.lost) { say('大型獣は見失ったようだ'); roam(3); return true; }
     if (!field.sees(M, prey, .6)) { mStart('walk', .3); return true; }
     return false;
   }
@@ -80,7 +80,7 @@ export function createFieldBoss({M, field, target, players, mStart, setAct, walk
       if (self.mode !== 'flee') { roam(); return; }
       const to = field.guide(M, self.go);
       if (to) { walk(dt, to, self.nap ? 7.2 : 9.5, 3.2); walkPose(dt, 'gallop'); if (Math.random() < dt*8) effect(); return; }
-      if (self.nap) { self.mode = 'nap'; self.t = 0; self.healed = 0; M.aggro = false; say('ボスは巣で眠ってしまった…'); setAct(M, 'sleep', .4); } else roam(1.5);
+      if (self.nap) { self.mode = 'nap'; self.t = 0; self.healed = 0; M.aggro = false; say('大型獣は巣で眠ってしまった…'); setAct(M, 'sleep', .4); } else roam(1.5);
       return;
     }
     // 歩き回る

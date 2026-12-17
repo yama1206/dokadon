@@ -17,7 +17,7 @@ for (const table of [mondan.materials, gear.weapons, gear.armor, gear.extraMater
   for (const item of Object.values(table || {})) for (const key of ['name', 'desc']) if (item[key]?.includes?.('鰻') || item[key]?.includes?.('雷電ウナギ')) item[key] = catfish(item[key]);
 }
 export const bosses = catalog;
-// ドカドンだけの素材は forge.json のボスの newMaterials に、落ちる確率・数は drops に書く
+// ドカドンだけの素材は forge.json の大型獣の newMaterials に、落ちる確率・数は drops に書く
 export const materials = {...mondan.materials, ...gear.extraMaterials,
   ...Object.assign({}, ...Object.values(catalog).map(boss => boss.newMaterials))};
 export const weaponTypes = gear.weaponTypes;
@@ -66,7 +66,7 @@ export function armorRecipe(id, slot) {
   return available.get(boss?.recipes.find(recipe => recipe.slot === slot)?.id);
 }
 
-// 「クリア記録」ができる前のセーブ：そのボスの素材を持ったことがあれば狩ったことにする
+// 「クリア記録」ができる前のセーブ：その大型獣の素材を持ったことがあれば狩ったことにする
 function inferCleared(stored) {
   const cleared = {};
   if (!stored) return cleared;
@@ -110,7 +110,7 @@ async function change(update) {
 }
 export async function saveHunter({name,look,newGame=false,expectedSave=null,confirmed=false}) {
   name=normalizeName(name);
-  if(!name)throw new Error('猟師の名前は1〜16文字で入力してください。');
+  if(!name)throw new Error('狩人の名前は1〜16文字で入力してください。');
   return locked(() => {
     const current=localStorage.getItem(saveKey), saved=savedHunter();
     if(newGame&&(saved!==expectedSave||(current!==null&&!confirmed))) {
@@ -212,7 +212,7 @@ export function buyItem(id) {
     const have = state.items[id] || 0;
     if (state.money < item.price) throw new Error('お金が足りません。');
     state.money -= item.price;
-    // ポーチがいっぱいならアイテムボックスへ
+    // 道具袋がいっぱいなら道具蔵へ
     if (have < item.max) { state.items[id] = have + 1; return 'pouch'; }
     state.box[id] = (state.box[id] || 0) + 1; return 'box';
   });
@@ -225,13 +225,13 @@ export function useItem(id) {
   });
 }
 
-// アイテムボックス ⇔ ポーチ（持っていく道具）
+// 道具蔵 ⇔ 道具袋（持っていく道具）
 export function moveItem(id, toPouch, count = 1) {
   const item = shopItems[id];
   return change(state => {
     const pouch = state.items[id] || 0, box = state.box[id] || 0;
     const n = toPouch ? Math.min(count, box, item.max - pouch) : Math.min(count, pouch);
-    if (n <= 0) throw new Error(toPouch ? 'これ以上持てません。' : 'ポーチにありません。');
+    if (n <= 0) throw new Error(toPouch ? 'これ以上持てません。' : '道具袋にありません。');
     state.items[id] = pouch + (toPouch ? n : -n);
     state.box[id] = box + (toPouch ? -n : n);
     return n;
@@ -241,8 +241,8 @@ export function ownedEquipment(state = progress()) {
   return allEquipment.filter(item => state.crafted[item.id]);
 }
 
-// ===== ステージ（順番に解放）と雑魚（もんだんの魔物） =====
-// ステージは前のステージの大型モンスターをすべて狩ると開く。テストモード（集会所の題字を5回タップ）なら全部開く
+// ===== 狩場（順番に解放）と小型獣（もんだんの魔物） =====
+// 狩場は前の狩場の大型獣をすべて狩ると開く。テストモード（討伐所の題字を5回タップ）なら全部開く
 export const STAGES = [
   {n:1, name:'草原', bosses:['meadow_bull','boar','rhino'],
     mobs:['slime','field_rat','wild_boar']}, // ゴブリンとゴブリン弓兵は、いったん出さない（戻すときはここに足す）
@@ -250,9 +250,9 @@ export const STAGES = [
     mobs:['forest_wolf','beetle','worker_bee']},
   {n:3, name:'沼地', bosses:['giant_frog','swamp_croc','mushroom'],
     mobs:['poison_frog','leech','spore_mushroom']},
-  {n:4, name:'蒼流の水辺', bosses:['turtle','thunderEel','aquarios'], mobs:[]}, // 雑魚はまだいない
+  {n:4, name:'蒼流の水辺', bosses:['turtle','thunderEel','aquarios'], mobs:[]}, // 小型獣はまだいない
 ];
-// ドカドンの雑魚ID → もんだんの魔物ID（キノコの雑魚だけ、ボスの「沼冠の菌王」とIDが重なるので名前を変えている）
+// ドカドンの小型獣ID → もんだんの魔物ID（キノコの小型獣だけ、大型獣の「沼冠の菌王」とIDが重なるので名前を変えている）
 const mobSource = {spore_mushroom:'mushroom'};
 const mondanId = id => mobSource[id] || id;
 const ownName = {slime:'スライム'}; // 三面図が青いので「グリーン」を外した
@@ -276,7 +276,7 @@ export function markCleared(id) {
   return change(state => { state.cleared[id] = (state.cleared[id] || 0) + 1; });
 }
 
-// 雑魚の討伐クエスト（もんだんの「〜の討伐」と同じ報酬。もんだんにないものは同じ形で作った）
+// 小型獣の討伐討伐依頼（もんだんの「〜の討伐」と同じ報酬。もんだんにないものは同じ形で作った）
 const mobQuestReward = {
   goblin:{money:240, mats:{goblin_hide:2}}, goblin_archer:{money:240, mats:{goblin_string:2}},
   slime:{money:240, mats:{slime_gel:2}}, field_rat:{money:240, mats:{herb:2}}, wild_boar:{money:240, mats:{boar_hide:2}},
@@ -289,17 +289,17 @@ export const MOB_QUESTS = Object.fromEntries(STAGES.flatMap(stage => stage.mobs.
   id:'min_'+mob, stage:stage.n, mob, count:10, name:mobName(mob)+'の討伐',
   ...mobQuestReward[mob],
 }])));
-// ステージの雑魚をまとめて退治（どの雑魚でも数える）
+// 狩場の小型獣をまとめて退治（どの小型獣でも数える）
 const mixedReward = {1:{money:420, mats:{boar_hide:2, slime_gel:2}}, 2:{money:520, mats:{beast_hide:2, hard_shell:2}},
   3:{money:520, mats:{toxic_gland:2, swamp_moss:2}}};
 for (const stage of STAGES) if (stage.mobs.length) MOB_QUESTS['mix_'+stage.n] = {id:'mix_'+stage.n, stage:stage.n, mob:'any', count:15,
-  name:stage.name+'の雑魚退治', ...mixedReward[stage.n]};
-export const mobQuestTarget = q => q.mob === 'any' ? STAGES[q.stage-1].name+'の雑魚' : mobName(q.mob);
+  name:stage.name+'の小型獣退治', ...mixedReward[stage.n]};
+export const mobQuestTarget = q => q.mob === 'any' ? STAGES[q.stage-1].name+'の小型獣' : mobName(q.mob);
 export const mobMaterials = new Set(STAGES.flatMap(stage => stage.mobs.flatMap(mob =>
   Object.keys(mondan.dropTables[mondan.enemies[mondanId(mob)].table] || {}))));
 Object.values(MOB_QUESTS).forEach(quest => Object.keys(quest.mats).forEach(id => mobMaterials.add(id)));
 
-// 雑魚を1体倒したときの素材（もんだんのドロップ表をそのまま使う。rare はレア素材率スキル）
+// 小型獣を1体倒したときの素材（もんだんのドロップ表をそのまま使う。rare はレア素材率スキル）
 export function awardMob(mob, rare = 0, random = Math.random) {
   const table = mondan.dropTables[mondan.enemies[mondanId(mob)].table] || {};
   return change(state => {
@@ -323,16 +323,16 @@ export function completeMobQuest(id) {
   });
 }
 
-// 雑魚素材の装備（もんだんのシリーズ。数値とスキルはもんだんのまま）
+// 小型獣素材の装備（もんだんのシリーズ。数値とスキルはもんだんのまま）
 export const MOB_GEAR = [
-  {stage:1, name:'草原の雑魚素材', items:['cloth_cap','cloth','cloth_gloves','cloth_belt','cloth_boots','goblin_cap','goblin_vest','goblin_gloves','goblin_belt','goblin_boots',
+  {stage:1, name:'草原の小型獣素材', items:['cloth_cap','cloth','cloth_gloves','cloth_belt','cloth_boots','goblin_cap','goblin_vest','goblin_gloves','goblin_belt','goblin_boots',
     'leather_cap','leather_vest','leather_gloves','leather_belt','leather_boots','goblin_bow','hunter_sword']},
-  {stage:2, name:'森林の雑魚素材', items:['beast_hood','beast_vest','beast_gloves','beast_belt','beast_boots',
+  {stage:2, name:'森林の小型獣素材', items:['beast_hood','beast_vest','beast_gloves','beast_belt','beast_boots',
     'beetle_helm','beetle_vambrace','beetle_greaves','beast_lance','beast_db']},
-  {stage:3, name:'沼地の雑魚素材', items:['frog_hood','frog_vest','frog_gloves','frog_belt','frog_boots',
+  {stage:3, name:'沼地の小型獣素材', items:['frog_hood','frog_vest','frog_gloves','frog_belt','frog_boots',
     'frog_lance']},
 ];
-// ドカドンにまだいないボスの素材を使うレシピは、同じステージの雑魚素材に置きかえる
+// ドカドンにまだいない大型獣の素材を使うレシピは、同じ狩場の小型獣素材に置きかえる
 const mobCost = {
   leather_cap:{goblin_hide:2, scrap_iron:1}, leather_belt:{goblin_hide:2, goblin_string:1}, leather_boots:{goblin_hide:2, slime_gel:1},
   beast_vest:{beast_hide:3, poison_spore:1}, beast_belt:{beast_hide:2, poison_spore:1},
@@ -340,7 +340,7 @@ const mobCost = {
   frog_lance:{toxic_gland:4}, frog_vest:{toxic_gland:3, swamp_moss:1}, frog_belt:{toxic_gland:1, swamp_moss:2}, // 毒袋（膨張体の素材）は手に入らない
 };
 for (const [id, cost] of Object.entries(mobCost)) if (all.has(id)) all.get(id).cost = cost;
-// ゴブリンが出ない間は、その素材を草原の雑魚の素材に読みかえる（ステージに戻せば元のレシピに戻る）
+// ゴブリンが出ない間は、その素材を草原の小型獣の素材に読みかえる（狩場に戻せば元のレシピに戻る）
 const standIn = {goblin_hide:'boar_hide', goblin_string:'herb', scrap_iron:'slime_gel'};
 if (!STAGES.some(stage => stage.mobs.includes('goblin'))) for (const item of all.values()) {
   if (!item.cost || !Object.keys(item.cost).some(id => standIn[id])) continue;

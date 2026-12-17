@@ -1,7 +1,7 @@
-// ===== 村のマルチプレイ（村がそのまま集会所） =====
-// ホスト(p1)が部屋の状態（受注中のクエスト・準備完了）と全員の位置をまとめて配る。
-// 全員が準備完了になったら、ホストが出発の合図を出して狩り場へ。
-import {createPeerRoom} from './peer-battle.js?v=0.104.0';
+// ===== 村の共闘（村がそのまま討伐所） =====
+// ホスト(p1)が部屋の状態（受注中の討伐依頼・準備完了）と全員の位置をまとめて配る。
+// 全員が準備完了になったら、ホストが出発の合図を出して狩場へ。
+import {createPeerRoom} from './peer-battle.js?v=0.108.0';
 
 export function createVillageNet({capture,buildRemote,onChange,toast}){
  let room=null,role=null,me=null,code=null,status='none',sendT=0,error='';
@@ -38,7 +38,7 @@ export function createVillageNet({capture,buildRemote,onChange,toast}){
    else if(m.t==='toast')toast(m.text)}}
 
  function setQuest(enemy,by){state.quest=enemy;state.ready={};myReady=false;
-  if(isHost())room.transport.send({t:'toast',text:`${by==='p1'||!by?'P1':by.toUpperCase()} がクエストを受注しました`});onChange()}
+  if(isHost())room.transport.send({t:'toast',text:`${by==='p1'||!by?'P1':by.toUpperCase()} が討伐依頼を受注しました`});onChange()}
  function checkGo(){if(!isHost()||departing||!state.quest)return;const ids=[me,...Object.keys(state.players).filter(id=>id!==me)];
   if(ids.every(id=>state.ready[id])){departing=true;room.transport.send({t:'go',enemy:state.quest});toast('全員そろいました。出発！');
    const nextURL=url({mode:role==='lhost'?'lhost':'host',code,from:'village',enemy:state.quest});setTimeout(()=>{location.href=nextURL},900)}}

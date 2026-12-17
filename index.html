@@ -32,24 +32,24 @@ button:disabled{opacity:.58}
 <div class="back"></div><div class="shade"></div><div class="frame"></div>
 <div class="title-intro">
 <svg class="crest" viewBox="0 0 96 50" aria-hidden="true"><path d="M48 48 34 27C18 30 7 23 4 6c9 9 18 9 29 7L48 3l15 10c11 2 20 2 29-7-3 17-14 24-30 21L48 48Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m48 15 8 10-8 13-8-13Z" fill="currentColor"/><path d="M19 37h15m28 0h15" stroke="currentColor"/></svg>
-<p class="eyebrow">ACTION HUNTING</p>
+<p class="eyebrow">狩猟譚</p>
 <h1 id="game">禍獣討伐録</h1>
-<p class="tag">村の灯がともる。狩りの朝が来る。</p>
-<a class="start" href="start-menu.html?v=0.107.1">猟火の里へ<span aria-hidden="true">›</span></a>
+<p class="tag">里の灯がともる。狩りの朝が来る。</p>
+<a class="start" href="start-menu.html?v=0.108.0">猟火の里へ<span aria-hidden="true">›</span></a>
 </div>
-<div class="title-footer"><nav aria-label="モデル確認・狩猟メニュー"><a href="wardrobe.html?v=0.107.1">防具ギャラリー</a><a href="weapon-gallery.html?v=0.107.1">武器ギャラリー</a><a href="enemy-gallery.html?v=0.82.0">敵ギャラリー</a><a href="#hunt-menu">狩猟・集会所メニュー</a></nav><span class="preview">v0.107.1</span></div>
+<div class="title-footer"><nav aria-label="モデル確認・狩猟メニュー"><a href="wardrobe.html?v=0.108.0">防具目録</a><a href="weapon-gallery.html?v=0.108.0">武器目録</a><a href="enemy-gallery.html?v=0.108.0">獣生態録</a><a href="#hunt-menu">狩猟・討伐所メニュー</a></nav><span class="preview">v0.108.0</span></div>
 </header>
 <main id="hunt-menu" aria-labelledby="hunt-menu-heading">
-<h2 id="hunt-menu-heading">狩猟・集会所メニュー</h2>
+<h2 id="hunt-menu-heading">狩猟・討伐所メニュー</h2>
 <section>
-<h2>モデル確認</h2><ul><li><a href="wardrobe.html?v=0.107.1">防具ギャラリー</a></li><li><a href="weapon-gallery.html?v=0.107.1">武器ギャラリー</a></li><li><a href="enemy-gallery.html?v=0.82.0">敵ギャラリー（ボスとザコの見た目・動き）</a></li></ul></section><section>
+<h2>モデル確認</h2><ul><li><a href="wardrobe.html?v=0.108.0">防具目録</a></li><li><a href="weapon-gallery.html?v=0.108.0">武器目録</a></li><li><a href="enemy-gallery.html?v=0.108.0">獣生態録（大型獣と小型獣の見た目・動き）</a></li></ul></section><section>
 <h2>拠点</h2>
 <ul>
-<li><a href="start-menu.html?v=0.107.1" style="font-size:1.25rem;padding:20px;background:linear-gradient(#5a3418,#3a2010);border-color:#e0b060">猟火の里へ（鍛冶屋・よろず屋・集会所）</a></li>
+<li><a href="start-menu.html?v=0.108.0" style="font-size:1.25rem;padding:20px;background:linear-gradient(#5a3418,#3a2010);border-color:#e0b060">猟火の里へ（鍛冶処・万屋・討伐所）</a></li>
 </ul>
 </section>
 <section>
-<h2>ステージ1 · 草原</h2>
+<h2>狩場1 · 草原</h2>
 <ul>
 <li><a href="hunt3d.html">草原の暴角獣</a></li>
 <li><a href="hunt3d.html?enemy=boar">轟牙の大猪</a></li>
@@ -57,7 +57,7 @@ button:disabled{opacity:.58}
 </ul>
 </section>
 <section>
-<h2>ステージ2 · 緑風の森林</h2>
+<h2>狩場2 · 緑風の森林</h2>
 <ul>
 <li><a href="hunt3d.html?enemy=wolf">古狼</a></li>
 <li><a href="hunt3d.html?enemy=stag_beetle">古森の大顎クワガタ</a></li>
@@ -65,7 +65,7 @@ button:disabled{opacity:.58}
 </ul>
 </section>
 <section>
-<h2>ステージ3 · 沼地</h2>
+<h2>狩場3 · 沼地</h2>
 <ul>
 <li><a href="hunt3d.html?enemy=giant_frog">毒ガエル</a></li>
 <li><a href="hunt3d.html?enemy=swamp_croc">沼喰いワニ</a></li>
@@ -73,7 +73,7 @@ button:disabled{opacity:.58}
 </ul>
 </section>
 <section>
-<h2>ステージ4 · 蒼流の水辺</h2>
+<h2>狩場4 · 蒼流の水辺</h2>
 <ul>
 <li><a href="hunt3d.html?enemy=turtle">水瀑の大亀</a></li>
 <li><a href="hunt3d.html?enemy=thunderEel">雷鳴の大鯰</a></li>
@@ -81,7 +81,7 @@ button:disabled{opacity:.58}
 </ul>
 </section>
 <section id="forge" hidden>
-<h2>鍛冶屋</h2>
+<h2>鍛冶処</h2>
 <label>装備の種類 <select id="forge-boss"></select></label>
 <p id="forge-stock"></p>
 <p id="forge-weapon"></p>
@@ -90,8 +90,8 @@ button:disabled{opacity:.58}
 <p id="forge-status" role="status"></p>
 </section>
 <section id="rooms">
-<h2>マルチプレイ</h2>
-<p><label>ボス <select id="room-boss"></select></label>
+<h2>共闘</h2>
+<p><label>大型獣 <select id="room-boss"></select></label>
 <button type="button" id="room-host">部屋を作る</button>
 <button type="button" id="room-mock">1画面で同期テスト</button></p>
 <form id="room-join"><label>6桁の部屋コード <input id="room-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
@@ -99,15 +99,15 @@ button:disabled{opacity:.58}
 </section>
 </main>
 <script type="module">
-// ステージは順番に開く（前のステージの大型モンスターをすべて狩ると次が出る）
-import {stageOf, stageOpen} from './progression.js?v=0.107.0';
+// 狩場は順番に開く（前の狩場の大型獣をすべて狩ると次が出る）
+import {stageOf, stageOpen} from './progression.js?v=0.108.0';
 for (const link of document.querySelectorAll('main section a[href^="hunt3d.html"]')) {
   const enemy = new URL(link.href).searchParams.get('enemy') || (new URL(link.href).search ? '' : 'meadow_bull');
   if (!enemy) continue;
   const n = stageOf(enemy);
   if (stageOpen(n)) continue;
   const lock = document.createElement('span');
-  lock.textContent = '🔒 ' + link.textContent + '（ステージ' + (n-1) + 'をクリアすると開きます）';
+  lock.textContent = '🔒 ' + link.textContent + '（狩場' + (n-1) + 'をクリアすると開きます）';
   lock.style.cssText = 'display:block;padding:16px 20px;border:1px dashed #747a5d;border-radius:8px;opacity:.6';
   link.replaceWith(lock);
 }
@@ -117,7 +117,7 @@ import {runPadNav} from './pad-nav.js?v=0.104.0';
 const start=document.querySelector('.start');
 runPadNav({first:()=>start,back(){start.focus();scrollTo(0,0)}});
 </script>
-<script type="module" src="forge.js"></script>
-<script type="module" src="room-lobby.js"></script>
+<script type="module" src="forge.js?v=0.108.0"></script>
+<script type="module" src="room-lobby.js?v=0.108.0"></script>
 </body>
 </html>
