@@ -1,11 +1,25 @@
 import * as THREE from 'three';
-import {activeAttackArea,areaProgress} from './boss-battle.js?v=0.72.1';
+import {activeAttackArea,areaProgress} from './boss-battle.js?v=0.73.1';
+
+// 両端が丸い帯（z が 0 から length まで）
+function laneGeometry(r,length){
+  const rows=[],position=[],index=[],middle=Math.max(1,Math.ceil(length/1.2));
+  for(let i=0;i<8;i++)rows.push([-r*Math.cos(i/8*Math.PI/2),r*Math.sin(i/8*Math.PI/2)]);
+  for(let i=0;i<=middle;i++)rows.push([length*i/middle,r]);
+  for(let i=1;i<=8;i++)rows.push([length+r*Math.sin(i/8*Math.PI/2),r*Math.cos(i/8*Math.PI/2)]);
+  rows.forEach(([z,half],i)=>{
+    for(let j=0;j<=4;j++)position.push(half*(j/2-1),0,z);
+    if(i)for(let j=0;j<4;j++){const b=i*5+j,a=b-5;index.push(a,b,a+1,a+1,b,b+1)}
+  });
+  return new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(position,3)).setIndex(index);
+}
 
 export class BossTelegraph {
   constructor(scene) {
     this.group=new THREE.Group();
     scene.add(this.group);
-    this.disc=new THREE.CircleGeometry(1,40).rotateX(-Math.PI/2);
+    // 起伏のある地面に沿うように、印の面を細かく分ける（大きさと位置は同じ）
+    this.disc=new THREE.RingGeometry(0,1,40,8).rotateX(-Math.PI/2);
     this.markerRing=new THREE.RingGeometry(.55,.70,36).rotateX(-Math.PI/2);
     this.warning=new THREE.MeshBasicMaterial({color:0xff192b,transparent:true,opacity:.40,side:THREE.DoubleSide,depthWrite:false});
     // 広がる輪：通る範囲をうすく塗り、今いる所だけ輪で見せる
@@ -36,11 +50,7 @@ export class BossTelegraph {
       let geometry=this.disc, yaw=0;
       if(lane){
         const length=Math.hypot(area.endX-area.x,area.endZ-area.z), r=area.radius;
-        const outline=new THREE.Shape();
-        outline.moveTo(r,0);outline.lineTo(r,-length);
-        outline.absarc(0,-length,r,0,-Math.PI,true);outline.lineTo(-r,0);
-        outline.absarc(0,0,r,Math.PI,0,true);
-        geometry=new THREE.ShapeGeometry(outline,12).rotateX(-Math.PI/2);
+        geometry=laneGeometry(r,length);
         yaw=Math.atan2(area.endX-area.x,area.endZ-area.z);
       }
       const mesh=new THREE.Mesh(geometry,ring?this.faint:this.warning);

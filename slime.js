@@ -1,13 +1,13 @@
 // ===== スライム：三面図から作った半透明の体と、中に浮く核 =====
 // 体は輪郭（slime-shape.js）を回して作った1枚の面で、毎フレーム頂点を動かしてゼリーのように揺らす。
 // 見た目だけで、当たりや強さには関わらない。
-import {HEIGHT, ROWS} from './slime-shape.js?v=0.72.1';
+import {HEIGHT, ROWS} from './slime-shape.js?v=0.73.1';
 
 const COLS = 48, CORE_Y = .43, CORE_R = .115;
 
 export function createSlimes({T, joint, clamp}) {
   const rest = shape();
-  const map = new T.TextureLoader().load('./img/3d/mobs/slime.jpg?v=0.72.1');
+  const map = new T.TextureLoader().load('./img/3d/mobs/slime.jpg?v=0.73.1');
   map.colorSpace = T.SRGBColorSpace; map.wrapS = T.RepeatWrapping; map.anisotropy = 4;
   const gel = new T.MeshLambertMaterial({map, emissive:0xffffff, emissiveMap:map, emissiveIntensity:.62, transparent:true});
   // 正面は透けて核が見え、ふちは濃い

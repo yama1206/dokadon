@@ -104,21 +104,21 @@ import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js';
-import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.72.1';
-import {PartyLooks,packPose,showPose} from './party-look.js?v=0.72.1';
-import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.72.1';
-import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.72.1';
-import {BossEffects} from './boss-effects.js?v=0.72.1';
-import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.72.1';
-import {BossTelegraph} from './boss-telegraph.js?v=0.72.1';
+import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.73.1';
+import {PartyLooks,packPose,showPose} from './party-look.js?v=0.73.1';
+import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.73.1';
+import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.73.1';
+import {BossEffects} from './boss-effects.js?v=0.73.1';
+import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.73.1';
+import {BossTelegraph} from './boss-telegraph.js?v=0.73.1';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
 import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.66.0';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.59.6';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
-import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.72.1';
+import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.73.1';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.72.1',$=id=>document.getElementById(id);
+const T=THREE,VER='0.73.1',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('wardrobe.html?v='+VER,'_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
@@ -792,7 +792,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  }catch(error){if(STUDIO_FIT)throw error;console.warn('防具画像一覧を取得できません',error)}
  const active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
  if(!STUDIO_FIT){
-  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.72.1');
+  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.73.1');
   const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
   const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
   try{
@@ -1812,7 +1812,7 @@ function updTrail(){const c=HC[H.act],on=weapon.type==='greatsword'&&c&&c.hit&&H
 function flashCharge(lv){const el=$('chg');el.style.borderColor=['#fff','#fff6a0','#ffb040','#ff5030'][lv];el.style.boxShadow='0 0 18px '+el.style.borderColor;el.animate([{opacity:1,transform:'scale(1.6)'},{opacity:0.0,transform:'scale(0.8)'}],{duration:380});sfx('charge'+lv);
  H.bladeMat.emissive.set([0x000000,0x403010,0x603010,0x802010][lv])}
 const dmgEls=[];function dmgNum(p,n,weak,cls){const el=document.createElement('div');el.className='dmg'+(weak?' w':'')+(cls?' '+cls:'');el.textContent=n;$('hud').appendChild(el);dmgEls.push({el,p:p.clone(),t:0})}
-function updDmg(dt){const v=V();for(let i=dmgEls.length-1;i>=0;i--){const d=dmgEls[i];d.t+=dt;d.p.y+=dt*0.8;v.copy(d.p).project(cam);d.el.style.left=(v.x*0.5+0.5)*innerWidth+'px';d.el.style.top=(-v.y*0.5+0.5)*innerHeight+'px';d.el.style.opacity=v.z<1?Math.min(1,2-d.t*2):0;if(d.t>1){d.el.remove();dmgEls.splice(i,1)}}}
+function updDmg(dt){const v=V();for(let i=dmgEls.length-1;i>=0;i--){const d=dmgEls[i];d.t+=dt;d.p.y+=dt*0.8;onScreen(v.copy(d.p));d.el.style.left=(v.x*0.5+0.5)*innerWidth+'px';d.el.style.top=(-v.y*0.5+0.5)*innerHeight+'px';d.el.style.opacity=v.z<1?Math.min(1,2-d.t*2):0;if(d.t>1){d.el.remove();dmgEls.splice(i,1)}}}
 let msgT=0;function showMsg(a,b){$('msg').textContent=a;$('sub').textContent=b||'';$('msg').style.opacity=1;$('sub').style.opacity=1;msgT=1}
 
 // ===== 音（短い効果音を合成） =====
@@ -1834,6 +1834,18 @@ function sfx(k){if(!AC)return;const t=AC.currentTime,out=AC.destination;
  else if(k.startsWith('charge')){tone(0.15,'triangle',400+(+k[6])*200,800+(+k[6])*300,0.18)}
  else if(k==='sheathe'){nz(0.12,'highpass',3000,5000,0.15)}}
 
+// ===== 景色 =====
+// ステージごとの景色。ここにないステージと、敵ギャラリー・Studio は今までの草原（buildWorld）のまま。?scenery=old でも草原に戻る
+const SCENERY={1:'./stage-meadow.js'};
+let STAGE=null;
+async function buildScenery(){
+ const file=!enemyView&&!bossInspect&&!globalThis.DOKADON_TRIAL&&params.get('scenery')!=='old'&&SCENERY[mobQuest?.stage||stageOf(huntBoss)];
+ const before=new Set(scene.children);
+ if(file)try{STAGE=(await import(file+'?v='+VER)).buildStage({T,scene,lite:matchMedia('(pointer:coarse)').matches});return}
+ catch(error){console.error('景色を作れないため、草原を使います',error);for(const o of [...scene.children])if(!before.has(o))scene.remove(o)}
+ buildWorld()}
+// 起伏は見た目だけ。画面に重ねる文字も同じだけ持ち上げる
+const onScreen=v=>{if(STAGE)v.y+=STAGE.wave(v.x,v.z);return v.project(cam)};
 // ===== 世界：草原（アニメ調） =====
 function buildWorld(){
  const sky=new T.Mesh(new T.SphereGeometry(700,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{},
@@ -1946,6 +1958,7 @@ function updCam(dt){camYaw+=camYawV*dt;camYawV=0;
  if(shakeA>0.001){cam.position.x+=rnd(-1,1)*shakeA*0.4;cam.position.y+=rnd(-1,1)*shakeA*0.4;shakeA*=Math.exp(-dt*9)}
  cam.lookAt(camT.x,camT.y+0.35,camT.z);
  if(VIL)VIL.camClip(cam,V(camT.x,camT.y+0.35,camT.z));
+ if(STAGE){const up=STAGE.wave(camT.x,camT.z),p=cam.position;p.y=Math.max(p.y+up,STAGE.floor(p.x,p.z)+.5);cam.lookAt(camT.x,camT.y+0.35+up,camT.z);STAGE.update(dt,p)}
  const sun=scene.userData.sun,so=scene.userData.sunOff||[-25,45,-18];sun.position.set(H.x+so[0],so[1],H.z+so[2]);sun.target.position.set(H.x,0,H.z);scene.userData.sky.position.copy(cam.position)}
 let camAim=null;
 
@@ -2275,7 +2288,7 @@ function step(dt){readInput(dt);
  // HUD
  $('hp').lastChild.style.width=H.hp/H.maxHp*100+'%';H.hpR+=(H.hp-H.hpR)*Math.min(1,dt*2);$('hp').firstChild.style.width=H.hpR/H.maxHp*100+'%';$('st').firstChild.style.width=H.st+'%';
  if(M.seen||M.aggro)$('name').style.opacity=1;
- const hv=V(H.x,2.1,H.z).project(cam);$('chg').style.left=(hv.x*0.5+0.5)*innerWidth+'px';$('chg').style.top=(-hv.y*0.5+0.5)*innerHeight+'px';
+ const hv=onScreen(V(H.x,2.1,H.z));$('chg').style.left=(hv.x*0.5+0.5)*innerWidth+'px';$('chg').style.top=(-hv.y*0.5+0.5)*innerHeight+'px';
  if(FROM_VILLAGE&&H.dead>6&&!H.leaving){H.leaving=true;showMsg('力尽きました…','村へ戻ります');setTimeout(()=>{location.href=villageURL()},2500)}
  $('help').textContent=VILLAGE?VUI.help(DEV):controlHelp(weapon.type,DEV)+(H.demon?'　【鬼人化中】':'')+(H.chargeCarry?'　溜め段階 '+H.chargeCarry:'')}
 // Render the guest boss at a smoothed transform, then restore its exact simulation
@@ -2321,7 +2334,7 @@ function updatePerf(ms){
  const drops=links.reduce((n,p)=>n+p.skipped,0),fastCount=links.filter(p=>p.fast).length;
  if((online||VNET?.status==='in')&&params.get('quality')!=='fixed'){
   const ratio=quality.sample(fps,p95);
-  if(Math.abs(R.getPixelRatio()-ratio)>.001){R.setPixelRatio(ratio);resize()}
+  if(Math.abs(R.getPixelRatio()-ratio)>.001){R.setPixelRatio(ratio);resize();STAGE?.setQuality(ratio/quality.max)}
  }
  perfInfo=Math.round(fps)+'FPS · '+(rtt===null?'Ping --':'Ping '+rtt+'ms')+(links.length?' · 高速 '+fastCount+'/'+links.length:'');
  if(params.get('netdebug')==='1')perfInfo+='\nP95 '+Math.round(p95)+'ms · RTT変動 '+(j===null?'--':j+'ms')+' · 待ち '+Math.round(q/1024)+'KB / 省略 '+drops+' · 描画 '+Math.round(R.getPixelRatio()*100)+'%';
@@ -2331,7 +2344,7 @@ function updatePerf(ms){
 }
 let last=performance.now(),acc=0;
 function loop(now){const ms=now-last,dt=Math.min(0.05,Math.max(0,ms)/1000);last=now;if(!window.HUNT_MANUAL)step(dt);
- if(paused&&H.sets&&Object.keys(H.sets).length>1){const fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),side=innerWidth>innerHeight?1.1:0;cam.position.set(H.x+fx*3.4-fz*side,1.3,H.z+fz*3.4+fx*side);cam.lookAt(H.x-fz*side,1.0,H.z+fx*side)}renderBattle(dt);if(online||mockMode||VILLAGE)updatePerf(ms);requestAnimationFrame(loop)}
+ if(paused&&H.sets&&Object.keys(H.sets).length>1){const fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),side=innerWidth>innerHeight?1.1:0;cam.position.set(H.x+fx*3.4-fz*side,1.3,H.z+fz*3.4+fx*side);cam.lookAt(H.x-fz*side,1.0,H.z+fx*side);if(STAGE)cam.position.y+=STAGE.wave(H.x,H.z)}renderBattle(dt);if(online||mockMode||VILLAGE)updatePerf(ms);requestAnimationFrame(loop)}
 function previewBoss(boss){
  bullInit(boss);
  M.o.position.set(0,0,0);
@@ -2373,7 +2386,7 @@ if(VILLAGE){document.body.classList.add('village');const [{buildVillage},{create
  VIL=buildVillage({T,scene,gtex,olMat,ver:VER,hunterKit:{makeHunterRig,loadHunterPart,HN,SK,loadHunterMotions,createHunterMotionPlayer}});const {createVillageNet}=await import('./village-net.js?v='+VER);
  VNET=createVillageNet({capture:captureHunter,buildRemote:buildRemoteHunter,onChange:()=>VUI?.refresh(),toast:t=>VUI?.say(t)});
  VUI=createVillageUI({spots:VIL.spots,exitPointer:()=>document.exitPointerLock?.(),ver:VER,net:VNET,applyArmor:applyEquip})}
-else buildWorld();
+else await buildScenery();
 let customBoss=null;
 if(trialBossId){
  try{
@@ -2459,7 +2472,7 @@ if(VILLAGE&&/^(l?host|l?guest)$/.test(params.get('room')||'')&&/^[0-9]{6}$/.test
 H.potions=progress().items.potion||0;
 $('ver').textContent=(previewGear?'試用：'+previewGear.name:weapon.name)+'　ver '+VER;$('ld').style.display='none';
 setAct(H,'loco',0.01);
-window.HUNT={get VNET(){return VNET},get MOBS(){return MOBS},skillFx,get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
+window.HUNT={get VNET(){return VNET},get MOBS(){return MOBS},skillFx,get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,get STAGE(){return STAGE},render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
 requestAnimationFrame(loop);
 }
 }
