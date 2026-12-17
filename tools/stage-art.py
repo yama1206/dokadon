@@ -9,6 +9,7 @@
   python tools/stage-art.py atlas    葉の茂み しげみ 針葉樹 広葉樹 出力   木の絵4つの背景を抜いて1枚にまとめる
   python tools/stage-art.py selftest                             継ぎ目消しの計算を確かめる（ComfyUI 不要）
 
+--place forest を付けると、ステージ2の森林用の絵になる（tree は葉・シダ・つた・巨木・樹皮。atlas もこの順に渡す）。
 元画像と途中の画像はリポジトリの外に置く。同じ名前のファイルがあれば作り直さない。
 """
 import argparse, io, json, os, random, time, urllib.parse, urllib.request, uuid
@@ -47,6 +48,31 @@ FAR = ('very wide panoramic view of a vast untamed wilderness valley, horizon li
        'even midday light, no water, no path, no buildings, no people, no creatures, no foreground objects, ')
 ERASE = ('very wide panoramic view of layered dry rocky cliffs and mesas with solid weathered rock faces, forest below, '
          'blue summer sky with white clouds, even midday light, ')
+
+# ステージ2「緑風の森林」の言葉（--place forest）。石と崖は草原の絵を使う
+FOREST = {
+    'ground': {
+        'grass': 'seamless game ground texture of an ancient forest floor, strictly top-down view straight from above, '
+                 'thick soft moss, tiny ferns, clover and short grass, close shades of deep fresh green, evenly distributed, even flat lighting, ',
+        'dirt': 'seamless game ground texture of a forest path, strictly top-down view straight from above, dark brown humus soil covered with '
+                'small fallen leaves, twigs and thin roots, muted brown colors, evenly distributed, even flat lighting, ',
+    },
+    'tree': {
+        'leaf': TREE['leaf'],
+        'fern': 'one single lush forest fern plant, many long arching feathery fronds spreading from one center point at the bottom, side view, '
+                'fresh green with lighter tips, full symmetrical fan outline, no pot, no soil, centered, fills most of the picture, ',
+        'branch': 'one single hanging curtain of forest vines and ivy, many strands with small green leaves hanging straight down from the top edge, '
+                  'strands of different length, pointed irregular lower outline, centered, fills most of the picture, ',
+        'tree': 'one single complete gigantic ancient forest tree, very tall thick straight mossy trunk, wide spreading roots, '
+                'high dense crown of many leafy clumps, side view, centered, ',
+    },
+    'bark': ('seamless game texture of old tree bark, strictly flat frontal close-up view filling the whole picture, rugged vertical ridges and deep furrows, '
+             'dark warm brown, thin green moss growing in the furrows, evenly distributed, even flat lighting, '),
+    'far': 'very wide panoramic view inside a vast ancient forest, rows of gigantic straight tree trunks fading one behind another into pale green '
+           'morning mist, soft sunlight rays falling between the trunks, dense leafy canopy filling the whole top of the picture, '
+           'low ferns and bushes in an unbroken band along the bottom edge, horizon level across the lower third, strong sense of depth, '
+           'no water, no path, no buildings, no people, no creatures, no foreground objects, ',
+}
 
 
 def call(path, body=None, timeout=60, kind='application/json'):
@@ -197,7 +223,7 @@ def join(a, b, band):
     return np.concatenate([a[:, :-band], a[:, -band:] * (1 - t) + b[:, :band] * t, b[:, band:]], 1)
 
 
-def panorama(left, right, seed, denoise=.72, band=192, repaint=640):
+def panorama(left, right, seed, denoise=.72, band=192, repaint=640, words=FAR):
     a, b = (np.asarray(i.convert('RGB'), float) for i in (left, right))
     # 空と森の色を、高さごとの平均でそろえる
     tone = (a.mean(1) + b.mean(1)) / 2
@@ -214,7 +240,7 @@ def panorama(left, right, seed, denoise=.72, band=192, repaint=640):
             rolled = Image.fromarray(np.roll(np.asarray(image), w // 2 - seam, 1))
             span = 2048 if w > 2048 else w // 16 * 16
             x = (w - span) // 2
-            rolled.paste(repaint_middle(rolled.crop((x, 0, x + span, h)), FAR + PAINT, seed, repaint, denoise), (x, 0))
+            rolled.paste(repaint_middle(rolled.crop((x, 0, x + span, h)), words + PAINT, seed, repaint, denoise), (x, 0))
             image = Image.fromarray(np.roll(np.asarray(rolled), seam - w // 2, 1))
     return image
 
@@ -249,10 +275,10 @@ def cutout(image, trunk=True):
     return Image.fromarray(np.dstack([color, alpha * 255]).round().astype('uint8'), 'RGBA')
 
 
-def atlas(crown, tuft, fir, oak, cell=512, gap=8):
-    """木の絵4つを1枚にまとめる（左上：葉の茂み、右上：しげみ、左下：針葉樹、右下：広葉樹の全体）"""
+def atlas(crown, tuft, fir, oak, whole=False, cell=512, gap=8):
+    """木の絵4つを1枚にまとめる（左上：葉の茂み、右上：しげみ、左下：針葉樹、右下：広葉樹の全体）。whole：葉の茂みに幹がない"""
     sheet = np.zeros((cell * 2, cell * 2, 4), 'uint8')
-    for i, (image, trunk) in enumerate(((crown, False), (tuft, True), (fir, True), (oak, True))):
+    for i, (image, trunk) in enumerate(((crown, whole), (tuft, True), (fir, True), (oak, True))):
         cut = cutout(image, trunk)
         print('縦横比', round(cut.width / cut.height, 3))
         size = cell - gap * 2
@@ -302,8 +328,10 @@ def main():
     parser.add_argument('paths', nargs='*')
     parser.add_argument('--seeds', type=int, default=3)
     parser.add_argument('--base', default='stage1')
+    parser.add_argument('--place', choices=['meadow', 'forest'], default='meadow')
     parser.add_argument('--size', type=int, default=1024)
     args = parser.parse_args()
+    words = FOREST if args.place == 'forest' else {'ground': GROUND, 'tree': TREE, 'bark': BARK, 'far': FAR}
     if args.command == 'selftest':
         return selftest()
     if args.command == 'tile':
@@ -311,10 +339,10 @@ def main():
         return save_new(tile(Image.open(source), args.size), target)
     if args.command == 'panorama':
         left, right, target = args.paths
-        return save_new(panorama(Image.open(left), Image.open(right), random.Random(args.base).randrange(2**31)), target)
+        return save_new(panorama(Image.open(left), Image.open(right), random.Random(args.base).randrange(2**31), words=words['far']), target)
     if args.command == 'atlas':
         *sources, target = args.paths
-        return save_new(atlas(*map(Image.open, sources)), target)
+        return save_new(atlas(*map(Image.open, sources), whole=args.place == 'forest'), target)
     if args.command == 'erase':
         source, target, *boxes = args.paths
         boxes = [tuple(map(int, b.split(','))) for b in boxes]
@@ -322,9 +350,9 @@ def main():
     out = args.paths[0]
     os.makedirs(out, exist_ok=True)
     jobs = {
-        'ground': {k: (v, 1024, 1024) for k, v in GROUND.items()},
-        'far': {'far': (FAR, 2048, 768)},
-        'tree': {**{k: (v + PLAIN_BACK, 1024, 1024) for k, v in TREE.items()}, 'bark': (BARK, 1024, 1024)},
+        'ground': {k: (v, 1024, 1024) for k, v in words['ground'].items()},
+        'far': {'far': (words['far'], 2048, 768)},
+        'tree': {**{k: (v + PLAIN_BACK, 1024, 1024) for k, v in words['tree'].items()}, 'bark': (words['bark'], 1024, 1024)},
     }[args.command]
     for name, (prompt, w, h) in jobs.items():
         rng = random.Random(f'{args.base}-{name}')
