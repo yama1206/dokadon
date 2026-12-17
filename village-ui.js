@@ -1,6 +1,6 @@
 // ===== 村の画面（話しかける表示・討伐衆／鍛冶処／万屋の窓） =====
 import {STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, weaponTypes, practiceWeapon, starterWeapon, currentWeapon, equipWeapon} from './progression.js';
-import {CHAPTER_ONE,storyProgress} from './story.mjs?v=0.110.0';
+import {CHAPTER_ONE,storyProgress} from './story.mjs?v=0.111.0';
 import {padName} from './pad-nav.js?v=0.104.0';
 import {inputName, keyLabel, padLabel} from './controls.js?v=0.108.0';
 
