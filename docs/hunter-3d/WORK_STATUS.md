@@ -7,6 +7,7 @@
 
 ## 毒の沼を紫に（2026-12-17、Claude、claude/poison-purple、v0.89.1）
 - boss-telegraph.js：出てきた毒（毒の沼・毒の輪・毒胞子）を、泡のわく濃い紫の水にした。出る前の予告は赤のまま。範囲・時間・ダメージは変えていない。
+- v0.90.1（claude/venom-purple）：毒ガエルの毒の弾としぶき（boss-effects.js の venom）も黄緑から紫にした。
 - 試験：3つの技を撮影して確認、test-enemy-gallery.py 成功。未確認：スマホ実機。
 
 ## スマホの猟師作成と防具プレビュー（2026-12-17、v0.89.0）

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {areaProgress} from './boss-battle.js?v=0.81.1';
 
-const COLORS = {rock:0x7d6f60, mud:0x6b4a2c, venom:0x8fd13a, spore:0xb06ad0, rain:0xb06ad0, water:0x6fc4f0, tongue:0xff6f94, wind:0xe8f4ff,
+const COLORS = {rock:0x7d6f60, mud:0x6b4a2c, venom:0xa238e6, spore:0xb06ad0, rain:0xb06ad0, water:0x6fc4f0, tongue:0xff6f94, wind:0xe8f4ff,
   mudrush:0x6b4a2c, mudwave:0x6b4a2c, root:0x6a4c30, spike:0x8a7a68,
   thunder:0xffe14a, thunderrush:0xffe14a, splash:0x6fc4f0, splashrush:0x6fc4f0, tsunami:0x6fc4f0};
 const SOUND = {slash:'swing1', tongue:'swing1', wind:'swing1', water:'swing1', rush:'roarS', mudrush:'roarS', thunderrush:'roarS', splashrush:'roarS', howl:'roar'};
