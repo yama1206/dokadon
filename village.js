@@ -187,7 +187,7 @@ for(const [hx,hz,hr,w,d,roof] of houses){const rot=Math.atan2(hx,hz)+Math.PI;bui
 // 村の門（南）
 {const gate=new T.Group();gate.position.set(0,0,-29);root.add(gate);for(const s of [-1,1]){bx(gate,0.6,6,0.6,M.beam,[s*3.4,3,0],null,1,0.02);bx(gate,0.8,0.6,0.8,M.stone,[s*3.4,0.3,0],null,1,0.02)}
  bx(gate,9,0.5,0.6,M.beam,[0,5.4,0],null,1,0.02);bx(gate,8,0.35,0.45,M.beam,[0,4.4,0],null,1,0.02);gable(gate,8.5,1.6,5.65,0.8,0.6,'tile');
- const gt=textTex('ドカドン村',{w:512,h:140,bg:'#3a2414',fg:'#f2d890',size:90,vertical:false,border:'#c8a050'});add(gate,box(2.8,0.75,0.1,0),[M.beam,M.beam,M.beam,M.beam,M.beam,new T.MeshToonMaterial({map:gt,gradientMap:gtex})],[0,4.9,-0.35],[0,0,0],null,0.02);
+ const gt=textTex('猟火の里',{w:512,h:140,bg:'#3a2414',fg:'#f2d890',size:90,vertical:false,border:'#c8a050'});add(gate,box(2.8,0.75,0.1,0),[M.beam,M.beam,M.beam,M.beam,M.beam,new T.MeshToonMaterial({map:gt,gradientMap:gtex})],[0,4.9,-0.35],[0,0,0],null,0.02);
  block(0,-29.2,5,0.6,0)}
 // 柵（門の両わき〜外周）
 {const g=new T.CylinderGeometry(.13,.15,2.2,6);for(let i=0;i<150;i++){const a=i/150*Math.PI*2;const x=Math.sin(a)*31.5,z=Math.cos(a)*31.5;if(z<-27&&Math.abs(x)<4.5)continue;if(Math.hypot(x,z+29)<4.8)continue;add(root,g,M.beam,[x,1.0+rr(-.1,.1),z],[rr(-.05,.05),0,rr(-.05,.05)],null,0.012)}

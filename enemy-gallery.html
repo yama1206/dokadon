@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DOKADON | 敵ギャラリー</title>
+<title>禍獣討伐録 | 敵ギャラリー</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;color:#e9e9ee;background:#14171e}
 *{box-sizing:border-box}body{margin:0;min-height:100dvh}
@@ -36,7 +36,7 @@ h2{font-size:13px;color:#d6b176;letter-spacing:.08em;margin:0 0 10px}
 </style>
 </head>
 <body>
-<header><h1><small>DOKADON / ENEMY GALLERY</small>敵ギャラリー</h1><a class="button" href="index.html">タイトルへ</a></header>
+<header><h1><small>禍獣討伐録 / ENEMY GALLERY</small>敵ギャラリー</h1><a class="button" href="index.html">タイトルへ</a></header>
 <main>
 <div class="stage" id="stage"><iframe id="view" title="敵の3D表示。ドラッグで回転、ピンチで拡大縮小"></iframe><div id="status" role="status"></div><div class="stage-meta"><span><strong id="model-name">—</strong><br><span id="info">—</span></span><span>ドラッグで回転<br>ピンチ・ホイールで拡大</span></div></div>
 <div class="panel">
@@ -48,7 +48,7 @@ h2{font-size:13px;color:#d6b176;letter-spacing:.08em;margin:0 0 10px}
 </div></main>
 <script type="module">
 import {STAGES, MOB_QUESTS, mobName, bosses} from './progression.js';
-const VER='0.81.1',$=id=>document.getElementById(id),params=new URLSearchParams(location.search);
+const VER='0.82.0',$=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 const BOSS_NAMES={meadow_bull:'草原の暴角獣',boar:'轟牙の大猪',rhino:'草原の鎧犀',wolf:'古狼',stag_beetle:'古森の大顎クワガタ',forest_rabbit:'古森の跳ね兎',giant_frog:'毒ガエル',swamp_croc:'沼喰いワニ',mushroom:'沼冠の菌王',turtle:'水瀑の大亀',thunderEel:'雷鳴の大鯰',aquarios:'蒼海竜アクアリオス'};
 const enemies=STAGES.flatMap(stage=>[
  ...stage.bosses.map(id=>({id,stage,boss:true,name:bosses[id]?.name||BOSS_NAMES[id]||id})),

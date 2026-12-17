@@ -2,12 +2,13 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ドカドン 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>禍獣討伐録</title>
+<link rel="stylesheet" href="title-screen.css?v=0.82.0">
 <style>
 :root{color-scheme:dark;font-family:system-ui,sans-serif;color:#fff4dc;background:#171c16}
-body{margin:0;padding:clamp(24px,7vw,90px) 24px;background:radial-gradient(ellipse at top,#33442e,transparent 70%);min-height:100vh;box-sizing:border-box}
-main{max-width:740px;margin:auto}
+body{margin:0;padding:0;background:radial-gradient(ellipse at top,#33442e,transparent 70%);min-height:100vh;box-sizing:border-box}
+main{max-width:788px;margin:auto;padding:clamp(24px,5vw,52px) 24px 64px;box-sizing:border-box}
 h1{font-size:clamp(2.3rem,8vw,5rem);margin:0 0 38px;font-family:serif;letter-spacing:.03em}
 h2{font-size:1rem;margin:24px 0 10px;color:#d7b87c}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -27,13 +28,24 @@ button:disabled{opacity:.58}
 </style>
 </head>
 <body>
-<main>
-<h1>ドカドン 3D</h1>
+<header class="title-scene" aria-labelledby="game">
+<div class="back"></div><div class="shade"></div><div class="frame"></div>
+<div class="title-intro">
+<svg class="crest" viewBox="0 0 96 50" aria-hidden="true"><path d="M48 48 34 27C18 30 7 23 4 6c9 9 18 9 29 7L48 3l15 10c11 2 20 2 29-7-3 17-14 24-30 21L48 48Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m48 15 8 10-8 13-8-13Z" fill="currentColor"/><path d="M19 37h15m28 0h15" stroke="currentColor"/></svg>
+<p class="eyebrow">ACTION HUNTING</p>
+<h1 id="game">禍獣討伐録</h1>
+<p class="tag">村の灯がともる。狩りの朝が来る。</p>
+<a class="start" href="hunt3d.html?village&amp;v=0.82.0">猟火の里へ<span aria-hidden="true">›</span></a>
+</div>
+<div class="title-footer"><nav aria-label="モデル確認・狩猟メニュー"><a href="wardrobe.html?v=0.82.0">防具ギャラリー</a><a href="enemy-gallery.html?v=0.82.0">敵ギャラリー</a><a href="#hunt-menu">狩猟・集会所メニュー</a></nav><span class="preview">v0.82.0</span></div>
+</header>
+<main id="hunt-menu" aria-labelledby="hunt-menu-heading">
+<h2 id="hunt-menu-heading">狩猟・集会所メニュー</h2>
 <section>
-<h2>モデル確認</h2><ul><li><a href="wardrobe.html?v=0.81.1">防具ギャラリー</a></li><li><a href="enemy-gallery.html?v=0.81.1">敵ギャラリー（ボスとザコの見た目・動き）</a></li></ul></section><section>
+<h2>モデル確認</h2><ul><li><a href="wardrobe.html?v=0.82.0">防具ギャラリー</a></li><li><a href="enemy-gallery.html?v=0.82.0">敵ギャラリー（ボスとザコの見た目・動き）</a></li></ul></section><section>
 <h2>拠点</h2>
 <ul>
-<li><a href="hunt3d.html?village" style="font-size:1.25rem;padding:20px;background:linear-gradient(#5a3418,#3a2010);border-color:#e0b060">ドカドン村へ（鍛冶屋・よろず屋・集会所）</a></li>
+<li><a href="hunt3d.html?village" style="font-size:1.25rem;padding:20px;background:linear-gradient(#5a3418,#3a2010);border-color:#e0b060">猟火の里へ（鍛冶屋・よろず屋・集会所）</a></li>
 </ul>
 </section>
 <section>
