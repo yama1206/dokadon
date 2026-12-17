@@ -1,9 +1,9 @@
-// ===== 1枚の皮の雑魚（フィールドラット・ワイルドボア・フォレストウルフ・ビートル・毒胞子キノコ・働き蜂・ヒル） =====
-// 三面図から作った形。ウルフはボスの古狼を小さくして毛の色を変えたもの。
+// ===== 1枚の皮の雑魚（フィールドラット・ワイルドボア・フォレストウルフ・ビートル・毒胞子キノコ・働き蜂・ヒル・毒ガエル） =====
+// 三面図から作った形。ウルフと毒ガエルは、ボスの体を小さくして色を変えたもの。
 // 1枚の皮のGLBと骨（asset.extras.bones）。形と絵は全員で共有し、骨だけ1匹ずつ持つ。
 // 口は開閉する。ネズミは開いた口の形なので閉じる方へ、ほかは口の線で切って下あごを開く。虫は左右の大あごを開く。ヒルは丸い口をすぼめる。
 // 見た目だけで、当たりや強さには関わらない。
-import {openMouth, gripSkin, insideMesh, hingeOf} from './boss-mouth.js?v=0.78.1';
+import {openMouth, gripSkin, insideMesh, hingeOf} from './boss-mouth.js?v=0.79.0';
 
 // girth：横倒しになった時に地面から浮かせる高さ　jaw：[閉じた角度, いっぱいに開いた角度]
 const BEASTS = {
@@ -15,6 +15,9 @@ const BEASTS = {
   beetle:{url:'beetle', move:'bug', stride:.8, girth:.96},
   // feelers：触角　wings：羽の絵と、付け根の位置
   bee:{url:'worker_bee', move:'bee', girth:.6, half:.47, feelers:true, wings:{url:'worker_bee_wing', at:[.10, .48, .17]}},
+  // lash：伸ばす舌の付け根
+  frog:{url:'poison_frog', move:'frog', girth:.79, half:.6, jaw:[-.02, .5], lash:[0, .455, .44],
+    mouth:{line:[[.217,.417],[.269,.425],[.347,.456],[.434,.486],[.521,.512],[.608,.527]], ramp:.195, fall:[.13,.312], up:[.22,.4], roof:.03, floor:.05, color:0x7a2438, tongue:.5}},
   // radii：頭から尾までの、体の太さの半分（地面に腹をつける高さ）
   leech:{url:'leech', move:'leech', girth:.228, radii:[.182, .177, .185, .198, .208, .206, .186, .152, .128, .112, .096, .078]},
   // drop：あごを回さず、この長さだけ下げる（平たい顔なので）
@@ -64,9 +67,17 @@ export function createBeasts({T, clamp}) {
     return new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
   }
 
+  // 長い舌。先が少しふくらむ。付け根が原点、前へ＋z
+  function lashGeometry() {
+    const shape = new T.LatheGeometry([[0, 0], [.04, .01], [.034, .3], [.03, .82], [.058, .94], [.05, 1.02], [0, 1.06]].map(p => new T.Vector2(...p)), 8).rotateX(Math.PI/2).scale(1.2, .75, 1);
+    const {position, normal} = shape.attributes, color = [];
+    for (let i = 0; i < position.count; i++) { const k = .78+.22*normal.getY(i); color.push(.62*k, .13*k, .19*k); }
+    return shape.setAttribute('color', new T.Float32BufferAttribute(color, 3));
+  }
+
   async function read(look) {
     const cfg = BEASTS[look], {GLTFLoader} = await import('./lib/jsm/loaders/GLTFLoader.js');
-    const gltf = await new GLTFLoader().loadAsync(`./img/3d/mobs/${cfg.url}.glb?v=0.78.1`);
+    const gltf = await new GLTFLoader().loadAsync(`./img/3d/mobs/${cfg.url}.glb?v=0.79.0`);
     let source; gltf.scene.traverse(o => { if (o.isMesh) source = o; });
     const bones = gltf.asset.extras.bones.map(([id, parent, ...at]) => ({id, parent, at})), headBone = bones.findIndex(b => b.id === 'head');
     let {geometry, material} = source, inside = null;
@@ -80,12 +91,13 @@ export function createBeasts({T, clamp}) {
     const inverses = bones.map(({at}) => new T.Matrix4().makeTranslation(-at[0], -at[1], -at[2]));
     const whiskers = cfg.whiskers && {geometry:whiskerGeometry().translate(...bones[headBone].at.map(v => -v)), material:new T.MeshBasicMaterial({color:0xd8ccb8, side:T.DoubleSide})};
     const feelers = cfg.feelers && {geometry:feelerGeometry().translate(...bones[headBone].at.map(v => -v)), material:new T.MeshBasicMaterial({vertexColors:true, side:T.DoubleSide})};
+    const lash = cfg.lash && {geometry:lashGeometry(), material:new T.MeshBasicMaterial({vertexColors:true, side:T.DoubleSide})};
     let wings = null;
     if (cfg.wings) {
-      const map = await new T.TextureLoader().loadAsync(`./img/3d/mobs/${cfg.wings.url}.webp?v=0.78.1`); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
+      const map = await new T.TextureLoader().loadAsync(`./img/3d/mobs/${cfg.wings.url}.webp?v=0.79.0`); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
       wings = {geometry:{L:wingGeometry(1), R:wingGeometry(-1)}, material:new T.MeshBasicMaterial({map, transparent:true, side:T.DoubleSide, depthWrite:false, alphaTest:.04})};
     }
-    return {cfg, bones, inverses, geometry, material, inside, wings, extras:[whiskers, feelers].filter(Boolean)};
+    return {cfg, bones, inverses, geometry, material, inside, wings, lash, extras:[whiskers, feelers].filter(Boolean)};
   }
   // 使う分だけ先に読む。読めなかった時は、部品を組み立てた前の体のまま出す
   const load = looks => Promise.all(looks.filter(look => BEASTS[look] && !models.has(look)).map(async look => {
@@ -93,7 +105,7 @@ export function createBeasts({T, clamp}) {
   }));
 
   function build(look) {
-    const {cfg, bones, inverses, geometry, material, inside, extras, wings} = models.get(look);
+    const {cfg, bones, inverses, geometry, material, inside, extras, wings, lash} = models.get(look);
     const o = new T.Group(), tilt = new T.Group(), J = {}, rest = {};
     o.add(tilt);
     for (const {id, parent, at} of bones) {
@@ -107,6 +119,10 @@ export function createBeasts({T, clamp}) {
     if (inside) { mouth = new T.SkinnedMesh(inside.geometry, inside.material); mouth.name = 'mouth'; mouth.morphTargetInfluences[0] = 1; }
     for (const mesh of [skin, mouth]) if (mesh) { mesh.frustumCulled = false; o.add(mesh); mesh.bind(skeleton, new T.Matrix4()); }
     for (const extra of extras) J.head.add(new T.Mesh(extra.geometry, extra.material));
+    if (lash) {
+      const root = J.lash = new T.Group(), [x, y, z] = bones.find(b => b.id === 'head').at;
+      root.position.set(cfg.lash[0]-x, cfg.lash[1]-y, cfg.lash[2]-z); root.visible = false; root.add(new T.Mesh(lash.geometry, lash.material)); J.head.add(root);
+    }
     const wing = {};
     if (wings) for (const [side, s] of [['L', 1], ['R', -1]]) {
       const w = wing[side] = new T.Mesh(wings.geometry[side], wings.material), [x, y, z] = cfg.wings.at, root = bones[0].at;
@@ -302,8 +318,45 @@ export function createBeasts({T, clamp}) {
     setJaw(m, clamp(now.jaw, 0, 1));
   }
 
+  // ---------- 跳ねるカエル ----------
+  function frog(m, dt) {
+    const {J, rest, now} = m.rig, {t, state, idle} = m, run = m.moving, near = m.dashMode === false;
+    // crouch：しゃがむ深さ　hop：跳んでいる高さ　kick：後ろ足の伸び　reach：前足を前へ　puff：のどと腹のふくらみ　lick：舌の長さ
+    const breath = Math.sin(idle*2.1), p = {jaw:0, head:breath*.02, turn:0, body:0, push:0, crouch:0, kick:0, reach:0, puff:.012*breath, quick:10};
+    let hop = 0, lick = 0;
+    if (run) { // ぴょんぴょん跳ねて寄る
+      const h = (idle*2.2)%1, u = hump(h, .1, .9); hop = u*.3;
+      Object.assign(p, {jaw:.12+.12*u, body:.16*Math.cos(h*Math.PI)*-u, kick:.8*u*(1-h*.5), reach:.5*u, crouch:.05*(1-u), quick:22});
+    }
+    if (state === 'wind') { // しゃがんでのどをふくらませ、口を開ける
+      const u = ramp(t, .05, m.d.wind*.75), open = ramp(t, m.d.wind*.45, m.d.wind*.9);
+      Object.assign(p, {jaw:open*(near ? .9 : .6), head:near ? -.12*u : -.2*u, body:-.06*u, crouch:.04*u, push:-.06*u, puff:.11*u+.015*Math.sin(t*30)*u, quick:14});
+    } else if (state === 'dash') { // 大きく飛びかかる
+      const h = clamp(t/.6, 0, 1), u = Math.sin(h*Math.PI); hop = u*1.05;
+      Object.assign(p, {jaw:1, head:-.12, body:-.42*Math.cos(h*Math.PI), kick:1.15*(1-ramp(h, .6, 1)), reach:.9, quick:24});
+    } else if (state === 'strike') { // 舌ではたく
+      lick = Math.sin(clamp(t/.34, 0, 1)*Math.PI); const u = 1-ramp(t, .26, .45);
+      Object.assign(p, {jaw:.95*u, head:.1*u, body:.05*u, push:.1*u, quick:32});
+    } else if (state === 'hit') Object.assign(p, {jaw:.9, head:-.22, turn:Math.sin(t*25)*.2, crouch:.05, puff:-.04, quick:24});
+    else if (state === 'recover') Object.assign(p, {jaw:.18+.14*Math.sin(idle*8), crouch:.03, puff:.03*Math.sin(idle*8)});
+    else if (state === 'idle' && !run) { // 見回し、のどをふくらませて鳴く
+      const croak = Math.max(0, Math.sin(idle*.5)-.6)/.4; p.turn = Math.sin(idle*.6)*.18; p.puff += croak*.07*(1+Math.sin(idle*14)*.4); p.jaw = croak*(.45+.3*Math.sin(idle*14));
+    }
+    for (const k of ['jaw', 'head', 'turn', 'body', 'push', 'crouch', 'kick', 'reach', 'puff']) now[k] = ease(now[k] || 0, p[k], dt*p.quick);
+    J.body.position.set(0, rest.body.y+hop-now.crouch, rest.body.z+now.push); J.body.rotation.set(now.body, 0, 0);
+    J.chest.rotation.set(0, now.turn*.3, 0); J.chest.scale.set(1+now.puff, 1+now.puff*.6, 1+now.puff*.5);
+    J.head.rotation.set(now.head-now.body*.4, now.turn*.7, 0);
+    for (const side of ['L', 'R']) { // しゃがむ時も足の裏は地面のまま
+      J['f'+side].position.y = rest['f'+side].y+now.crouch; J['b'+side].position.y = rest['b'+side].y+now.crouch;
+      J['f'+side].rotation.x = -now.reach-(hop ? 0 : now.body); J['fp'+side].rotation.x = now.reach*.5;
+      J['b'+side].rotation.x = now.kick-(hop ? 0 : now.body); J['bp'+side].rotation.x = now.kick*.7;
+    }
+    J.lash.visible = lick > .02; J.lash.scale.z = Math.max(.02, lick); J.lash.rotation.set(.16, Math.sin(t*16)*.16*lick, 0);
+    setJaw(m, clamp(now.jaw, 0, 1));
+  }
+
   function animate(m, dt) {
-    if (m.rig.cfg.move) return {bug, shroom, bee, leech}[m.rig.cfg.move](m, dt);
+    if (m.rig.cfg.move) return {bug, shroom, bee, leech, frog}[m.rig.cfg.move](m, dt);
     const {J, rest, now, stride, look} = m.rig, rat = look === 'rat', p = aim(m), run = m.moving, sp = m.speedNow;
     for (const k of ['jaw', 'head', 'turn', 'body', 'push']) now[k] = ease(now[k], p[k], dt*p.quick);
     m.ph += dt*(run ? sp/stride*Math.PI*2 : 0);
@@ -343,6 +396,12 @@ export function createBeasts({T, clamp}) {
       const curl = ramp(m.t, .5, 1.3);
       for (const [i, leg] of ['a', 'm', 'r'].entries()) for (const [side, s] of [['L', 1], ['R', -1]]) { J[leg+side].position.copy(rest[leg+side]); J[leg+side].rotation.set(0, 0, s*(Math.sin(m.t*26+i*2+s)*.3*hump(m.t, .15, 1.2)-.55*curl)); }
       return setPincers(m, m.t < .5 ? 1 : 1-.6*curl);
+    }
+    if (cfg.move === 'frog') { // あお向けにひっくり返って、足をけいれんさせる
+      tilt.rotation.z = m.fall*u*Math.PI/2; raise(Math.hypot(cfg.half*Math.sin(u*Math.PI), cfg.girth*Math.min(0, Math.cos(u*Math.PI))));
+      J.body.position.copy(rest.body); J.body.rotation.set(0, 0, 0); J.chest.rotation.set(0, 0, 0); J.chest.scale.set(1, 1, 1); J.head.rotation.set(0, 0, 0); J.lash.visible = false;
+      for (const [side, s] of [['L', 1], ['R', -1]]) { J['f'+side].position.copy(rest['f'+side]); J['b'+side].position.copy(rest['b'+side]); J['f'+side].rotation.x = -.3*limp+kick*s; J['fp'+side].rotation.x = .3*limp; J['b'+side].rotation.x = .45*limp-kick*s*1.3; J['bp'+side].rotation.x = .4*limp; }
+      return setJaw(m, m.t < .5 ? 1 : 1-.6*ramp(m.t, .5, 1.2));
     }
     if (cfg.move === 'bee') { // 羽が止まって落ち、あお向けで足をちぢめる
       tilt.rotation.z = m.fall*u*Math.PI/2; raise((m.alt+Math.hypot(cfg.half*Math.sin(u*Math.PI), cfg.girth*Math.min(0, Math.cos(u*Math.PI)))*m.scale)/m.scale);
