@@ -35,17 +35,17 @@ button:disabled{opacity:.58}
 <p class="eyebrow">狩猟譚</p>
 <h1 id="game">禍獣討伐録</h1>
 <p class="tag">里の灯がともる。狩りの朝が来る。</p>
-<a class="start" href="start-menu.html?v=0.109.0">猟火の里へ<span aria-hidden="true">›</span></a>
+<a class="start" href="start-menu.html?v=0.110.0">猟火の里へ<span aria-hidden="true">›</span></a>
 </div>
-<div class="title-footer"><nav aria-label="モデル確認・狩猟メニュー"><a href="wardrobe.html?v=0.109.0">防具目録</a><a href="weapon-gallery.html?v=0.109.0">武器目録</a><a href="enemy-gallery.html?v=0.108.0">獣生態録</a><a href="#hunt-menu">狩猟・討伐所メニュー</a></nav><span class="preview">v0.109.0</span></div>
+<div class="title-footer"><nav aria-label="モデル確認・狩猟メニュー"><a href="wardrobe.html?v=0.110.0">防具目録</a><a href="weapon-gallery.html?v=0.110.0">武器目録</a><a href="enemy-gallery.html?v=0.108.0">獣生態録</a><a href="#hunt-menu">狩猟・討伐所メニュー</a></nav><span class="preview">v0.110.0</span></div>
 </header>
 <main id="hunt-menu" aria-labelledby="hunt-menu-heading">
 <h2 id="hunt-menu-heading">狩猟・討伐所メニュー</h2>
 <section>
-<h2>モデル確認</h2><ul><li><a href="wardrobe.html?v=0.109.0">防具目録</a></li><li><a href="weapon-gallery.html?v=0.109.0">武器目録</a></li><li><a href="enemy-gallery.html?v=0.108.0">獣生態録（大型獣と小型獣の見た目・動き）</a></li></ul></section><section>
+<h2>モデル確認</h2><ul><li><a href="wardrobe.html?v=0.110.0">防具目録</a></li><li><a href="weapon-gallery.html?v=0.110.0">武器目録</a></li><li><a href="enemy-gallery.html?v=0.108.0">獣生態録（大型獣と小型獣の見た目・動き）</a></li></ul></section><section>
 <h2>拠点</h2>
 <ul>
-<li><a href="start-menu.html?v=0.109.0" style="font-size:1.25rem;padding:20px;background:linear-gradient(#5a3418,#3a2010);border-color:#e0b060">猟火の里へ（鍛冶処・万屋・討伐所）</a></li>
+<li><a href="start-menu.html?v=0.110.0" style="font-size:1.25rem;padding:20px;background:linear-gradient(#5a3418,#3a2010);border-color:#e0b060">猟火の里へ（鍛冶処・万屋・討伐所）</a></li>
 </ul>
 </section>
 <section>
@@ -100,7 +100,7 @@ button:disabled{opacity:.58}
 </main>
 <script type="module">
 // 狩場は順番に開く（前の狩場の大型獣をすべて狩ると次が出る）
-import {stageOf, stageOpen} from './progression.js?v=0.109.0';
+import {stageOf, stageOpen} from './progression.js?v=0.110.0';
 for (const link of document.querySelectorAll('main section a[href^="hunt3d.html"]')) {
   const enemy = new URL(link.href).searchParams.get('enemy') || (new URL(link.href).search ? '' : 'meadow_bull');
   if (!enemy) continue;
