@@ -3,7 +3,7 @@
 // 1枚の皮のGLBと骨（asset.extras.bones）。形と絵は全員で共有し、骨だけ1匹ずつ持つ。
 // 口は開閉する。ネズミは開いた口の形なので閉じる方へ、ほかは口の線で切って下あごを開く。虫は左右の大あごを開く。
 // 見た目だけで、当たりや強さには関わらない。
-import {openMouth, gripSkin, insideMesh, hingeOf} from './boss-mouth.js?v=0.75.1';
+import {openMouth, gripSkin, insideMesh, hingeOf} from './boss-mouth.js?v=0.76.1';
 
 // girth：横倒しになった時に地面から浮かせる高さ　jaw：[閉じた角度, いっぱいに開いた角度]
 const BEASTS = {
@@ -38,7 +38,7 @@ export function createBeasts({T, clamp}) {
 
   async function read(look) {
     const cfg = BEASTS[look], {GLTFLoader} = await import('./lib/jsm/loaders/GLTFLoader.js');
-    const gltf = await new GLTFLoader().loadAsync(`./img/3d/mobs/${cfg.url}.glb?v=0.75.1`);
+    const gltf = await new GLTFLoader().loadAsync(`./img/3d/mobs/${cfg.url}.glb?v=0.76.1`);
     let source; gltf.scene.traverse(o => { if (o.isMesh) source = o; });
     const bones = gltf.asset.extras.bones.map(([id, parent, ...at]) => ({id, parent, at})), headBone = bones.findIndex(b => b.id === 'head');
     let {geometry, material} = source, inside = null;
