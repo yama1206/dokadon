@@ -1,4 +1,4 @@
-const PROTOCOL = 1;
+const PROTOCOL = 2; // 狩り場の形や送る中身を変えたら上げる（違う版どうしはつながらない）
 // Low-latency state channel is enabled by default; netfast=0 selects reliable-only mode.
 const fastEnabled=()=>new URLSearchParams(location.search).get('netfast')!=='0';
 const PREFIX = 'dokadon3d-room-';
@@ -187,7 +187,7 @@ async function guestRoom(Peer,code) {
 }
 
 export async function createPeerRoom(mode,code,bossId,{retry=0}={}) {
-  if(mode==='lhost'||mode==='lguest')return localRoom(mode,code,bossId);
+  if(mode==='lhost'||mode==='lguest')return localRoom(mode,code,bossId,retry);
   const Peer=await peerLibrary();
   // 村と狩り場を行き来するときは、相手の準備ができるまで少し待ってつなぎ直す
   const until=Date.now()+retry*1000;
@@ -198,14 +198,14 @@ export async function createPeerRoom(mode,code,bossId,{retry=0}={}) {
 }
 
 // 同じブラウザの別タブどうしで試すための部屋（BroadcastChannel）
-function localRoom(mode,code,bossId) {
+function localRoom(mode,code,bossId,retry=0) {
   code=/^[0-9]{6}$/.test(code||'')?code:String(Math.floor(Math.random()*1e6)).padStart(6,'0');
   const ch=new BroadcastChannel(PREFIX+code);
   if(mode==='lhost'){
-    const members=new Set();
+    const members=new Set(),welcomed=new Map();
     const transport=endpoint('p1',data=>ch.postMessage({from:'p1',data}));
     ch.onmessage=({data:m})=>{
-      if(m.hello){const id=['p2','p3','p4','p5'].find(c=>!members.has(c));if(!id)return;members.add(id);ch.postMessage({welcome:m.hello,id,bossId});return}
+      if(m.hello){if(welcomed.has(m.hello)){ch.postMessage({welcome:m.hello,id:welcomed.get(m.hello),bossId});return}const id=['p2','p3','p4','p5'].find(c=>!members.has(c));if(!id)return;members.add(id);welcomed.set(m.hello,id);ch.postMessage({welcome:m.hello,id,bossId});return}
       if(m.bye){members.delete(m.bye);transport.leave(m.bye);return}
       if(m.from&&m.from!=='p1'&&!m.to)transport.message(m.from,m.data);
     };
@@ -214,15 +214,17 @@ function localRoom(mode,code,bossId) {
   }
   return new Promise((resolve,reject)=>{
     const nonce=Math.random().toString(36).slice(2);let transport;
-    const timer=setTimeout(()=>reject(new Error('部屋に接続できません。')),5000);
+    // ホストの読み込みが終わるまで、入れてもらえるよう言い直す
+    const call=()=>ch.postMessage({hello:nonce}),again=setInterval(call,500);
+    const timer=setTimeout(()=>{clearInterval(again);ch.close();reject(new Error('部屋に接続できません。'))},5000+retry*1000);
     ch.onmessage=({data:m})=>{
-      if(m.welcome===nonce){clearTimeout(timer);const id=m.id;transport=endpoint(id,data=>ch.postMessage({from:id,data}));
+      if(m.welcome===nonce){if(transport)return;clearTimeout(timer);clearInterval(again);const id=m.id;transport=endpoint(id,data=>ch.postMessage({from:id,data}));
         addEventListener('pagehide',()=>ch.postMessage({bye:id}));
         resolve({transport,bossId:m.bossId,code,close:()=>{ch.postMessage({bye:id});ch.close()}});return}
       if(!transport)return;
       if(m.hostgone){transport.disconnect();return}
       if(m.from==='p1')transport.message('p1',m.data);
     };
-    ch.postMessage({hello:nonce});
+    call();
   });
 }

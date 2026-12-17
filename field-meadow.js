@@ -1,10 +1,10 @@
 // ===== ステージ1「草原」の広いマップの景色 =====
-// 形（エリア・道・岩と木の場所）は field-map.js が決める。ここは、その形に地形と草木をかぶせる。絵は stage-meadow.js と同じ物を使う。
+// 形（エリア・道・岩と木の場所）は field-map.js が決める。ここは、その形に地形と草木をかぶせる。絵と木は stage-meadow.js にある。
 import {buildSky, bushShape, farTree, foliageMaterial, growGrass, lightUp, loadTextures, merge, mix, natureMaterial, patchShaders,
-  rockGeometry, scatter, seeded, steepness, step, treePicture, useLift} from './stage-kit.js?v=0.96.0';
-import {BUSH, DIR, FIR, OAK, PICTURES, broadTree, firTree} from './stage-meadow.js?v=0.96.0';
-import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, tentGeometry} from './field-kit.js?v=0.96.0';
-import {createField} from './field-map.js?v=0.96.0';
+  rockGeometry, scatter, seeded, steepness, step, treePicture, useLift} from './stage-kit.js?v=0.98.0';
+import {BUSH, DIR, FIR, OAK, PICTURES, broadTree, firTree} from './stage-meadow.js?v=0.98.0';
+import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, tentGeometry} from './field-kit.js?v=0.98.0';
+import {createField} from './field-map.js?v=0.98.0';
 
 function shape(field) {
   const {land} = field;

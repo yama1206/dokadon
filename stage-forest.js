@@ -1,8 +1,6 @@
-// ===== ステージ2「緑風の森林」の景色：苔むした巨木に囲まれた、木もれ日の広場 =====
-// 仕組みは stage-kit.js。ここは森の形と、置く物を決める。
+// ===== ステージ2「緑風の森林」の巨木・きのこ・光と絵（field-forest.js が使う） =====
 // 遠景は img/3d/stages/forest/far.webp を置き換えるだけで替わる。石と崖の絵は草原と同じ物を使う。
-import {apart, buildLand, buildSky, bushShape, cards, farTree, floating, foliageMaterial, growGrass, lightUp, loadTextures, merge, mix, natureMaterial, patchShaders, pie, placer,
-  rockGeometry, scatter, seeded, stageOf, steepness, step, treePicture, tubes} from './stage-kit.js?v=0.96.0';
+import {cards, merge, mix, step, tubes} from './stage-kit.js?v=0.98.0';
 
 export const DIR = './img/3d/stages/forest/', SHARED = './img/3d/stages/meadow/';
 // 画像と、読めない時の色
@@ -10,27 +8,6 @@ export const PICTURES = {grass:[DIR+'grass.webp', 0x4f7f33], dirt:[DIR+'dirt.web
 // 木の絵（trees.webp）の置き場所 [列, 上から何段目, 縦横比]
 export const LEAVES = [0, 0, 1.29], FERN = [1, 0, 1.127], VINE = [0, 1, 1.023], GIANT = [1, 1, .913];
 
-// ---------- 地形：苔の土手と、ところどころの低い岩の段。半径57より内側は0 ----------
-const edgeAt = a => 60.4+1.5*Math.sin(3*a+2)+.9*Math.sin(8*a)+.4*Math.sin(21*a);
-const ledgeAt = a => step(.35, .75, Math.sin(3*a+.5)+.35*Math.sin(7*a+1));
-export function landHeight(x, z) {
-  const r = Math.hypot(x, z);
-  if (r < 57) return 0;
-  const a = Math.atan2(z, x), out = r-edgeAt(a);
-  if (out <= 0) return 0;
-  const bank = 1.5*step(0, 4, out)*(.65+.35*Math.sin(5*a)), ledge = (3.6+.9*Math.sin(11*a))*step(0, 1.5, out+.4*Math.sin(a*37));
-  return mix(bank, ledge, ledgeAt(a))+4.5*step(4, 34, out)+1.1*Math.sin(x*.13+1)*Math.sin(z*.15)*step(4, 14, out)-30*step(135, 195, r);
-}
-const PATCHES = [[0,0,12],[15,13,7],[26,24,6],[-17,-12,7],[-30,-20,6],[12,-27,7],[-12,28,7],[36,-9,6]];
-function dirtAt(x, z) {
-  const n = 2.6*Math.sin(x*.42+z*.17)+2.1*Math.sin(z*.51-x*.23+1)+1.2*Math.sin(x*.93+z*.8);
-  let d = 0;
-  for (const [px, pz, r] of PATCHES) d = Math.max(d, 1-step(r-4, r+4, Math.hypot(x-px, z-pz)+n));
-  return d;
-}
-const LAND = {height:landHeight, edge:edgeAt, foot:() => 1, dirt:(x, z, r) => r < 48 ? dirtAt(x, z) : 0,
-  stone:(x, z, r) => r > 26 && r < 57 ? .8*step(.9, 1, Math.sin(x*.19+2)*Math.sin(z*.23+1)+.12*Math.sin(x*1.1+z*.7)) : 0,
-  outer:[0,.4,.8,1.2,1.6,2.2,3,4,5.5,7.5,10,13,17,21,26,32,40,52,66,82,100,120,140]};
 // 土と岩は苔の色に寄せ、地面に木もれ日のまだらを付ける
 export const LOOK = {name:'forest', grass:'vec3(1.12,1.,1.5)', dirt:1.75, dirtSize:.42, wall:'vec3(1.5,1.65,1.1)', rock:'vec3(1.5,1.6,1.15)', moss:[.3, .62],
   land:`vec2 q=p*.34;float leaf=sin(q.x+sin(q.y*.8)*1.3)*sin(q.y*1.1+sin(q.x*.9)*1.5)+.5*sin(p.x*1.3+sin(p.y*.9))*sin(p.y*1.15+1.);
@@ -94,67 +71,4 @@ export function sunbeams(T, random, time, spots) { // 木もれ日の光の柱�
       }`}));
   beams.frustumCulled = false; beams.renderOrder = 3;
   return beams;
-}
-
-// ---------- 置く ----------
-function plants(T, scene, tex, time, lite) {
-  const random = seeded(20261218), rnd = (a, b) => a+random()*(b-a), leaf = foliageMaterial(T), rock = natureMaterial(T, tex, 'rock', LOOK);
-  const wood = new T.MeshLambertMaterial({vertexColors:true, color:0xe8dcc4, map:tex.bark.value});
-  tex.bark.ready = image => { wood.map = image; }; treePicture(T, [leaf], DIR+'trees.webp');
-  const slope = (x, z) => steepness(landHeight, x, z), place = placer(random, landHeight);
-
-  // 巨木：根の先まで半径57.5より外に置く
-  const giants = place(30, 64.5, 84, (x, z, r, a, out) => apart(8.2, out)(x, z));
-  for (const t of giants) { const s = Math.min(rnd(.9, 1.35), (t.r-57.5)/4.9), v = rnd(.9, 1.1); t.s = [s, s*rnd(.92, 1.12), s]; t.y -= .25; t.tint = [v*rnd(.9, 1.06), v, v*.92]; }
-  for (const part of [0, 1]) {
-    const g = giantTree(T, random), list = giants.filter((_, i) => i%2 === part);
-    scatter(T, scene, g.leaf, leaf, list, pie(4)); scatter(T, scene, g.trunk, wood, list.map(t => ({...t, tint:null})), pie(4));
-  }
-  const back = place(90, 86, 135, (x, z, r, a, out) => apart(6, out)(x, z));
-  for (const t of back) { const s = rnd(.85, 1.35), v = rnd(.8, 1); t.s = [s, s, s]; t.y -= .6; t.tint = [v*.92, v, v*.95]; }
-  scatter(T, scene, farTree(T, GIANT, 23).leaf, leaf, back, pie(4));
-
-  // 岩：苔をかぶせる
-  const rocks = [];
-  for (const o of place(34, 59.5, 76, (x, z, r, a, out) => apart(4, out)(x, z) && apart(4.5, giants)(x, z))) {
-    const s = Math.min(rnd(.7, 2.3), (o.r-57.6)/1.4); if (s > .45) rocks.push({...o, y:o.y-s*.2, s:[s*rnd(.9, 1.35), s*rnd(.7, 1), s*rnd(.9, 1.25)], tint:Array(3).fill(rnd(.88, 1.08))});
-  }
-  scatter(T, scene, rockGeometry(T, random), rock, rocks, pie(4));
-
-  // 倒れた木：広場のふちにそって寝かせる
-  const logs = [.4, 2.1, 3.7, 5.3].map(a => ({x:Math.cos(a)*61, z:Math.sin(a)*61, y:landHeight(Math.cos(a)*61, Math.sin(a)*61)-.1, turn:-a+.12, s:[1, 1, 1]}));
-  scatter(T, scene, logShape(T), wood, logs, () => 0);
-
-  // シダ：ふちは大きく、広場の中は小さくまばらに
-  const ferns = place(lite ? 110 : 170, 58.6, 84, (x, z, r, a, out) => slope(x, z) < 1 && apart(1.7, out)(x, z));
-  for (const b of ferns) { const s = Math.min(rnd(.7, 1.7), (b.r-57.4)*.75); b.s = [s*1.2, s, s*1.2]; }
-  const small = place(38, 30, 56, (x, z, r, a, out) => dirtAt(x, z) < .2 && apart(3, out)(x, z));
-  for (const b of small) { const s = rnd(.26, .42); b.s = [s*1.2, s, s*1.2]; }
-  for (const b of [...ferns, ...small]) { const v = rnd(.5, .74); b.tint = [v*.9, v*1.08, v*.72]; }
-  scatter(T, scene, bushShape(T, FERN), leaf, [...ferns, ...small], pie(4));
-
-  // きのこ：巨木の根もとと、ふちのあちこち
-  const caps = place(46, 58, 72, (x, z, r, a, out) => slope(x, z) < .6 && apart(2, out)(x, z));
-  for (const m of caps) { const s = rnd(.7, 1.7), v = rnd(.85, 1.1); m.s = [s, s*rnd(.9, 1.3), s]; m.y -= .03; m.tint = random() < .3 ? [v*.75, v*1.25, v*2] : [v, v, v]; }
-  scatter(T, scene, mushroomShape(T), new T.MeshLambertMaterial({vertexColors:true}), caps, pie(4));
-
-  const grass = place(lite ? 2800 : 5200, 3, 66, (x, z) => {
-    if (random() < .95*dirtAt(x, z)) return false;
-    return Math.sin(x*.31+z*.12)+Math.sin(z*.37-x*.15+2)+rnd(-1.4, 1.4) > -.3;
-  });
-  for (const o of grass) { const s = rnd(.7, 1.25)*(o.r > 49 ? 1.6 : 1), v = rnd(.8, 1.12); o.s = [s, s*rnd(.8, 1.15), s]; o.tint = [.15*v*rnd(.85, 1.4), .28*v, .06*v]; }
-  return growGrass(T, scene, time, lite, grass);
-}
-
-export function buildStage({T, scene, lite = false}) {
-  patchShaders(T);
-  const time = {value:0}, random = seeded(5), tex = loadTextures(T, PICTURES), sky = buildSky(T, {file:DIR+'far.webp', repeat:2, bottom:-8.5, haze:[.36, .56, .42, .55]});
-  scene.add(sky); scene.userData.sky = sky;
-  lightUp(T, scene, {fog:[0x8fbd9c, 38, 210], sky:0xe2f7e4, ground:0x6f8a52, fill:1.85, sun:0xffefc4, power:2.5});
-  scene.add(buildLand(T, natureMaterial(T, tex, 'land', LOOK), LAND));
-  const count = lite ? 50 : 110, dots = floating(T, random, time, count, [.95, 1, .6]);
-  // 広場の真ん中には置かない
-  const beams = Array.from({length:13}, (_, i) => { const a = i/13*Math.PI*2+random()*.3, r = 40+random()*21; return {x:Math.cos(a)*r, y:0, z:Math.sin(a)*r}; });
-  scene.add(sunbeams(T, random, time, beams), dots);
-  return stageOf({height:landHeight, time, tufts:plants(T, scene, tex, time, lite), quality:ratio => dots.geometry.setDrawRange(0, Math.ceil(count*ratio))});
 }

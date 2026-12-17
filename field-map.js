@@ -1,7 +1,7 @@
 // ===== 歩き回れる広いマップの形 =====
 // もんだん（2D）の FIXED_MAPS と同じ並びのエリアと道を、3Dの広さに直したもの。見た目は field-meadow.js・field-forest.js が作る。
 // 形は決まった種から作るので、いつも同じになる。座標は x が東、z が南。戦いの計算は高さ0の平らな地面のまま。
-import {clamp, seeded} from './stage-kit.js?v=0.96.0';
+import {clamp, seeded} from './stage-kit.js?v=0.98.0';
 
 export const TILE = 2.2; // もんだんの1マスを何mにするか
 const STEP = 2.5;        // 段1つ分の高さ（見た目だけ）
@@ -44,7 +44,7 @@ const MAPS = {
     ],
     links:[[0,1],[1,2],[2,3],[1,4],[2,5],[4,5],[4,6],[4,7],[6,8],[5,9],[7,9],[7,10],[9,10]],
     // 森の小川。歩いては渡れず、木の橋（bridges：橋のかかる道）だけ通れる
-    creek:[[70,-24],[71,0],[72,20],[69,36],[71,52],[75,64],[77,80],[78,104]], creekWide:1.8, bridges:[[4,7],[5,9],[6,8]], bridgeWide:2.9,
+    creek:[[70,-24],[71,0],[72,20],[69,36],[71,52],[75,64],[77,80],[78,104]], creekWide:1.8, bridges:[[4,7],[5,9],[6,8]], bridgeWide:1.45,
     rocks:[[45,41,2],[57,50,1]], pillars:[[50,13],[61,13],[49,21.5],[61,21.5],[55.5,10.6]], tower:[56.5,41],
     logs:[[35.5,26.5,.7],[84,11.5,1.2],[94.5,17,2.2]], treeSize:1.15,
     scatter:[{n:30, kind:'tree', areas:[1,2,3,4,6,7,8,9]}, {n:3, kind:'tree', areas:[5]}, {n:5, kind:'tree', areas:[10]}, {n:6, kind:'rock', areas:[1,2,6,7,8,9]}],
@@ -166,8 +166,8 @@ export function createField(stage) {
   // ---------- 道さがし（大きな体用）：目的地からの歩数の表を作り、数の小さい方へ進む ----------
   const CELL = 2, cx = Math.ceil(map.W*TILE/CELL), cz = Math.ceil(map.H*TILE/CELL), ox = -cx*CELL/2, oz = -cz*CELL/2;
   const inStart = (x, z) => Math.hypot((x-start.x)/(start.rx+3), (z-start.z)/(start.rz+3)) < 1;
-  const free = new Uint8Array(cx*cz);
-  for (let k = 0; k < free.length; k++) { const x = ox+(k%cx+.5)*CELL, z = oz+(Math.floor(k/cx)+.5)*CELL; free[k] = room(x, z) > 2 && !inStart(x, z) ? 1 : 0; }
+  const free = new Uint8Array(cx*cz); // 大きな体で通れる升。橋は細いので、少しゆるく見る
+  for (let k = 0; k < free.length; k++) { const x = ox+(k%cx+.5)*CELL, z = oz+(Math.floor(k/cx)+.5)*CELL; free[k] = room(x, z) > (bridges.some(b => Math.hypot(x-b.x, z-b.z) < b.long+3) ? 1.5 : 2) && !inStart(x, z) ? 1 : 0; }
   const cellOf = p => clamp(Math.floor((p.z-oz)/CELL), 0, cz-1)*cx+clamp(Math.floor((p.x-ox)/CELL), 0, cx-1);
   const middle = k => ({x:ox+(k%cx+.5)*CELL, z:oz+(Math.floor(k/cx)+.5)*CELL});
   const around = (k, reachCells) => { const list = [], i = k%cx, j = Math.floor(k/cx); for (let b = Math.max(0, j-reachCells); b <= Math.min(cz-1, j+reachCells); b++) for (let a = Math.max(0, i-reachCells); a <= Math.min(cx-1, i+reachCells); a++) list.push(b*cx+a); return list; };
