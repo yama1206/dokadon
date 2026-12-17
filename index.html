@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script src="./no-zoom.js?v=0.99.2"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script src="./no-zoom.js?v=0.100.0"></script>
 <title>禍獣討伐録</title>
 <link rel="stylesheet" href="title-screen.css?v=0.82.0">
 <style>
@@ -35,17 +35,17 @@ button:disabled{opacity:.58}
 <p class="eyebrow">ACTION HUNTING</p>
 <h1 id="game">禍獣討伐録</h1>
 <p class="tag">村の灯がともる。狩りの朝が来る。</p>
-<a class="start" href="start-menu.html?v=0.99.2">猟火の里へ<span aria-hidden="true">›</span></a>
+<a class="start" href="start-menu.html?v=0.100.0">猟火の里へ<span aria-hidden="true">›</span></a>
 </div>
-<div class="title-footer"><nav aria-label="モデル確認・狩猟メニュー"><a href="wardrobe.html?v=0.99.2">防具ギャラリー</a><a href="enemy-gallery.html?v=0.82.0">敵ギャラリー</a><a href="#hunt-menu">狩猟・集会所メニュー</a></nav><span class="preview">v0.99.2</span></div>
+<div class="title-footer"><nav aria-label="モデル確認・狩猟メニュー"><a href="wardrobe.html?v=0.100.0">防具ギャラリー</a><a href="enemy-gallery.html?v=0.82.0">敵ギャラリー</a><a href="#hunt-menu">狩猟・集会所メニュー</a></nav><span class="preview">v0.100.0</span></div>
 </header>
 <main id="hunt-menu" aria-labelledby="hunt-menu-heading">
 <h2 id="hunt-menu-heading">狩猟・集会所メニュー</h2>
 <section>
-<h2>モデル確認</h2><ul><li><a href="wardrobe.html?v=0.99.2">防具ギャラリー</a></li><li><a href="enemy-gallery.html?v=0.82.0">敵ギャラリー（ボスとザコの見た目・動き）</a></li></ul></section><section>
+<h2>モデル確認</h2><ul><li><a href="wardrobe.html?v=0.100.0">防具ギャラリー</a></li><li><a href="enemy-gallery.html?v=0.82.0">敵ギャラリー（ボスとザコの見た目・動き）</a></li></ul></section><section>
 <h2>拠点</h2>
 <ul>
-<li><a href="start-menu.html?v=0.99.2" style="font-size:1.25rem;padding:20px;background:linear-gradient(#5a3418,#3a2010);border-color:#e0b060">猟火の里へ（鍛冶屋・よろず屋・集会所）</a></li>
+<li><a href="start-menu.html?v=0.100.0" style="font-size:1.25rem;padding:20px;background:linear-gradient(#5a3418,#3a2010);border-color:#e0b060">猟火の里へ（鍛冶屋・よろず屋・集会所）</a></li>
 </ul>
 </section>
 <section>
@@ -113,7 +113,7 @@ for (const link of document.querySelectorAll('main section a[href^="hunt3d.html"
 }
 </script>
 <script type="module">
-import {runPadNav} from './pad-nav.js?v=0.99.2';
+import {runPadNav} from './pad-nav.js?v=0.100.0';
 const start=document.querySelector('.start');
 runPadNav({first:()=>start,back(){start.focus();scrollTo(0,0)}});
 </script>

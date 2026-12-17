@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="./no-zoom.js?v=0.99.2"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="./no-zoom.js?v=0.100.0"></script>
 <title>禍獣討伐録</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
@@ -115,7 +115,7 @@ import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.88.0';
-import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.99.2';
+import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.100.0';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.94.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.88.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.94.0';
@@ -127,12 +127,13 @@ import {BossTelegraph} from './boss-telegraph.js?v=0.89.1';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
 import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.66.0';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.59.6';
-import { weaponMoves, moveNames, controlHelp } from './lib/jsm/dokadon/hunter-moves.js?v=0.99.2';
-import {activePad,createPadNav,padDown,padName,padStick,runPadNav} from './pad-nav.js?v=0.99.2';
+import { weaponMoves, moveNames, controlHelp } from './lib/jsm/dokadon/hunter-moves.js?v=0.100.0';
+import {activePad,createPadNav,padDown,padName,padStick,runPadNav} from './pad-nav.js?v=0.100.0';
+import {loadWeaponModel,poseGear} from './lib/jsm/dokadon/weapon-models.js?v=0.100.0';
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.88.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.99.2',$=id=>document.getElementById(id);
+const T=THREE,VER='0.100.0',$=id=>document.getElementById(id);
 // コントローラーからは新しいタブを開けないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 $('pzgallery').addEventListener('click',e=>{const url='wardrobe.html?v='+VER;
  if(navigator.userActivation?.isActive!==false){window.open(url,'_blank','noopener');return}
@@ -253,7 +254,19 @@ const C={skin:0xf2c9a0,fur:0x7a3a24,furL:0xa85c36,lea:0x5a3a24,leaD:0x3a2618,iro
 
 // ===== ハンター（暴角獣の素材の防具・大剣） =====
 
-function buildSword(item=weapon){
+// 三面図から作ったモデルがある武器（鉄シリーズ）。盾・鞘も同じ材料なので、溜めの光は武器ごとにまとめて光る
+function buildModelSword(model){
+ const sw=new T.Group(),bm=new T.MeshToonMaterial({map:model.map,gradientMap:gtex});sw.name='sword';
+ const mesh=name=>{if(!model.parts[name])return null;const m=new T.Mesh(model.parts[name],bm);m.name=name;m.castShadow=true;return m};
+ // 弓は左手に持つので、右手の武器（sw）には入れず poseGear で置く
+ const blade=mesh('blade'),bow=model.key==='iron_bow';if(!bow)sw.add(blade);
+ return {sword:sw,bladeMat:bm,gear:{shield:mesh('shield'),saya:mesh('saya'),bow:bow?blade:null},arrow:model.parts.arrow||null}}
+// 鞘は背中につける。盾と弓は poseGear が毎フレーム置く
+function mountGear(J,gear){
+ if(gear?.saya){J.chest.add(gear.saya);gear.saya.position.set(0,0,0);gear.saya.quaternion.identity();gear.saya.applyMatrix4(SW_BACK)}
+}
+function buildSword(item=weapon,model=null){
+ if(model&&!STUDIO_FIT)return buildModelSword(model);
  // 大剣（暴角獣の角の刃）
  const sw=new T.Group();sw.name='sword';const bm=new T.MeshToonMaterial({color:C.ivory,gradientMap:gtex});
  part(sw,CYL,C.lea,[0,0,-0.15],[0.028,0.36,0.028],[Math.PI/2,0,0],0.008);part(sw,SPH,C.iron,[0,0,-0.34],[0.04,0.04,0.04],null,0.008);
@@ -811,7 +824,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  }catch(error){if(STUDIO_FIT)throw error;console.warn('防具画像一覧を取得できません',error)}
  const active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
  if(!STUDIO_FIT){
-  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.99.2');
+  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.100.0');
   const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
   const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
   try{
@@ -868,6 +881,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
 const H={};
 function hunterInit(b){Object.assign(H,b);if(H.sets)drawEq();if(H.skinned){H.J.handR.scale.set(1,1,1);H.J.handL.scale.set(1,1,1)}scene.add(H.o);mkHunterClips(H.rig);
  if(weapon.type==='dual')H.offhand=H.sword.clone();
+ mountGear(H.J,H.gear);
  // もんだんモーションの武器の種類（槍は盾槍、太刀は大剣の動きを使う）
  H.weaponLook={lance:'spear',tachi:'greatsword'}[weapon.type]||weapon.type;
  H.pose=P(H.rig,STAND);H.prev=P(H.rig,STAND);H.tmp=P(H.rig,STAND);
@@ -1026,7 +1040,7 @@ function holdSword(inHand){
    const key=side>0?'gripR':'gripL',grip=H[key]||(H[key]=new T.Group());
    hand.add(grip);grip.position.set(0,H.skinned?-.075:-.05,.01);grip.scale.set(1/hand.scale.x,1/hand.scale.y,1/hand.scale.z);
    grip.add(blade)}
-  else{H.J.chest.add(blade);blade.applyMatrix4(SW_BACK);blade.position.x+=side<0?-.20:0}
+  else{H.J.chest.add(blade);blade.applyMatrix4(SW_BACK);blade.position.x+=side<0?-.20:0;if(weapon.type==='hammer')blade.position.z-=.12}
  }
  H.inHand=inHand;
 }
@@ -1768,7 +1782,7 @@ function alternateAttack(c,spheres){
   for(let i=0;i<count;i++){
    const yaw=H.yaw+(i-(count-1)*.5)*.09;
    const direction=V(Math.sin(yaw),0,Math.cos(yaw));
-   const mesh=new T.Mesh(weaponType.bow?arrowGeometry:throwingGeometry,H.bladeMat);
+   const mesh=new T.Mesh(weaponType.bow?H.arrow||arrowGeometry:throwingGeometry,H.bladeMat);
    mesh.position.copy(V(H.x,1.30,H.z).addScaledVector(direction,.47));
    mesh.rotation.y=yaw;scene.add(mesh);
    shots.push({mesh,direction,left:weaponType.bow?(c.pierce?30:22):14,damage:c.dmg[0]*scale/count,level,stop:c.stop,pierce:c.pierce,struck:new Set()});
@@ -2065,6 +2079,7 @@ async function loadRemoteBody(model,id,look,key){
    speed+=(velocity-speed)*Math.min(1,dt*9);time+=dt;
    if(player.pose)mate.hold(showPose(mate,HN,player.pose,first?1:Math.min(1,dt*18),_q));
    else{animate(mate,speed>.15&&backward?'backward':speed>3.5?'run':speed>.15?'walk':'idle',time,H.motionAssets||{});mate.hold(false)}
+   poseGear(mate,mate.inHand);
    mate.clothes?.update(dt,{speed,yaw:player.yaw,lift:mate.body.position.y},model.position.distanceTo(cam.position));
   };
  }catch(error){
@@ -2249,23 +2264,25 @@ function labelSprite(text){const c=document.createElement('canvas');c.width=128;
 // 届いた装備・武器・性別と顔で、仲間ひとり分の姿を作る（村と狩りで共通）
 async function dressRemoteHunter(look,id){const valid={};for(const [slot] of SLOTS)valid[slot]=typeof look?.[slot]==='string'?look[slot]:'none';
  const item=equipment(look?.weapon),held=item?.slot==='weapon'?item:equipment('starter');
- const hb=buildSword(held),r=await buildSkinnedHunter(hb.sword,hb.bladeMat,valid,look?.appearance);
+ const hb=buildSword(held,await loadWeaponModel(held,QV)),r=await buildSkinnedHunter(hb.sword,hb.bladeMat,valid,look?.appearance);
+ mountGear(r.J,hb.gear);
  r.J.handR.scale.set(1,1,1);r.J.handL.scale.set(1,1,1);
  const blades=[[r.sword,'handR',0]];if(held.type==='dual')blades.push([r.sword.clone(),'handL',-.2]);
  let inHand=null;
  // 武器を背中に負うか、手に持つか
  const hold=on=>{if(on===inHand)return;inHand=on;
   for(const [blade,hand,side] of blades){blade.position.set(0,0,0);blade.quaternion.identity();blade.scale.set(1,1,1);
-   if(on){blade.position.set(0,-.075,.01);r.J[hand].add(blade)}else{r.J.chest.add(blade);blade.applyMatrix4(SW_BACK);blade.position.x+=side}}};
+   if(on){blade.position.set(0,-.075,.01);r.J[hand].add(blade)}else{r.J.chest.add(blade);blade.applyMatrix4(SW_BACK);blade.position.x+=side;if(held.type==='hammer')blade.position.z-=.12}}};
  hold(false);
  r.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});const label=labelSprite(String(id).toUpperCase());label.position.y=2.25;r.o.add(label);
- return {...r,hold,dispose(){r.o.removeFromParent();label.material.map.dispose();label.material.dispose();for(const list of Object.values(r.active||{}))list.forEach(a=>a.dispose());r.base?.dispose()}}}
+ return {...r,hold,gear:hb.gear,get inHand(){return inHand},dispose(){r.o.removeFromParent();label.material.map.dispose();label.material.dispose();for(const list of Object.values(r.active||{}))list.forEach(a=>a.dispose());r.base?.dispose()}}}
 async function buildRemoteHunter(eq,id){const r=await dressRemoteHunter(eq,id);scene.add(r.o);
  const qa=new T.Quaternion(),qb=new T.Quaternion();let first=true;
  return {apply(s,dt){if(!s||!Array.isArray(s.q))return;const k=first?1:Math.min(1,dt*14);first=false;
    r.o.position.x+=(s.x-r.o.position.x)*k;r.o.position.z+=(s.z-r.o.position.z)*k;r.o.rotation.y+=Math.atan2(Math.sin(s.yaw-r.o.rotation.y),Math.cos(s.yaw-r.o.rotation.y))*k;
    const b=s.b||[];r.body.position.lerp(V(b[0]||0,b[1]||0,b[2]||0),k);qa.set(b[3]||0,b[4]||0,b[5]||0,b[6]??1);r.body.quaternion.slerp(qa,k);r.pivot.rotation.x+=((b[7]||0)-r.pivot.rotation.x)*k;
    HN.forEach((nm,i)=>{qb.fromArray(s.q,i*4);if(Number.isFinite(qb.w))r.J[nm].quaternion.slerp(qb.normalize(),k)});
+   poseGear(r,r.inHand);
    r.clothes?.update(dt,{yaw:s.yaw,lift:s.b?.[1]||0},r.o.position.distanceTo(cam.position));
   },
   dispose:r.dispose}}
@@ -2327,7 +2344,7 @@ function step(dt){readInput(dt);NAV.update(dt);if(paused)Object.assign(I,NO_INPU
  if(H.clothes&&H.act==='loco'&&!H.dead&&H.drawn&&(H.guard||H.aiming||H.focusMode)&&H.spd>.15&&
     H.wantDir!=null&&Math.cos(H.wantDir-H.yaw)<-.5)backwardLegs(H.J,H.ph*2*Math.PI);
  H.clothes?.update(adt,{speed:H.spd,yaw:H.yaw,lift:H.body.position.y,attack:H.act==='loco'?0:1},H.o.position.distanceTo(cam.position));
- H.o.updateMatrixWorld(true);alignGrip(authoredHunter,adt);
+ H.o.updateMatrixWorld(true);alignGrip(authoredHunter,adt);poseGear(H,H.inHand);
  const pounce=chargeBoss?.pounce;
  const lift=authority?(pounce&&M.act==='dash'?.80*Math.sin(Math.PI*clamp(M.dashT/pounce,0,1)):0):(snapshot?.boss.y??0);
  M.o.position.set(M.x,lift,M.z);M.o.rotation.y=M.yaw;
@@ -2509,7 +2526,7 @@ async function openEnemyView(){
 if(enemyView)await openEnemyView();
 else if(!trialBossId||customBoss){
 if(bossInspect){previewBoss(customBoss);$('ld').style.display='none'}else{
-let hb=buildSword();
+let hb=buildSword(weapon,STUDIO_FIT?null:await loadWeaponModel(weapon,QV));const {gear:weaponGear,arrow:weaponArrow}=hb;
 const motionAssets=loadHunterMotions(HN,{blocky:!STUDIO_FIT});
 try{hb=await buildSkinnedHunter(hb.sword,hb.bladeMat)}catch(error){
  $('ld').textContent='ハンターの3Dモデルを読み込めませんでした。通信を確認してください。 ';
@@ -2517,7 +2534,7 @@ try{hb=await buildSkinnedHunter(hb.sword,hb.bladeMat)}catch(error){
  throw error;
 }
 const boss=await loadHuntBoss();
-hb.motionAssets=await motionAssets;
+hb.motionAssets=await motionAssets;hb.gear=weaponGear;hb.arrow=weaponArrow;
 hunterInit(hb);
 if(FIELD&&!mobQuest){
  const {createFieldBoss}=await import('./field-boss.js?v='+VER);

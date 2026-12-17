@@ -1,10 +1,10 @@
 // ===== ステージ2「緑風の森林」の広いマップの景色 =====
 // 形（エリア・道・小川・橋・岩と木の場所）は field-map.js、部品は field-kit.js。絵と巨木は stage-forest.js にある。
 import {buildSky, bushShape, farTree, floating, foliageMaterial, growGrass, lightUp, loadTextures, merge, mix, natureMaterial, patchShaders,
-  rockGeometry, scatter, seeThrough, seeded, steepness, step, treePicture, useLift} from './stage-kit.js?v=0.99.2';
-import {DIR, FERN, GIANT, LOOK, PICTURES, giantTree, logShape, mushroomShape, sunbeams} from './stage-forest.js?v=0.99.2';
-import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, pillarGeometry, tentGeometry} from './field-kit.js?v=0.99.2';
-import {TILE, createField} from './field-map.js?v=0.99.2';
+  rockGeometry, scatter, seeThrough, seeded, steepness, step, treePicture, useLift} from './stage-kit.js?v=0.100.0';
+import {DIR, FERN, GIANT, LOOK, PICTURES, giantTree, logShape, mushroomShape, sunbeams} from './stage-forest.js?v=0.100.0';
+import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, pillarGeometry, tentGeometry} from './field-kit.js?v=0.100.0';
+import {TILE, createField} from './field-map.js?v=0.100.0';
 
 const WATER = -1.15, BED = 2.1; // 小川の水面の高さと、川底の深さ
 
