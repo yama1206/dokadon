@@ -2,13 +2,13 @@
 // 仕組みは stage-kit.js。ここは草原の形と、置く物を決める。
 // 遠景は img/3d/stages/meadow/far.webp を置き換えるだけで替わる（左右の端が合わない絵は読み込み時に混ぜる）。
 import {apart, buildLand, buildSky, bushShape, cards, farTree, foliageMaterial, growGrass, lightUp, loadTextures, mix, natureMaterial, patchShaders, pie, placer,
-  rockGeometry, scatter, seeded, stageOf, steepness, step, treePicture, tubes} from './stage-kit.js?v=0.93.0';
+  rockGeometry, scatter, seeded, stageOf, steepness, step, treePicture, tubes} from './stage-kit.js?v=0.94.0';
 
-const DIR = './img/3d/stages/meadow/';
+export const DIR = './img/3d/stages/meadow/';
 // 画像と、読めない時の色
-const PICTURES = {grass:[DIR+'grass.webp', 0x64963c], dirt:[DIR+'dirt.webp', 0x9c7a4c], cliff:[DIR+'cliff.webp', 0x77756a], stone:[DIR+'stone.webp', 0x8b877a], bark:[DIR+'bark.webp', 0x77634c]};
+export const PICTURES = {grass:[DIR+'grass.webp', 0x64963c], dirt:[DIR+'dirt.webp', 0x9c7a4c], cliff:[DIR+'cliff.webp', 0x77756a], stone:[DIR+'stone.webp', 0x8b877a], bark:[DIR+'bark.webp', 0x77634c]};
 // 木の絵（trees.webp）の置き場所 [列, 上から何段目, 縦横比]
-const CROWN = [0, 0, 1.465], BUSH = [1, 0, 1.093], FIR = [0, 1, 0.92], OAK = [1, 1, 1.187];
+export const CROWN = [0, 0, 1.465], BUSH = [1, 0, 1.093], FIR = [0, 1, 0.92], OAK = [1, 1, 1.187];
 
 const VALLEY = .75; // 谷へ開けている向き
 const edgeAt = a => 60.5+1.9*Math.sin(3*a+1)+1.1*Math.sin(7*a+2)+.55*Math.sin(23*a)+.35*Math.sin(41*a+1);
@@ -43,7 +43,7 @@ const LAND = {height:landHeight, edge:edgeAt, foot:cliffAt, dirt:(x, z, r) => r 
   stone:(x, z, r) => r > 24 && r < 58 ? .85*step(.86, .98, Math.sin(x*.21+1.1)*Math.sin(z*.19+.4)+.12*Math.sin(x*1.1+z*.7)) : 0,
   outer:[0,.45,.9,1.35,1.8,2.5,3.2,3.7,4.2,4.7,5.3,6.2,8.5,12,16,18.5,20,21.5,23,25,31,41,52,66,82,100,120,142]};
 
-function broadTree(T, random) { // 広葉樹：枝ごとに葉の茂みを付ける
+export function broadTree(T, random) { // 広葉樹：枝ごとに葉の茂みを付ける
   const set = cards(T), wood = [{root:true, sides:9, points:[[0,0,0,.9],[0,.4,0,.56],[.06,1.4,0,.43],[.16,2.9,.05,.38],[.1,4.6,.1,.3],[0,6.6,.1,.12]]}];
   const heart = [0, 5.6, 0], light = (x, y, z) => .72+.5*step(3, 8.6, y)*step(0, 3.6, Math.hypot(x, (y-5.8)*.9, z))+.1;
   const clump = (x, y, z, size, turns) => { for (let i = 0; i < turns; i++) {
@@ -61,7 +61,7 @@ function broadTree(T, random) { // 広葉樹：枝ごとに葉の茂みを付け
   clump(.1, 7.6, .1, 3.4, 4); clump(0, 5.4, 0, 4.4, 3);
   return {leaf:set.done(), trunk:tubes(T, wood)};
 }
-function firTree(T, random) { // 針葉樹：枝を段ごとに、外へ向けて広げる
+export function firTree(T, random) { // 針葉樹：枝を段ごとに、外へ向けて広げる
   const set = cards(T), heart = [0, 3, 0], light = (x, y, z) => .7+.4*step(0, 1, Math.hypot(x, z)/Math.max(.6, (9.6-y)*.36))+.15*step(1, 9, y);
   for (let k = 0; k < 8; k++) {
     const y = 1.7+k*.96, reach = 2.5*(1-k/9), n = k < 5 ? 6 : 5;

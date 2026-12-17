@@ -107,10 +107,11 @@ import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, eq
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.88.0';
 import {readGraphics} from './game-settings.js?v=0.83.0';
-import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.82.0';
+import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.94.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.88.0';
-import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.82.0';
-import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.82.0';
+import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.94.0';
+import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.94.0';
+import {arena,hold} from './arena.js?v=0.94.0';
 import {BossEffects} from './boss-effects.js?v=0.90.1';
 import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.82.0';
 import {BossTelegraph} from './boss-telegraph.js?v=0.89.1';
@@ -121,7 +122,7 @@ import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.88.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.93.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.94.0',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('wardrobe.html?v='+VER,'_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
@@ -796,7 +797,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  }catch(error){if(STUDIO_FIT)throw error;console.warn('防具画像一覧を取得できません',error)}
  const active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
  if(!STUDIO_FIT){
-  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.93.0');
+  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.94.0');
   const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
   const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
   try{
@@ -859,6 +860,7 @@ function hunterInit(b){Object.assign(H,b);if(H.sets)drawEq();if(H.skinned){H.J.h
  H.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});hunterReset()}
 function hunterReset(){H.maxHp=150+(skillFx().hp||0);Object.assign(H,{x:0,z:-22,yaw:0,spd:0,hp:H.maxHp,hpR:H.maxHp,st:100,stT:0,drawn:false,act:'loco',t:0,ph:0,blendT:1,blendDur:0.1,charge:0,chargeT:0,kbx:0,kbz:0,inv:0,queued:null,hitDone:false,ev:{},dead:0});
  Object.assign(H,{released:false,guard:false,flow:0,flowTime:0,perfectTime:0});
+ if(FIELD){Object.assign(H,FIELD.spawn);camYaw=H.yaw}
  H.motionPlayer=createHunterMotionPlayer(H.rig.names);
  H.motionPlayback=null;
  holdSword(false)}
@@ -1444,7 +1446,7 @@ async function buildSkinnedBull(model=null){
 // ---------- 暴角獣のAI ----------
 const M={};
 function bullInit(b){Object.assign(M,{FZ:1.45,HZ:-1.55,LX:0.72,midY:2.0,midZ:0,bodyR:1.35,headZ:0.55},b);if(b.skinned){MB.neck=[0,0,0];MB.head=[0,0,0];MB.tail1=[0,0,0];MB.tail2=[0,0,0]}MRig=M.rig;scene.add(M.o);M.o.scale.setScalar(1.25);mkBullClips(M.rig);M.pose=P(M.rig,MB);M.prev=P(M.rig,MB);M.tmp=P(M.rig,MB);M.eyes=[];M.o.traverse(m=>{if(m.name==='eye')M.eyes.push(m)});bullReset()}
-function bullReset(){const hp=chargeBoss?.hp||2600;Object.assign(M,{x:0,z:12,yaw:Math.PI,hp,maxHp:hp,act:'wander',t:0,ph:0,spd:0,wait:0,aggro:false,rage:false,headDmg:0,anyDmg:0,blendT:1,blendDur:0.1,wx:rnd(-20,20),wz:rnd(-15,30),hitDone:false,ev:{},seen:false,dead:false,deadT:0,poisonCooldown:0,lastPattern:''});M.ragedRoar=false;M.eyes?.forEach(e=>{e.material.color.set(0xffd040);e.material.opacity=M.skinned?0:1})}
+function bullReset(){const hp=chargeBoss?.hp||2600;Object.assign(M,{x:0,z:12,yaw:Math.PI,hp,maxHp:hp,act:'wander',t:0,ph:0,spd:0,wait:0,aggro:false,rage:false,headDmg:0,anyDmg:0,blendT:1,blendDur:0.1,wx:rnd(-20,20),wz:rnd(-15,30),hitDone:false,ev:{},seen:false,dead:false,deadT:0,poisonCooldown:0,lastPattern:''});FBOSS?.reset();M.ragedRoar=false;M.eyes?.forEach(e=>{e.material.color.set(0xffd040);e.material.opacity=M.skinned?0:1})}
 function mStart(a,blend=0.25){
  if(!authority)return;
  const move=moveOf(huntBoss,a);
@@ -1464,6 +1466,7 @@ function mDecide(){
  const target=authority.target(M.x,M.z,false);
  if(!target){M.act='wander';return}
  const dx=target.x-M.x,dz=target.z-M.z,d=Math.hypot(dx,dz),ang=wrapA(Math.atan2(dx,dz)-M.yaw);
+ if(FBOSS?.decide())return;
  if(M.rage&&!M.ragedRoar){M.ragedRoar=true;M.eyes.forEach(e=>{e.material.color.set(0xff3020);e.material.opacity=1});mStart('roar');return}
  const next=chooseMove(huntBoss,{distance:d,angle:ang,recent:M.recent,rage:M.rage,poison:M.poisonCooldown});
  mStart(next,next==='walk'||next==='turn'?.3:.25);
@@ -1546,11 +1549,12 @@ function mUpdate(dt){
   if(M.t>=1.63)mIdle(.55);
   break;
  }
- case 'wander':{const wd=Math.hypot(M.wx-M.x,M.wz-M.z);if(wd<2||M.t>9){M.wx=rnd(-25,25);M.wz=rnd(-15,30);M.t=0}turnTo(Math.atan2(M.wx-M.x,M.wz-M.z),0.8);M.spd+=(2-M.spd)*dt*2;fwd(M.spd);M.ph+=M.spd*dt/3.6;M.tmp.set(bullGait(null,M.ph,0.8,'walk'));
+ case 'flee':case 'sleep':FBOSS?.update(dt);break;
+ case 'wander':{if(FBOSS){FBOSS.update(dt);break}const wd=Math.hypot(M.wx-M.x,M.wz-M.z);if(wd<2||M.t>9){M.wx=rnd(-25,25);M.wz=rnd(-15,30);M.t=0}turnTo(Math.atan2(M.wx-M.x,M.wz-M.z),0.8);M.spd+=(2-M.spd)*dt*2;fwd(M.spd);M.ph+=M.spd*dt/3.6;M.tmp.set(bullGait(null,M.ph,0.8,'walk'));
   if(target&&(d<30||M.aggro)){M.aggro=true;mStart('roar',0.3)}break}
  case 'idle':{M.spd*=Math.exp(-dt*6);fwd(M.spd);M.ph+=M.spd*dt/3.6;const tm=performance.now()/1000;const o=bullGait(null,M.ph,Math.min(1,M.spd/2),'walk');const n=MRig.n*3;o[n]+=Math.sin(tm*1.8)*0.03;o[1*3+1]=Math.sin(tm*0.9)*0.15;M.tmp.set(o);if(M.t>M.wait)mDecide();break}
  case 'turn':{const st=turnTo(toP,(M.rage?2.4:1.8));M.ph+=Math.abs(st)*0.9;M.tmp.set(bullGait(null,M.ph,0.7,'walk'));if(Math.abs(wrapA(toP-M.yaw))<0.2||M.t>2.5)mDecide();break}
- case 'walk':{turnTo(toP,1.3);M.spd+=(3.6*s-M.spd)*dt*3;fwd(M.spd);M.ph+=M.spd*dt/3.6;M.tmp.set(bullGait(null,M.ph,1,'walk'));if(d<7.5&&M.t>.5||M.t>3.2)mDecide();break}
+ case 'walk':{const pace=FBOSS?.pace(d)||3.6,fast=pace>5;turnTo(FBOSS?FBOSS.chase(dt,target,toP):toP,fast?2.6:1.3);M.spd+=(pace*s-M.spd)*dt*3;fwd(M.spd);M.ph+=M.spd*dt/(fast?7.5:3.6);M.tmp.set(bullGait(null,M.ph,1,fast?'gallop':'walk'));if(d<7.5&&M.t>.5||M.t>3.2)mDecide();break}
  case 'cprep':{turnTo(toP,2.2);const prepTime=M.t/(chargeBoss?.windup||1);sample(c,prepTime,M.tmp);for(const k of c.scrape)if(prepTime>=k&&!M.ev[k]){M.ev[k]=1;dust(M.o.localToWorld(V(-M.LX,0,M.FZ)),4,0.7);sfx('scrape')}
   if(prepTime>=c.dur){M.dashT=0;setAct(M,'dash',0.15);sfx('roarS')}break}
  case 'dash':{
@@ -1594,7 +1598,7 @@ function mUpdate(dt){
  }
  blendOut(M,M.tmp,dt);
  // 押し出し
- const r=Math.hypot(M.x,M.z);if(r>47){M.x*=47/r;M.z*=47/r}}
+ hold(M,47,1.5)}
 // boss-moves.js の表にある攻撃：動き・体の移動・向き
 function moveStep(c,dt){
  const move=moveOf(huntBoss,M.act),attack=authority.attack;if(!move)return;
@@ -1616,6 +1620,7 @@ function moveClip(ch,c,dt){if(!c.move)return;const t0=ch.t-dt;for(const [a,b,dis
 function mDamage(dmg,part){
  if(M.dead)return;
  if(!authority){localBattle.sendState();transport.send({type:'strike',damage:dmg,part,ranged});return}
+ if(FBOSS)dmg*=FBOSS.struck();
  M.hp-=dmg;M.aggro=true;if(M.act==='wander')mStart('roar',0.2);
  if(part==='head')M.headDmg+=dmg;M.anyDmg+=dmg;if(M.hp<M.maxHp*0.5)M.rage=true;
  if(M.hp<=0){M.dead=true;mStart('die',0.2);sfx('roar');void finishHunt();return}
@@ -1645,7 +1650,7 @@ let MOBS=null,mobKills=0,mobDone=false,mobRefill=0;
 const lootEls=[];
 function lootLine(text){const el=document.createElement('div');el.textContent=text;$('loot').append(el);lootEls.push(el);
  setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),700)},3200);while($('loot').children.length>5)$('loot').firstChild.remove()}
-function mobSpot(minFromHunter=13){for(let k=0;k<40;k++){const a=rnd(0,Math.PI*2),r=rnd(12,40),x=Math.cos(a)*r,z=Math.sin(a)*r;
+function mobSpot(minFromHunter=13){if(FIELD){const list=FIELD.areas.filter(a=>a.kind!=='start'&&Math.hypot(a.x-H.x,a.z-H.z)>24),p=FIELD.spotIn(rndOf(list),4);return [p.x,p.z]}for(let k=0;k<40;k++){const a=rnd(0,Math.PI*2),r=rnd(12,40),x=Math.cos(a)*r,z=Math.sin(a)*r;
   if(Math.hypot(x-H.x,z-H.z)>minFromHunter&&Math.hypot(x-M.x,z-M.z)>8)return [x,z]}return [rnd(-30,30),rnd(10,35)]}
 let mobGroup=0;
 function spawnPack(id,n){const [x,z]=mobSpot(),g=++mobGroup;for(let i=0;i<n;i++)MOBS.spawn(id,x+rnd(-2.2,2.2),z+rnd(-2.2,2.2),{group:g})}
@@ -1670,6 +1675,7 @@ async function initMobs(){
   // 大型モンスターの狩り場にも、そのステージの雑魚がところどころにいる
   const pool=[...stage.mobs].sort(()=>Math.random()-.5);
   for(const id of pool.slice(0,4))spawnPack(id,rollPack(id));
+  if(FIELD)for(let i=0;i<7;i++)spawnPack(pool[i%pool.length],rollPack(pool[i%pool.length]));
  }
 }
 function mobHud(){if(!mobQuest)return;$('mobq').style.display='block';$('mobq').textContent=`討伐 ${mobQuestTarget(mobQuest)}　${Math.min(mobKills,mobQuest.count)} / ${mobQuest.count}`}
@@ -1843,10 +1849,15 @@ function sfx(k){if(!AC)return;const t=AC.currentTime,out=AC.destination;
 // ステージごとの景色。ここにないステージと、敵ギャラリー・Studio は今までの草原（buildWorld）のまま。?scenery=old でも草原に戻る
 const SCENERY={1:'./stage-meadow.js',2:'./stage-forest.js',3:'./stage-swamp.js',4:'./stage-shore.js'};
 let STAGE=null;
+// 試作：?map=wide で、もんだんの2Dマップと同じ並びの、歩き回れる広いマップになる（今はステージ1のひとり用だけ）
+const WIDE={1:'./field-meadow.js'};
+let FIELD=null,FBOSS=null,FHUD=null;
 async function buildScenery(){
- const file=!enemyView&&!bossInspect&&!globalThis.DOKADON_TRIAL&&params.get('scenery')!=='old'&&SCENERY[mobQuest?.stage||stageOf(huntBoss)];
+ const stage=mobQuest?.stage||stageOf(huntBoss),wide=params.get('map')==='wide'&&!online&&!mockMode&&WIDE[stage];
+ const file=!enemyView&&!bossInspect&&!globalThis.DOKADON_TRIAL&&params.get('scenery')!=='old'&&(wide||SCENERY[stage]);
  const before=new Set(scene.children);
- if(file)try{STAGE=(await import(file+'?v='+VER)).buildStage({T,scene,lite:matchMedia('(pointer:coarse)').matches});return}
+ if(file)try{STAGE=(await import(file+'?v='+VER)).buildStage({T,scene,lite:matchMedia('(pointer:coarse)').matches});
+  if(STAGE.field){arena.field=FIELD=STAGE.field;const {createFieldHud}=await import('./field-hud.js?v='+VER);FHUD=createFieldHud({field:FIELD,hud:$('hud')})}return}
  catch(error){console.error('景色を作れないため、草原を使います',error);for(const o of [...scene.children])if(!before.has(o))scene.remove(o)}
  buildWorld()}
 // 起伏は見た目だけ。画面に重ねる文字も同じだけ持ち上げる
@@ -1963,30 +1974,30 @@ function updCam(dt){camYaw+=camYawV*dt;camYawV=0;
  if(shakeA>0.001){cam.position.x+=rnd(-1,1)*shakeA*0.4;cam.position.y+=rnd(-1,1)*shakeA*0.4;shakeA*=Math.exp(-dt*9)}
  cam.lookAt(camT.x,camT.y+0.35,camT.z);
  if(VIL)VIL.camClip(cam,V(camT.x,camT.y+0.35,camT.z));
- if(STAGE){const up=STAGE.wave(camT.x,camT.z),p=cam.position;p.y=Math.max(p.y+up,STAGE.floor(p.x,p.z)+.5);cam.lookAt(camT.x,camT.y+0.35+up,camT.z);STAGE.update(dt,p)}
- const sun=scene.userData.sun,so=scene.userData.sunOff||[-25,45,-18];sun.position.set(H.x+so[0],so[1],H.z+so[2]);sun.target.position.set(H.x,0,H.z);scene.userData.sky.position.copy(cam.position)}
+ if(STAGE){const up=STAGE.wave(camT.x,camT.z),p=cam.position;STAGE.camClip?.(p,camT,dt);p.y=Math.max(p.y+up,STAGE.floor(p.x,p.z)+.5);cam.lookAt(camT.x,camT.y+0.35+up,camT.z);STAGE.update(dt,p)}
+ const sun=scene.userData.sun,so=scene.userData.sunOff||[-25,45,-18],high=FIELD?FIELD.lift(H.x,H.z):0;sun.position.set(H.x+so[0],so[1]+high,H.z+so[2]);sun.target.position.set(H.x,high,H.z);scene.userData.sky.position.copy(cam.position)}
 let camAim=null;
 
 // ===== 1フレーム =====
 function restart(){huntNumber++;for(const shot of shots)scene.remove(shot.mesh);shots.length=0;
  authority?.cancel();
  if(mockState)Object.assign(mockState,{x:2.5,z:-15,hp:150,yaw:0,dodge:0});
- hunterReset();bullReset();setAct(H,'loco',0.01);setAct(M,'wander',0.01);M.act='wander';msgT=0;$('msg').style.opacity=0;$('sub').style.opacity=0;H.bladeMat.emissive.set(0);camYaw=0}
+ hunterReset();bullReset();setAct(H,'loco',0.01);setAct(M,'wander',0.01);M.act='wander';msgT=0;$('msg').style.opacity=0;$('sub').style.opacity=0;H.bladeMat.emissive.set(0);camYaw=FIELD?H.yaw:0}
 function updateAuthoredBoss(dt){
  if(!authoredBoss)return;
  const {project,rig}=authoredBoss;
  const names={wander:'walk',walk:'walk',dash:'run',idle:'idle',turn:'turn',
   cprep:project.clips.takeoff?'takeoff':'attack',brake:project.clips.land?'land':'idle',
-  roar:'roar',stomp:'attack',butt:'attack',flinch:'flinch',knockdown:'fall',die:'defeat'};
+  roar:'roar',stomp:'attack',butt:'attack',flinch:'flinch',knockdown:'fall',die:'defeat',flee:'run',sleep:'defeat'};
  const rest=project.clips.idle?.duration||1;
  const breathing=M.act==='idle'&&M.t>=rest&&project.clips.breath;
  const clip=(breathing||project.clips[M.act]||project.clips[names[M.act]])||project.clips.idle;
- const locomotion=['wander','walk','dash','turn'].includes(M.act);
+ const locomotion=['wander','walk','dash','turn','flee'].includes(M.act);
  const time=locomotion ? M.ph*(clip?.duration||1) : M.t-(breathing?rest:0);
  const nativeDuration=MCL[M.act]?.dur;
  const clipTime=nativeDuration&&clip ? time/nativeDuration*clip.duration : time;
  rig.apply(clip,clipTime,locomotion||M.act==='idle',Math.min(1,dt*22));
- const down=M.act==='knockdown'||M.act==='die';
+ const down=['knockdown','die','sleep'].includes(M.act);
  rig.plantFeet(locomotion||down||clip?.plant,down);
  if(!clip||!authority)return;
  const eventsLoop=locomotion||M.act==='idle';
@@ -2130,6 +2141,7 @@ function initBattleSync(){
    return true;
   });
  }
+ if(authority&&FIELD)authority.limit=Math.max(FIELD.size.x,FIELD.size.z);
  localBattle=new LocalBattlePlayer(transport,{state:localPlayerState,pose:sharedPose,hit:showLocalHit,onSnapshot:presentSnapshot});
  if(online)partyLooks=new PartyLooks(transport,hunterLook);
  transport.onDisconnect(()=>{
@@ -2252,7 +2264,9 @@ function step(dt){readInput(dt);
   authority.updatePlayer(transport.id,localPlayerState());
   authority.step(adt);mUpdate(adt);
  }
- if(MOBS){MOBS.update(adt,H);mobQuestStep(dt)}
+ if(MOBS){MOBS.update(adt,H);mobQuestStep(dt);
+  // 広いマップでは、遠くと後ろの雑魚は描かない
+  if(FIELD)for(const m of MOBS.list){const dx=m.x-cam.position.x,dz=m.z-cam.position.z,d=Math.hypot(dx,dz);m.o.visible=d<12||d<75&&dx*Math.sin(camYaw)+dz*Math.cos(camYaw)>0}}
  if(!H.dead&&skillFx().regen&&H.hp<H.maxHp)H.hp=Math.min(H.maxHp,H.hp+skillFx().regen*dt);
  const holding=HC[H.act]?.hold!==undefined;
  if(!holding&&H.charge){H.charge=0;H.bladeMat.emissive.set(0)}
@@ -2269,7 +2283,7 @@ function step(dt){readInput(dt);
   const dx=H.x-p.x,dz=H.z-p.z,d=Math.hypot(dx,dz);
   if(d<r&&!M.dead){H.x=p.x+(d?dx/d:1)*r;H.z=p.z+(d?dz/d:0)*r}
  }
- if(VIL)VIL.collide(H);else{const hr=Math.hypot(H.x,H.z);if(hr>48){H.x*=48/hr;H.z*=48/hr}}
+ if(VIL)VIL.collide(H);else hold(H,48,.5);
  H.o.position.set(H.x,0,H.z);H.o.rotation.y=H.yaw;applyPose(H,H.pose);
  H.body.quaternion.identity();
  const authoredHunter=H.motionPlayer.apply(H,I,H.motionAssets||{},HC,adt);
@@ -2293,6 +2307,7 @@ function step(dt){readInput(dt);
  // HUD
  $('hp').lastChild.style.width=H.hp/H.maxHp*100+'%';H.hpR+=(H.hp-H.hpR)*Math.min(1,dt*2);$('hp').firstChild.style.width=H.hpR/H.maxHp*100+'%';$('st').firstChild.style.width=H.st+'%';
  if(M.seen||M.aggro)$('name').style.opacity=1;
+ FHUD?.update(dt,{hunter:H,boss:FBOSS?.self.found&&!M.dead&&!mobQuest?{x:M.x,z:M.z,asleep:FBOSS.asleep()}:null,mobs:mobQuest?MOBS?.list.filter(m=>!m.dead)||[]:[]});
  const hv=onScreen(V(H.x,2.1,H.z));$('chg').style.left=(hv.x*0.5+0.5)*innerWidth+'px';$('chg').style.top=(-hv.y*0.5+0.5)*innerHeight+'px';
  if(FROM_VILLAGE&&H.dead>6&&!H.leaving){H.leaving=true;showMsg('力尽きました…','猟火の里へ戻ります');setTimeout(()=>{location.href=villageURL()},2500)}
  $('help').textContent=VILLAGE?VUI.help(DEV):controlHelp(weapon.type,DEV)+(H.demon?'　【鬼人化中】':'')+(H.chargeCarry?'　溜め段階 '+H.chargeCarry:'')}
@@ -2467,7 +2482,15 @@ try{hb=await buildSkinnedHunter(hb.sword,hb.bladeMat)}catch(error){
 }
 const boss=await loadHuntBoss();
 hb.motionAssets=await motionAssets;
-hunterInit(hb);bullInit(boss);initTrail();
+hunterInit(hb);
+if(FIELD&&!mobQuest){
+ const {createFieldBoss}=await import('./field-boss.js?v='+VER);
+ FBOSS=createFieldBoss({M,field:FIELD,target:()=>authority?.target(M.x,M.z,false),players:()=>[...(authority?.players.values()||[])],mStart,setAct,wrapA,clamp,rnd,say:text=>FHUD.say(text),
+  walkPose(dt,gait){const run=gait==='gallop';M.ph+=M.spd*dt/(run?7.5:3.6);M.tmp.set(bullGait(null,M.ph,run?1:Math.min(1,M.spd/2)*.8,gait))},
+  sleepPose(){sample(MCL.die,Math.min(M.t,3),M.tmp);M.tmp[1]+=Math.sin(M.t*1.6)*.03},
+  effect(){dust(M.o.localToWorld(V(rnd(-.7,.7),0,rnd(-1.5,1.5))),1,.6)}});
+}
+bullInit(boss);initTrail();
 if(VILLAGE){M.o.visible=false;M.dead=true;M.x=999;M.z=999;$('pzr').hidden=true;$('pzv').hidden=true;
  const at=VIL.spots.find(s=>s.id===params.get('village')&&s.spawn)||VIL.spots.find(s=>s.id==='gate');const [sx,sz,sy]=at.spawn;H.x=sx;H.z=sz;H.yaw=sy;camYaw=sy}
 else initBattleSync();
@@ -2477,7 +2500,7 @@ if(VILLAGE&&/^(l?host|l?guest)$/.test(params.get('room')||'')&&/^[0-9]{6}$/.test
 H.potions=progress().items.potion||0;
 $('ver').textContent=(previewGear?'試用：'+previewGear.name:weapon.name)+'　ver '+VER;$('ld').style.display='none';
 setAct(H,'loco',0.01);
-window.HUNT={get VNET(){return VNET},get MOBS(){return MOBS},skillFx,get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,get STAGE(){return STAGE},render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
+window.HUNT={get VNET(){return VNET},get MOBS(){return MOBS},skillFx,get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,get STAGE(){return STAGE},get FIELD(){return FIELD},get FBOSS(){return FBOSS},render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
 requestAnimationFrame(loop);
 }
 }

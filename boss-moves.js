@@ -4,6 +4,8 @@
 // shape(c) が当たる場所（areas）と体の移動（path）を返す。area の from/until は beat からの秒。
 // keys があるものは共通の四つ足の骨の動き。ウサギ・クワガタとステージ4の3体は boss.json の clips に同じ名前の動きがある。
 
+import {keepPoint} from './arena.js?v=0.94.0';
+
 const X = v => [v, 0, 0];
 const legs = (f, fl, b, bl) => ({fUL:X(f), fUR:X(f), fLL:X(fl), fLR:X(fl), bUL:X(b), bUR:X(b), bLL:X(bl), bLR:X(bl)});
 const CROUCH = {neck:X(.2), ...legs(-.28, .42, .4, .3), _r:[-.25, 0, .03]};
@@ -327,7 +329,7 @@ export function planMove(move, boss, player, random = Math.random) {
   const speed = boss.rage ? 1.2 : 1, dx = player.x-boss.x, dz = player.z-boss.z, d = Math.hypot(dx, dz);
   const aim = d > .001 ? Math.atan2(dx, dz) : boss.yaw;
   const yaw = move.face === 'back' || move.spin ? boss.yaw : aim;
-  const keep = p => { const r = Math.hypot(p.x, p.z); return r > ARENA ? {x:p.x*ARENA/r, z:p.z*ARENA/r} : p; };
+  const keep = p => keepPoint(boss, p, ARENA);
   const here = {x:boss.x, z:boss.z}, target = keep({x:player.x, z:player.z}), s = v => (v-move.beat)/speed;
   const c = {
     here, target, d, random,

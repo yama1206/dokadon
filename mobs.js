@@ -2,6 +2,7 @@
 // 体は球やカプセルを組み合わせたアニメ調（セル塗り＋黒い輪郭）。魔物は自然の生き物なので、飾りや防具は付けない。
 // 数値はもんだんの値（体力・攻撃・防御）をドカドンの大きさに合わせて倍率をかけて使う。
 import {createSlimes} from './slime.js?v=0.81.1';
+import {hold} from './arena.js?v=0.94.0';
 import {createBeasts} from './mob-beasts.js?v=0.81.1';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
@@ -543,7 +544,7 @@ export function createMobs(ctx) {
         const dx = H.x-a.x, dz = H.z-a.z, d = Math.hypot(dx, dz), r = a.d.r*a.scale+.35;
         if (d < r && d > 1e-4) { H.x = a.x+dx/d*r; H.z = a.z+dz/d*r; }
       }
-      const fr = Math.hypot(a.x, a.z); if (fr > 46) { a.x *= 46/fr; a.z *= 46/fr; }
+      hold(a, 46, a.d.r*a.scale);
       place(a);
     }
     // 飛び道具

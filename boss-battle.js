@@ -56,6 +56,7 @@ export class BossAuthority {
     this.players=new Map();
     this.playerSequences=new Map();
     this.strikeTimes=new Map();
+    this.limit=49; // 中心からどこまで動けるか（広いマップでは大きくする）
     this.clock=0;
     this.serial=0;
     this.sequence=0;
@@ -82,7 +83,7 @@ export class BossAuthority {
 
   updatePlayer(id,player) {
     if(!player||![player.x,player.z,player.hp,player.yaw].every(Number.isFinite))return;
-    this.players.set(id,{id,x:clamp(player.x,-49,49),z:clamp(player.z,-49,49),hp:clamp(player.hp,0,150),
+    this.players.set(id,{id,x:clamp(player.x,-this.limit,this.limit),z:clamp(player.z,-this.limit,this.limit),hp:clamp(player.hp,0,150),
       yaw:player.yaw,dead:player.hp<=0,...(validPose(player.pose)?{pose:player.pose}:{})});
   }
 

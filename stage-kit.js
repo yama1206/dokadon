@@ -13,15 +13,19 @@ export function seeded(seed) { // いつも同じ並びの乱数
 
 // ---------- 高さ ----------
 // 広場のゆるい起伏。GLSL 側（WAVE_GLSL）と同じ式にする
-export function wave(x, z) {
+export const wave = (x, z) => lift(x, z);
+function roundWave(x, z) {
   const r = Math.hypot(x, z);
   if (r > 53) return 0;
   return .55*(1-step(42, 53, r))*(.45*Math.sin(.13*x+.07*z+.6)+.35*Math.sin(-.08*x+.15*z+2.1)+.2*Math.sin(.21*x-.11*z+4));
 }
-const WAVE_GLSL = `
+let WAVE_GLSL = `
 float stageWave(vec2 p){
   return .55*(1.-smoothstep(42.,53.,length(p)))*(.45*sin(.13*p.x+.07*p.y+.6)+.35*sin(-.08*p.x+.15*p.y+2.1)+.2*sin(.21*p.x-.11*p.y+4.));
 }`;
+let lift = roundWave;
+// 広いマップ（field-map.js）の高さに替える。patchShaders より先に呼ぶ
+export function useLift(height, glsl) { lift = height; WAVE_GLSL = glsl; }
 
 // ---------- 全部の絵を起伏に合わせて持ち上げる ----------
 export function patchShaders(T) {
@@ -345,7 +349,7 @@ export function growGrass(T, scene, time, lite, grass) {
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
   };
   blades.customProgramCacheKey = () => 'stage-blades';
-  const tufts = scatter(T, scene, tuftGeometry(T), blades, grass, o => Math.floor((o.x+66)/22)*8+Math.floor((o.z+66)/22));
+  const tufts = scatter(T, scene, tuftGeometry(T), blades, grass, o => Math.floor((o.x+66)/22)+':'+Math.floor((o.z+66)/22));
   for (const mesh of tufts) { mesh.receiveShadow = true; mesh.userData.full = mesh.count; mesh.userData.sight = sight; }
   return tufts;
 }

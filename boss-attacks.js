@@ -1,3 +1,5 @@
+import {keepPoint,runLength} from './arena.js?v=0.94.0';
+
 export const LABELS={
   roar:'咆哮',stomp:'踏みつけ',butt:'振りかぶり攻撃',cprep:'突進',
   poison:'毒の沼',sporeCast:'毒胞子',capSlam:'飛び上がり踏みつけ',
@@ -63,9 +65,7 @@ export function bossAttackPlan(action,id,boss,player,native,charge,slamRadius) {
       const jump=charge?.pounce;
       const desired=jump ? charge.dashSpeed*jump*.82 : Math.min(25,Math.max(9,distance+5));
       // Stop the warning lane and the actual charge at the same arena boundary.
-      const dot=boss.x*x+boss.z*z;
-      const boundary=-dot+Math.sqrt(Math.max(0,dot*dot+47*47-boss.x*boss.x-boss.z*boss.z));
-      const length=Math.max(0,Math.min(desired,boundary));
+      const length=runLength(boss,x,z,desired,47);
       const duration=jump||Math.max(.82,length/((charge?.dashSpeed||14)*speed));
       const lane={kind:'lane',x:boss.x,z:boss.z,endX:boss.x+x*length,endZ:boss.z+z*length,radius:1.85};
       const damage=id==='stag_beetle'?36:id==='forest_rabbit'?32:charge?.damage||42;
@@ -74,8 +74,8 @@ export function bossAttackPlan(action,id,boss,player,native,charge,slamRadius) {
     }
     case 'airDive':{
       // 始めた時にハンターがいた場所へ落ちる。頭が円の真ん中に来る所へ降りる
-      const spot=atPlayer(3.1), edge=Math.hypot(spot.x,spot.z);
-      if(edge>44){spot.x*=44/edge;spot.z*=44/edge}
+      const spot=atPlayer(3.1);
+      Object.assign(spot,keepPoint(boss,{x:spot.x,z:spot.z},44));
       return plan(native.airDive.slam/speed,.22,44,[spot],
         {fromX:boss.x,fromZ:boss.z,landX:spot.x-x*1.9,landZ:spot.z-z*1.9});
     }
