@@ -92,3 +92,6 @@ python tools/rabbit-image-to-3d.py --self-test
 ```
 
 画像と計測結果は rabbit-3d-trials/checks/ に出力される。画像を保存しない場合は test-wardrobe.py に --no-screenshots を付ける。4タブ試験は同一PC内の BroadcastChannel を利用する。試験結果と未確認点は WORK_STATUS.md に記載する。
+
+### 髪型パックと自由色（v0.112.0）
+髪型の新パックは hair-presets.js の ADDED_STYLES の末尾に加える。セット・前髪・後ろ髪・近い色は同じ順で追加される。既存IDは動かさない。自由色 hairColorRgb は省略可能な24ビット整数。0は純黒として有効。hairColor の既存パレット番号は旧クライアント用の色として残す。装備に元から付いている髪だけを染める時も resolveHairColor を通す。

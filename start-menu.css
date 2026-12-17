@@ -42,3 +42,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  #hunter-form{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px}
  #preview{height:clamp(125px,60svh,300px)}
 }
+
+.hair-palette{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0 12px}.hair-palette label{margin:0;min-width:0}.hair-palette input{min-height:44px}.hair-palette input[type=color]{width:68px;padding:4px;cursor:pointer}.hair-palette input[type=text]{width:7rem;font-variant-numeric:tabular-nums}.hair-palette button{padding-inline:10px;min-height:44px}
+.hair-palette button{width:auto}.hair-palette input[type=color]{min-width:64px}.hair-palette label{font-size:.9rem}

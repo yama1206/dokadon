@@ -1,13 +1,13 @@
-import {progress, savedHunter, saveHunter} from './progression.js?v=0.109.1';
-import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.109.1';
+import {progress, savedHunter, saveHunter} from './progression.js?v=0.112.0';
+import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance, hairColorHex, parseHairColor, recommendedHairColor} from './lib/jsm/dokadon/appearance.js?v=0.112.0';
 import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.104.0';
 import {runPadNav} from './pad-nav.js?v=0.104.0';
-import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.109.1';
-import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.109.1';
+import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.112.0';
+import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.112.0';
 import {closeControls, controlsBox, openControls} from './controls.js?v=0.108.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.111.0';
+const home='hunt3d.html?village&v=0.112.0';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
@@ -34,6 +34,15 @@ function chooseHair(){
   $(id).value=draft[key];
  }
 }
+function paletteView(){
+ const hex=hairColorHex(draft),rec=recommendedHairColor(draft.hair);
+ $('hair-custom').value=hex;$('hair-hex').value=hex;
+ const list=$('hair-color'),custom=list.querySelector('option[value="-1"]');
+ if(draft.hairColorRgb!==undefined){if(!custom)list.add(new Option('自由色',-1));list.value=-1;}
+ else{custom?.remove();list.value=draft.hairColor;}
+ $('hair-recommend').disabled=rec<0;
+ $('hair-recommend').textContent=rec<0?'髪型に合う色':APPEARANCE.hairColor[rec].name+'にする';
+}
 function chooseFaces(){
  const list=APPEARANCE.face.map((f,i)=>({i,f})).filter(({f})=>!f.sex||f.sex===draft.sex);
  if(!list.some(({i})=>i===draft.face))draft.face=list[0].i;
@@ -44,7 +53,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.109.1');
+  const module=await import('./hunter-preview.js?v=0.112.0');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);
@@ -66,6 +75,7 @@ function setup(next){
   $(id).replaceChildren(...APPEARANCE[key].map((option,i)=>new Option(option.name,i)));
   $(id).value=draft[key];
  }
+ paletteView();
  $('overwrite').hidden=mode!=='new'||!expectedSave;
  $('replace-save').checked=false;$('replace-save').required=!$('overwrite').hidden;
  $('enter').textContent=mode==='edit'?'変更を保存':mode==='new'&&expectedSave?'上書きして猟火の里へ':'決定して猟火の里へ';
@@ -133,11 +143,11 @@ $('cancel').onclick=()=>{revision++;display?.cancel();refreshMenu();panel(closeO
 document.querySelectorAll('[data-menu]').forEach(el=>el.onclick=()=>{refreshMenu();panel('menu')});
 $('quality').onchange=()=>{try{saveGraphics($('quality').value);notice('画質設定を保存しました。')}catch{notice('画質設定を保存できませんでした。')}};
 $('camera').oninput=()=>{const v=Number($('camera').value);$('camera-text').textContent=cameraText(v);try{saveCamera(v);notice('カメラの距離を保存しました。')}catch{notice('カメラの距離を保存できませんでした。')}};
-$('body-type').onchange=()=>{draft.sex=$('body-type').value;chooseFaces();chooseHair();preview()};
+$('body-type').onchange=()=>{draft.sex=$('body-type').value;chooseFaces();chooseHair();paletteView();preview()};
 $('face-pick').onchange=()=>{draft.face=Number($('face-pick').value);preview()};
 for(const [id,key] of hairFields)$(id).onchange=()=>{
  draft[key]=Number($(id).value);
- if(key==='hair'){draft.hairFront=0;draft.hairBack=0;chooseHair();setAngle(0)}
+ if(key==='hair'){draft.hairFront=0;draft.hairBack=0;chooseHair();paletteView();setAngle(0)}
  else setAngle(key==='hairBack'?2:0);
  preview();
 };
@@ -154,7 +164,20 @@ for(const button of document.querySelectorAll('[data-pick]'))button.onclick=()=>
  select.dispatchEvent(new Event('change',{bubbles:true}));
 };
 $('rotate-view').onclick=()=>setAngle((angle+1)%angles.length);
-$('hair-color').onchange=()=>{draft.hairColor=Number($('hair-color').value);preview()};
+function setPresetColor(i){
+ if(!APPEARANCE.hairColor[i])return;
+ delete draft.hairColorRgb;draft.hairColor=i;$('hair-color').value=i;paletteView();preview();
+}
+function setCustomColor(raw){
+ const rgb=parseHairColor(raw);
+ if(rgb===null){paletteView();return;}
+ draft.hairColorRgb=rgb;paletteView();preview();
+}
+$('hair-color').onchange=()=>setPresetColor(Number($('hair-color').value));
+$('hair-custom').onchange=()=>setCustomColor($('hair-custom').value);
+$('hair-hex').onchange=()=>setCustomColor($('hair-hex').value);
+$('hair-hex').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('hair-hex').blur();}};
+$('hair-recommend').onclick=()=>{const rec=recommendedHairColor(draft.hair);if(rec>=0)setPresetColor(rec);};
 $('skin-pick').onchange=()=>{draft.skin=Number($('skin-pick').value);preview()};
 for(const which of ['face','full'])$(which+'-view').onclick=()=>{
  for(const key of ['face','full'])$(key+'-view').setAttribute('aria-pressed',String(key===which));

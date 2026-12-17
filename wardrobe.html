@@ -26,7 +26,7 @@ input[type=number]{width:25%}input[type=checkbox]{min-height:18px}small{color:#b
 <footer><select aria-label="動作" id="motion"></select><button id="pause">停止</button><button id="crowd">4人表示</button><select id="lod" aria-label="描画距離"><option value="auto">自動LOD</option><option value="near">近距離</option><option value="far">遠距離</option></select></footer></section>
 <aside>
 <div class="row"><select id="sex" aria-label="素体"><option value="female">女性素体</option><option value="male">男性素体</option></select><button id="all">兎一式</button><span id="presets" class="row"></span><button id="clear">全解除</button><button id="mix">混合例</button></div>
-<div class="row" id="look"><label>顔<select id="look-face"></select></label><label>目の色<select id="look-eyes"></select></label><label>髪型セット<select id="look-hair"></select></label><label>前髪<select id="look-hairFront"></select></label><label>後ろ髪<select id="look-hairBack"></select></label><label>髪の色<select id="look-hairColor"></select></label><label>頭の防具<select id="look-helm"></select></label><button id="look-save">この見た目をゲームで使う</button></div>
+<div class="row" id="look"><label>顔<select id="look-face"></select></label><label>目の色<select id="look-eyes"></select></label><label>髪型セット<select id="look-hair"></select></label><label>前髪<select id="look-hairFront"></select></label><label>後ろ髪<select id="look-hairBack"></select></label><label>髪の色<select id="look-hairColor"></select></label><label>自由な髪色<input id="look-hairCustom" type="color" value="#29252c" style="width:64px;min-height:40px;padding:4px"></label><label>カラーコード<input id="look-hairHex" type="text" maxlength="7" value="#29252c" autocomplete="off" spellcheck="false" style="width:7em"></label><button id="look-hairRecommend" type="button">髪型に合う色</button><label>頭の防具<select id="look-helm"></select></label><button id="look-save">この見た目をゲームで使う</button></div>
 <div id="notice" role="status">読み込み中</div>
 <div id="slots"></div>
 <small>1本指で回転、2本指で移動と拡大。パソコンは右ドラッグで移動、ホイールで拡大。「全身」で元の位置に戻ります。試着はゲームのセーブに影響しません。</small>
@@ -53,4 +53,4 @@ input[type=number]{width:25%}input[type=checkbox]{min-height:18px}small{color:#b
 <small>保存先はこのブラウザーです。出力した catalog.json と追加GLBは img/3d/wardrobe/ 用です。</small>
 <label>設定を読み込む<input id="import" type="file" accept=".json"></label>
 </details>
-</aside></main><script type="module" src="./lib/jsm/dokadon/wardrobe-studio.js?v=0.109.1"></script></html>
+</aside></main><script type="module" src="./lib/jsm/dokadon/wardrobe-studio.js?v=0.112.0"></script></html>
