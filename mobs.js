@@ -1,8 +1,8 @@
 // ===== 雑魚（もんだんの小さな魔物）：3Dの体・動き・攻撃 =====
 // 体は球やカプセルを組み合わせたアニメ調（セル塗り＋黒い輪郭）。魔物は自然の生き物なので、飾りや防具は付けない。
 // 数値はもんだんの値（体力・攻撃・防御）をドカドンの大きさに合わせて倍率をかけて使う。
-import {createSlimes} from './slime.js?v=0.81.0';
-import {createBeasts} from './mob-beasts.js?v=0.81.0';
+import {createSlimes} from './slime.js?v=0.81.1';
+import {createBeasts} from './mob-beasts.js?v=0.81.1';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
   goblin_archer:  {hp:26, atk:10, def:1, look:'garcher', ai:'archer', spd:2.8, r:.42, h:1.15, range:14, wind:.85},
@@ -11,7 +11,7 @@ export const MOB_DEFS = {
   wild_boar:      {hp:40, atk:11, def:2, look:'boar',    ai:'dash',   spd:3.4, r:.55, h:.95, dash:13, reach:1.3, wind:.75},
   forest_wolf:    {hp:42, atk:12, def:2, look:'wolf',    ai:'dash',   spd:5.0, r:.55, h:1.05, dash:14, reach:1.3, wind:.6, pack:true},
   beetle:         {hp:70, atk:13, def:6, look:'beetle',  ai:'melee',  spd:1.7, r:.7,  h:.85, reach:1.45, wind:.7, guard:true, heavy:true},
-  spore_mushroom: {hp:38, atk:6,  def:1, look:'shroom',  ai:'spore',  spd:1.0, r:.5,  h:1.25, cloud:2.6, wind:1.0},
+  spore_mushroom: {hp:60, atk:14, def:2, look:'shroom',  ai:'spore',  spd:1.0, r:.5,  h:1.25, cloud:2.6, wind:1.0},
   worker_bee:     {hp:30, atk:10, def:1, look:'bee',     ai:'dash',   spd:4.6, r:.42, h:.8,  dash:12, reach:1.3, wind:.65, pack:true, fly:1.05}, // fly：ふだん飛ぶ高さ
   poison_frog:    {hp:58, atk:15, def:2, look:'frog',    ai:'dash',   spd:2.6, r:.5,  h:.8,  dash:10, reach:1.3, hop:true, wind:.7},
   leech:          {hp:50, atk:14, def:0, look:'leech',   ai:'melee',  spd:2.4, r:.42, h:.45, reach:1.15, wind:.55, drain:true},
