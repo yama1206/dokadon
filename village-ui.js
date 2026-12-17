@@ -1,5 +1,6 @@
 // ===== 村の画面（話しかける表示・討伐衆／鍛冶処／万屋の窓） =====
 import {STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, weaponTypes, practiceWeapon, starterWeapon, currentWeapon, equipWeapon} from './progression.js';
+import {CHAPTER_ONE,storyProgress} from './story.mjs?v=0.110.0';
 import {padName} from './pad-nav.js?v=0.104.0';
 import {inputName, keyLabel, padLabel} from './controls.js?v=0.108.0';
 
@@ -36,21 +37,22 @@ const css=`
 #vpanel #forge p{margin:4px 0;font-size:14px}
 #vpanel label{font-size:14px}
 #vpanel input{font:inherit;width:7em;min-height:40px;padding:4px 8px;border:1px solid #967047;border-radius:5px;background:#1c110b;color:#f6e2b0}
-#vpanel .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}#vpanel .tabs button.on{background:#6a4220;border-color:#ffe3a4;color:#fff3d0}
+#vpanel .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#vpanel .tabs button.on{background:#6a4220;border-color:#ffe3a4;color:#fff3d0}
 #vpanel .room{display:grid;gap:8px;padding:10px;border:1px solid #c89a50;border-radius:8px;background:#2a1a10cc}
 #vpanel .room .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #vpanel .mem{display:flex;flex-wrap:wrap;gap:6px}#vpanel .mem span{padding:3px 9px;border-radius:12px;background:#1c110b;border:1px solid #5a4028;font-size:14px}
 #vpanel .mem span.ok{border-color:#8fd070;color:#c8f0a8}
 `;
 
+const storyCSS=`#vpanel .story-note{padding:12px;border:1px solid #9c7544;border-radius:6px;background:#21140b;color:#f6e4bc;line-height:1.65;overflow-wrap:anywhere}#vpanel .story-note p{margin:6px 0}#vpanel .story-note strong{color:#ffe2a2}#vpanel .story-note small{color:#d7b87c}#vpanel .tabs button{padding:6px;white-space:normal}#vpanel .story-urgent{color:#ffbe93}`;
 const QNAME={...Object.fromEntries(QUESTS.flatMap(([,l])=>l)),...Object.fromEntries(Object.values(MOB_QUESTS).map(q=>[q.id,q.name]))};
 export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
- const st=document.createElement('style');st.textContent=css;document.head.append(st);
+ const st=document.createElement('style');st.textContent=css+storyCSS;document.head.append(st);
  const prompt=document.createElement('div');prompt.id='vprompt';document.body.append(prompt);
  const toast=document.createElement('div');toast.id='vtoast';document.body.append(toast);
  const panel=document.createElement('div');panel.id='vpanel';panel.innerHTML='<section class="vp" role="dialog"></section>';document.body.append(panel);
  const box=panel.firstChild;
- let guildTab='boss',open=null,near=null,toastT=0,smithBefore='',forgeLoaded=false,forgeHost=null,dev='key',picking=false;
+ let guildTab='story',open=null,near=null,toastT=0,smithBefore='',forgeLoaded=false,forgeHost=null,dev='key',picking=false;
  const key=(d,what)=>d==='pad'?(what==='ok'?padLabel('talk'):padName(1)):d==='touch'?{ok:'調べる',back:'戻る'}[what]:{ok:keyLabel('talk'),back:'Esc'}[what];
 
  function say(text){toast.textContent=text;toast.style.opacity=1;toastT=2.6}
@@ -69,12 +71,28 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   return `<div class="room"><strong>部屋 ${net.code}　${net.host?'（あなたがホスト）':''}</strong><div class="mem">${mem}</div>
    <small>${q?`受注中：${QNAME[q]||q}　全員が「準備完了」になると出発します`:'まだ討伐依頼を受けていません。だれかが下から受注してください'}</small>
    <div class="btns">${q?`<button type="button" data-room="ready" data-first>${net.ready?'準備完了を取り消す':'準備完了！'}</button>`:''}<button type="button" data-room="leave">部屋を出る</button></div></div>`}
+ function storyBlock(s,inRoom){
+  const p=storyProgress(s.cleared),step=p.current;
+  let html='<div class="story-note"><strong>'+CHAPTER_ONE.title+'</strong><p>街道を守り、草原に起きた異変を調べよう。</p><small>物語の達成記録 '+p.done+' / '+CHAPTER_ONE.steps.length+'</small></div>';
+  if(step){
+   const button=step.kind==='mob'?'data-mob':'data-hunt',available=step.kind==='mob'?Boolean(MOB_QUESTS[step.id])&&!inRoom:Boolean(bosses[step.id])&&!(inRoom&&net.quest===step.id);
+   html+='<div class="story-note"><strong>'+ (step.urgent?'<span class="story-urgent">緊急討伐　</span>':'物語依頼　')+step.title+'</strong><p><b>'+step.speaker+'</b></p><p>'+step.dialogue+'</p></div>';
+   html+='<div class="row"><strong>'+step.goal+'</strong><small>'+(step.kind==='mob'&&inRoom?'小型獣の物語依頼はひとりで受けてください。':'討伐すると次の物語へ進みます。')+'</small><button type="button" data-first '+button+'="'+step.id+'" '+(available?'':'disabled')+'>'+(inRoom?'受注する':'受注して出発')+'</button></div>';
+  }else{
+   const e=CHAPTER_ONE.ending;
+   html+='<div class="story-note"><strong>第一章　完</strong><p><b>'+e.speaker+'</b></p><p>'+e.dialogue+'</p><small>次の物語：'+e.next+'（物語依頼は制作中。森林の一般依頼は受注できます）</small></div>';
+  }
+  html+='<h3>討伐録</h3>';
+  for(const item of CHAPTER_ONE.steps){const done=s.cleared[item.id]>0;html+='<div class="story-note"><strong>'+(done?'✔ ':item===step?'進行中　':'未達成　')+item.title+'</strong>'+(done?'<p><b>'+item.speaker+'</b>　'+item.dialogue+'</p><small>'+item.after+'</small>':'')+'</div>'}
+  return html;
+ }
  function guild(){const s=progress(),inRoom=net?.status==='in';let html='<div class="vbody">'+roomBlock();
   if(testMode())html+='<p class="msg">テストモード：すべての狩場が開いています</p>';
   // 上のタブで「大型獣の狩猟」と「小型獣の討伐」を切りかえる
   const nMob=Object.values(MOB_QUESTS).filter(q=>stageOpen(q.stage,s)).length;
-  html+=`<div class="tabs"><button type="button" data-tab="boss" class="${guildTab==='boss'?'on':''}">大型獣の狩猟</button><button type="button" data-tab="mob" class="${guildTab==='mob'?'on':''}">小型獣の討伐（${nMob}件）</button></div>`;
-  for(const [stage,list,st] of QUESTS){const open=stageOpen(st.n,s);
+  html+=`<div class="tabs"><button type="button" data-tab="story" class="${guildTab==='story'?'on':''}">物語</button><button type="button" data-tab="boss" class="${guildTab==='boss'?'on':''}">一般・大型獣</button><button type="button" data-tab="mob" class="${guildTab==='mob'?'on':''}">一般・小型獣（${nMob}件）</button></div>`;
+  if(guildTab==='story')html+=storyBlock(s,inRoom);
+  if(guildTab!=='story')for(const [stage,list,st] of QUESTS){const open=stageOpen(st.n,s);
    html+=`<h3>${stage}${stageCleared(st.n,s)?'　✔クリア':''}</h3>`;
    if(!open){html+=`<div class="row"><strong>🔒 まだ行けません</strong><small>狩場${st.n-1}の大型獣3体をすべて狩ると開きます</small><button type="button" disabled>未解放</button></div>`;continue}
    if(guildTab==='boss')for(const [id,name] of list){const ok=Boolean(bosses[id]);const now=inRoom&&net.quest===id;const done=s.cleared[id];
@@ -90,12 +108,12 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
    if(k==='create')await net.create(lt);else if(k==='join'){const c=box.querySelector('#vcode').value.trim();if(!/^[0-9]{6}$/.test(c)){say('部屋コードは数字6桁です');return}await net.join(c,lt)}
    else if(k==='ready')net.toggleReady();else if(k==='leave')net.leave();if(open==='guild')guild()});
   box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{guildTab=b.dataset.tab;guild();box.querySelector(`[data-tab="${guildTab}"]`)?.focus()});
-  box.querySelectorAll('[data-mob]').forEach(b=>b.onclick=()=>{b.textContent='出発！';location.href='hunt3d.html?'+new URLSearchParams({from:'village',quest:b.dataset.mob})});
+  box.querySelectorAll('[data-mob]').forEach(b=>b.onclick=()=>{b.textContent='出発！';location.href='hunt3d.html?'+new URLSearchParams({from:'village',quest:b.dataset.mob,v:ver})});
   // 題字を素早く5回押すとテストモード（全狩場解放）を切りかえる
   const h2=box.querySelector('h2');let taps=[];h2.onclick=()=>{const now=performance.now();taps=taps.filter(t=>now-t<1500);taps.push(now);if(taps.length>=5){taps=[];say(toggleTestMode()?'テストモード：全狩場解放':'テストモードを終了しました');guild()}};
   box.querySelectorAll('[data-hunt]').forEach(b=>b.onclick=()=>{
    if(inRoom){net.accept(b.dataset.hunt);say(`${QNAME[b.dataset.hunt]}を受注しました`);setTimeout(()=>{if(open==='guild')guild()},150);return}
-   const q=new URLSearchParams({from:'village'});if(b.dataset.hunt!=='meadow_bull')q.set('enemy',b.dataset.hunt);
+   const q=new URLSearchParams({from:'village',v:ver});if(b.dataset.hunt!=='meadow_bull')q.set('enemy',b.dataset.hunt);
    b.textContent='出発！';location.href='hunt3d.html?'+q})}
  // 道具蔵：装備を替える・持っていく道具を出し入れする
  function itembox(msg=''){const s=progress(),owned=ownedEquipment(s);const cw=currentWeapon(s);
@@ -163,7 +181,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   say,room,panel:box,
   // 一つ前へ戻る（えらぶ画面からは道具蔵へ、ほかは閉じる）
   back(){if(picking)itembox();else close()},
-  tab(by){if(open==='guild'){guildTab=guildTab==='boss'?'mob':'boss';guild();box.querySelector(`[data-tab="${guildTab}"]`)?.focus()}
+  tab(by){if(open==='guild'){const tabs=['story','boss','mob'];guildTab=tabs[(tabs.indexOf(guildTab)+by+tabs.length)%tabs.length];guild();box.querySelector(`[data-tab="${guildTab}"]`)?.focus()}
    else if(open==='smith'){const s=box.querySelector('#forge-boss');if(s){s.selectedIndex=(s.selectedIndex+by+s.options.length)%s.options.length;s.dispatchEvent(new Event('change'))}}},
   refresh(){if(open==='guild')guild()},
   update(dt,H,talk,d){dev=d;if(toastT>0){toastT-=dt;if(toastT<=0)toast.style.opacity=0}
