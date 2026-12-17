@@ -1,6 +1,6 @@
 // ===== ステージ3「沼地」の木・きのこ・水の色と絵（field-swamp.js が使う） =====
 // 遠景は img/3d/stages/swamp/far.webp を置き換えるだけで替わる（水面にも映る）。石と崖の絵は草原と同じ物を使う。
-import {cards, merge, mix, step, tubes} from './stage-kit.js?v=0.102.0';
+import {cards, merge, mix, step, tubes} from './stage-kit.js?v=0.102.1';
 
 export const DIR = './img/3d/stages/swamp/', SHARED = './img/3d/stages/meadow/';
 // 画像と、読めない時の色
