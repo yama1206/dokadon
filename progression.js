@@ -1,3 +1,4 @@
+import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/dokadon/appearance.js?v=0.82.0';
 export const saveKey = 'dokadon3d_forge_v1';
 export const starterWeapon = {id:'starter', name:'鉄の大剣', slot:'weapon', type:'greatsword', attack:0};
 
@@ -78,23 +79,55 @@ function inferCleared(stored) {
   return cleared;
 }
 
-export function progress() {
-  let stored;
-  try { stored = JSON.parse(localStorage.getItem(saveKey)); } catch {}
-  return { materials: stored?.materials || {}, crafted: stored?.crafted || {},
-    armor: stored?.armor || {}, weapon: stored?.weapon || starterWeapon.id,
-    money: stored?.money ?? 300, items: stored?.items || {potion: 2}, box: stored?.box || {},
-    cleared: stored?.cleared || inferCleared(stored) };
+export const starterArmor='cloth';
+export function savedHunter() {
+  try {
+    const raw=localStorage.getItem(saveKey);
+    const value=JSON.parse(raw);
+    return value&&typeof value==='object'&&!Array.isArray(value)?raw:null;
+  } catch { return null; }
 }
-
+function normalizeName(name) {
+  const text=typeof name==='string'?name.trim():'';
+  return text&&Array.from(text).length<=16&&!/[\p{Cc}\p{Cf}]/u.test(text)?text:'';
+}
+function stateFrom(stored) {
+  return { materials: stored?.materials || {}, crafted: {...stored?.crafted,[starterArmor]:true},
+    armor: stored?.armor || {body:starterArmor}, weapon: stored?.weapon || starterWeapon.id,
+    money: stored?.money ?? 300, items: stored?.items || {potion: 2}, box: stored?.box || {},
+    cleared: stored?.cleared || inferCleared(stored), hunterName:normalizeName(stored?.hunterName) };
+}
+export function progress() { return stateFrom(JSON.parse(savedHunter())); }
+function locked(write) { return navigator.locks ? navigator.locks.request(saveKey,write) : write(); }
 async function change(update) {
-  const write = () => {
-    const state = progress();
-    const result = update(state);
-    localStorage.setItem(saveKey, JSON.stringify(state));
+  return locked(() => {
+    const state=progress(),result=update(state);
+    localStorage.setItem(saveKey,JSON.stringify(state));
     return result;
-  };
-  return navigator.locks ? navigator.locks.request(saveKey, write) : write();
+  });
+}
+export async function saveHunter({name,look,newGame=false,expectedSave=null,confirmed=false}) {
+  name=normalizeName(name);
+  if(!name)throw new Error('猟師の名前は1〜16文字で入力してください。');
+  return locked(() => {
+    const current=localStorage.getItem(saveKey), saved=savedHunter();
+    if(newGame&&(saved!==expectedSave||(current!==null&&!confirmed))) {
+      throw new Error('既存のセーブがあります。最初から始める前にメニューに戻って確認してください。');
+    }
+    const previousLook=localStorage.getItem(APPEARANCE_KEY);
+    // A legacy save is preserved on Continue/Edit. Only the confirmed New Game starts over.
+    const state=newGame?stateFrom(null):{...JSON.parse(saved),...stateFrom(JSON.parse(saved))};
+    state.hunterName=name;
+    const appearance=JSON.stringify(normalizeAppearance(look));
+    localStorage.setItem(APPEARANCE_KEY,appearance);
+    try { localStorage.setItem(saveKey,JSON.stringify(state)); }
+    catch(error){
+      if(previousLook===null)localStorage.removeItem(APPEARANCE_KEY);
+      else localStorage.setItem(APPEARANCE_KEY,previousLook);
+      throw error;
+    }
+    return state;
+  });
 }
 
 export function materialText(items) {

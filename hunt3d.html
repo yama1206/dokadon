@@ -27,6 +27,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 #pot{position:absolute;top:46px;left:16px;font-size:14px}
 body.village #hp,body.village #st,body.village #pot,body.village #name{display:none}
 body.village #room-info{top:14px!important;left:12px;right:auto!important;max-width:60vw!important}
+#hunter-profile{position:absolute;top:calc(13px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));max-width:55vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 9px;border-radius:4px;background:#24190ec7;color:#f7e6b7;font-size:13px}
+body.village:has(#room-info:not([hidden])) #hunter-profile{display:none}
 #back{position:absolute;right:12px;top:10px;pointer-events:auto;background:#2a1a10cc;color:#f0d8a0;border:2px solid #b08840;border-radius:6px;padding:6px 12px;font:14px serif}
 #tc{display:none;position:fixed;inset:0;pointer-events:none}
 #tc.on{display:block}
@@ -80,7 +82,7 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 <div id="hud">
  <div class="bar" id="hp"><b></b><i></i></div><div class="bar" id="st"><i></i></div><div id="pot"></div>
  <div id="name">草原の暴角獣</div><div id="mobq"></div><div id="loot"></div><div id="msg"></div><div id="sub"></div><div id="chg"></div>
- <div id="help"></div><div id="ver"></div>
+ <div id="help"></div><div id="ver"></div><div id="hunter-profile" hidden></div>
  <button id="back">メニュー</button>
 </div>
 <div id="tc"><div id="stk"><i></i></div></div>
@@ -103,7 +105,8 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
- completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js';
+ completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.83.0';
+import {readGraphics} from './game-settings.js?v=0.83.0';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.82.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.82.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.82.0';
@@ -118,7 +121,7 @@ import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.82.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.82.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.83.0',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('wardrobe.html?v='+VER,'_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
@@ -176,8 +179,9 @@ let authoredBoss=null;
 // ===== 本物の3Dでモンハン風に試作する：ハンター1人と暴角獣。骨組み（関節）にキー姿勢をつけて動かす =====
 const cv=$('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
-const quality=new FrameQuality(Math.min(1.5,devicePixelRatio||1));
-R.setPixelRatio(quality.ratio);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const lightGraphics=readGraphics()==='light';
+const quality=new FrameQuality(Math.min(lightGraphics?1:1.5,devicePixelRatio||1));
+R.setPixelRatio(quality.ratio);R.shadowMap.enabled=!lightGraphics;R.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,0.1,1500);
 const telegraph=new BossTelegraph(scene),bossEffects=new BossEffects(scene,{ring,dust,sfx,shake,mouth:()=>M.mouthPoint?.()});
 let authority,localBattle,mockGuest,mockState,transport,snapshot,roomDisconnected=false;
@@ -2383,7 +2387,7 @@ function previewBoss(boss){
  requestAnimationFrame(frame);
 }
 
-if(VILLAGE){document.body.classList.add('village');const [{buildVillage},{createVillageUI}]=await Promise.all([import('./village.js?v='+VER),import('./village-ui.js?v='+VER)]);
+if(VILLAGE){document.body.classList.add('village');const hunterName=progress().hunterName;if(hunterName){$('hunter-profile').textContent='猟師：'+hunterName;$('hunter-profile').hidden=false}const [{buildVillage},{createVillageUI}]=await Promise.all([import('./village.js?v='+VER),import('./village-ui.js?v='+VER)]);
  VIL=buildVillage({T,scene,gtex,olMat,ver:VER,hunterKit:{makeHunterRig,loadHunterPart,HN,SK,loadHunterMotions,createHunterMotionPlayer}});const {createVillageNet}=await import('./village-net.js?v='+VER);
  VNET=createVillageNet({capture:captureHunter,buildRemote:buildRemoteHunter,onChange:()=>VUI?.refresh(),toast:t=>VUI?.say(t)});
  VUI=createVillageUI({spots:VIL.spots,exitPointer:()=>document.exitPointerLock?.(),ver:VER,net:VNET,applyArmor:applyEquip})}

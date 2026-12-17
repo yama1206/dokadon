@@ -1,0 +1,19 @@
+:root{color-scheme:dark;color:#fff2d6;background:#141d17;font-family:system-ui,sans-serif;line-height:1.4}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(115deg,#121a15e8,#18231bf2),url('img/title/ryouka-dawn.webp?v=0.82.0') center/cover fixed}
+[hidden]{display:none!important}main{width:min(100%,920px);margin:auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;justify-content:space-between;align-items:center;gap:1em;margin:0 0 12px;color:#f2d295}
+a{color:#f7d899;padding:8px 0}.card{background:#19241df2;border:1px solid #957a4e;padding:clamp(14px,3vw,26px);border-radius:10px;margin:0 auto;box-shadow:0 14px 45px #0005}
+.narrow{max-width:430px}.kicker{color:#e5c881;letter-spacing:.13em;margin:0}h1{font-family:"Noto Serif CJK JP","Yu Mincho",serif;font-size:clamp(23px,4vw,36px);margin:0 0 10px}
+button,select,input{font:inherit}button,select,input:not([type=checkbox]){min-height:44px;padding:7px 10px;border:1px solid #aa946e;border-radius:5px;background:#29382d;color:#fff1ce}
+button{cursor:pointer}button:hover{background:#3c4634}button:disabled{opacity:.45;cursor:default}
+.narrow button,form button,.controls select,.controls input:not([type=checkbox]),#quality{width:100%;margin:4px 0}
+#new,#enter{color:#241d13;background:#dfbf80;font-weight:850}button[aria-pressed=true]{border-color:#f3d696;background:#444836}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffe3a9;outline-offset:3px}
+.setup{display:grid;grid-template-columns:minmax(210px,1fr) minmax(220px,1.1fr);gap:clamp(12px,3vw,28px);max-width:820px}.controls,.viewer{min-width:0}
+.controls label{display:block}.hint,#preview-status{font-size:.86rem;color:#e6d7bd;margin:6px 0}.viewer{display:flex;flex-direction:column;align-items:stretch}
+#preview{display:block;width:100%;height:clamp(210px,60vh,520px);background:radial-gradient(ellipse,#495a47,#181f1b);border:1px solid #73684b;border-radius:6px}
+.view-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.warning{margin-top:6px;color:#ffe3b7;background:#503423;padding:8px;border-radius:5px}.warning input{width:20px;height:20px;vertical-align:middle}
+#notice{color:#ffd094;margin:8px auto;max-width:820px}#notice:empty,#preview-status:empty{display:none}
+@media(max-width:560px) and (orientation:portrait){.setup{grid-template-columns:1fr;gap:12px}.viewer{grid-row:1}#preview{height:clamp(165px,30svh,260px)}}
+@media(orientation:landscape) and (max-height:500px){.viewer{position:sticky;align-self:start;top:10px}#preview{height:clamp(160px,55svh,275px)}}

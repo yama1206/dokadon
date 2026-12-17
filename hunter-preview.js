@@ -1,0 +1,38 @@
+import * as T from 'three';
+import {catalog,newCharacter} from './lib/jsm/dokadon/wardrobe.js?v=0.82.0';
+
+export function hunterPreview(canvas){
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.4));
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.03,30);
+ scene.add(new T.HemisphereLight(0xfff6ed,0xaab7cf,2));
+ const key=new T.DirectionalLight(0xffe9cc,1.65);key.position.set(2,4,5);scene.add(key);
+ const sets=catalog();let current=null,serial=0,view='face';
+ const outfit={head:'none',body:'cloth',waist:'none',arm:'none',leg:'none'};
+ function draw(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h)return;
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  const full=view==='full',aim=full?.99:1.61,distance=(full?4.55:1.2)*Math.max(1,.78/camera.aspect);
+  camera.position.set(full?.16:.06,aim+.02,distance);camera.lookAt(0,aim,0);
+  renderer.render(scene,camera);
+ }
+ function dispose(r){r.o.removeFromParent();r.clothes.dispose();r.skel.dispose()}
+ const observer=new ResizeObserver(draw);observer.observe(canvas);
+ return {
+  frame(next){view=next;draw()},
+  cancel(){serial++;if(current){dispose(current);current=null}},
+  async update(look){
+   const rev=++serial,models=await sets;
+   if(rev!==serial)return;
+   const r=newCharacter(models,look.sex);
+   try{
+    await r.clothes.dress(outfit,{appearance:{...look,helm:0}});
+    if(rev!==serial){dispose(r);return}
+    for(const j of Object.values(r.J))j.rotation.set(0,0,0);
+    for(const [name,angles] of Object.entries(r.clothes.idlePose))r.J[name]?.rotation.fromArray(angles);
+    if(current)dispose(current);current=r;scene.add(r.o);draw();
+   }catch(e){dispose(r);throw e}
+  }
+ };
+}
