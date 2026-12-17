@@ -1,10 +1,10 @@
 // ===== ステージ4「蒼流の水辺」の広いマップの景色：滝つぼから流れる川と、東に広がる湖 =====
 // 形（エリア・道・川・浅瀬・岩と木の場所）は field-map.js、部品は field-kit.js。柳・つた・水の色は stage-shore.js にある。
 import {buildSky, buildWater, bushShape, farTree, floating, foliageMaterial, growGrass, lightUp, lilyPads, loadTextures, mistBanks, mix, natureMaterial, patchShaders,
-  rockGeometry, scatter, seeded, steepness, step, treePicture, useLift} from './stage-kit.js?v=0.99.0';
-import {DIR, IRIS, LAKE, LOOK, PICTURES, TREE, ivyCurtain, willow} from './stage-shore.js?v=0.99.0';
-import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, pillarGeometry, tentGeometry} from './field-kit.js?v=0.99.0';
-import {TILE, createField} from './field-map.js?v=0.99.0';
+  rockGeometry, scatter, seeThrough, seeded, steepness, step, treePicture, useLift} from './stage-kit.js?v=0.99.1';
+import {DIR, IRIS, LAKE, LOOK, PICTURES, TREE, ivyCurtain, willow} from './stage-shore.js?v=0.99.1';
+import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, pillarGeometry, tentGeometry} from './field-kit.js?v=0.99.1';
+import {TILE, createField} from './field-map.js?v=0.99.1';
 
 const WATER = -.24, TOP = 15, BED = -1.7;              // 水面、滝の上、川底の高さ
 const FALLS = [[75, 11], [69.6, 3.6], [80.2, 4.6]];    // 滝の場所（マス）と幅（m）
@@ -112,7 +112,7 @@ function fordWater(T, scene, field, time) {
 
 function plants(T, scene, tex, time, field, {height, dirt, bed, edge, lake, rocky, falls, ford}, lite) {
   const random = seeded(20261220), rnd = (a, b) => a+random()*(b-a), leaf = foliageMaterial(T), rock = natureMaterial(T, tex, 'rock', LOOK), {stream, creekWide, basin} = field;
-  const wood = new T.MeshLambertMaterial({vertexColors:true, color:0xf4e2cc, map:tex.bark.value}), find = finder(field, random, height, edge);
+  const wood = seeThrough(new T.MeshLambertMaterial({vertexColors:true, color:0xf4e2cc, map:tex.bark.value}), 'wood'), find = finder(field, random, height, edge);
   tex.bark.ready = image => { wood.map = image; }; treePicture(T, [leaf], DIR+'trees.webp');
   const near = [], far = [], small = [], shadows = [], bare = list => list.map(t => ({...t, tint:null})), gray = (a, b) => { const v = rnd(a, b); return [v, v, v]; };
   const add = (list, geometry, material, items) => { const made = scatter(T, scene, geometry, material, items, block); list.push(...made); return made; };

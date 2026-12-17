@@ -1,6 +1,6 @@
 // ===== 広いマップの景色の共通部品：地形の網、場所さがし、野営の道具、描く物のしぼりこみ =====
 // 形は field-map.js、ステージごとの見た目は field-meadow.js・field-forest.js・field-swamp.js・field-shore.js。
-import {clamp, merge, mix, stageOf, step} from './stage-kit.js?v=0.99.0';
+import {SIGHT, clamp, merge, mix, stageOf, step} from './stage-kit.js?v=0.99.1';
 
 export const BLOCK = 44; // 画面の外と遠い所を描かないための、ひとまとまりの大きさ
 export const block = o => Math.floor(o.x/BLOCK)+':'+Math.floor(o.z/BLOCK);
@@ -117,7 +117,7 @@ export function fieldStage({T, field, height, time, ground, green, lite, after, 
       if (height(x, z) > y-.35 || walls.some(o => Math.hypot(x-o.x, z-o.z) < o.r+.3 && y < (o.tall || o.r*1.9+.5))) { far = (i-1.3)/N; break; }
     }
     pull = far < pull ? far : Math.min(far, pull+dt*1.6); pull = clamp(pull, .12, 1);
-    p.x = mix(eye.x, p.x, pull); p.y = mix(eye.y, p.y, pull); p.z = mix(eye.z, p.z, pull);
+    p.x = mix(eye.x, p.x, pull); p.y = mix(eye.y, p.y, pull); p.z = mix(eye.z, p.z, pull); SIGHT.value = Math.hypot(p.x-look.x, p.y-look.y, p.z-look.z);
   };
   return Object.assign(stage, {field});
 }

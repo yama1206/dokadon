@@ -1,10 +1,10 @@
 // ===== ステージ1「草原」の広いマップの景色 =====
 // 形（エリア・道・岩と木の場所）は field-map.js が決める。ここは、その形に地形と草木をかぶせる。絵と木は stage-meadow.js にある。
 import {buildSky, bushShape, farTree, foliageMaterial, growGrass, lightUp, loadTextures, merge, mix, natureMaterial, patchShaders,
-  rockGeometry, scatter, seeded, steepness, step, treePicture, useLift} from './stage-kit.js?v=0.99.0';
-import {BUSH, DIR, FIR, OAK, PICTURES, broadTree, firTree} from './stage-meadow.js?v=0.99.0';
-import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, tentGeometry} from './field-kit.js?v=0.99.0';
-import {createField} from './field-map.js?v=0.99.0';
+  rockGeometry, scatter, seeThrough, seeded, steepness, step, treePicture, useLift} from './stage-kit.js?v=0.99.1';
+import {BUSH, DIR, FIR, OAK, PICTURES, broadTree, firTree} from './stage-meadow.js?v=0.99.1';
+import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, tentGeometry} from './field-kit.js?v=0.99.1';
+import {createField} from './field-map.js?v=0.99.1';
 
 function shape(field) {
   const {land} = field;
@@ -38,7 +38,7 @@ function flowerGeometry(T) { // 小さな花の集まり
 }
 function plants(T, scene, tex, time, field, {height, dirt, bed}, lite) {
   const random = seeded(20261218), rnd = (a, b) => a+random()*(b-a), leaf = foliageMaterial(T), rock = natureMaterial(T, tex, 'rock');
-  const wood = new T.MeshLambertMaterial({vertexColors:true, color:0xffe2c0, map:tex.bark.value}), find = finder(field, random, height);
+  const wood = seeThrough(new T.MeshLambertMaterial({vertexColors:true, color:0xffe2c0, map:tex.bark.value}), 'wood'), find = finder(field, random, height);
   tex.bark.ready = image => { wood.map = image; }; treePicture(T, [leaf], DIR+'trees.webp');
   const gentle = (x, z) => steepness(height, x, z) < .7, near = [], far = [], small = [], shadows = [];
   const add = (list, geometry, material, items) => { const made = scatter(T, scene, geometry, material, items, block); list.push(...made); return made; };

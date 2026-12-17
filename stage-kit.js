@@ -179,6 +179,22 @@ export function treePicture(T, materials, file) {
   use(new T.CanvasTexture(c));
   new T.TextureLoader().load(file, use, undefined, () => console.warn('木の画像を読めないため、簡単な絵で表示します'));
 }
+// カメラの前に来た木を、細かい網目で透かす。SIGHT.value はカメラからハンターまでの距離（field-kit.js の camClip が入れる）
+export const SIGHT = {value:6};
+export function seeThrough(m, name) {
+  const before = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    before.call(m, s, r); s.uniforms.sight = SIGHT;
+    const cut = '#include <clipping_planes_fragment>', body = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float sight;').replace(cut, cut+`
+      { float depth=vViewPosition.z,keep=smoothstep(1.,min(3.4,sight*.8),length(vViewPosition)); // すぐ前にある物
+        keep=min(keep,max(smoothstep(.8,1.6,length(vec2(vViewPosition.x,max(0.,vViewPosition.y-.35)))),smoothstep(sight-1.2,sight-.3,depth))); // ハンターをかくす物（幹は上まで）
+        if(keep<.999){ivec2 c=ivec2(gl_FragCoord.xy)&3;int a=c.x^c.y,b=((a&1)<<3)|((c.y&1)<<2)|(a&2)|((c.y&2)>>1);if(keep<(float(b)+.5)/16.)discard;} }`);
+    if (!body.includes('keep<.999')) throw new Error('three.js の形が変わったため木を透かせません');
+    s.fragmentShader = body;
+  };
+  m.customProgramCacheKey = () => 'see-'+name;
+  return m;
+}
 export function foliageMaterial(T) {
   const m = new T.MeshLambertMaterial({vertexColors:true, side:T.DoubleSide, alphaTest:.5});
   m.onBeforeCompile = s => {
@@ -189,8 +205,7 @@ export function foliageMaterial(T) {
         float cut=diffuseColor.a*(1.+mip*.3);if(cut<.45)discard;diffuseColor.a=1.;`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
   };
-  m.customProgramCacheKey = () => 'stage-foliage';
-  return m;
+  return seeThrough(m, 'foliage');
 }
 // 木の絵は2×2の升目。cell: [列, 上から何段目, 縦横比]
 // 絵を貼った板を集めて、立体の葉の形にする

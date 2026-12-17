@@ -1,10 +1,10 @@
 // ===== ステージ3「沼地」の広いマップの景色：にごった水に浮かぶ、ぬかるみの島々 =====
 // 形（エリア・道・水たまり・木の場所）は field-map.js、部品は field-kit.js。木の形と水の色は stage-swamp.js にある。
 import {buildSky, buildWater, bushShape, farTree, floating, foliageMaterial, growGrass, lightUp, lilyPads, loadTextures, mistBanks, mix, natureMaterial, patchShaders,
-  rockGeometry, scatter, seeded, step, treePicture, tubes, useLift} from './stage-kit.js?v=0.99.0';
-import {BOG, DIR, LOOK, MANGROVE, PICTURES, REED, deadTree, mangrove, mushroomGroup} from './stage-swamp.js?v=0.99.0';
-import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, tentGeometry} from './field-kit.js?v=0.99.0';
-import {TILE, createField} from './field-map.js?v=0.99.0';
+  rockGeometry, scatter, seeThrough, seeded, step, treePicture, tubes, useLift} from './stage-kit.js?v=0.99.1';
+import {BOG, DIR, LOOK, MANGROVE, PICTURES, REED, deadTree, mangrove, mushroomGroup} from './stage-swamp.js?v=0.99.1';
+import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, tentGeometry} from './field-kit.js?v=0.99.1';
+import {TILE, createField} from './field-map.js?v=0.99.1';
 
 const WATER = -.24; // 水面の高さ
 
@@ -34,7 +34,7 @@ function shape(field) {
 
 function plants(T, scene, tex, time, field, {height, dirt, pool}, lite) {
   const random = seeded(20261219), rnd = (a, b) => a+random()*(b-a), leaf = foliageMaterial(T), rock = natureMaterial(T, tex, 'rock', LOOK), {land} = field;
-  const wood = new T.MeshLambertMaterial({vertexColors:true, color:0xf2e6d2, map:tex.bark.value}), find = finder(field, random, height);
+  const wood = seeThrough(new T.MeshLambertMaterial({vertexColors:true, color:0xf2e6d2, map:tex.bark.value}), 'wood'), find = finder(field, random, height);
   tex.bark.ready = image => { wood.map = image; }; treePicture(T, [leaf], DIR+'trees.webp');
   const near = [], far = [], small = [], shadows = [], bare = list => list.map(t => ({...t, tint:null})), gray = (a, b) => { const v = rnd(a, b); return [v, v, v]; };
   const add = (list, geometry, material, items) => { const made = scatter(T, scene, geometry, material, items, block); list.push(...made); return made; };
@@ -84,7 +84,7 @@ function plants(T, scene, tex, time, field, {height, dirt, pool}, lite) {
   const caps = find(120, 6, (x, z, d) => d < -1.6 && d > -14 && height(x, z) > -.5, 60).map(m => ({...m, big:Math.min(rnd(.6, 1.6), -land(m.x, m.z)/2.2)}));
   for (const [tx, ty] of field.map.caps) for (let n = 0; n < 5; n++) { const a = random()*6.28, r = .6+random()*2.4; caps.push({x:(tx-field.map.W/2)*TILE+Math.cos(a)*r, y:0, z:(ty-field.map.H/2)*TILE+Math.sin(a)*r, turn:a, big:rnd(.2, .42)}); }
   for (const m of caps) { const s = m.big, v = rnd(.9, 1.1); m.s = [s, s*rnd(.9, 1.2), s]; m.y -= .15*s; m.tint = random() < .35 ? [v*.5, v*1.9, v*1.15] : [v, v, v]; }
-  add(small, mushroomGroup(T), new T.MeshLambertMaterial({vertexColors:true, emissive:0x0c1412}), caps);
+  add(small, mushroomGroup(T), seeThrough(new T.MeshLambertMaterial({vertexColors:true, emissive:0x0c1412}), 'mushroom'), caps);
 
   // 草：風でゆれる。丈の長い草むらもある
   const grass = find(lite ? 5200 : 9000, 0, (x, z, d) => d > -2 && height(x, z) > -.12 && random() > 1.02*dirt(x, z) && Math.sin(x*.29+z*.14+1)+Math.sin(z*.33-x*.17)+rnd(-1.4, 1.4) > -.4);
