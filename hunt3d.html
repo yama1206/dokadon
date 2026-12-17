@@ -104,21 +104,21 @@ import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js';
-import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.79.0';
-import {PartyLooks,packPose,showPose} from './party-look.js?v=0.79.0';
-import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.79.0';
-import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.79.0';
-import {BossEffects} from './boss-effects.js?v=0.79.0';
-import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.79.0';
-import {BossTelegraph} from './boss-telegraph.js?v=0.79.0';
+import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.80.0';
+import {PartyLooks,packPose,showPose} from './party-look.js?v=0.80.0';
+import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.80.0';
+import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.80.0';
+import {BossEffects} from './boss-effects.js?v=0.80.0';
+import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.80.0';
+import {BossTelegraph} from './boss-telegraph.js?v=0.80.0';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
 import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.66.0';
 import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.59.6';
 import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
-import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.79.0';
+import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.80.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.79.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.80.0',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('wardrobe.html?v='+VER,'_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
@@ -792,7 +792,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  }catch(error){if(STUDIO_FIT)throw error;console.warn('防具画像一覧を取得できません',error)}
  const active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
  if(!STUDIO_FIT){
-  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.79.0');
+  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.80.0');
   const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
   const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
   try{
@@ -1645,14 +1645,14 @@ function mobSpot(minFromHunter=13){for(let k=0;k<40;k++){const a=rnd(0,Math.PI*2
   if(Math.hypot(x-H.x,z-H.z)>minFromHunter&&Math.hypot(x-M.x,z-M.z)>8)return [x,z]}return [rnd(-30,30),rnd(10,35)]}
 let mobGroup=0;
 function spawnPack(id,n){const [x,z]=mobSpot(),g=++mobGroup;for(let i=0;i<n;i++)MOBS.spawn(id,x+rnd(-2.2,2.2),z+rnd(-2.2,2.2),{group:g})}
-const packSize=id=>({field_rat:[3,5],goblin:[2,3],forest_wolf:[2,3],worker_bee:[2,3],slime:[2,3],leech:[2,3],parasite:[2,3],poison_frog:[2,2],goblin_archer:[1,2],wild_boar:[1,2]}[id]||[1,2]);
+const packSize=id=>({field_rat:[3,5],goblin:[2,3],forest_wolf:[2,3],worker_bee:[2,3],slime:[2,3],leech:[2,3],poison_frog:[2,2],goblin_archer:[1,2],wild_boar:[1,2]}[id]||[1,2]);
 const rndOf=list=>list[Math.floor(Math.random()*list.length)];
 const rollPack=id=>{const [a,b]=packSize(id);return a+Math.floor(Math.random()*(b-a+1))};
 async function initMobs(){
  const {createMobs}=await import('./mobs.js?v='+VER);
  MOBS=createMobs({T,scene,part,joint,SPH,CAP,taper,toon,V,rnd,clamp,wrapA,addFx,sfx,dust,shake,
   hunter:()=>H,hurt:(dmg,kind,fx,fz)=>!H.dead&&hDamage(dmg,kind,fx,fz),
-  slow:t=>{H.slowT=Math.max(H.slowT||0,t)},healText:(p,n)=>dmgNum(p,'+'+n,false,'h'),onKill:mobKilled});
+  healText:(p,n)=>dmgNum(p,'+'+n,false,'h'),onKill:mobKilled});
  const stage=STAGES[(mobQuest?mobQuest.stage:stageOf(huntBoss))-1];await MOBS.load(stage.mobs);
  if(mobQuest){
   const any=mobQuest.mob==='any';
@@ -2238,7 +2238,7 @@ function step(dt){readInput(dt);
  if(roomDisconnected||paused&&!online){if(VILLAGE)VNET?.update(dt);return}
  if(VILLAGE&&VUI)villageInput(dt);
  if(!VILLAGE)drinkStep(dt);
- if(H.slowT>0){H.slowT-=dt;I.dx*=.45;I.dz*=.45;I.mx*=.45;I.my*=.45}
+
  if(paused)Object.assign(I,{mx:0,my:0,dx:0,dz:0,atk:false,atkHeld:false,tri:false,cir:false,both:false,r2:false,triHeld:false,cirHeld:false,r2Held:false,l2Held:false,r1Held:false,roll:false,sheathe:false,focus:false,guard:false});
  if(authority&&!FROM_VILLAGE&&!mobQuest&&(M.dead&&M.deadT>3||H.dead>2.5&&[...authority.players.values()].every(player=>player.dead))&&I.atk)restart();
  const hs=hitStop>0;if(hs)hitStop-=dt;const adt=hs?dt*0.02:dt;

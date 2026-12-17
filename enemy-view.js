@@ -1,9 +1,9 @@
 // ===== 敵を1体だけ見せる表示（hunt3d.html?enemyView=<敵ID>） =====
 // 形と動きは狩りと同じデータを使う。ここにあるのはカメラ・動きの順番・大きさ比べだけ。
 // enemy-gallery.html の中の枠で動き、準備ができたら親の画面へ操作口（api）を渡す。
-import {LABELS} from './boss-attacks.js?v=0.79.0';
-import {MOVES, moveOf, planMove, placeAt, spinAt, rollAt, gallopAt} from './boss-moves.js?v=0.79.0';
-import {BossEffects} from './boss-effects.js?v=0.79.0';
+import {LABELS} from './boss-attacks.js?v=0.80.0';
+import {MOVES, moveOf, planMove, placeAt, spinAt, rollAt, gallopAt} from './boss-moves.js?v=0.80.0';
+import {BossEffects} from './boss-effects.js?v=0.80.0';
 
 const LOOP = Infinity, HUNTER_HEIGHT = 1.8;
 
@@ -26,7 +26,7 @@ function bossMotions({bossId, chargeBoss, MCL, authored}) {
 }
 function mobMotions(d) {
   const list = [['idle',d.fly ? '地面で休む' : '待機',[['idle',LOOP]]]];
-  const strike = {hop:.75, spore:.6, archer:.35, turret:.35}[d.ai] || .45, rest = ['recover', d.heavy ? 1.1 : .7];
+  const strike = {hop:.75, spore:.6, archer:.35}[d.ai] || .45, rest = ['recover', d.heavy ? 1.1 : .7];
   if (d.spd > 0) list.push(['walk',d.fly ? '飛ぶ' : '歩く',[['walk',LOOP]]]);
   if (d.ai === 'dash') {
     list.push(['charge', d.hop ? '飛びかかり' : d.fly ? '急降下' : '突進', [['wind',d.wind],['dash',d.hop ? .6 : .7],rest]]);
@@ -96,7 +96,7 @@ function measure(T, root) {
 }
 
 async function makeHunter() {
-  const {newCharacter} = await import('./lib/jsm/dokadon/wardrobe.js?v=0.79.0');
+  const {newCharacter} = await import('./lib/jsm/dokadon/wardrobe.js?v=0.80.0');
   const {animate} = await import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.66.0');
   const avatar = newCharacter({}, 'male');
   await avatar.clothes.dress({}, {}, 'far');

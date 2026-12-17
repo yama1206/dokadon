@@ -1,11 +1,11 @@
 // ===== 雑魚（もんだんの小さな魔物）：3Dの体・動き・攻撃 =====
 // 体は球やカプセルを組み合わせたアニメ調（セル塗り＋黒い輪郭）。魔物は自然の生き物なので、飾りや防具は付けない。
 // 数値はもんだんの値（体力・攻撃・防御）をドカドンの大きさに合わせて倍率をかけて使う。
-import {createSlimes} from './slime.js?v=0.79.0';
-import {createBeasts} from './mob-beasts.js?v=0.79.0';
+import {createSlimes} from './slime.js?v=0.80.0';
+import {createBeasts} from './mob-beasts.js?v=0.80.0';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
-  goblin_archer:  {hp:26, atk:10, def:1, look:'garcher', ai:'archer', spd:2.8, r:.42, h:1.15, range:14, shot:'arrow', wind:.85},
+  goblin_archer:  {hp:26, atk:10, def:1, look:'garcher', ai:'archer', spd:2.8, r:.42, h:1.15, range:14, wind:.85},
   slime:          {hp:46, atk:13, def:0, look:'slime',   ai:'hop',    spd:2.1, r:.55, h:.9,  slam:1.9, wind:.8},
   field_rat:      {hp:14, atk:6,  def:0, look:'rat',     ai:'melee',  spd:5.4, r:.32, h:.45, reach:.85, wind:.32, pack:true},
   wild_boar:      {hp:40, atk:11, def:2, look:'boar',    ai:'dash',   spd:3.4, r:.55, h:.95, dash:13, reach:1.3, wind:.75},
@@ -13,13 +13,9 @@ export const MOB_DEFS = {
   beetle:         {hp:70, atk:13, def:6, look:'beetle',  ai:'melee',  spd:1.7, r:.7,  h:.85, reach:1.45, wind:.7, guard:true, heavy:true},
   spore_mushroom: {hp:38, atk:6,  def:1, look:'shroom',  ai:'spore',  spd:1.0, r:.5,  h:1.25, cloud:2.6, wind:1.0},
   worker_bee:     {hp:30, atk:10, def:1, look:'bee',     ai:'dash',   spd:4.6, r:.42, h:.8,  dash:12, reach:1.3, wind:.65, pack:true, fly:1.05}, // fly：ふだん飛ぶ高さ
-  hanayari:       {hp:50, atk:12, def:2, look:'hanayari',ai:'turret', spd:0,   r:.5,  h:1.6, range:15, shot:'spike', wind:.9, heavy:true},
-  mahibana:       {hp:45, atk:5,  def:2, look:'mahibana',ai:'turret', spd:0,   r:.5,  h:1.5, range:13, shot:'pollen', wind:1.1, heavy:true},
   poison_frog:    {hp:58, atk:15, def:2, look:'frog',    ai:'dash',   spd:2.6, r:.5,  h:.8,  dash:10, reach:1.3, hop:true, wind:.7},
   leech:          {hp:50, atk:14, def:0, look:'leech',   ai:'melee',  spd:2.4, r:.42, h:.45, reach:1.15, wind:.55, drain:true},
   carnivore_plant:{hp:90, atk:14, def:3, look:'flytrap', ai:'melee',  spd:.6,  r:.65, h:1.9, reach:2.3, wind:.65, heavy:true},
-  bloater:        {hp:110,atk:16, def:2, look:'bloat',   ai:'hop',    spd:1.7, r:.9,  h:1.9, slam:2.7, wind:1.0, float:true, heavy:true},
-  parasite:       {hp:70, atk:16, def:0, look:'parasite',ai:'melee',  spd:3.3, r:.42, h:.6,  reach:1.0, wind:.4},
 };
 const HP_MULT = 5, ATK_MULT = 1.6;
 
@@ -175,71 +171,31 @@ export function createMobs(ctx) {
     J.fArmL.rotation.x += (lf-J.fArmL.rotation.x)*k; J.fArmR.rotation.x += (rf-J.fArmR.rotation.x)*k;
   }
 
-  // ---------- 膨張体（浮かぶ袋の体） ----------
-  function blob() {
+  // ---------- 虫（森甲虫） ----------
+  function bug() {
     const o = new T.Group(), J = {};
-    const body = J.body = joint('body', o, 0, 0, 0);
-    J.float = joint('float', body, 0, 1.0, 0);
-    part(J.float, SPH, 0x8a9a50, [0, 0, 0], [.9, .82, .88], null, .03);
-    part(J.float, SPH, 0xb4bc78, [0, -.2, .3], [.6, .5, .55], null, 0);
-    for (let i = 0; i < 11; i++) {
-      const a = i*2.4, y = rnd(-.4, .6), r = Math.sqrt(1-y*y/.7);
-      part(J.float, SPH, [0x8a5aa0, 0x6a8a3a, 0x9a6ab0][i%3], [Math.cos(a)*r*.84, y, Math.sin(a)*r*.82], [.12, .1, .12].map(v => v*rnd(.8, 1.5)), null, .012);
-    }
-    eyes(J.float, .26, .22, .7, .1, 0x501818, 0xf0f0a0);
-    part(J.float, SPH, 0x3a2016, [0, -.12, .8], [.22, .1, .06], null, 0, basic(0x3a2016));
-    J.tend = [];
-    for (let i = 0; i < 5; i++) {
-      const a = i/5*Math.PI*2, t = joint('t'+i, J.float, Math.cos(a)*.45, -.62, Math.sin(a)*.45);
-      part(t, taper([V(0, 0, 0), V(0, -.25, .05), V(0, -.55, 0)], .07, .02), 0x6a7a3a, null, null, null, .012);
-      J.tend.push(t);
-    }
-    return {o, J, kind:'blob'};
-  }
-  function animBlob(m, dt) {
-    const J = m.J;
-    let y = Math.sin(m.idle*1.8)*.12, s = 1+Math.sin(m.idle*2.2)*.03;
-    if (m.state === 'wind') { y = .5+m.t*.3; s = 1.08+Math.sin(m.t*26)*.03; }
-    if (m.state === 'strike') { const u = clamp(m.t/.4, 0, 1); y = (1-u*u)*.9-.55*u; s = u > .9 ? 1.25 : 1.05; }
-    J.float.position.y = 1.0+y; J.float.scale.setScalar(s);
-    J.tend.forEach((t, i) => { t.rotation.x = Math.sin(m.idle*3+i)*.3; t.rotation.z = Math.cos(m.idle*2.6+i)*.3; });
-  }
-
-  // ---------- 虫（森甲虫・寄生体） ----------
-  function bug(parasite) {
-    const o = new T.Group(), J = {};
-    const body = J.body = joint('body', o, 0, parasite ? .34 : .42, 0);
+    const body = J.body = joint('body', o, 0, .42, 0);
     J.legs = [];
-    if (!parasite) {
-      const shell = 0x2f5a4c;
-      part(body, halfSph, shell, [0, 0, -.12], [.6, .42, .78], null, .024);
-      part(body, SPH, 0x1e3a32, [0, -.02, -.12], [.58, .14, .76], null, 0);
-      part(body, CAP(1.2, .012), 0x10201a, [0, .4, -.12], null, [Math.PI/2, 0, 0], 0, basic(0x10201a));
-      part(body, SPH, 0x8ad0b8, [.18, .3, -.3], [.12, .05, .2], [0, 0, -.6], 0, basic(0x9adcc6));
-      part(body, SPH, shell, [0, .08, .58], [.38, .26, .26], null, .02);
-      const head = J.head = joint('head', body, 0, .02, .82);
-      part(head, SPH, 0x24443a, [0, 0, .05], [.24, .18, .2], null, .018);
-      part(head, taper([V(0, .08, .12), V(0, .26, .34), V(0, .46, .36), V(0, .54, .26)], .08, .025), 0x1a2a24, null, null, null, .014);
-      eyes(head, .16, .06, .14, .045, 0xffd040, 0x302010);
-      for (const s of [-1, 1]) part(head, taper([V(s*.1, -.05, .18), V(s*.2, -.08, .32), V(s*.08, -.08, .42)], .035, .012), 0x1a2a24, null, null, null, .01);
-    } else {
-      part(body, SPH, 0x8a5aa0, [0, .06, -.3], [.4, .34, .48], null, .022);
-      part(body, SPH, 0x6a3a80, [0, .02, .18], [.24, .2, .24], null, .02);
-      for (let i = 0; i < 7; i++) part(body, SPH, 0xe0a0ff, [rnd(-.3, .3), rnd(.1, .36), rnd(-.6, -.05)], [.05, .05, .05], null, 0, basic(0xf0c0ff));
-      const head = J.head = joint('head', body, 0, 0, .4);
-      part(head, SPH, 0x5a2a70, [0, 0, .02], [.16, .13, .14], null, .016);
-      eyes(head, .07, .05, .12, .03, 0xff4040, 0xffe0e0);
-      for (const s of [-1, 1]) part(head, taper([V(s*.06, .06, .1), V(s*.14, .16, .22), V(s*.12, .22, .34)], .022, .008), 0x5a2a70, null, null, null, .008);
-    }
+    const shell = 0x2f5a4c;
+    part(body, halfSph, shell, [0, 0, -.12], [.6, .42, .78], null, .024);
+    part(body, SPH, 0x1e3a32, [0, -.02, -.12], [.58, .14, .76], null, 0);
+    part(body, CAP(1.2, .012), 0x10201a, [0, .4, -.12], null, [Math.PI/2, 0, 0], 0, basic(0x10201a));
+    part(body, SPH, 0x8ad0b8, [.18, .3, -.3], [.12, .05, .2], [0, 0, -.6], 0, basic(0x9adcc6));
+    part(body, SPH, shell, [0, .08, .58], [.38, .26, .26], null, .02);
+    const head = J.head = joint('head', body, 0, .02, .82);
+    part(head, SPH, 0x24443a, [0, 0, .05], [.24, .18, .2], null, .018);
+    part(head, taper([V(0, .08, .12), V(0, .26, .34), V(0, .46, .36), V(0, .54, .26)], .08, .025), 0x1a2a24, null, null, null, .014);
+    eyes(head, .16, .06, .14, .045, 0xffd040, 0x302010);
+    for (const s of [-1, 1]) part(head, taper([V(s*.1, -.05, .18), V(s*.2, -.08, .32), V(s*.08, -.08, .42)], .035, .012), 0x1a2a24, null, null, null, .01);
     const n = 3;
     for (let i = 0; i < n; i++) for (const s of [-1, 1]) {
-      const z = parasite ? .25-i*.22 : .45-i*.38, l = joint('leg', body, s*(parasite ? .22 : .42), -.02, z);
-      const len = parasite ? .36 : .42;
-      part(l, taper([V(0, 0, 0), V(s*len*.55, .12, 0), V(s*len*.9, -.1, 0), V(s*len, -(parasite ? .34 : .4), 0)], parasite ? .04 : .06, parasite ? .018 : .025), parasite ? 0x4a2060 : 0x1a2a24, null, null, null, .012);
+      const z = .45-i*.38, l = joint('leg', body, s*.42, -.02, z);
+      const len = .42;
+      part(l, taper([V(0, 0, 0), V(s*len*.55, .12, 0), V(s*len*.9, -.1, 0), V(s*len, -.4, 0)], .06, .025), 0x1a2a24, null, null, null, .012);
       l.userData = {s, i};
       J.legs.push(l);
     }
-    return {o, J, kind:'bug', parasite, stride:parasite ? .55 : .7};
+    return {o, J, kind:'bug', stride:.7};
   }
   function animBug(m, dt) {
     const J = m.J;
@@ -249,7 +205,7 @@ export function createMobs(ctx) {
       l.rotation.y = Math.sin(ph)*(m.moving ? .45 : .05)*s;
       l.rotation.z = Math.max(0, Math.cos(ph))*(m.moving ? .3 : 0)*s;
     }
-    J.body.position.y = (m.rig.parasite ? .34 : .42) + (m.moving ? Math.abs(Math.sin(m.ph*2))*.02 : 0);
+    J.body.position.y = .42 + (m.moving ? Math.abs(Math.sin(m.ph*2))*.02 : 0);
     let hp = 0, bp = 0;
     if (m.state === 'wind') { hp = .35; bp = -.08; }
     if (m.state === 'strike') { hp = -.45; bp = .08; }
@@ -257,7 +213,7 @@ export function createMobs(ctx) {
     J.body.rotation.x += (bp-J.body.rotation.x)*Math.min(1, dt*10);
   }
 
-  // ---------- 植物（毒胞子キノコ・ハナヤリ・マヒバナ・食虫花） ----------
+  // ---------- 植物（毒胞子キノコ・食虫花） ----------
   function plant(look) {
     const o = new T.Group(), J = {};
     J.base = joint('base', o, 0, 0, 0);
@@ -278,38 +234,22 @@ export function createMobs(ctx) {
     }
     for (let i = 0; i < 5; i++) {
       const a = i/5*Math.PI*2;
-      part(J.base, SPH, look === 'flytrap' ? 0x3e7a32 : 0x4a9a3a, [Math.cos(a)*.38, .05, Math.sin(a)*.38], [.36, .05, .14], [0, -a, .15], .014);
-    }
-    if (look === 'flytrap') {
-      J.stem = joint('stem', J.base, 0, 0, 0);
-      part(J.stem, taper([V(0, 0, 0), V(0, .6, -.1), V(0, 1.2, .05)], .14, .1), 0x4a8a3a, null, null, null, .018);
-      const head = J.head = joint('head', J.stem, 0, 1.25, .1);
-      J.top = joint('top', head, 0, 0, -.1); J.bot = joint('bot', head, 0, 0, -.1);
-      part(J.top, halfSph, 0x4a8a3a, [0, 0, .35], [.42, .32, .45], null, .02);
-      part(J.top, SPH, 0xc03040, [0, .01, .35], [.38, .04, .41], null, 0);
-      part(J.bot, halfSph, 0x4a8a3a, [0, 0, .35], [.42, .28, .45], [Math.PI, 0, 0], .02);
-      part(J.bot, SPH, 0xa02030, [0, -.01, .35], [.38, .04, .41], null, 0);
-      for (let i = 0; i < 9; i++) {
-        const a = (i/8-.5)*Math.PI*1.1, x = Math.sin(a)*.4, z = .35+Math.cos(a)*.42;
-        part(J.top, cone, 0xfff6e0, [x, 0, z], [.03, .14, .03], [Math.PI, 0, 0], 0);
-        part(J.bot, cone, 0xfff6e0, [x, 0, z], [.03, .12, .03], null, 0);
-      }
-      eyes(J.top, .14, .2, .55, .05, 0x301010, 0xf0f080);
-      return {o, J, kind:'plant', look, stride:.6};
+      part(J.base, SPH, 0x3e7a32, [Math.cos(a)*.38, .05, Math.sin(a)*.38], [.36, .05, .14], [0, -a, .15], .014);
     }
     J.stem = joint('stem', J.base, 0, 0, 0);
-    const petal = look === 'hanayari' ? 0xff8ab8 : 0xf0d040, core = look === 'hanayari' ? 0xffe070 : 0x8a5a20;
-    part(J.stem, taper([V(0, 0, 0), V(.05, .5, 0), V(0, 1.05, .05)], .07, .05), 0x4a9a3a, null, null, null, .016);
-    for (const s of [-1, 1]) part(J.stem, SPH, 0x5aaa44, [s*.16, .55, 0], [.18, .04, .08], [0, 0, s*.5], .012);
-    const head = J.head = joint('head', J.stem, 0, 1.1, .05);
-    for (let i = 0; i < 7; i++) {
-      const a = i/7*Math.PI*2;
-      part(head, SPH, petal, [Math.cos(a)*.26, Math.sin(a)*.26, .02], [.15, .09, .04], [0, 0, a], .012);
+    part(J.stem, taper([V(0, 0, 0), V(0, .6, -.1), V(0, 1.2, .05)], .14, .1), 0x4a8a3a, null, null, null, .018);
+    const head = J.head = joint('head', J.stem, 0, 1.25, .1);
+    J.top = joint('top', head, 0, 0, -.1); J.bot = joint('bot', head, 0, 0, -.1);
+    part(J.top, halfSph, 0x4a8a3a, [0, 0, .35], [.42, .32, .45], null, .02);
+    part(J.top, SPH, 0xc03040, [0, .01, .35], [.38, .04, .41], null, 0);
+    part(J.bot, halfSph, 0x4a8a3a, [0, 0, .35], [.42, .28, .45], [Math.PI, 0, 0], .02);
+    part(J.bot, SPH, 0xa02030, [0, -.01, .35], [.38, .04, .41], null, 0);
+    for (let i = 0; i < 9; i++) {
+      const a = (i/8-.5)*Math.PI*1.1, x = Math.sin(a)*.4, z = .35+Math.cos(a)*.42;
+      part(J.top, cone, 0xfff6e0, [x, 0, z], [.03, .14, .03], [Math.PI, 0, 0], 0);
+      part(J.bot, cone, 0xfff6e0, [x, 0, z], [.03, .12, .03], null, 0);
     }
-    part(head, SPH, core, [0, 0, .06], [.15, .15, .1], null, .014);
-    if (look === 'hanayari') part(head, cone, 0xf4ecd0, [0, 0, .1], [.06, .5, .06], [Math.PI/2, 0, 0], .01);
-    else for (let i = 0; i < 6; i++) part(head, SPH, 0xffe890, [rnd(-.08, .08), rnd(-.08, .08), .16], [.03, .03, .03], null, 0, basic(0xfff0a0));
-    eyes(head, .06, .04, .16, .028);
+    eyes(J.top, .14, .2, .55, .05, 0x301010, 0xf0f080);
     return {o, J, kind:'plant', look, stride:.6};
   }
   function animPlant(m, dt) {
@@ -325,20 +265,12 @@ export function createMobs(ctx) {
       return;
     }
     J.stem.rotation.z = Math.sin(m.idle*1.3)*.05;
-    if (look === 'flytrap') {
-      let open = .25+Math.sin(m.idle*2)*.08, lean = 0;
-      if (m.state === 'wind') { open = .9; lean = -.25; }
-      if (m.state === 'strike') { open = m.t < .12 ? .9 : 0; lean = .5; }
-      J.top.rotation.x += (-open*.6-J.top.rotation.x)*Math.min(1, dt*16);
-      J.bot.rotation.x += (open*.5-J.bot.rotation.x)*Math.min(1, dt*16);
-      J.stem.rotation.x += (lean-J.stem.rotation.x)*Math.min(1, dt*10);
-      return;
-    }
-    let lean = 0;
-    if (m.state === 'wind') lean = -.3+Math.sin(m.t*30)*.03;
-    if (m.state === 'strike') lean = .25;
+    let open = .25+Math.sin(m.idle*2)*.08, lean = 0;
+    if (m.state === 'wind') { open = .9; lean = -.25; }
+    if (m.state === 'strike') { open = m.t < .12 ? .9 : 0; lean = .5; }
+    J.top.rotation.x += (-open*.6-J.top.rotation.x)*Math.min(1, dt*16);
+    J.bot.rotation.x += (open*.5-J.bot.rotation.x)*Math.min(1, dt*16);
     J.stem.rotation.x += (lean-J.stem.rotation.x)*Math.min(1, dt*10);
-    J.head.rotation.z += dt*(m.state === 'wind' ? 6 : .4);
   }
 
   // ---------- 毒沼ガエル ----------
@@ -425,12 +357,12 @@ export function createMobs(ctx) {
     boar:() => quad({len:1.15, hip:.36, bw:.62, bh:.58, c:0x6a4a34, c2:0x8a6a4a, hs:.5, sl:.26, snoutC:0x8a6a54, nose:0xd09080, ear:'point', tail:'stub', legR:.07, tusk:true, mane:0x3a2618, paw:0x2a1a12}),
     wolf:() => quad({len:1.25, hip:.55, bw:.46, bh:.48, c:0x8a7a5a, c2:0xc8b898, hs:.42, sl:.3, nose:0x1a1410, ear:'point', tail:'bushy', legR:.06, teeth:true, eye:0x402000, mane:0x6a5a40}),
     goblin:() => goblin(false), garcher:() => goblin(true),
-    slime:() => slimes.build(), bloat:blob,
-    beetle:() => bug(false), bee:() => bug(false), parasite:() => bug(true),
-    shroom:() => plant('shroom'), hanayari:() => plant('hanayari'), mahibana:() => plant('mahibana'), flytrap:() => plant('flytrap'),
+    slime:() => slimes.build(),
+    beetle:bug, bee:bug,
+    shroom:() => plant('shroom'), flytrap:() => plant('flytrap'),
     frog, leech,
   };
-  const ANIM = {quad:animQuad, biped:animBiped, blob:animBlob, slime:slimes.animate, beast:beasts.animate, bug:animBug, plant:animPlant, frog:animFrog, leech:animLeech};
+  const ANIM = {quad:animQuad, biped:animBiped, slime:slimes.animate, beast:beasts.animate, bug:animBug, plant:animPlant, frog:animFrog, leech:animLeech};
 
   // ---------- 出現・動き ----------
   function spawn(id, x, z, opts = {}) {
@@ -465,17 +397,11 @@ export function createMobs(ctx) {
     }
   }
   function shoot(m, H) {
-    const kind = m.d.shot, from = V(m.x+Math.sin(m.yaw)*.5, kind === 'arrow' ? 1.0 : m.d.h*.75*m.scale, m.z+Math.cos(m.yaw)*.5);
+    const from = V(m.x+Math.sin(m.yaw)*.5, 1.0, m.z+Math.cos(m.yaw)*.5);
     const to = V(H.x, 1.0, H.z), dir = to.sub(from).normalize();
-    const speed = kind === 'arrow' ? 19 : kind === 'spike' ? 16 : 8;
-    let mesh;
-    if (kind === 'pollen') mesh = new T.Mesh(SPH, new T.MeshBasicMaterial({color:0xfff080, transparent:true, opacity:.8}));
-    else {
-      mesh = new T.Mesh(new T.CylinderGeometry(.015, .03, .7, 5).rotateX(Math.PI/2), toon(kind === 'arrow' ? 0x8a6a40 : 0xf4ecd0));
-    }
-    mesh.scale.setScalar(kind === 'pollen' ? .22 : 1);
+    const mesh = new T.Mesh(new T.CylinderGeometry(.015, .03, .7, 5).rotateX(Math.PI/2), toon(0x8a6a40));
     mesh.position.copy(from); mesh.lookAt(from.clone().add(dir)); scene.add(mesh);
-    shots.push({mesh, vel:dir.multiplyScalar(speed), life:2.2, dmg:m.d.atk*ATK_MULT, kind, from:m});
+    shots.push({mesh, vel:dir.multiplyScalar(19), life:2.2, dmg:m.d.atk*ATK_MULT, from:m});
     ctx.sfx?.('swing');
   }
   function hurtHunter(m, dmg, kind) {
@@ -503,7 +429,7 @@ export function createMobs(ctx) {
     m.moving = false; m.speedNow = 0;
     m.cd -= dt; m.t += dt;
     const hunterDown = H.dead;
-    if (!m.aggro && !hunterDown && dist < (d.ai === 'archer' || d.ai === 'turret' ? d.range : 11)) aggroGroup(m);
+    if (!m.aggro && !hunterDown && dist < (d.ai === 'archer' ? d.range : 11)) aggroGroup(m);
     if (m.aggro && (hunterDown || Math.hypot(m.x-m.hx, m.z-m.hz) > 34)) { m.aggro = false; begin(m, 'idle'); }
     switch (m.state) {
       case 'hit':
@@ -527,7 +453,6 @@ export function createMobs(ctx) {
         if (!m.aggro) { begin(m, 'idle'); return; }
         turn(face, d.heavy ? 2.4 : 5.5);
         const aligned = Math.abs(wrapA(face-m.yaw)) < .5;
-        if (d.ai === 'turret') { if (dist < d.range && m.cd <= 0 && aligned) begin(m, 'wind'); return; }
         if (d.ai === 'archer') {
           if (dist < 5) walk(-d.spd*.45, m.yaw);
           else if (dist > d.range-2) walk(d.spd);
@@ -549,7 +474,7 @@ export function createMobs(ctx) {
         return;
       }
       case 'wind': {
-        if (d.ai !== 'hop' && d.ai !== 'spore') turn(face, d.ai === 'archer' || d.ai === 'turret' ? 4 : 2.2);
+        if (d.ai !== 'hop' && d.ai !== 'spore') turn(face, d.ai === 'archer' ? 4 : 2.2);
         if (m.t < .02) {
           if (d.ai === 'hop') { m.tx = m.x+clamp(dx, -3, 3); m.tz = m.z+clamp(dz, -3, 3); m.mark = mark(m.tx, m.tz, d.slam*m.scale, d.wind+.55, true); }
           if (d.ai === 'spore') m.mark = mark(m.x, m.z, d.cloud, d.wind+.2, true);
@@ -571,9 +496,9 @@ export function createMobs(ctx) {
         return;
       }
       case 'strike': {
-        if (d.ai === 'archer' || d.ai === 'turret') {
+        if (d.ai === 'archer') {
           if (!m.hitDone) { m.hitDone = true; shoot(m, H); }
-          if (m.t > .35) { m.cd = d.ai === 'turret' ? rnd(2.2, 3) : rnd(1.8, 2.6); begin(m, 'recover'); }
+          if (m.t > .35) { m.cd = rnd(1.8, 2.6); begin(m, 'recover'); }
           return;
         }
         if (d.ai === 'hop') {
@@ -582,8 +507,7 @@ export function createMobs(ctx) {
           if (u >= 1 && !m.hitDone) {
             m.hitDone = true; ctx.dust?.(V(m.x, 0, m.z), 10, d.slam*.5); ctx.shake?.(.12);
             if (m.rig.kind === 'slime') puff(m.x, .15, m.z, 0x8fe0ec, 8, .7);
-            if (d.float) puff(m.x, .2, m.z, 0xa0b050, 12, 1.4);
-            if (Math.hypot(H.x-m.x, H.z-m.z) < d.slam*m.scale+.35) hurtHunter(m, d.atk*ATK_MULT, d.float ? 'down' : 'hit');
+            if (Math.hypot(H.x-m.x, H.z-m.z) < d.slam*m.scale+.35) hurtHunter(m, d.atk*ATK_MULT, 'hit');
           }
           if (m.t > .75) { m.cd = rnd(1.8, 2.8); begin(m, 'recover'); }
           return;
@@ -659,16 +583,13 @@ export function createMobs(ctx) {
     for (let i = shots.length-1; i >= 0; i--) {
       const s = shots[i];
       s.mesh.position.addScaledVector(s.vel, dt); s.life -= dt;
-      if (s.kind === 'pollen') s.mesh.rotation.y += dt*4;
       const p = s.mesh.position;
       if (H && !H.dead && Math.hypot(p.x-H.x, p.z-H.z) < .55 && p.y > .1 && p.y < 2.1) {
-        const hit = ctx.hurt(s.dmg, 'hit', s.vel.x, s.vel.z, s.from);
-        if (s.kind === 'pollen' && hit) ctx.slow?.(1.6);
+        ctx.hurt(s.dmg, 'hit', s.vel.x, s.vel.z, s.from);
         s.life = 0;
       }
       if (s.life <= 0 || p.y < 0) {
-        if (s.kind === 'pollen') puff(p.x, p.y, p.z, 0xfff080, 5, .6);
-        scene.remove(s.mesh); s.mesh.geometry !== SPH && s.mesh.geometry.dispose(); shots.splice(i, 1);
+        scene.remove(s.mesh); s.mesh.geometry.dispose(); shots.splice(i, 1);
       }
     }
     for (let i = marks.length-1; i >= 0; i--) {
@@ -685,7 +606,7 @@ export function createMobs(ctx) {
     list.forEach((m, i) => {
       if (m.dead) return;
       const r = Math.max(.6, m.d.r*m.scale*1.2);
-      const y = m.d.float ? m.J.float.position.y*m.scale : Math.max(r*.7, m.d.h*m.scale*.45);
+      const y = Math.max(r*.7, m.d.h*m.scale*.45);
       if (m.d.fly) { const c = m.alt+.4*m.scale; out.push(['mob:'+i, V(m.x, c, m.z), r], ['mob:'+i, V(m.x, Math.max(r*.7, c-r), m.z), r*.9]); return; } // 下からも届くように
       out.push(['mob:'+i, V(m.x, y, m.z), r], ['mob:'+i, V(m.x, y+r*1.1, m.z), r*.9]);
     });
