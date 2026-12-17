@@ -357,9 +357,9 @@ export function growGrass(T, scene, time, lite, grass) {
 export function floating(T, random, time, count, color) { // ただよう光の粒。カメラのまわりだけに出す
   const pos = []; for (let i = 0; i < count; i++) pos.push(random()*36, random()*7, random()*36);
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-  const dots = new T.Points(g, new T.ShaderMaterial({transparent:true, depthWrite:false, blending:T.AdditiveBlending, fog:false, uniforms:{time},
-    vertexShader:`uniform float time;varying float vA;
-      void main(){vec3 p=position;p.x+=time*.35+sin(time*.6+position.z)*.6;p.z+=time*.2+cos(time*.5+position.x)*.6;p.y=.3+mod(p.y+time*.12,7.);
+  const dots = new T.Points(g, new T.ShaderMaterial({transparent:true, depthWrite:false, blending:T.AdditiveBlending, fog:false, uniforms:{time, base:{value:0}}, // base: 地面の高さ
+    vertexShader:`uniform float time,base;varying float vA;
+      void main(){vec3 p=position;p.x+=time*.35+sin(time*.6+position.z)*.6;p.z+=time*.2+cos(time*.5+position.x)*.6;p.y=base+.3+mod(p.y+time*.12,7.);
         p.xz=mod(p.xz-cameraPosition.xz,36.)-18.+cameraPosition.xz;vec4 v=viewMatrix*vec4(p,1.);
         vA=(.5+.5*sin(time*1.3+position.x*9.))*smoothstep(18.,11.,-v.z)*smoothstep(1.5,4.,-v.z);
         gl_PointSize=clamp(60./max(-v.z,.1),2.,9.);gl_Position=projectionMatrix*v;}`,

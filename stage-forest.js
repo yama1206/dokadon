@@ -2,13 +2,13 @@
 // 仕組みは stage-kit.js。ここは森の形と、置く物を決める。
 // 遠景は img/3d/stages/forest/far.webp を置き換えるだけで替わる。石と崖の絵は草原と同じ物を使う。
 import {apart, buildLand, buildSky, bushShape, cards, farTree, floating, foliageMaterial, growGrass, lightUp, loadTextures, merge, mix, natureMaterial, patchShaders, pie, placer,
-  rockGeometry, scatter, seeded, stageOf, steepness, step, treePicture, tubes} from './stage-kit.js?v=0.94.0';
+  rockGeometry, scatter, seeded, stageOf, steepness, step, treePicture, tubes} from './stage-kit.js?v=0.96.0';
 
-const DIR = './img/3d/stages/forest/', SHARED = './img/3d/stages/meadow/';
+export const DIR = './img/3d/stages/forest/', SHARED = './img/3d/stages/meadow/';
 // 画像と、読めない時の色
-const PICTURES = {grass:[DIR+'grass.webp', 0x4f7f33], dirt:[DIR+'dirt.webp', 0x5d4530], cliff:[SHARED+'cliff.webp', 0x77756a], stone:[SHARED+'stone.webp', 0x8b877a], bark:[DIR+'bark.webp', 0x6b4c34]};
+export const PICTURES = {grass:[DIR+'grass.webp', 0x4f7f33], dirt:[DIR+'dirt.webp', 0x5d4530], cliff:[SHARED+'cliff.webp', 0x77756a], stone:[SHARED+'stone.webp', 0x8b877a], bark:[DIR+'bark.webp', 0x6b4c34]};
 // 木の絵（trees.webp）の置き場所 [列, 上から何段目, 縦横比]
-const LEAVES = [0, 0, 1.29], FERN = [1, 0, 1.127], VINE = [0, 1, 1.023], GIANT = [1, 1, .913];
+export const LEAVES = [0, 0, 1.29], FERN = [1, 0, 1.127], VINE = [0, 1, 1.023], GIANT = [1, 1, .913];
 
 // ---------- 地形：苔の土手と、ところどころの低い岩の段。半径57より内側は0 ----------
 const edgeAt = a => 60.4+1.5*Math.sin(3*a+2)+.9*Math.sin(8*a)+.4*Math.sin(21*a);
@@ -32,12 +32,12 @@ const LAND = {height:landHeight, edge:edgeAt, foot:() => 1, dirt:(x, z, r) => r 
   stone:(x, z, r) => r > 26 && r < 57 ? .8*step(.9, 1, Math.sin(x*.19+2)*Math.sin(z*.23+1)+.12*Math.sin(x*1.1+z*.7)) : 0,
   outer:[0,.4,.8,1.2,1.6,2.2,3,4,5.5,7.5,10,13,17,21,26,32,40,52,66,82,100,120,140]};
 // 土と岩は苔の色に寄せ、地面に木もれ日のまだらを付ける
-const LOOK = {name:'forest', grass:'vec3(1.12,1.,1.5)', dirt:1.75, dirtSize:.42, wall:'vec3(1.5,1.65,1.1)', rock:'vec3(1.5,1.6,1.15)', moss:[.3, .62],
+export const LOOK = {name:'forest', grass:'vec3(1.12,1.,1.5)', dirt:1.75, dirtSize:.42, wall:'vec3(1.5,1.65,1.1)', rock:'vec3(1.5,1.6,1.15)', moss:[.3, .62],
   land:`vec2 q=p*.34;float leaf=sin(q.x+sin(q.y*.8)*1.3)*sin(q.y*1.1+sin(q.x*.9)*1.5)+.5*sin(p.x*1.3+sin(p.y*.9))*sin(p.y*1.15+1.);
         base*=mix(vec3(.74,.84,.82),vec3(1.34,1.3,1.02),smoothstep(-.05,.6,leaf));`};
 
 // ---------- 木 ----------
-function giantTree(T, random) { // 巨木：太い幹、地面をはう根、高い所の葉、たれ下がるつた
+export function giantTree(T, random) { // 巨木：太い幹、地面をはう根、高い所の葉、たれ下がるつた
   const set = cards(T), shade = y => { const v = mix(1.15, .72, step(7, 20, y)), moss = .25+.75*(1-step(1, 9, y)); return [v*mix(.95, .62, moss), v*mix(.98, 1.12, moss), v*mix(.9, .62, moss)]; }, bend = random()*.8-.4;
   const wood = [{root:true, sides:11, wrap:3, tall:.15, shade, points:[[0,-.5,0,2.1],[0,.7,0,1.65],[0,2.4,0,1.35],[bend*.5,8,0,1.12],[bend,15,bend*.4,.92],[bend*.6,22,0,.5],[0,27,0,.12]]}];
   for (let i = 0; i < 7; i++) {
@@ -60,7 +60,7 @@ function giantTree(T, random) { // 巨木：太い幹、地面をはう根、高
   clump(.1, 25, .1, 7, 4);
   return {leaf:set.done(), trunk:tubes(T, wood)};
 }
-function mushroomShape(T) { // 根もとのきのこ：3本ひと組
+export function mushroomShape(T) { // 根もとのきのこ：3本ひと組
   const parts = [], cap = y => { const v = y > .06 ? 1 : .8; return [v, v*.52, v*.3]; };
   for (const [x, z, s] of [[0, 0, 1], [.34, .12, .68], [-.2, .3, .5]]) {
     parts.push([new T.CylinderGeometry(.06*s, .09*s, .42*s, 7, 1, true).translate(x, .21*s, z), () => [.95, .88, .7]]);
@@ -70,14 +70,16 @@ function mushroomShape(T) { // 根もとのきのこ：3本ひと組
   return merge(T, parts);
 }
 
+export const logShape = T => tubes(T, [{flat:Math.PI/2, sides:10, wrap:2, shade:() => 1, points:[[0,.6,-4.5,.02],[0,.6,-4.45,.72],[0,.62,-1.5,.78],[0,.58,1.5,.72],[0,.6,4.4,.62],[0,.6,4.45,.02]]}]);
+
 // ---------- 光 ----------
-function sunbeams(T, random, time) { // 木もれ日の光の柱。広場の真ん中には置かない
+export function sunbeams(T, random, time, spots) { // 木もれ日の光の柱。spots: 足元の場所
   const pos = [], side = [], index = [];
-  for (let i = 0; i < 13; i++) {
-    const a = i/13*Math.PI*2+random()*.3, r = 40+random()*21, x = Math.cos(a)*r, z = Math.sin(a)*r, w = 1.3+random()*2;
-    for (const [u, v] of [[-1,0],[1,0],[-1,1],[1,1]]) { pos.push(x+v*13, v*24-.5, z+v*7); side.push(u, v, w, i); }
+  spots.forEach(({x, y, z}, i) => {
+    const w = 1.3+random()*2;
+    for (const [u, v] of [[-1,0],[1,0],[-1,1],[1,1]]) { pos.push(x+v*13, y+v*24-.5, z+v*7); side.push(u, v, w, i); }
     index.push(i*4, i*4+1, i*4+2, i*4+1, i*4+3, i*4+2);
-  }
+  });
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('side', new T.Float32BufferAttribute(side, 4)); g.setIndex(index);
   const beams = new T.Mesh(g, new T.ShaderMaterial({transparent:true, depthWrite:false, side:T.DoubleSide, blending:T.AdditiveBlending, fog:false, uniforms:{time},
@@ -120,9 +122,8 @@ function plants(T, scene, tex, time, lite) {
   scatter(T, scene, rockGeometry(T, random), rock, rocks, pie(4));
 
   // 倒れた木：広場のふちにそって寝かせる
-  const log = tubes(T, [{flat:Math.PI/2, sides:10, wrap:2, shade:() => 1, points:[[0,.6,-4.5,.02],[0,.6,-4.45,.72],[0,.62,-1.5,.78],[0,.58,1.5,.72],[0,.6,4.4,.62],[0,.6,4.45,.02]]}]);
   const logs = [.4, 2.1, 3.7, 5.3].map(a => ({x:Math.cos(a)*61, z:Math.sin(a)*61, y:landHeight(Math.cos(a)*61, Math.sin(a)*61)-.1, turn:-a+.12, s:[1, 1, 1]}));
-  scatter(T, scene, log, wood, logs, () => 0);
+  scatter(T, scene, logShape(T), wood, logs, () => 0);
 
   // シダ：ふちは大きく、広場の中は小さくまばらに
   const ferns = place(lite ? 110 : 170, 58.6, 84, (x, z, r, a, out) => slope(x, z) < 1 && apart(1.7, out)(x, z));
@@ -152,6 +153,8 @@ export function buildStage({T, scene, lite = false}) {
   lightUp(T, scene, {fog:[0x8fbd9c, 38, 210], sky:0xe2f7e4, ground:0x6f8a52, fill:1.85, sun:0xffefc4, power:2.5});
   scene.add(buildLand(T, natureMaterial(T, tex, 'land', LOOK), LAND));
   const count = lite ? 50 : 110, dots = floating(T, random, time, count, [.95, 1, .6]);
-  scene.add(sunbeams(T, random, time), dots);
+  // 広場の真ん中には置かない
+  const beams = Array.from({length:13}, (_, i) => { const a = i/13*Math.PI*2+random()*.3, r = 40+random()*21; return {x:Math.cos(a)*r, y:0, z:Math.sin(a)*r}; });
+  scene.add(sunbeams(T, random, time, beams), dots);
   return stageOf({height:landHeight, time, tufts:plants(T, scene, tex, time, lite), quality:ratio => dots.geometry.setDrawRange(0, Math.ceil(count*ratio))});
 }

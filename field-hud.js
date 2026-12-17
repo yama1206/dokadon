@@ -20,10 +20,12 @@ export function createFieldHud({field, hud}) {
       if (field.trail(x, z) < 2.6) c = [176, 150, 102, 235];
       if (d < 1.4) c = [40, 44, 28, 255];
     }
+    if (field.stream(x, z) < field.creekWide*.8) c = [86, 150, 170, d > 0 ? 255 : 210];
     image.data.set(c, o);
   }
   b.putImageData(image, 0, 0);
-  for (const o of field.solids) { b.fillStyle = o.kind === 'rock' ? '#5c5a50' : o.kind === 'tree' ? '#3d6a2c' : '#8a4a2c'; b.beginPath(); b.arc(X(o.x), Y(o.z), Math.max(2, o.r*k), 0, 7); b.fill(); }
+  b.fillStyle = '#a5763f'; for (const o of field.bridges) { b.save(); b.translate(X(o.x), Y(o.z)); b.rotate(-o.turn); b.fillRect(-o.wide*k, -o.long*k, o.wide*k*2, o.long*k*2); b.restore(); }
+  for (const o of field.solids) { b.fillStyle = o.kind === 'rock' || o.kind === 'pillar' ? '#5c5a50' : o.kind === 'tree' ? '#3d6a2c' : '#8a4a2c'; b.beginPath(); b.arc(X(o.x), Y(o.z), Math.max(2, o.r*k), 0, 7); b.fill(); }
   b.font = 'bold 22px sans-serif'; b.textAlign = 'center'; b.textBaseline = 'middle'; b.lineWidth = 4; b.strokeStyle = '#1a1408'; b.fillStyle = '#fff3cf';
   for (const a of field.areas) { const t = a.kind === 'start' ? '入' : String(a.n); b.strokeText(t, X(a.x), Y(a.z)); b.fillText(t, X(a.x), Y(a.z)); }
 

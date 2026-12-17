@@ -2,7 +2,7 @@
 // 仕組みは stage-kit.js。ここは湖の形と、置く物を決める。水は広場の外だけ。
 // 遠景は img/3d/stages/shore/far.webp を置き換えるだけで替わる（水面にも映る）。石・崖・樹皮の絵は草原と同じ物を使う。
 import {apart, buildLand, buildSky, buildWater, bushShape, cards, farTree, floating, foliageMaterial, growGrass, lightUp, lilyPads, loadTextures, mistBanks, mix, natureMaterial, patchShaders, pie, placer,
-  rockGeometry, scatter, seeded, stageOf, steepness, step, treePicture, tubes} from './stage-kit.js?v=0.94.0';
+  rockGeometry, scatter, seeded, stageOf, steepness, step, treePicture, tubes} from './stage-kit.js?v=0.96.0';
 
 const DIR = './img/3d/stages/shore/', SHARED = './img/3d/stages/meadow/';
 // 画像と、読めない時の色

@@ -3,7 +3,7 @@
 // 水は広場の外だけ。広場の中の水は、毒の沼の技と見まちがえないように入れない。
 // 遠景は img/3d/stages/swamp/far.webp を置き換えるだけで替わる（水面にも映る）。石と崖の絵は草原と同じ物を使う。
 import {apart, buildLand, buildSky, buildWater, bushShape, cards, farTree, floating, foliageMaterial, growGrass, lightUp, lilyPads, loadTextures, merge, mistBanks, mix, natureMaterial, patchShaders, pie, placer,
-  rockGeometry, scatter, seeded, stageOf, step, treePicture, tubes} from './stage-kit.js?v=0.94.0';
+  rockGeometry, scatter, seeded, stageOf, step, treePicture, tubes} from './stage-kit.js?v=0.96.0';
 
 const DIR = './img/3d/stages/swamp/', SHARED = './img/3d/stages/meadow/';
 // 画像と、読めない時の色
