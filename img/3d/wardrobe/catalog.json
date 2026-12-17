@@ -19,7 +19,7 @@
         "near": "cloth-male-near.glb",
         "far": "cloth-male-far.glb",
         "slots": {
-          "head": {"parts":["head"],"hide":[],"hairFit":"cloth-band","face":{"x":0,"y":0.016,"z":0.0221,"scale":1.062,"neck":false},"rigid":"head"},
+          "head": {"parts":["head"],"hide":[],"hairFit":"cloth-band","face":{"x":0,"y":0.004,"z":0.004,"scale":1.02,"neck":true},"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"}},
           "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
