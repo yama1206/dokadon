@@ -3,7 +3,7 @@ import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance} from '
 import {readGraphics, saveGraphics} from './game-settings.js?v=0.83.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.89.0';
+const home='hunt3d.html?village&v=0.89.1';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
@@ -40,7 +40,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.89.0');
+  const module=await import('./hunter-preview.js?v=0.89.1');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);

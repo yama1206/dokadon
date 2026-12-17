@@ -14,6 +14,29 @@ function laneGeometry(r,length){
   return new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(position,3)).setIndex(index);
 }
 
+// 毒の沼：紫のどろっとした水。ふちが明るく、泡がわく
+function poisonMaterial(time){
+  return new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{time},
+    vertexShader:`#include <common>
+      varying vec2 vDisc,vGround;
+      void main(){vDisc=position.xz;vGround=(modelMatrix*vec4(position,1.)).xz;
+        #include <begin_vertex>
+        #include <project_vertex>
+      }`,
+    fragmentShader:`uniform float time;varying vec2 vDisc,vGround;
+      void main(){
+        float r=length(vDisc),flow=.5+.25*sin(vGround.x*1.7+sin(vGround.y*1.3+time)*1.4)+.25*sin(vGround.y*2.1-vGround.x*.6-time*.8);
+        vec3 col=mix(vec3(.15,.015,.28),vec3(.40,.07,.62),flow);
+        vec2 cell=floor(vGround*1.6),at=fract(vGround*1.6)-.5;
+        float seed=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453),age=fract(time*.55+seed*7.),size=.3*age,d=length(at-(seed-.5)*.35);
+        float bubble=step(.45,seed)*(1.-smoothstep(.8,1.,age))*(smoothstep(size-.07,size-.02,d)*(1.-smoothstep(size,size+.04,d)));
+        col+=vec3(.55,.25,.75)*bubble;
+        col=mix(col,vec3(.72,.22,1.),smoothstep(.86,.97,r)*.85);
+        gl_FragColor=vec4(col,.82*(1.-smoothstep(.985,1.,r)));
+        #include <colorspace_fragment>
+      }`});
+}
+
 export class BossTelegraph {
   constructor(scene) {
     this.group=new THREE.Group();
@@ -30,6 +53,7 @@ export class BossTelegraph {
       new THREE.LineBasicMaterial({color:0xff303c,depthTest:false,transparent:true,opacity:.85}));
     this.group.add(this.marker,this.line);
     this.shapes=[];
+    this.time={value:0};
     this.id=null;
   }
 
@@ -56,8 +80,8 @@ export class BossTelegraph {
       const mesh=new THREE.Mesh(geometry,ring?this.faint:this.warning);
       mesh.position.set(area.x,.106,area.z);
       if(lane)mesh.rotation.y=yaw;else mesh.scale.setScalar(area.radius);
-      const active=new THREE.Mesh(ring?this.band:this.disc,new THREE.MeshBasicMaterial({
-        color:attack.kind==='poison'?0x9d5ac4:0xff5042,transparent:true,opacity:ring?.75:.30,depthWrite:false,side:THREE.DoubleSide,
+      const active=new THREE.Mesh(ring?this.band:this.disc,attack.kind==='poison'&&!ring?poisonMaterial(this.time):new THREE.MeshBasicMaterial({
+        color:attack.kind==='poison'?0xa030e0:0xff5042,transparent:true,opacity:ring?.75:.30,depthWrite:false,side:THREE.DoubleSide,
       }));
       active.scale.setScalar(area.radius);
       // 半透明の地面の模様より後に描く（先に描かれると、予告が薄く見える）
@@ -89,6 +113,7 @@ export class BossTelegraph {
       this.line.frustumCulled=false;
     }
     const elapsed=attack.elapsed-attack.windup;
+    this.time.value=attack.elapsed;
     for(const {area,mesh,active} of this.shapes){
       mesh.visible=telegraph||attacking&&elapsed<(area.from??0);
       active.visible=attacking&&activeAttackArea(area,elapsed);
