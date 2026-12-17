@@ -1,8 +1,8 @@
 // ===== 雑魚（もんだんの小さな魔物）：3Dの体・動き・攻撃 =====
 // 体は球やカプセルを組み合わせたアニメ調（セル塗り＋黒い輪郭）。魔物は自然の生き物なので、飾りや防具は付けない。
 // 数値はもんだんの値（体力・攻撃・防御）をドカドンの大きさに合わせて倍率をかけて使う。
-import {createSlimes} from './slime.js?v=0.80.1';
-import {createBeasts} from './mob-beasts.js?v=0.80.1';
+import {createSlimes} from './slime.js?v=0.81.0';
+import {createBeasts} from './mob-beasts.js?v=0.81.0';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
   goblin_archer:  {hp:26, atk:10, def:1, look:'garcher', ai:'archer', spd:2.8, r:.42, h:1.15, range:14, wind:.85},
@@ -15,7 +15,6 @@ export const MOB_DEFS = {
   worker_bee:     {hp:30, atk:10, def:1, look:'bee',     ai:'dash',   spd:4.6, r:.42, h:.8,  dash:12, reach:1.3, wind:.65, pack:true, fly:1.05}, // fly：ふだん飛ぶ高さ
   poison_frog:    {hp:58, atk:15, def:2, look:'frog',    ai:'dash',   spd:2.6, r:.5,  h:.8,  dash:10, reach:1.3, hop:true, wind:.7},
   leech:          {hp:50, atk:14, def:0, look:'leech',   ai:'melee',  spd:2.4, r:.42, h:.45, reach:1.15, wind:.55, drain:true},
-  carnivore_plant:{hp:90, atk:14, def:3, look:'flytrap', ai:'melee',  spd:.6,  r:.65, h:1.9, reach:2.3, wind:.65, heavy:true},
 };
 const HP_MULT = 5, ATK_MULT = 1.6;
 
@@ -213,64 +212,33 @@ export function createMobs(ctx) {
     J.body.rotation.x += (bp-J.body.rotation.x)*Math.min(1, dt*10);
   }
 
-  // ---------- 植物（毒胞子キノコ・食虫花） ----------
-  function plant(look) {
+  // ---------- 毒胞子キノコ ----------
+  function shroom() {
     const o = new T.Group(), J = {};
     J.base = joint('base', o, 0, 0, 0);
-    if (look === 'shroom') {
-      const body = J.body = joint('body', J.base, 0, 0, 0);
-      part(body, CAP(.42, .2), 0xf2e2c4, [0, .42, 0], null, null, .02);
-      eyes(body, .08, .52, .17, .045);
-      part(body, SPH, 0x4a2a1a, [0, .42, .19], [.05, .025, .02], null, 0, basic(0x4a2a1a));
-      J.cap = joint('cap', body, 0, .78, 0);
-      part(J.cap, halfSph, 0xc86a9a, [0, -.06, 0], [.64, .46, .64], null, .024);
-      part(J.cap, SPH, 0xe8c8a8, [0, -.07, 0], [.6, .07, .6], null, 0);
-      for (let i = 0; i < 9; i++) {
-        const a = i*2.4, r = i ? rnd(.25, .5) : 0;
-        part(J.cap, SPH, 0xfff4f0, [Math.cos(a)*r, .32-r*r*.55, Math.sin(a)*r], [.08, .03, .08], [Math.sin(a)*r*.9, 0, -Math.cos(a)*r*.9], 0);
-      }
-      for (const s of [-1, 1]) { J['foot'+s] = joint('foot', body, s*.12, .05, 0); part(J['foot'+s], SPH, 0xe8d8b4, [0, 0, .06], [.09, .06, .13], null, .012); }
-      return {o, J, kind:'plant', look, stride:.4};
-    }
-    for (let i = 0; i < 5; i++) {
-      const a = i/5*Math.PI*2;
-      part(J.base, SPH, 0x3e7a32, [Math.cos(a)*.38, .05, Math.sin(a)*.38], [.36, .05, .14], [0, -a, .15], .014);
-    }
-    J.stem = joint('stem', J.base, 0, 0, 0);
-    part(J.stem, taper([V(0, 0, 0), V(0, .6, -.1), V(0, 1.2, .05)], .14, .1), 0x4a8a3a, null, null, null, .018);
-    const head = J.head = joint('head', J.stem, 0, 1.25, .1);
-    J.top = joint('top', head, 0, 0, -.1); J.bot = joint('bot', head, 0, 0, -.1);
-    part(J.top, halfSph, 0x4a8a3a, [0, 0, .35], [.42, .32, .45], null, .02);
-    part(J.top, SPH, 0xc03040, [0, .01, .35], [.38, .04, .41], null, 0);
-    part(J.bot, halfSph, 0x4a8a3a, [0, 0, .35], [.42, .28, .45], [Math.PI, 0, 0], .02);
-    part(J.bot, SPH, 0xa02030, [0, -.01, .35], [.38, .04, .41], null, 0);
+    const body = J.body = joint('body', J.base, 0, 0, 0);
+    part(body, CAP(.42, .2), 0xf2e2c4, [0, .42, 0], null, null, .02);
+    eyes(body, .08, .52, .17, .045);
+    part(body, SPH, 0x4a2a1a, [0, .42, .19], [.05, .025, .02], null, 0, basic(0x4a2a1a));
+    J.cap = joint('cap', body, 0, .78, 0);
+    part(J.cap, halfSph, 0xc86a9a, [0, -.06, 0], [.64, .46, .64], null, .024);
+    part(J.cap, SPH, 0xe8c8a8, [0, -.07, 0], [.6, .07, .6], null, 0);
     for (let i = 0; i < 9; i++) {
-      const a = (i/8-.5)*Math.PI*1.1, x = Math.sin(a)*.4, z = .35+Math.cos(a)*.42;
-      part(J.top, cone, 0xfff6e0, [x, 0, z], [.03, .14, .03], [Math.PI, 0, 0], 0);
-      part(J.bot, cone, 0xfff6e0, [x, 0, z], [.03, .12, .03], null, 0);
+      const a = i*2.4, r = i ? rnd(.25, .5) : 0;
+      part(J.cap, SPH, 0xfff4f0, [Math.cos(a)*r, .32-r*r*.55, Math.sin(a)*r], [.08, .03, .08], [Math.sin(a)*r*.9, 0, -Math.cos(a)*r*.9], 0);
     }
-    eyes(J.top, .14, .2, .55, .05, 0x301010, 0xf0f080);
-    return {o, J, kind:'plant', look, stride:.6};
+    for (const s of [-1, 1]) { J['foot'+s] = joint('foot', body, s*.12, .05, 0); part(J['foot'+s], SPH, 0xe8d8b4, [0, 0, .06], [.09, .06, .13], null, .012); }
+    return {o, J, kind:'shroom', stride:.4};
   }
-  function animPlant(m, dt) {
-    const J = m.J, look = m.rig.look;
-    if (look === 'shroom') {
-      m.ph += dt*(m.moving ? 7 : 0);
-      const s = Math.sin(m.ph);
-      J.body.rotation.z = s*.12; J.foot1.position.z = s*.06; J['foot-1'].position.z = -s*.06;
-      let sq = 1+Math.sin(m.idle*2.5)*.03;
-      if (m.state === 'wind') sq = 1-clamp(m.t, 0, 1)*.25;
-      if (m.state === 'strike') sq = 1.3-clamp(m.t*2, 0, 1)*.3;
-      J.cap.scale.set(1/Math.sqrt(sq), sq, 1/Math.sqrt(sq));
-      return;
-    }
-    J.stem.rotation.z = Math.sin(m.idle*1.3)*.05;
-    let open = .25+Math.sin(m.idle*2)*.08, lean = 0;
-    if (m.state === 'wind') { open = .9; lean = -.25; }
-    if (m.state === 'strike') { open = m.t < .12 ? .9 : 0; lean = .5; }
-    J.top.rotation.x += (-open*.6-J.top.rotation.x)*Math.min(1, dt*16);
-    J.bot.rotation.x += (open*.5-J.bot.rotation.x)*Math.min(1, dt*16);
-    J.stem.rotation.x += (lean-J.stem.rotation.x)*Math.min(1, dt*10);
+  function animShroom(m, dt) {
+    const J = m.J;
+    m.ph += dt*(m.moving ? 7 : 0);
+    const s = Math.sin(m.ph);
+    J.body.rotation.z = s*.12; J.foot1.position.z = s*.06; J['foot-1'].position.z = -s*.06;
+    let sq = 1+Math.sin(m.idle*2.5)*.03;
+    if (m.state === 'wind') sq = 1-clamp(m.t, 0, 1)*.25;
+    if (m.state === 'strike') sq = 1.3-clamp(m.t*2, 0, 1)*.3;
+    J.cap.scale.set(1/Math.sqrt(sq), sq, 1/Math.sqrt(sq));
   }
 
   // ---------- 毒沼ガエル ----------
@@ -359,10 +327,9 @@ export function createMobs(ctx) {
     goblin:() => goblin(false), garcher:() => goblin(true),
     slime:() => slimes.build(),
     beetle:bug, bee:bug,
-    shroom:() => plant('shroom'), flytrap:() => plant('flytrap'),
-    frog, leech,
+    shroom, frog, leech,
   };
-  const ANIM = {quad:animQuad, biped:animBiped, slime:slimes.animate, beast:beasts.animate, bug:animBug, plant:animPlant, frog:animFrog, leech:animLeech};
+  const ANIM = {quad:animQuad, biped:animBiped, slime:slimes.animate, beast:beasts.animate, bug:animBug, shroom:animShroom, frog:animFrog, leech:animLeech};
 
   // ---------- 出現・動き ----------
   function spawn(id, x, z, opts = {}) {
@@ -550,7 +517,7 @@ export function createMobs(ctx) {
         if (m.rig.kind === 'slime') slimes.die(m, dt);
         if (m.rig.kind === 'beast') beasts.die(m);
         const u = clamp(m.t/.35, 0, 1);
-        if (m.rig.kind !== 'slime') m.o.rotation.z = m.fall*u*Math.PI/2*(m.rig.kind === 'plant' || m.rig.kind === 'blob' ? .3 : 1);
+        if (m.rig.kind !== 'slime') m.o.rotation.z = m.fall*u*Math.PI/2*(m.rig.kind === 'shroom' ? .3 : 1);
         if (m.rig.kind === 'blob') m.o.scale.y = m.scale*Math.max(.15, 1-u*.8);
         if (m.t > 2.6) m.o.position.y = -(m.t-2.6)*.8;
         if (m.t > 4) { scene.remove(m.o); m.rig.dispose?.(); list.splice(i, 1); }
