@@ -21,7 +21,7 @@ export function padStick(pad, side) {
 }
 export function padName(i) {
   const id = (activePad()?.id || '').toLowerCase();
-  return NAMES[/playstation|dualshock|dualsense|sony|054c|wireless controller/.test(id) ? 'ps' : /nintendo|switch|pro controller|joy-con|057e/.test(id) ? 'switch' : 'xbox'][i];
+  return NAMES[/xbox|xinput/.test(id) ? 'xbox' : /playstation|dualshock|dualsense|sony|054c|wireless controller/.test(id) ? 'ps' : /nintendo|switch|pro controller|joy-con|057e/.test(id) ? 'switch' : 'xbox'][i];
 }
 
 const PICK = 'button,a[href],input:not([type=hidden]),select,textarea,summary,[data-pad]';

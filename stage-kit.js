@@ -13,18 +13,10 @@ export function seeded(seed) { // いつも同じ並びの乱数
 
 // ---------- 高さ ----------
 // 広場のゆるい起伏。GLSL 側（WAVE_GLSL）と同じ式にする
+// マップごとの段と、ゆるい起伏（field-map.js）。GLSL 側（WAVE_GLSL）と同じ式
+let lift = () => 0, WAVE_GLSL = '';
 export const wave = (x, z) => lift(x, z);
-function roundWave(x, z) {
-  const r = Math.hypot(x, z);
-  if (r > 53) return 0;
-  return .55*(1-step(42, 53, r))*(.45*Math.sin(.13*x+.07*z+.6)+.35*Math.sin(-.08*x+.15*z+2.1)+.2*Math.sin(.21*x-.11*z+4));
-}
-let WAVE_GLSL = `
-float stageWave(vec2 p){
-  return .55*(1.-smoothstep(42.,53.,length(p)))*(.45*sin(.13*p.x+.07*p.y+.6)+.35*sin(-.08*p.x+.15*p.y+2.1)+.2*sin(.21*p.x-.11*p.y+4.));
-}`;
-let lift = roundWave;
-// 広いマップ（field-map.js）の高さに替える。patchShaders より先に呼ぶ
+// patchShaders より先に呼ぶ
 export function useLift(height, glsl) { lift = height; WAVE_GLSL = glsl; }
 
 // ---------- 全部の絵を起伏に合わせて持ち上げる ----------
@@ -148,40 +140,6 @@ export function buildSky(T, far) {
     } catch (error) { console.warn(error); }
   }, undefined, () => console.warn('遠景の画像を読めないため、空の色だけで表示します'));
   return sky;
-}
-
-// land: height(x,z) 地形の高さ、edge(a) 広場のふち、foot(a) ふちの暗さ、dirt / stone(x,z,r) 土と石の割合、outer ふちから外の輪の距離
-export function buildLand(T, material, land) {
-  const SEG = 192, inner = [], {outer} = land;
-  for (let r = 2; r < 50; r += 2) inner.push(r);
-  for (let r = 50; r < 58; r += .6) inner.push(r);
-  const rings = inner.length+outer.length, count = 1+rings*SEG;
-  const pos = new Float32Array(count*3), color = new Float32Array(count*3).fill(1), splat = new Float32Array(count*2), index = [];
-  const put = (i, x, z) => {
-    const r = Math.hypot(x, z), y = land.height(x, z), a = Math.atan2(z, x);
-    pos.set([x, y+wave(x, z), z], i*3);
-    splat[i*2] = land.dirt(x, z, r);
-    splat[i*2+1] = land.stone(x, z, r);
-    // 大きな色のむらと、崖の足元の暗さ
-    const tone = 1.02+.07*Math.sin(x*.07+z*.05)+.05*Math.sin(x*.16-z*.13+2), foot = r > 50 ? 1-.22*(1-step(0, 5, Math.abs(r-land.edge(a))))*land.foot(a) : 1;
-    color.set([tone*foot*.98, tone*foot, tone*foot*.94], i*3);
-  };
-  put(0, 0, 0);
-  for (let k = 0; k < rings; k++) for (let j = 0; j < SEG; j++) {
-    const a = j/SEG*Math.PI*2, e = land.edge(a), r = k < inner.length ? Math.min(inner[k], e-.2*(inner.length-k)) : e+outer[k-inner.length];
-    put(1+k*SEG+j, Math.cos(a)*r, Math.sin(a)*r);
-    const n = (j+1)%SEG;
-    if (!k) index.push(0, 1+n, 1+j);
-    else { const p = 1+(k-1)*SEG, q = 1+k*SEG; index.push(p+j, p+n, q+j, p+n, q+n, q+j); }
-  }
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(color, 3));
-  g.setAttribute('splat', new T.BufferAttribute(splat, 2)); g.setIndex(index); g.computeVertexNormals();
-  // 明るさは起伏も入れた形で決め、高さは描く時に足す
-  for (let i = 0; i < count; i++) pos[i*3+1] -= wave(pos[i*3], pos[i*3+2]);
-  g.computeBoundingSphere();
-  const mesh = new T.Mesh(g, material); mesh.receiveShadow = true;
-  return mesh;
 }
 
 // ---------- 形の部品 ----------
@@ -318,20 +276,6 @@ export function scatter(T, scene, geometry, material, items, sectors) {
   }
   return meshes;
 }
-export const pie = n => o => Math.floor((Math.atan2(o.z, o.x)/Math.PI/2+1)*n)%n;
-
-// 決まった乱数で、輪（r0〜r1）の中に test を通る場所を count 個さがす
-export function placer(random, height) {
-  return (count, r0, r1, test) => {
-    const out = [];
-    for (let tries = 0; out.length < count && tries < count*40; tries++) {
-      const a = random()*Math.PI*2, r = Math.sqrt(mix(r0*r0, r1*r1, random())), x = Math.cos(a)*r, z = Math.sin(a)*r;
-      if (test(x, z, r, a, out)) out.push({x, y:height(x, z), z, r, a, turn:random()*6.28});
-    }
-    return out;
-  };
-}
-export const apart = (d, list) => (x, z) => list.every(o => Math.hypot(o.x-x, o.z-z) > d);
 export const steepness = (height, x, z) => Math.hypot(height(x+.8, z)-height(x-.8, z), height(x, z+.8)-height(x, z-.8))/1.6;
 
 // 風でゆれる草
@@ -372,18 +316,19 @@ export function floating(T, random, time, count, color) { // ただよう光の�
 
 // 遠景の絵をさかさに映す水面。paint（GLSL）で col と alpha を決める。back=映った色、vD=深さ、p=場所、see=見る向き、dist=距離、calm=近さ
 // thick: かすみが始まる距離と終わる距離、low: 映す絵の下の端（水平線のあたり）
-export function buildWater(T, sky, {level, height, steps, time, haze, thick, low, uniforms = {}, define = '', paint}) {
-  const SEG = 160, pos = [], deep = [], index = [];
-  steps.forEach((r, k) => { for (let j = 0; j <= SEG; j++) {
-    const a = j/SEG*Math.PI*2, x = Math.cos(a)*r, z = Math.sin(a)*r;
-    pos.push(x, level, z); deep.push(level-height(x, z));
-    if (k && j < SEG) { const q = k*(SEG+1)+j, o = q-SEG-1; index.push(o, o+1, q, o+1, q+1, q); }
-  } });
+// size: マップの広さ、cell: 升目の大きさ、open: 升目の外へどこまで水面をのばすか
+export function buildWater(T, sky, {level, height, size, cell, open = [], time, haze, thick, low, uniforms = {}, define = '', paint}) {
+  const line = long => { const half = long/2+size.margin-2, n = Math.ceil(half*2/cell), list = Array.from({length:n+1}, (_, i) => (i/n*2-1)*half); return [...open.map(v => -half-v).reverse(), ...list, ...open.map(v => half+v)]; };
+  const xs = line(size.x), zs = line(size.z), row = xs.length, pos = [], deep = [], index = [];
+  for (const z of zs) for (const x of xs) { pos.push(x, level, z); deep.push(level-height(x, z)); }
+  for (let j = 1; j < zs.length; j++) for (let i = 1; i < row; i++) { // 陸だけの升は作らない
+    const q = j*row+i, o = q-row; if (Math.max(deep[q], deep[q-1], deep[o], deep[o-1]) > 0) index.push(o-1, q-1, o, o, q-1, q);
+  }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('deep', new T.Float32BufferAttribute(deep, 1)); g.setIndex(index);
   const far = sky.material.uniforms, water = new T.Mesh(g, new T.ShaderMaterial({transparent:true, depthWrite:false, fog:false,
     uniforms:{time, map:far.map, ready:far.ready, seam:far.seam, span:far.span, bottom:far.bottom, repeat:far.repeat, haze:{value:new T.Color(haze)}, ...uniforms},
-    vertexShader:'attribute float deep;varying float vD;varying vec3 vP;void main(){vD=deep;vP=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+    vertexShader:WAVE_GLSL+'attribute float deep;varying float vD;varying vec3 vP;void main(){vD=deep;vP=position;vP.y+=stageWave(vP.xz);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}',
     fragmentShader:`uniform float time,ready,seam,span,bottom,repeat;uniform sampler2D map;uniform vec3 haze;${define}varying float vD;varying vec3 vP;
       void main(){
         if(vD<0.)discard;
@@ -405,18 +350,18 @@ export function buildWater(T, sky, {level, height, steps, time, haze, thick, low
   return water;
 }
 
-// ゆっくり流れる霧や水けむり。spots: [{a 向き, r 中心からの距離, y 高さ, w 横, h 縦}]、sway: 左右にただよう大きさ
+// ゆっくり流れる霧や水けむり。spots: [{x, z, y 高さ, w 横, h 縦}]、sway: ただよう大きさ（m）
 export function mistBanks(T, spots, time, {color, alpha, sway}) {
   const pos = [], side = [], tall = [], index = [];
-  spots.forEach(({a, r, y, w, h}, i) => {
-    for (const [u, v] of [[-1,-1],[1,-1],[-1,1],[1,1]]) { pos.push(a, y, r); side.push(u, v, w, i); tall.push(h); }
+  spots.forEach(({x, z, y, w, h}, i) => {
+    for (const [u, v] of [[-1,-1],[1,-1],[-1,1],[1,1]]) { pos.push(x, y, z); side.push(u, v, w, i); tall.push(h); }
     index.push(i*4, i*4+1, i*4+2, i*4+1, i*4+3, i*4+2);
   });
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('side', new T.Float32BufferAttribute(side, 4)); g.setAttribute('tall', new T.Float32BufferAttribute(tall, 1)); g.setIndex(index);
   const fog = new T.Mesh(g, new T.ShaderMaterial({transparent:true, depthWrite:false, side:T.DoubleSide, fog:false, uniforms:{time, color:{value:new T.Color(color)}},
     vertexShader:`attribute vec4 side;attribute float tall;uniform float time;varying vec3 vB;
-      void main(){float a=position.x+sin(time*.05+side.w)*${sway.toFixed(4)};vec3 at=vec3(cos(a)*position.z,position.y,sin(a)*position.z),see=at-cameraPosition;
+      void main(){float a=time*.05+side.w;vec3 at=position+vec3(sin(a),0.,cos(a*.8))*${sway.toFixed(2)},see=at-cameraPosition;
         vec3 right=normalize(vec3(-see.z,0.,see.x));
         vB=vec3(side.xy,smoothstep(10.,26.,length(see.xz))*(.7+.3*sin(time*.21+side.w*1.9)));
         gl_Position=projectionMatrix*viewMatrix*vec4(at+right*side.x*side.z+vec3(0.,side.y*tall,0.),1.);}`,

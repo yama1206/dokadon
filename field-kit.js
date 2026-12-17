@@ -1,5 +1,5 @@
 // ===== 広いマップの景色の共通部品：地形の網、場所さがし、野営の道具、描く物のしぼりこみ =====
-// 形は field-map.js、ステージごとの見た目は field-meadow.js と field-forest.js。
+// 形は field-map.js、ステージごとの見た目は field-meadow.js・field-forest.js・field-swamp.js・field-shore.js。
 import {clamp, merge, mix, stageOf, step} from './stage-kit.js?v=0.99.0';
 
 export const BLOCK = 44; // 画面の外と遠い所を描かないための、ひとまとまりの大きさ
@@ -60,6 +60,14 @@ export function tentGeometry(T) { // 皮を張ったテント：柱2本と、開
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); parts.push([g, hide]);
   for (const z of [-l-.06, l+.06]) for (const s of [-1, 1]) parts.push([new T.CylinderGeometry(.05, .06, 3.15, 5).rotateZ(s*.61).translate(s*.82, 1.36, z), wood]);
   parts.push([new T.CylinderGeometry(.05, .05, l*2+.5, 5).rotateX(Math.PI/2).translate(0, top+.03, 0), wood]);
+  return merge(T, parts);
+}
+// 遺跡の柱：四角い台に、継ぎ目のある丸い柱。上は折れている
+export function pillarGeometry(T, random) {
+  const parts = [], stone = () => { const v = 1.15+random()*.3; return () => [v, v, v*.95]; };
+  parts.push([new T.BoxGeometry(3, .5, 3).translate(0, .2, 0), stone()], [new T.BoxGeometry(2.5, .4, 2.5).translate(0, .62, 0), stone()]);
+  for (let i = 0; i < 4; i++) { const g = new T.CylinderGeometry(.95-.03*i, .98-.03*i, 1.06, 11).rotateY(random()).translate((random()-.5)*.1, 1.35+i*1.08, (random()-.5)*.1); if (i === 3) { const p = g.attributes.position; for (let k = 0; k < p.count; k++) if (p.getY(k) > 4.8) p.setY(k, p.getY(k)+.5*Math.sin(p.getX(k)*3+1)-.35); g.computeVertexNormals(); } parts.push([g, stone()]); }
+  parts.push([new T.CylinderGeometry(.9, .9, 1, 10).rotateZ(1.5).rotateY(.6).translate(1.7, .42, 1.1), stone()]);
   return merge(T, parts);
 }
 export function bonesGeometry(T) { // 大きなけもののあばら骨と頭

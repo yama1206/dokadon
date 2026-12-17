@@ -1,4 +1,4 @@
-const PROTOCOL = 2; // 狩り場の形や送る中身を変えたら上げる（違う版どうしはつながらない）
+const PROTOCOL = 3; // 狩り場の形や送る中身を変えたら上げる（違う版どうしはつながらない）
 // Low-latency state channel is enabled by default; netfast=0 selects reliable-only mode.
 const fastEnabled=()=>new URLSearchParams(location.search).get('netfast')!=='0';
 const PREFIX = 'dokadon3d-room-';

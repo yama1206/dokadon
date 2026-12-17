@@ -3,7 +3,7 @@
 import {buildSky, bushShape, farTree, floating, foliageMaterial, growGrass, lightUp, loadTextures, merge, mix, natureMaterial, patchShaders,
   rockGeometry, scatter, seeded, steepness, step, treePicture, useLift} from './stage-kit.js?v=0.99.0';
 import {DIR, FERN, GIANT, LOOK, PICTURES, giantTree, logShape, mushroomShape, sunbeams} from './stage-forest.js?v=0.99.0';
-import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, tentGeometry} from './field-kit.js?v=0.99.0';
+import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, pillarGeometry, tentGeometry} from './field-kit.js?v=0.99.0';
 import {TILE, createField} from './field-map.js?v=0.99.0';
 
 const WATER = -1.15, BED = 2.1; // 小川の水面の高さと、川底の深さ
@@ -69,14 +69,6 @@ function bridgeGeometry(T, {wide, long}, random) {
     for (let i = 0; i < 4; i++) parts.push([new T.CylinderGeometry(.13, .16, 1.9, 6).translate(s*(wide+.15), .3, -long+.6+i*(long*2-1.2)/3), wood(.75)]);
     parts.push([new T.CylinderGeometry(.09, .09, long*2, 6, 4).rotateX(Math.PI/2).translate(s*(wide+.15), 1.05, 0), wood(.95)]);
   }
-  return merge(T, parts);
-}
-// 遺跡の柱：四角い台に、継ぎ目のある丸い柱。上は折れている
-function pillarGeometry(T, random) {
-  const parts = [], stone = () => { const v = 1.15+random()*.3; return () => [v, v, v*.95]; };
-  parts.push([new T.BoxGeometry(3, .5, 3).translate(0, .2, 0), stone()], [new T.BoxGeometry(2.5, .4, 2.5).translate(0, .62, 0), stone()]);
-  for (let i = 0; i < 4; i++) { const g = new T.CylinderGeometry(.95-.03*i, .98-.03*i, 1.06, 11).rotateY(random()).translate((random()-.5)*.1, 1.35+i*1.08, (random()-.5)*.1); if (i === 3) { const p = g.attributes.position; for (let k = 0; k < p.count; k++) if (p.getY(k) > 4.8) p.setY(k, p.getY(k)+.5*Math.sin(p.getX(k)*3+1)-.35); g.computeVertexNormals(); } parts.push([g, stone()]); }
-  parts.push([new T.CylinderGeometry(.9, .9, 1, 10).rotateZ(1.5).rotateY(.6).translate(1.7, .42, 1.1), stone()]);
   return merge(T, parts);
 }
 // 見張り台：4本足のやぐら、はしご、草の屋根
