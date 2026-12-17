@@ -100,7 +100,7 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
  <label id="weapon-look-control" hidden>武器の見た目 <select id="weapon-look"></select></label>
  <label id="shield-look-control" hidden><input id="shield-look" type="checkbox">左手に盾を装備</label>
  <label id="cam-far-control">カメラの距離 <input id="cam-far" type="range" min="60" max="160" step="10"><output id="cam-far-text" for="cam-far"></output></label>
- <div id="pause-actions"><button id="pzc">続ける</button><button id="pzk" type="button">操作の設定</button><button id="pzr">はじめから</button><button id="pzv">村へ戻る</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具ギャラリー</button></div>
+ <div id="pause-actions"><button id="pzc">続ける</button><button id="pzk" type="button">操作の設定</button><button id="pzr">はじめから</button><button id="pzv">村へ戻る</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具ギャラリー</button><button id="pzweapon" type="button">武器ギャラリー</button></div>
  <p id="pause-help"></p>
 </section></div>
 <div id="attack-warning" style="position:fixed;top:73px;left:50%;transform:translateX(-50%);z-index:5;background:#590f17e8;color:#fff3d6;padding:7px 13px;border-radius:5px;pointer-events:none" hidden></div>
@@ -133,16 +133,19 @@ import { weaponMoves, moveNames, controlHelp } from './lib/jsm/dokadon/hunter-mo
 import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.104.0';
 import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.104.0';
 import {activePad,createPadNav,padDown,padStick,runPadNav} from './pad-nav.js?v=0.104.0';
-import {loadWeaponModel,poseGear,rigBow} from './lib/jsm/dokadon/weapon-models.js?v=0.104.0';
+import {buildModelSword,mountGear,SW_BACK,holdWeapon,alignGrip} from './lib/jsm/dokadon/weapon-grip.js?v=0.106.0';
+import {loadWeaponModel,poseGear} from './lib/jsm/dokadon/weapon-models.js?v=0.106.0';
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.88.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.105.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.106.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
-$('pzgallery').addEventListener('click',e=>{const url='wardrobe.html?v='+VER;
+for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
+ $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
  if(matchMedia('(display-mode:browser)').matches&&navigator.userActivation?.isActive!==false){window.open(url,'_blank','noopener');return}
  if(VILLAGE||e.target.dataset.sure){location.href=url;return}
  e.target.dataset.sure=1;e.target.textContent='狩りをやめて開く（もう一度押す）'});
+}
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
@@ -258,19 +261,8 @@ const C={skin:0xf2c9a0,fur:0x7a3a24,furL:0xa85c36,lea:0x5a3a24,leaD:0x3a2618,iro
 
 // ===== ハンター（暴角獣の素材の防具・大剣） =====
 
-// 三面図から作ったモデルがある武器（鉄シリーズ）。盾・鞘も同じ材料なので、溜めの光は武器ごとにまとめて光る
-function buildModelSword(model){
- const sw=new T.Group(),bm=new T.MeshToonMaterial({map:model.map,gradientMap:gtex});sw.name='sword';
- const mesh=name=>{if(!model.parts[name])return null;const m=new T.Mesh(model.parts[name],bm);m.name=name;m.castShadow=true;return m};
- // 弓は左手に持つので、右手の武器（sw）には入れず poseGear で置く
- const blade=mesh('blade'),bow=model.key==='iron_bow';if(!bow)sw.add(blade);
- return {sword:sw,bladeMat:bm,gear:{shield:mesh('shield'),saya:mesh('saya'),bow:bow?rigBow(blade,model.parts):null},arrow:model.parts.arrow||null}}
-// 鞘は背中につける。盾と弓は poseGear が毎フレーム置く
-function mountGear(J,gear){
- if(gear?.saya){J.chest.add(gear.saya);gear.saya.position.set(0,0,0);gear.saya.quaternion.identity();gear.saya.applyMatrix4(SW_BACK)}
-}
 function buildSword(item=weapon,model=null){
- if(model&&!STUDIO_FIT)return buildModelSword(model);
+ if(model&&!STUDIO_FIT)return buildModelSword(model,gtex);
  // 大剣（暴角獣の角の刃）
  const sw=new T.Group();sw.name='sword';const bm=new T.MeshToonMaterial({color:C.ivory,gradientMap:gtex});
  part(sw,CYL,C.lea,[0,0,-0.15],[0.028,0.36,0.028],[Math.PI/2,0,0],0.008);part(sw,SPH,C.iron,[0,0,-0.34],[0.04,0.04,0.04],null,0.008);
@@ -1030,49 +1022,7 @@ function drawEq(){
  el.append(currentLine,layout,status,back);
 }
 
-const SW_BACK=(()=>{const m=new T.Matrix4(),z=V(0.32,-0.95,0).normalize(),y=V(0,0,-1),x=V().crossVectors(y,z).normalize();y.crossVectors(z,x);m.makeBasis(x,y,z);m.setPosition(-0.2,0.32,-0.2);return m})();
-function holdSword(inHand){
- for(const [blade,hand,side] of [[H.sword,H.J.handR,1],[H.offhand,H.J.handL,-1]]){
-  if(!blade)continue;
-  blade.scale.set(1,1,1);blade.position.set(0,0,0);blade.quaternion.identity();
-  if(inHand){
-   // 手の骨は形を整えるため縦に縮めてある。間に「握り」をはさんで縮みを打ち消し、武器を回しても形がゆがまないようにする
-   const key=side>0?'gripR':'gripL',grip=H[key]||(H[key]=new T.Group());
-   hand.add(grip);grip.position.set(0,H.skinned?-.075:-.05,.01);grip.scale.set(1/hand.scale.x,1/hand.scale.y,1/hand.scale.z);
-   grip.add(blade)}
-  else{H.J.chest.add(blade);blade.applyMatrix4(SW_BACK);blade.position.x+=side<0?-.20:0;if(weapon.type==='hammer')blade.position.z-=.12}
- }
- H.inHand=inHand;
-}
-// もんだんモーション中は、両手で握る向きに武器をそろえる（右手から左手への向きの逆が刃の向き）
-const TWO_HAND={greatsword:true,tachi:true};
-const GRIP_DEFAULT={greatsword:[.72,-.1,.66],tachi:[.72,-.1,.66],hammer:[.75,-.3,-.45]};
-function alignGrip(authored,dt){
- const blade=H.sword;if(!H.inHand||!H.skinned||blade.parent!==H.gripR)return;
- H.gripDir??=V(...(GRIP_DEFAULT[weapon.type]||[0,0,1])).normalize();
- let target=V(0,0,1);
- if(authored&&TWO_HAND[weapon.type]){
-  const r=H.J.handR.getWorldPosition(V()),l=H.J.handL.getWorldPosition(V());
-  if(r.distanceTo(l)<.3){const q=H.J.handR.getWorldQuaternion(new T.Quaternion()).invert();H.gripDir.lerp(r.sub(l).normalize().applyQuaternion(q),Math.min(1,dt*14)).normalize()}
-  target=H.gripDir;
-  // 刃の向き（刃先＝剣の -y）を振る方向へ向ける。止まっている間は前の向きを保つ
-  H.gripEdge??=V(0,-1,0);
-  const tip=blade.localToWorld(V(0,0,1.4)),gq=H.gripR.getWorldQuaternion(new T.Quaternion()).invert();
-  if(H.prevBladeTip&&dt>0){
-   const v=tip.clone().sub(H.prevBladeTip).divideScalar(dt).applyQuaternion(gq);
-   v.addScaledVector(target,-v.dot(target));
-   if(v.length()>1.6)H.gripEdge.lerp(v.normalize(),Math.min(1,dt*12)).normalize();
-  }
-  H.prevBladeTip=tip;
-  const z=target.clone().normalize(),y=H.gripEdge.clone().addScaledVector(z,-H.gripEdge.dot(z));
-  if(y.lengthSq()<1e-6){y.set(0,Math.abs(z.y)<.9?1:0,Math.abs(z.y)<.9?0:1);y.addScaledVector(z,-y.dot(z))}
-  y.normalize().negate();const x=V().crossVectors(y,z).normalize();
-  const goalE=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));
-  blade.quaternion.slerp(goalE,Math.min(1,dt*18));return;
- }
- const goal=new T.Quaternion().setFromUnitVectors(V(0,0,1),target.clone().normalize());
- blade.quaternion.slerp(goal,Math.min(1,dt*(authored?18:10)));
-}
+function holdSword(inHand){holdWeapon(H,weapon,inHand)}
 function hLoco(out,dt){
  const drawn=H.drawn,speed=Math.max(0,H.spd),run=drawn?0:T.MathUtils.smoothstep(speed,2.8,5.4);
  const w=T.MathUtils.smoothstep(speed,0,.45),tm=performance.now()/1000;
@@ -2361,7 +2311,7 @@ function step(dt){const menu=paused||VUI?.busy()||cloudBox();readInput(dt);NAV.u
  if(H.clothes&&H.act==='loco'&&!H.dead&&H.drawn&&(H.guard||H.aiming||H.focusMode)&&H.spd>.15&&
     H.wantDir!=null&&Math.cos(H.wantDir-H.yaw)<-.5)backwardLegs(H.J,H.ph*2*Math.PI);
  H.clothes?.update(adt,{speed:H.spd,yaw:H.yaw,lift:H.body.position.y,attack:H.act==='loco'?0:1},H.o.position.distanceTo(cam.position));
- H.o.updateMatrixWorld(true);alignGrip(authoredHunter,adt);poseGear(H,H.inHand,bowLoose());
+ H.o.updateMatrixWorld(true);alignGrip(H,weapon,authoredHunter,adt);poseGear(H,H.inHand,bowLoose());
  const pounce=chargeBoss?.pounce;
  const lift=authority?(pounce&&M.act==='dash'?.80*Math.sin(Math.PI*clamp(M.dashT/pounce,0,1)):0):(snapshot?.boss.y??0);
  M.o.position.set(M.x,lift,M.z);M.o.rotation.y=M.yaw;
