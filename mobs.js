@@ -1,7 +1,8 @@
 // ===== 雑魚（もんだんの小さな魔物）：3Dの体・動き・攻撃 =====
 // 体は球やカプセルを組み合わせたアニメ調（セル塗り＋黒い輪郭）。魔物は自然の生き物なので、飾りや防具は付けない。
 // 数値はもんだんの値（体力・攻撃・防御）をドカドンの大きさに合わせて倍率をかけて使う。
-import {createSlimes} from './slime.js?v=0.73.0';
+import {createSlimes} from './slime.js?v=0.74.0';
+import {createBeasts} from './mob-beasts.js?v=0.74.0';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
   goblin_archer:  {hp:26, atk:10, def:1, look:'garcher', ai:'archer', spd:2.8, r:.42, h:1.15, range:14, shot:'arrow', wind:.85},
@@ -408,7 +409,7 @@ export function createMobs(ctx) {
     });
   }
 
-  const slimes = createSlimes(ctx);
+  const slimes = createSlimes(ctx), beasts = createBeasts(ctx);
   const BUILD = {
     rat:() => quad({len:.8, hip:.2, bw:.42, bh:.36, c:0x9a8a7a, c2:0xc8b8a8, hs:.36, sl:.18, snoutC:0xb8a898, nose:0xe0a0a0, ear:'round', earIn:0xe8a8a8, tail:'thin', tailC:0xd8a8a8, legR:.035, eye:0x200808, teeth:true}),
     boar:() => quad({len:1.15, hip:.36, bw:.62, bh:.58, c:0x6a4a34, c2:0x8a6a4a, hs:.5, sl:.26, snoutC:0x8a6a54, nose:0xd09080, ear:'point', tail:'stub', legR:.07, tusk:true, mane:0x3a2618, paw:0x2a1a12}),
@@ -419,12 +420,12 @@ export function createMobs(ctx) {
     shroom:() => plant('shroom'), hanayari:() => plant('hanayari'), mahibana:() => plant('mahibana'), flytrap:() => plant('flytrap'),
     frog, leech,
   };
-  const ANIM = {quad:animQuad, biped:animBiped, blob:animBlob, slime:slimes.animate, bug:animBug, plant:animPlant, frog:animFrog, leech:animLeech};
+  const ANIM = {quad:animQuad, biped:animBiped, blob:animBlob, slime:slimes.animate, beast:beasts.animate, bug:animBug, plant:animPlant, frog:animFrog, leech:animLeech};
 
   // ---------- 出現・動き ----------
   function spawn(id, x, z, opts = {}) {
     const d = MOB_DEFS[id];
-    const rig = BUILD[d.look]();
+    const rig = beasts.ready(d.look) ? beasts.build(d.look) : BUILD[d.look]();
     rig.o.traverse(o => { if (o.isMesh) o.castShadow = true; });
     const scale = opts.scale || rnd(.92, 1.08);
     rig.o.scale.setScalar(scale);
@@ -603,6 +604,7 @@ export function createMobs(ctx) {
       if (m.dead) {
         m.t += dt;
         if (m.rig.kind === 'slime') slimes.die(m, dt);
+        if (m.rig.kind === 'beast') beasts.die(m);
         const u = clamp(m.t/.35, 0, 1);
         if (m.rig.kind !== 'slime') m.o.rotation.z = m.fall*u*Math.PI/2*(m.rig.kind === 'plant' || m.rig.kind === 'blob' ? .3 : 1);
         if (m.rig.kind === 'blob') m.o.scale.y = m.scale*Math.max(.15, 1-u*.8);
@@ -694,5 +696,7 @@ export function createMobs(ctx) {
     return {dmg, guarded, killed:false, m};
   }
   function alive(id) { return list.filter(m => !m.dead && (!id || m.id === id)).length; }
-  return {spawn, update, spheres, damage, alive, list, byPart};
+  // 出す雑魚の3Dモデルを先に読む
+  const load = ids => beasts.load([...new Set(ids.map(id => MOB_DEFS[id].look))]);
+  return {load, spawn, update, spheres, damage, alive, list, byPart};
 }
