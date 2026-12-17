@@ -388,7 +388,15 @@ export function createMobs(ctx) {
       : s === 'idle' && m.nap && m.wait > .8 ? [0, 2.2] : [h, 3];
     m.alt += (to-m.alt)*Math.min(1, dt*rate); if (to === 0 && m.alt < .01) m.alt = 0;
   }
-  function begin(m, state) { m.state = state; m.t = 0; m.hitDone = false; }
+  // 予備動作から攻撃動作までは一続き。空振り・ひるみ・追跡解除でも次の攻撃まで待つ。
+  const attacking = state => state === 'wind' || state === 'strike' || state === 'dash';
+  const MIN_ATTACK_GAP = 4;
+  function begin(m, state) {
+    if (attacking(m.state) && !attacking(state)) {
+      m.cd = Math.max(m.cd, MIN_ATTACK_GAP + (state === 'recover' ? rnd(0, 1) : 0));
+    }
+    m.state = state; m.t = 0; m.hitDone = false;
+  }
 
   function think(m, H, dt) {
     const d = m.d, dx = H.x-m.x, dz = H.z-m.z, dist = Math.hypot(dx, dz), face = Math.atan2(dx, dz);
@@ -460,13 +468,13 @@ export function createMobs(ctx) {
           m.hitDone = true;
           hurtHunter(m, d.atk*ATK_MULT*1.25, d.hop ? 'hit' : 'down');
         }
-        if (m.t > dur) { m.cd = rnd(1.6, 2.6); m.side = Math.random() < .5 ? 1 : -1; begin(m, 'recover'); if (d.hop) ctx.dust?.(V(m.x, 0, m.z), 5, .6); }
+        if (m.t > dur) { m.side = Math.random() < .5 ? 1 : -1; begin(m, 'recover'); if (d.hop) ctx.dust?.(V(m.x, 0, m.z), 5, .6); }
         return;
       }
       case 'strike': {
         if (d.ai === 'archer') {
           if (!m.hitDone) { m.hitDone = true; shoot(m, H); }
-          if (m.t > .35) { m.cd = rnd(1.8, 2.6); begin(m, 'recover'); }
+          if (m.t > .35) { begin(m, 'recover'); }
           return;
         }
         if (d.ai === 'hop') {
@@ -477,7 +485,7 @@ export function createMobs(ctx) {
             if (m.rig.kind === 'slime') puff(m.x, .15, m.z, 0x8fe0ec, 8, .7);
             if (Math.hypot(H.x-m.x, H.z-m.z) < d.slam*m.scale+.35) hurtHunter(m, d.atk*ATK_MULT, 'hit');
           }
-          if (m.t > .75) { m.cd = rnd(1.8, 2.8); begin(m, 'recover'); }
+          if (m.t > .75) { begin(m, 'recover'); }
           return;
         }
         if (d.ai === 'spore') {
@@ -485,7 +493,7 @@ export function createMobs(ctx) {
             m.hitDone = true; puff(m.x, .5, m.z, 0xc070b0, 16, 1.6);
             if (dist < d.cloud+.3) hurtHunter(m, d.atk*ATK_MULT, 'hit');
           }
-          if (m.t > .6) { m.cd = rnd(2.5, 3.5); begin(m, 'recover'); }
+          if (m.t > .6) { begin(m, 'recover'); }
           return;
         }
         // かみつき・ひっかき・こん棒（前に少し踏みこむ）
@@ -497,7 +505,7 @@ export function createMobs(ctx) {
             if (hit && d.drain) { m.hp = Math.min(m.maxHp, m.hp+d.atk*2); ctx.healText?.(V(m.x, d.h, m.z), d.atk*2); }
           }
         }
-        if (m.t > .45) { m.cd = rnd(1.1, 2.0)*(d.heavy ? 1.3 : 1); begin(m, 'recover'); }
+        if (m.t > .45) { begin(m, 'recover'); }
         return;
       }
     }
