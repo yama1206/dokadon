@@ -9,6 +9,7 @@ import * as THREE from 'three';
 // up：線から上へ [ここまで硬い, ここで動かない]　bones：首と頭の骨の位置 [z, y]（形から測った位置が合わない時）　nod：首の上下にかける数
 // eyes：怒った時に光る目 [左右, 高さ, 前, 大きさ, 中心のずれ, 左右での前後の差]
 // taper：side を口の先で何倍に細くするか　own：もう口の中がある形。切らずに口の奥の皮を伸ばし、この半分の幅の舌だけ足す　arch：口の線を左右で下げる量
+// inset：歯を奥へ入れる [左右の位置（口の幅に対する割合）, 前から下げる割合]
 // chin：下あごが薄い顔を下へふくらませる量　gain：動きの表の開き具合にかける数
 export const MOUTHS = {
   meadow_bull:{line:[[1.62,1.5],[2.4,1.5]], ramp:.3, fall:[.3,.6], roof:.08, floor:.1, color:0x4a1a18, tongue:.6, gain:.7},
@@ -180,10 +181,10 @@ function mouthInside(cfg, rim) {
   if (cfg.teeth) {
     const [high, thick, n] = cfg.teeth, cone = new THREE.ConeGeometry(thick, high, 5).toNonIndexed().attributes.position;
     for (const side of [1, -1]) for (let k = 0; k < n; k++) for (const s of [-1, 1]) {
-      const across = Boolean(cfg.drop), t = .97-(k+(side < 0 ? .5 : 0))*.5/n;
+      const across = Boolean(cfg.drop), [wide, back] = cfg.inset || [.8, 0], t = .97-back-(k+(side < 0 ? .5 : 0))*.5/n;
       let x, z;
       if (across) { x = s*(k+(side > 0 ? .5 : .15))*cfg.side[0]*1.5/n; z = zf; while (z > hz && (width(z)[1] < Math.abs(x) || width(z)[0] > -Math.abs(x))) z -= .01; z -= .03; }
-      else { z = hz+(zf-hz)*t; const [lo, hi] = width(z); x = s > 0 ? hi*.8 : lo*.8; if (n === 1) { if (side < 0) continue; x = s*thick*.95; z = zf-.035; } }
+      else { z = hz+(zf-hz)*t; const [lo, hi] = width(z); x = (s > 0 ? hi : lo)*wide; if (n === 1) { if (side < 0) continue; x = s*thick*.95; z = zf-.035; } }
       const big = k === 0 && n > 1 ? 1.35 : 1;
       for (let i = 0; i < cone.count; i++) {
         const y = -side*(cone.getY(i)*big+high*big*.5-.012);

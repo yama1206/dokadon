@@ -3,15 +3,15 @@
 // 1枚の皮のGLBと骨（asset.extras.bones）。形と絵は全員で共有し、骨だけ1匹ずつ持つ。
 // 口は開閉する。ネズミは開いた口の形なので閉じる方へ、ほかは口の線で切って下あごを開く。虫は左右の大あごを開く。
 // 見た目だけで、当たりや強さには関わらない。
-import {openMouth, gripSkin, insideMesh, hingeOf} from './boss-mouth.js?v=0.75.0';
+import {openMouth, gripSkin, insideMesh, hingeOf} from './boss-mouth.js?v=0.75.1';
 
 // girth：横倒しになった時に地面から浮かせる高さ　jaw：[閉じた角度, いっぱいに開いた角度]
 const BEASTS = {
   rat:{url:'field_rat', stride:.95, girth:.34, jaw:[-.5, .16], whiskers:true},
   boar:{url:'wild_boar', stride:1.15, girth:.39, jaw:[0, .5],
     mouth:{line:[[.575,.455],[.64,.437],[.70,.418],[.78,.405],[.88,.398]], ramp:.07, fall:[.06,.13], side:[.12,.18], up:[.2,.4], roof:.03, floor:.02, chin:.03, color:0x5a1c1e, tongue:.6, teeth:[.026,.009,4]}},
-  wolf:{url:'forest_wolf', stride:1.7, girth:.29, jaw:[0, .62], eyes:[.079, 1.045, .707, .018],
-    mouth:{line:[[.635,.953],[.691,.944],[.746,.936],[.819,.922],[.891,.922]], ramp:.067, fall:[.056,.145], up:[.28,.5], roof:.028, floor:.02, chin:.028, color:0x5a1a1c, tongue:.7, teeth:[.031,.008,5]}},
+  wolf:{url:'forest_wolf', stride:1.7, girth:.29, jaw:[0, .62],
+    mouth:{line:[[.635,.953],[.691,.944],[.746,.936],[.819,.922],[.891,.922]], ramp:.067, fall:[.056,.145], up:[.28,.5], roof:.028, floor:.02, chin:.028, color:0x5a1a1c, tongue:.7, teeth:[.031,.008,5], inset:[.62,.16]}},
   beetle:{url:'beetle', move:'bug', stride:.8, girth:.96},
   // drop：あごを回さず、この長さだけ下げる（平たい顔なので）
   shroom:{url:'spore_mushroom', move:'shroom', stride:.5, girth:.68, drop:.075,
@@ -36,19 +36,9 @@ export function createBeasts({T, clamp}) {
     return new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3));
   }
 
-  // 光る目（毛の絵だけだと細くて、目をつぶって見えるため）
-  function eyeGeometry([x, y, z, r], [hx, hy, hz]) {
-    const pos = [], color = [], unit = new T.SphereGeometry(1, 8, 6).toNonIndexed().attributes.position;
-    for (const s of [-1, 1]) for (const [k, push, c] of [[[1, .62, 1], 0, [1, .66, .12]], [[.3, .6, .5], .62, [.06, .03, .02]]]) for (let i = 0; i < unit.count; i++) {
-      const v = new T.Vector3(unit.getX(i)*k[0], unit.getY(i)*k[1], unit.getZ(i)*k[2]+push).multiplyScalar(r).applyAxisAngle(new T.Vector3(0, 0, 1), s*.3).applyAxisAngle(new T.Vector3(0, 1, 0), s*.75);
-      pos.push(v.x+s*x-hx, v.y+y-hy, v.z+z-hz); color.push(...c);
-    }
-    return new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('color', new T.Float32BufferAttribute(color, 3));
-  }
-
   async function read(look) {
     const cfg = BEASTS[look], {GLTFLoader} = await import('./lib/jsm/loaders/GLTFLoader.js');
-    const gltf = await new GLTFLoader().loadAsync(`./img/3d/mobs/${cfg.url}.glb?v=0.75.0`);
+    const gltf = await new GLTFLoader().loadAsync(`./img/3d/mobs/${cfg.url}.glb?v=0.75.1`);
     let source; gltf.scene.traverse(o => { if (o.isMesh) source = o; });
     const bones = gltf.asset.extras.bones.map(([id, parent, ...at]) => ({id, parent, at})), headBone = bones.findIndex(b => b.id === 'head');
     let {geometry, material} = source, inside = null;
@@ -61,8 +51,7 @@ export function createBeasts({T, clamp}) {
     material.emissive.setScalar(.34); material.emissiveMap = material.map; material.map.anisotropy = 4;
     const inverses = bones.map(({at}) => new T.Matrix4().makeTranslation(-at[0], -at[1], -at[2]));
     const whiskers = cfg.whiskers && {geometry:whiskerGeometry().translate(...bones[headBone].at.map(v => -v)), material:new T.MeshBasicMaterial({color:0xd8ccb8, side:T.DoubleSide})};
-    const eyes = cfg.eyes && {geometry:eyeGeometry(cfg.eyes, bones[headBone].at), material:new T.MeshBasicMaterial({vertexColors:true})};
-    return {cfg, bones, inverses, geometry, material, inside, extras:[whiskers, eyes].filter(Boolean)};
+    return {cfg, bones, inverses, geometry, material, inside, extras:[whiskers].filter(Boolean)};
   }
   // 使う分だけ先に読む。読めなかった時は、部品を組み立てた前の体のまま出す
   const load = looks => Promise.all(looks.filter(look => BEASTS[look] && !models.has(look)).map(async look => {
