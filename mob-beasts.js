@@ -1,9 +1,9 @@
-// ===== 1枚の皮の雑魚（フィールドラット・ワイルドボア・フォレストウルフ・ビートル・毒胞子キノコ） =====
+// ===== 1枚の皮の雑魚（フィールドラット・ワイルドボア・フォレストウルフ・ビートル・毒胞子キノコ・働き蜂） =====
 // 三面図から作った形。ウルフはボスの古狼を小さくして毛の色を変えたもの。
 // 1枚の皮のGLBと骨（asset.extras.bones）。形と絵は全員で共有し、骨だけ1匹ずつ持つ。
 // 口は開閉する。ネズミは開いた口の形なので閉じる方へ、ほかは口の線で切って下あごを開く。虫は左右の大あごを開く。
 // 見た目だけで、当たりや強さには関わらない。
-import {openMouth, gripSkin, insideMesh, hingeOf} from './boss-mouth.js?v=0.76.1';
+import {openMouth, gripSkin, insideMesh, hingeOf} from './boss-mouth.js?v=0.77.0';
 
 // girth：横倒しになった時に地面から浮かせる高さ　jaw：[閉じた角度, いっぱいに開いた角度]
 const BEASTS = {
@@ -13,6 +13,8 @@ const BEASTS = {
   wolf:{url:'forest_wolf', stride:1.7, girth:.29, jaw:[0, .62],
     mouth:{line:[[.635,.953],[.691,.944],[.746,.936],[.819,.922],[.891,.922]], ramp:.067, fall:[.056,.145], up:[.28,.5], roof:.028, floor:.02, chin:.028, color:0x5a1a1c, tongue:.7, teeth:[.031,.008,5], inset:[.62,.16]}},
   beetle:{url:'beetle', move:'bug', stride:.8, girth:.96},
+  // feelers：触角　wings：羽の絵と、付け根の位置
+  bee:{url:'worker_bee', move:'bee', girth:.6, half:.47, feelers:true, wings:{url:'worker_bee_wing', at:[.10, .48, .17]}},
   // drop：あごを回さず、この長さだけ下げる（平たい顔なので）
   shroom:{url:'spore_mushroom', move:'shroom', stride:.5, girth:.68, drop:.075,
     mouth:{line:[[.1,.531],[.4,.531]], ramp:.1, fall:[.035,.19], side:[.075,.16], up:[.05,.16], roof:.03, floor:.035, color:0x3a1418, tongue:.6, teeth:[.04,.013,2], drop:1}},
@@ -36,9 +38,33 @@ export function createBeasts({T, clamp}) {
     return new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3));
   }
 
+  // 節のある触角。明るい節と暗い節を交互に
+  function feelerGeometry() {
+    const pos = [], color = [], tones = [[.20, .095, .035], [.05, .026, .014]];
+    const path = new T.CatmullRomCurve3([[.026, .47, .465], [.066, .548, .487], [.10, .596, .515], [.155, .572, .58], [.205, .50, .64], [.228, .445, .66]].map(p => new T.Vector3(...p)));
+    const steps = 12, ring = u => { const c = path.getPoint(u), t = path.getTangent(u), a = new T.Vector3(0, 0, 1).cross(t).normalize(), b = t.clone().cross(a); return k => c.clone().addScaledVector(a, Math.cos(k)).addScaledVector(b, Math.sin(k)).sub(c); };
+    for (const s of [-1, 1]) for (let i = 0; i < steps; i++) {
+      const [u, v] = [i/steps, (i+1)/steps], [c, d] = [path.getPoint(u), path.getPoint(v)], [f, g] = [ring(u), ring(v)], last = i === steps-1;
+      const size = .0105*(1-u*.45), end = last ? .0005 : size*1.25; // 節ごとに先が少し太い
+      for (let k = 0; k < 5; k++) {
+        const [a, b] = [k/5*Math.PI*2, (k+1)/5*Math.PI*2], at = (m, r, w, n) => m.clone().addScaledVector(r(w), n);
+        const [p, q, r, t] = [at(c, f, a, size), at(c, f, b, size), at(d, g, b, end), at(d, g, a, end)];
+        for (const n of [p, q, r, p, r, t]) { pos.push(n.x*s, n.y, n.z); color.push(...tones[i%2].map(v => v*(k < 2 ? 1.25 : .9))); }
+      }
+    }
+    return new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('color', new T.Float32BufferAttribute(color, 3));
+  }
+  // 片側の前羽と後ろ羽（1枚の絵から切り出した板）。付け根が原点、外へ＋x、前へ＋z
+  function wingGeometry(side) {
+    const pos = [], uv = [], W = 456, H = 296, k = .00118;
+    for (const [x, y, w, h, root, level] of [[2, 2, 452, 197, 175, 0], [2, 202, 306, 92, 6, -.008]])
+      for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { pos.push(side*a*w*k, level+a*.03, (root-b*h)*k); uv.push((x+a*w)/W, 1-(y+b*h)/H); }
+    return new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  }
+
   async function read(look) {
     const cfg = BEASTS[look], {GLTFLoader} = await import('./lib/jsm/loaders/GLTFLoader.js');
-    const gltf = await new GLTFLoader().loadAsync(`./img/3d/mobs/${cfg.url}.glb?v=0.76.1`);
+    const gltf = await new GLTFLoader().loadAsync(`./img/3d/mobs/${cfg.url}.glb?v=0.77.0`);
     let source; gltf.scene.traverse(o => { if (o.isMesh) source = o; });
     const bones = gltf.asset.extras.bones.map(([id, parent, ...at]) => ({id, parent, at})), headBone = bones.findIndex(b => b.id === 'head');
     let {geometry, material} = source, inside = null;
@@ -51,7 +77,13 @@ export function createBeasts({T, clamp}) {
     material.emissive.setScalar(.34); material.emissiveMap = material.map; material.map.anisotropy = 4;
     const inverses = bones.map(({at}) => new T.Matrix4().makeTranslation(-at[0], -at[1], -at[2]));
     const whiskers = cfg.whiskers && {geometry:whiskerGeometry().translate(...bones[headBone].at.map(v => -v)), material:new T.MeshBasicMaterial({color:0xd8ccb8, side:T.DoubleSide})};
-    return {cfg, bones, inverses, geometry, material, inside, extras:[whiskers].filter(Boolean)};
+    const feelers = cfg.feelers && {geometry:feelerGeometry().translate(...bones[headBone].at.map(v => -v)), material:new T.MeshBasicMaterial({vertexColors:true, side:T.DoubleSide})};
+    let wings = null;
+    if (cfg.wings) {
+      const map = await new T.TextureLoader().loadAsync(`./img/3d/mobs/${cfg.wings.url}.webp?v=0.77.0`); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
+      wings = {geometry:{L:wingGeometry(1), R:wingGeometry(-1)}, material:new T.MeshBasicMaterial({map, transparent:true, side:T.DoubleSide, depthWrite:false, alphaTest:.04})};
+    }
+    return {cfg, bones, inverses, geometry, material, inside, wings, extras:[whiskers, feelers].filter(Boolean)};
   }
   // 使う分だけ先に読む。読めなかった時は、部品を組み立てた前の体のまま出す
   const load = looks => Promise.all(looks.filter(look => BEASTS[look] && !models.has(look)).map(async look => {
@@ -59,7 +91,7 @@ export function createBeasts({T, clamp}) {
   }));
 
   function build(look) {
-    const {cfg, bones, inverses, geometry, material, inside, extras} = models.get(look);
+    const {cfg, bones, inverses, geometry, material, inside, extras, wings} = models.get(look);
     const o = new T.Group(), tilt = new T.Group(), J = {}, rest = {};
     o.add(tilt);
     for (const {id, parent, at} of bones) {
@@ -73,7 +105,12 @@ export function createBeasts({T, clamp}) {
     if (inside) { mouth = new T.SkinnedMesh(inside.geometry, inside.material); mouth.name = 'mouth'; mouth.morphTargetInfluences[0] = 1; }
     for (const mesh of [skin, mouth]) if (mesh) { mesh.frustumCulled = false; o.add(mesh); mesh.bind(skeleton, new T.Matrix4()); }
     for (const extra of extras) J.head.add(new T.Mesh(extra.geometry, extra.material));
-    return {o, tilt, J, rest, look, cfg, mouth, stride:cfg.stride, kind:'beast', now:{jaw:.1, head:0, turn:0, body:0, push:0}, dispose:() => skeleton.dispose()};
+    const wing = {};
+    if (wings) for (const [side, s] of [['L', 1], ['R', -1]]) {
+      const w = wing[side] = new T.Mesh(wings.geometry[side], wings.material), [x, y, z] = cfg.wings.at, root = bones[0].at;
+      w.position.set(s*x-root[0], y-root[1], z-root[2]); w.rotation.order = 'ZYX'; J.body.add(w);
+    }
+    return {o, tilt, J, rest, look, cfg, mouth, wing, stride:cfg.stride, kind:'beast', now:{jaw:.1, head:0, turn:0, body:0, push:0}, dispose:() => skeleton.dispose()};
   }
 
   function setJaw(m, open) {
@@ -144,6 +181,41 @@ export function createBeasts({T, clamp}) {
   }
   function setPincers(m, open) { for (const [side, s] of [['L', 1], ['R', -1]]) m.rig.J['jaw'+side].rotation.set(-.12*open, 0, s*(-.12+.95*open)); }
 
+  // ---------- 飛ぶハチ ----------（高さ m.alt は mobs.js が決める）
+  function bee(m, dt) {
+    const {J, rest, now, tilt} = m.rig, {t, state, idle} = m, air = clamp(m.alt/.4, 0, 1);
+    // curl：腹を前へ曲げて針を向ける　legs：足をたたむ　beat：羽ばたきの大きさ
+    const p = {jaw:.1, head:Math.sin(idle*1.5)*.06, turn:0, body:-.12*air, push:0, curl:.12*air+Math.sin(idle*2.1)*.04, legs:air, beat:air, quick:9};
+    if (state === 'wind') { // 身を起こしてあごを鳴らし、針を前へ出す
+      const u = ramp(t, .12, m.d.wind);
+      Object.assign(p, {jaw:.55+.45*Math.sin(t*36), head:.35*u, turn:Math.sin(t*32)*.04, body:-.2-.45*u, push:-.14*u, curl:.25+.5*u, beat:1.15, quick:13});
+    } else if (state === 'dash') Object.assign(p, {jaw:.9, head:.5, body:-.62, push:.05, curl:1, legs:1.25, quick:20}); // 針を向けて急降下
+    else if (state === 'strike') { const u = 1-ramp(t, .2, .45); Object.assign(p, {jaw:.8*u, head:.45*u, body:-.12-.6*u, push:.26*u, curl:.12+.95*u, quick:30}); }
+    else if (state === 'hit') Object.assign(p, {jaw:.9, head:-.25, turn:Math.sin(t*26)*.35, body:.3, curl:-.1, beat:.75, quick:22});
+    else if (state === 'recover') Object.assign(p, {jaw:.3+.25*Math.sin(idle*7), head:.15, body:-.02, beat:.85});
+    else if (state === 'chase') Object.assign(p, {jaw:.35+.3*Math.sin(idle*10), body:-.05+(m.moving ? .12 : 0)});
+    else { p.turn = Math.sin(idle*.7)*.4; p.jaw = .12+.7*Math.max(0, Math.sin(idle*.55)-.65)/.35*Math.abs(Math.sin(idle*6)); if (m.moving) p.body += .1; }
+    for (const k of ['jaw', 'head', 'turn', 'body', 'push', 'curl', 'legs', 'beat']) now[k] = ease(now[k] || 0, p[k], dt*p.quick);
+    // 横へ動いた分だけ体をかたむける
+    const px = m.rig.px ?? m.x, pz = m.rig.pz ?? m.z, side = dt > 0 ? ((m.x-px)*Math.cos(m.yaw)-(m.z-pz)*Math.sin(m.yaw))/dt : 0; m.rig.px = m.x; m.rig.pz = m.z;
+    m.rig.bank = ease(m.rig.bank || 0, clamp(-side*.1, -.4, .4)*air, dt*6);
+    tilt.position.set(0, m.alt/m.scale+Math.sin(idle*3.1)*.05*air, 0); tilt.rotation.set(0, 0, 0);
+    J.body.position.set(Math.sin(idle*1.7)*.03*air, rest.body.y, rest.body.z+now.push); J.body.rotation.set(now.body, 0, m.rig.bank);
+    J.head.rotation.set(now.head-now.body*.55, now.turn, 0);
+    J.abd.rotation.set(-now.curl*.95, 0, 0); J.abd2.rotation.set(-now.curl*.75, 0, 0);
+    ['a', 'm', 'r'].forEach((leg, i) => { for (const [q, s] of [['L', 1], ['R', -1]]) {
+      const sway = Math.sin(idle*2.7+i*1.3+s)*.06*now.legs;
+      J[leg+q].rotation.set((-.1+i*.28)*now.legs+sway, 0, -s*(.42-i*.04)*now.legs); J[leg+'p'+q].rotation.set((.1+i*.2)*now.legs+sway, 0, -s*.4*now.legs);
+    } });
+    m.rig.flap = (m.rig.flap || m.ph)+dt*(62+16*now.beat);
+    setWings(m, Math.sin(m.rig.flap)*.72*now.beat*air+.16*air, 1.2-.95*air, Math.cos(m.rig.flap)*.28*air);
+    setMandibles(m, clamp(now.jaw, 0, 1));
+  }
+  // 大あご。閉じると先が合わさり、開くと左右へ大きくはね上がる
+  function setMandibles(m, open) { for (const [side, s] of [['L', 1], ['R', -1]]) m.rig.J['jaw'+side].rotation.set(-.25*open, 0, s*(-.3+1.25*open)); }
+  // up：上げ下げ　back：後ろへたたむ角度　twist：ひねり
+  function setWings(m, up, back, twist) { for (const [side, s] of [['L', 1], ['R', -1]]) m.rig.wing[side].rotation.set(twist, s*back, s*up); }
+
   // ---------- 歩くキノコ ----------
   function shroom(m, dt) {
     const {J, rest, now, stride} = m.rig, {t, state, idle} = m, run = m.moving;
@@ -179,7 +251,7 @@ export function createBeasts({T, clamp}) {
   }
 
   function animate(m, dt) {
-    if (m.rig.cfg.move) return (m.rig.cfg.move === 'bug' ? bug : shroom)(m, dt);
+    if (m.rig.cfg.move) return {bug, shroom, bee}[m.rig.cfg.move](m, dt);
     const {J, rest, now, stride, look} = m.rig, rat = look === 'rat', p = aim(m), run = m.moving, sp = m.speedNow;
     for (const k of ['jaw', 'head', 'turn', 'body', 'push']) now[k] = ease(now[k], p[k], dt*p.quick);
     m.ph += dt*(run ? sp/stride*Math.PI*2 : 0);
@@ -219,6 +291,14 @@ export function createBeasts({T, clamp}) {
       const curl = ramp(m.t, .5, 1.3);
       for (const [i, leg] of ['a', 'm', 'r'].entries()) for (const [side, s] of [['L', 1], ['R', -1]]) { J[leg+side].position.copy(rest[leg+side]); J[leg+side].rotation.set(0, 0, s*(Math.sin(m.t*26+i*2+s)*.3*hump(m.t, .15, 1.2)-.55*curl)); }
       return setPincers(m, m.t < .5 ? 1 : 1-.6*curl);
+    }
+    if (cfg.move === 'bee') { // 羽が止まって落ち、あお向けで足をちぢめる
+      tilt.rotation.z = m.fall*u*Math.PI/2; raise((m.alt+Math.hypot(cfg.half*Math.sin(u*Math.PI), cfg.girth*Math.min(0, Math.cos(u*Math.PI)))*m.scale)/m.scale);
+      const curl = ramp(m.t, .55, 1.4), buzz = hump(m.t, 0, 1.1);
+      J.body.position.copy(rest.body); J.body.rotation.set(.06*limp, 0, 0); J.head.rotation.set(.35*limp, 0, 0); J.abd.rotation.set(-.35*curl, 0, 0); J.abd2.rotation.set(-.5*curl, 0, 0);
+      for (const [i, leg] of ['a', 'm', 'r'].entries()) for (const [side, s] of [['L', 1], ['R', -1]]) { J[leg+side].rotation.set(0, 0, s*(Math.sin(m.t*27+i*2+s)*.25*buzz-.45*curl)); J[leg+'p'+side].rotation.set(0, 0, -s*.9*curl); }
+      setWings(m, Math.sin(m.t*70)*.5*buzz*(1-u*.7)+.12, .35+.35*limp, 0);
+      return setMandibles(m, m.t < .5 ? 1 : 1-.6*curl);
     }
     if (cfg.move === 'shroom') { // かさのふちと足で地面に寝る
       tilt.rotation.z = m.fall*u*.2; raise(cfg.girth*u**1.2);

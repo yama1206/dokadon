@@ -1,8 +1,8 @@
 // ===== 雑魚（もんだんの小さな魔物）：3Dの体・動き・攻撃 =====
 // 体は球やカプセルを組み合わせたアニメ調（セル塗り＋黒い輪郭）。魔物は自然の生き物なので、飾りや防具は付けない。
 // 数値はもんだんの値（体力・攻撃・防御）をドカドンの大きさに合わせて倍率をかけて使う。
-import {createSlimes} from './slime.js?v=0.76.1';
-import {createBeasts} from './mob-beasts.js?v=0.76.1';
+import {createSlimes} from './slime.js?v=0.77.0';
+import {createBeasts} from './mob-beasts.js?v=0.77.0';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
   goblin_archer:  {hp:26, atk:10, def:1, look:'garcher', ai:'archer', spd:2.8, r:.42, h:1.15, range:14, shot:'arrow', wind:.85},
@@ -12,6 +12,7 @@ export const MOB_DEFS = {
   forest_wolf:    {hp:42, atk:12, def:2, look:'wolf',    ai:'dash',   spd:5.0, r:.55, h:1.05, dash:14, reach:1.3, wind:.6, pack:true},
   beetle:         {hp:70, atk:13, def:6, look:'beetle',  ai:'melee',  spd:1.7, r:.7,  h:.85, reach:1.45, wind:.7, guard:true, heavy:true},
   spore_mushroom: {hp:38, atk:6,  def:1, look:'shroom',  ai:'spore',  spd:1.0, r:.5,  h:1.25, cloud:2.6, wind:1.0},
+  worker_bee:     {hp:30, atk:10, def:1, look:'bee',     ai:'dash',   spd:4.6, r:.42, h:.8,  dash:12, reach:1.3, wind:.65, pack:true, fly:1.05}, // fly：ふだん飛ぶ高さ
   hanayari:       {hp:50, atk:12, def:2, look:'hanayari',ai:'turret', spd:0,   r:.5,  h:1.6, range:15, shot:'spike', wind:.9, heavy:true},
   mahibana:       {hp:45, atk:5,  def:2, look:'mahibana',ai:'turret', spd:0,   r:.5,  h:1.5, range:13, shot:'pollen', wind:1.1, heavy:true},
   poison_frog:    {hp:58, atk:15, def:2, look:'frog',    ai:'dash',   spd:2.6, r:.5,  h:.8,  dash:10, hop:true, wind:.7},
@@ -416,7 +417,7 @@ export function createMobs(ctx) {
     wolf:() => quad({len:1.25, hip:.55, bw:.46, bh:.48, c:0x8a7a5a, c2:0xc8b898, hs:.42, sl:.3, nose:0x1a1410, ear:'point', tail:'bushy', legR:.06, teeth:true, eye:0x402000, mane:0x6a5a40}),
     goblin:() => goblin(false), garcher:() => goblin(true),
     slime:() => slimes.build(), bloat:blob,
-    beetle:() => bug(false), parasite:() => bug(true),
+    beetle:() => bug(false), bee:() => bug(false), parasite:() => bug(true),
     shroom:() => plant('shroom'), hanayari:() => plant('hanayari'), mahibana:() => plant('mahibana'), flytrap:() => plant('flytrap'),
     frog, leech,
   };
@@ -431,7 +432,7 @@ export function createMobs(ctx) {
     rig.o.scale.setScalar(scale);
     scene.add(rig.o);
     const m = {id, d, rig, J:rig.J, o:rig.o, x, z, yaw:opts.yaw ?? rnd(0, Math.PI*2), hx:x, hz:z, scale,
-      hp:d.hp*HP_MULT, maxHp:d.hp*HP_MULT, state:'idle', t:0, idle:rnd(0, 9), ph:rnd(0, 6), aggro:false, cd:rnd(.5, 1.5),
+      hp:d.hp*HP_MULT, maxHp:d.hp*HP_MULT, state:'idle', t:0, idle:rnd(0, 9), ph:rnd(0, 6), aggro:false, cd:rnd(.5, 1.5), alt:d.fly || 0, fallV:0, nap:Math.random() < .5, side:Math.random() < .5 ? 1 : -1,
       moving:false, speedNow:0, wx:x, wz:z, wait:rnd(0, 2), group:opts.group, dead:false, hitT:0};
     list.push(m);
     place(m);
@@ -477,6 +478,13 @@ export function createMobs(ctx) {
     if (d > reach*m.scale+.45) return false;
     return d < .6 || (dx*Math.sin(m.yaw)+dz*Math.cos(m.yaw))/d > cos;
   }
+  // 飛ぶ雑魚の高さ（足の先から地面まで）。休む時は地面に降り、攻撃の時と息切れの時は低くなるので近接でも届く
+  function fly(m, dt) {
+    const h = m.d.fly, {state:s, t} = m;
+    const [to, rate] = s === 'wind' ? [h+.3, 5] : s === 'dash' ? [.3, 7] : s === 'strike' ? [.45, 14] : s === 'hit' ? [.35, 9] : s === 'recover' ? [.45, 4]
+      : s === 'idle' && m.nap && m.wait > .8 ? [0, 2.2] : [h, 3];
+    m.alt += (to-m.alt)*Math.min(1, dt*rate); if (to === 0 && m.alt < .01) m.alt = 0;
+  }
   function begin(m, state) { m.state = state; m.t = 0; m.hitDone = false; }
 
   function think(m, H, dt) {
@@ -498,7 +506,7 @@ export function createMobs(ctx) {
         m.wait -= dt;
         if (m.wait > 0) return;
         const wd = Math.hypot(m.wx-m.x, m.wz-m.z);
-        if (wd < .4) { m.wait = rnd(1.5, 4); m.wx = m.hx+rnd(-5, 5); m.wz = m.hz+rnd(-5, 5); return; }
+        if (wd < .4) { m.wait = d.fly ? rnd(3, 8) : rnd(1.5, 4); m.nap = Math.random() < .5; m.wx = m.hx+rnd(-5, 5); m.wz = m.hz+rnd(-5, 5); return; }
         turn(Math.atan2(m.wx-m.x, m.wz-m.z), 3); walk(d.spd*.35);
         return;
       }
@@ -517,10 +525,12 @@ export function createMobs(ctx) {
           else if (m.cd <= 0 && aligned) begin(m, 'wind');
           return;
         }
+        // 飛ぶ雑魚は、次の攻撃まで相手のまわりを回る
+        if (d.fly && m.cd > 0 && dist < 5.5) { walk(d.spd*.5, face+m.side*(dist < 3.4 ? 2.1 : 1.35)); return; }
         if (d.ai === 'dash') {
           if (dist > 3.2 && dist < 11 && m.cd <= 0 && aligned) { begin(m, 'wind'); m.dashMode = true; return; }
           if (dist < 1.6 && m.cd <= 0 && aligned && d.reach) { begin(m, 'wind'); m.dashMode = false; return; }
-          if (dist > 2.2) walk(d.spd*(dist > 11 ? 1 : .55));
+          if (dist > (d.fly ? 1.4 : 2.2)) walk(d.spd*(dist > 11 ? 1 : .55)); // 飛ぶ雑魚は刺せる所まで寄る
           return;
         }
         if (d.ai === 'hop') { if (dist < 3.4 && m.cd <= 0) begin(m, 'wind'); else walk(d.spd); return; }
@@ -548,7 +558,7 @@ export function createMobs(ctx) {
           m.hitDone = true;
           hurtHunter(m, d.atk*ATK_MULT*1.25, d.hop ? 'hit' : 'down');
         }
-        if (m.t > dur) { m.cd = rnd(1.6, 2.6); begin(m, 'recover'); if (d.hop) ctx.dust?.(V(m.x, 0, m.z), 5, .6); }
+        if (m.t > dur) { m.cd = rnd(1.6, 2.6); m.side = Math.random() < .5 ? 1 : -1; begin(m, 'recover'); if (d.hop) ctx.dust?.(V(m.x, 0, m.z), 5, .6); }
         return;
       }
       case 'strike': {
@@ -603,6 +613,7 @@ export function createMobs(ctx) {
       m.idle += dt;
       if (m.dead) {
         m.t += dt;
+        if (m.alt > 0) { m.fallV += 9.8*dt; m.alt = Math.max(0, m.alt-m.fallV*dt); if (!m.alt) ctx.dust?.(V(m.x, 0, m.z), 4, .4); }
         if (m.rig.kind === 'slime') slimes.die(m, dt);
         if (m.rig.kind === 'beast') beasts.die(m);
         const u = clamp(m.t/.35, 0, 1);
@@ -613,6 +624,7 @@ export function createMobs(ctx) {
         continue;
       }
       if (H) think(m, H, dt);
+      if (m.d.fly) fly(m, dt);
       ANIM[m.rig.kind](m, dt);
     }
     // 体の押し合い（雑魚どうし・ハンター）
@@ -665,6 +677,7 @@ export function createMobs(ctx) {
       if (m.dead) return;
       const r = Math.max(.6, m.d.r*m.scale*1.2);
       const y = m.d.float ? m.J.float.position.y*m.scale : Math.max(r*.7, m.d.h*m.scale*.45);
+      if (m.d.fly) { const c = m.alt+.4*m.scale; out.push(['mob:'+i, V(m.x, c, m.z), r], ['mob:'+i, V(m.x, Math.max(r*.7, c-r), m.z), r*.9]); return; } // 下からも届くように
       out.push(['mob:'+i, V(m.x, y, m.z), r], ['mob:'+i, V(m.x, y+r*1.1, m.z), r*.9]);
     });
     return out;

@@ -212,7 +212,7 @@ export const STAGES = [
   {n:1, name:'草原', bosses:['meadow_bull','boar','rhino'],
     mobs:['slime','field_rat','wild_boar']}, // ゴブリンとゴブリン弓兵は、いったん出さない（戻すときはここに足す）
   {n:2, name:'緑風の森林', bosses:['wolf','stag_beetle','forest_rabbit'],
-    mobs:['forest_wolf','beetle','spore_mushroom','hanayari','mahibana']},
+    mobs:['forest_wolf','beetle','spore_mushroom','worker_bee','hanayari','mahibana']},
   {n:3, name:'沼地', bosses:['giant_frog','swamp_croc','mushroom'],
     mobs:['poison_frog','leech','carnivore_plant','bloater','parasite']},
   {n:4, name:'蒼流の水辺', bosses:['turtle','thunderEel','aquarios'], mobs:[]}, // 雑魚はまだいない
@@ -246,7 +246,7 @@ const mobQuestReward = {
   goblin:{money:240, mats:{goblin_hide:2}}, goblin_archer:{money:240, mats:{goblin_string:2}},
   slime:{money:240, mats:{slime_gel:2}}, field_rat:{money:240, mats:{herb:2}}, wild_boar:{money:240, mats:{boar_hide:2}},
   forest_wolf:{money:300, mats:{beast_hide:2}}, beetle:{money:300, mats:{hard_shell:2}},
-  spore_mushroom:{money:300, mats:{poison_spore:2}}, hanayari:{money:300, mats:{hana_petal:2}}, mahibana:{money:300, mats:{herb:2}},
+  spore_mushroom:{money:300, mats:{poison_spore:2}}, worker_bee:{money:300, mats:{poison_spore:2}}, hanayari:{money:300, mats:{hana_petal:2}}, mahibana:{money:300, mats:{herb:2}},
   poison_frog:{money:300, mats:{toxic_gland:2}}, leech:{money:300, mats:{leech_skin:2}},
   carnivore_plant:{money:300, mats:{swamp_moss:2}}, bloater:{money:300, mats:{poison_sac:2}}, parasite:{money:300, mats:{parasite_core:2}},
 };

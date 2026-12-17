@@ -1,9 +1,9 @@
 // ===== 敵を1体だけ見せる表示（hunt3d.html?enemyView=<敵ID>） =====
 // 形と動きは狩りと同じデータを使う。ここにあるのはカメラ・動きの順番・大きさ比べだけ。
 // enemy-gallery.html の中の枠で動き、準備ができたら親の画面へ操作口（api）を渡す。
-import {LABELS} from './boss-attacks.js?v=0.76.1';
-import {MOVES, moveOf, planMove, placeAt, spinAt, rollAt, gallopAt} from './boss-moves.js?v=0.76.1';
-import {BossEffects} from './boss-effects.js?v=0.76.1';
+import {LABELS} from './boss-attacks.js?v=0.77.0';
+import {MOVES, moveOf, planMove, placeAt, spinAt, rollAt, gallopAt} from './boss-moves.js?v=0.77.0';
+import {BossEffects} from './boss-effects.js?v=0.77.0';
 
 const LOOP = Infinity, HUNTER_HEIGHT = 1.8;
 
@@ -25,12 +25,12 @@ function bossMotions({bossId, chargeBoss, MCL, authored}) {
   return list;
 }
 function mobMotions(d) {
-  const list = [['idle','待機',[['idle',LOOP]]]];
+  const list = [['idle',d.fly ? '地面で休む' : '待機',[['idle',LOOP]]]];
   const strike = {hop:.75, spore:.6, archer:.35, turret:.35}[d.ai] || .45, rest = ['recover', d.heavy ? 1.1 : .7];
-  if (d.spd > 0) list.push(['walk','歩く',[['walk',LOOP]]]);
+  if (d.spd > 0) list.push(['walk',d.fly ? '飛ぶ' : '歩く',[['walk',LOOP]]]);
   if (d.ai === 'dash') {
-    list.push(['charge', d.hop ? '飛びかかり' : '突進', [['wind',d.wind],['dash',d.hop ? .6 : .7],rest]]);
-    if (d.reach) list.push(['attack','かみつき',[['wind',d.wind],['strike',strike],rest]]);
+    list.push(['charge', d.hop ? '飛びかかり' : d.fly ? '急降下' : '突進', [['wind',d.wind],['dash',d.hop ? .6 : .7],rest]]);
+    if (d.reach) list.push(['attack',d.fly ? 'ひと刺し' : 'かみつき',[['wind',d.wind],['strike',strike],rest]]);
   } else list.push(['attack','攻撃',[['wind',d.wind],['strike',strike],rest]]);
   list.push(['die','討伐',[['die',2.4]]]);
   return list;
@@ -71,9 +71,10 @@ function bossActor(c) {
 }
 function mobActor({mobs, id}) {
   const m = mobs.spawn(id, 0, 0, {yaw:0, scale:1}), d = m.d;
-  return {o:m.o, motions:mobMotions(d),
+  return {o:m.o, motions:mobMotions(d), flies:!!d.fly,
     start(act) {
       m.dead = act === 'die'; m.fall = 1; m.t = 0; m.state = act === 'walk' ? 'chase' : act;
+      if (d.fly) { m.nap = act === 'idle'; m.wait = 9; m.fallV = 0; if (act !== 'idle' && m.alt < .4) m.alt = d.fly; } // 休む時だけ地面に降りる
       m.o.rotation.z = 0; m.o.scale.setScalar(m.scale); m.o.position.y = 0;
       m.moving = act === 'walk' || (act === 'dash' && !d.hop);
       m.speedNow = act === 'walk' ? d.spd : act === 'dash' ? d.dash : 0;
@@ -95,7 +96,7 @@ function measure(T, root) {
 }
 
 async function makeHunter() {
-  const {newCharacter} = await import('./lib/jsm/dokadon/wardrobe.js?v=0.76.1');
+  const {newCharacter} = await import('./lib/jsm/dokadon/wardrobe.js?v=0.77.0');
   const {animate} = await import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.66.0');
   const avatar = newCharacter({}, 'male');
   await avatar.clothes.dress({}, {}, 'far');
@@ -131,6 +132,7 @@ export function startEnemyView(c) {
 
   actor.start('idle', true); actor.tick(0); actor.tick(.02);
   const info = measure(T, actor.o), {size} = info;
+  if (actor.flies) info.box.min.y = 0; // 地面に降りても見えるように
   floor.scale.setScalar(Math.max(size.x, size.z)*.75+.5);
 
   function place() {
