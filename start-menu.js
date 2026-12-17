@@ -7,7 +7,7 @@ import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startClo
 import {closeControls, controlsBox, openControls} from './controls.js?v=0.108.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.112.0';
+const home='hunt3d.html?village&v=0.113.0';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
