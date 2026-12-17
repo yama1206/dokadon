@@ -7,7 +7,7 @@ const PEER_LIBS = [
   'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js',
 ];
 
-async function peerLibrary() {
+export async function peerLibrary() {
   if(window.Peer)return window.Peer;
   for(const url of PEER_LIBS){
     await new Promise(resolve=>{
@@ -21,7 +21,7 @@ async function peerLibrary() {
   throw new Error('通信ライブラリを読み込めませんでした。');
 }
 
-function opening(peer) {
+export function opening(peer) {
   return new Promise((resolve,reject)=>{
     const timeout=setTimeout(()=>reject(new Error('接続の仲介サーバーに接続できません。')),12000);
     peer.once('open',()=>{clearTimeout(timeout);resolve()});

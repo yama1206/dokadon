@@ -1,15 +1,16 @@
 import {progress, savedHunter, saveHunter} from './progression.js?v=0.88.0';
 import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.88.0';
-import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.102.1';
-import {runPadNav} from './pad-nav.js?v=0.102.1';
-import {closeControls, controlsBox, openControls} from './controls.js?v=0.102.1';
+import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.103.0';
+import {runPadNav} from './pad-nav.js?v=0.103.0';
+import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.103.0';
+import {closeControls, controlsBox, openControls} from './controls.js?v=0.103.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.102.1';
+const home='hunt3d.html?village&v=0.103.0';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
- for(const k of ['menu','settings','setup'])$(k).hidden=k!==id;
+ for(const k of ['menu','settings','transfer','setup'])$(k).hidden=k!==id;
  $(id+'-heading').focus({preventScroll:true});window.scrollTo(0,0);notice('');
 }
 function refreshMenu(){
@@ -42,7 +43,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.102.1');
+  const module=await import('./hunter-preview.js?v=0.103.0');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);
@@ -74,6 +75,46 @@ $('continue').onclick=()=>{if(progress().hunterName)location.href=home;else setu
 $('settings-open').onclick=()=>{refreshMenu();$('quality').value=readGraphics();$('camera').value=readCamera();$('camera-text').textContent=cameraText(readCamera());panel('settings')};
 $('edit').onclick=()=>setup('edit');
 $('keys').onclick=()=>openControls();
+// ---------- セーブデータの引き継ぎ ----------
+let sending=null,turn=0;
+function stopSending(){turn++;sending?.stop();sending=null;$('sending').hidden=true;$('send-code').hidden=false;$('send-code').disabled=false}
+function openTransfer(message=''){
+ stopSending();const has=!!savedHunter();$('send-code').disabled=$('send-file').disabled=!has;
+ $('restore').hidden=!backupSave();$('transfer-main').hidden=false;$('transfer-check').hidden=true;panel('transfer');
+ notice(message||(has?'':'この端末にはまだセーブがありません。受け取ることはできます。'));
+}
+const tried=run=>async()=>{try{await run()}catch(e){notice(e?.message||'うまくいきませんでした。')}};
+function check(got){
+ const mine=savedHunter();$('check-text').textContent='【届いたセーブ】\n'+summary(got.save,got.at)+(mine?'\n\n【今この端末にあるセーブ】\n'+summary(progress())+'\n\n今のセーブと入れかわります。1つ前のセーブとして残るので、あとで戻せます。':'');
+ $('transfer-main').hidden=true;$('transfer-check').hidden=false;notice('');$('check-no').focus();
+ $('check-yes').onclick=tried(async()=>{await importSave(got);refreshMenu();openTransfer('引き継ぎました。「続きから」で遊べます。')});
+}
+$('transfer-open').onclick=()=>openTransfer();
+$('transfer-back').onclick=()=>{stopSending();refreshMenu();panel('settings')};
+$('check-no').onclick=()=>openTransfer('引き継ぎをやめました。セーブは変わっていません。');
+$('send-stop').onclick=()=>openTransfer();
+$('send-code').onclick=tried(async()=>{
+ stopSending();const my=turn;$('send-code').disabled=true;notice('番号を用意しています…');
+ try{
+  const job=await sendSave();if(my!==turn){job.done.catch(()=>{});job.stop();return}
+  sending=job;$('send-number').textContent=job.code.slice(0,4)+' '+job.code.slice(4);$('send-code').hidden=true;$('sending').hidden=false;$('send-stop').focus();notice('');
+  await job.done;if(my===turn)openTransfer('送れました。もう1台の画面で確認してください。');
+ }catch(e){if(my===turn){stopSending();throw e}}
+});
+$('receive-code').onclick=tried(async()=>{
+ const code=$('receive-number').value.normalize('NFKC').replace(/[\s-]/g,'');stopSending();const my=turn;$('receive-code').disabled=true;notice('つないでいます…');
+ try{const got=await receiveSave(code);if(my===turn&&!$('transfer').hidden){$('receive-number').value='';check(got)}}
+ catch(e){if(my===turn)throw e}finally{$('receive-code').disabled=false}
+});
+$('send-file').onclick=tried(async()=>{if(await saveFile())notice('セーブデータをファイルにしました。もう1台へ送って、読みこんでください。')});
+$('receive-file').onclick=()=>$('file').click();
+$('file').onchange=tried(async()=>{const file=$('file').files[0];$('file').value='';if(file)check(await openFile(file))});
+$('restore').onclick=()=>{
+ const b=backupSave();if(!b)return;let old={};try{old=JSON.parse(b.save)}catch{}
+ $('check-text').textContent='【引き継ぐ前のセーブ】\n'+summary({hunterName:old.hunterName,money:old.money??300,cleared:old.cleared||{}})+'\n\n【今のセーブ】\n'+summary(progress())+'\n\n入れかえます。今のセーブも、1つ前として残ります。';
+ $('transfer-main').hidden=true;$('transfer-check').hidden=false;notice('');$('check-no').focus();
+ $('check-yes').onclick=tried(async()=>{await restoreBackup();refreshMenu();openTransfer('前のセーブに戻しました。')});
+};
 $('cancel').onclick=()=>{revision++;display?.cancel();refreshMenu();panel(closeOnReturn)};
 document.querySelectorAll('[data-menu]').forEach(el=>el.onclick=()=>{refreshMenu();panel('menu')});
 $('quality').onchange=()=>{try{saveGraphics($('quality').value);notice('画質設定を保存しました。')}catch{notice('画質設定を保存できませんでした。')}};
@@ -120,7 +161,7 @@ $('hunter-form').onsubmit=async e=>{
 };
 refreshMenu();
 runPadNav({
- first:()=>!$('menu').hidden?$($('continue').disabled?'new':'continue'):$($('setup').hidden?'quality':'hunter-name'),
+ first:()=>!$('menu').hidden?$($('continue').disabled?'new':'continue'):$(!$('setup').hidden?'hunter-name':!$('transfer').hidden?($('transfer-main').hidden?'check-no':$('send-code').disabled?'receive-number':'send-code'):'quality'),
  root:()=>controlsBox()||document.body,
- back(){if(controlsBox())closeControls();else if(!$('setup').hidden)$('cancel').click();else if(!$('settings').hidden)$('settings').querySelector('[data-menu]').click();else location.href='index.html'},
+ back(){if(controlsBox())closeControls();else if(!$('setup').hidden)$('cancel').click();else if(!$('transfer').hidden)$($('transfer-check').hidden?'transfer-back':'check-no').click();else if(!$('settings').hidden)$('settings').querySelector('[data-menu]').click();else location.href='index.html'},
  tab:by=>{if(!controlsBox()&&!$('setup').hidden)setAngle((angle+by+angles.length)%angles.length)}});

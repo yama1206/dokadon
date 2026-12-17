@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="./no-zoom.js?v=0.102.1"></script><!-- ホーム画面に追加した時、全部の画面を1つのアプリとして開く --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/title/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="禍獣討伐録"><meta name="theme-color" content="#171c16">
-<title>禍獣討伐録 | 猟師の支度</title><link rel="stylesheet" href="start-menu.css?v=0.102.1">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="./no-zoom.js?v=0.103.0"></script><!-- ホーム画面に追加した時、全部の画面を1つのアプリとして開く --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/title/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="禍獣討伐録"><meta name="theme-color" content="#171c16">
+<title>禍獣討伐録 | 猟師の支度</title><link rel="stylesheet" href="start-menu.css?v=0.103.0">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
 <body><main>
-<header><a href="index.html?v=0.102.1">‹ タイトルへ</a><span>禍獣討伐録</span></header>
+<header><a href="index.html?v=0.103.0">‹ タイトルへ</a><span>禍獣討伐録</span></header>
 <section class="card narrow" id="menu" aria-labelledby="menu-heading">
 <p class="kicker">猟火の里</p><h1 id="menu-heading" tabindex="-1">狩りの支度</h1>
 <p id="save-label">セーブデータを確認中…</p>
@@ -21,7 +21,25 @@
 <p>右へ動かすほど、カメラが遠くなります。遊んでいる時もメニューから変えられます。</p>
 <button id="keys" type="button">操作（ボタンを変える）</button>
 <button id="edit" type="button" hidden>名前・外見を変更</button>
+<button id="transfer-open" type="button">セーブデータの引き継ぎ</button>
 <button type="button" data-menu>メニューへ戻る</button>
+</section>
+<section class="card narrow" id="transfer" hidden aria-labelledby="transfer-heading">
+<h1 id="transfer-heading" tabindex="-1">セーブデータの引き継ぎ</h1>
+<div id="transfer-main">
+<h2>この端末から送る</h2>
+<button id="send-code" type="button">番号で送る</button>
+<div id="sending" hidden><p>もう1台で「引き継ぎ」を開いて、この番号を入れてください。届くまで、この画面は開いたままにしてください。</p><output id="send-number"></output><button id="send-stop" type="button">やめる</button></div>
+<button id="send-file" type="button">ファイルで保存</button>
+<h2>この端末で受け取る</h2>
+<label for="receive-number">番号（8けた）</label><input id="receive-number" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="0000 0000">
+<button id="receive-code" type="button">番号で受け取る</button>
+<button id="receive-file" type="button">ファイルから読みこむ</button><input id="file" type="file" accept=".txt,.json,text/plain,application/json" hidden>
+<button id="restore" type="button" hidden>引き継ぐ前のセーブに戻す</button>
+<p class="hint">コピーなので、送った側のセーブも残ります。引き継いだ後は別々に進むので、続きを移したい時はもう一度送ってください。画質・カメラ・操作の設定は移りません。</p>
+</div>
+<div id="transfer-check" hidden><p id="check-text"></p><button id="check-yes" type="button">このセーブにする</button><button id="check-no" type="button">やめる</button></div>
+<button id="transfer-back" type="button">設定へ戻る</button>
 </section>
 <section class="card setup" id="setup" hidden aria-labelledby="setup-heading">
 <h1 id="setup-heading" tabindex="-1">猟師を作る</h1>
@@ -80,5 +98,5 @@
 </form>
 </section>
 <p id="notice" role="status"></p>
-</main><script type="module" src="start-menu.js?v=0.102.1"></script>
+</main><script type="module" src="start-menu.js?v=0.103.0"></script>
 </body></html>
