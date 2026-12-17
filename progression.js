@@ -326,11 +326,11 @@ export function completeMobQuest(id) {
 // 雑魚素材の装備（もんだんのシリーズ。数値とスキルはもんだんのまま）
 export const MOB_GEAR = [
   {stage:1, name:'草原の雑魚素材', items:['cloth_cap','cloth','cloth_gloves','cloth_belt','cloth_boots','goblin_cap','goblin_vest','goblin_gloves','goblin_belt','goblin_boots',
-    'leather_cap','leather_vest','leather_gloves','leather_belt','leather_boots','goblin_bow','hunter_sword','hunter_shuriken']},
+    'leather_cap','leather_vest','leather_gloves','leather_belt','leather_boots','goblin_bow','hunter_sword']},
   {stage:2, name:'森林の雑魚素材', items:['beast_hood','beast_vest','beast_gloves','beast_belt','beast_boots',
     'beetle_helm','beetle_vambrace','beetle_greaves','beast_lance','beast_db']},
   {stage:3, name:'沼地の雑魚素材', items:['frog_hood','frog_vest','frog_gloves','frog_belt','frog_boots',
-    'frog_lance','frog_shuriken']},
+    'frog_lance']},
 ];
 // ドカドンにまだいないボスの素材を使うレシピは、同じステージの雑魚素材に置きかえる
 const mobCost = {

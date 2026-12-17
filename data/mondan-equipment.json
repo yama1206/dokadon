@@ -212,35 +212,6 @@
         "reach": "◎"
       },
       "feature": "長押しで狙いを決め、3段階チャージして離すと射る（溜めすぎても3段階の威力のまま）。瓶で矢に毒・麻痺・睡眠を付けられる"
-    },
-    "shuriken": {
-      "ws": "inmitsu",
-      "name": "手裏剣",
-      "holdAim": true,
-      "holdFire": true,
-      "range": 200,
-      "arc": 0,
-      "interval": 1,
-      "active": 0.1,
-      "power": 0.6,
-      "move": 1,
-      "swing": 0.22,
-      "sheathe": 0.4,
-      "hurtMult": 1.5,
-      "shuriken": {
-        "speed": 500,
-        "shots": 3,
-        "side": 7,
-        "gap": 0.12,
-        "weakMult": 2.2
-      },
-      "marks": {
-        "move": "〇",
-        "speed": "〇",
-        "power": "△",
-        "reach": "〇"
-      },
-      "feature": "攻撃を押している間は狙いながら、3枚ずつシュッ…シュッと投げ続ける（リーチは長め）。装備中は受けるダメージ1.5倍"
     }
   },
   "weaponSkills": {
@@ -271,11 +242,6 @@
     },
     "sokusha": {
       "name": "速射",
-      "duration": 20,
-      "cd": 120
-    },
-    "inmitsu": {
-      "name": "隠密",
       "duration": 20,
       "cd": 120
     },
@@ -491,50 +457,6 @@
       "wtype": "bow",
       "atk": 11,
       "crit": 10
-    },
-    "iron_shuriken": {
-      "name": "鉄の手裏剣",
-      "slot": "weapon",
-      "wtype": "shuriken",
-      "atk": 11,
-      "crit": 11
-    },
-    "hunter_shuriken": {
-      "name": "狩猟の手裏剣",
-      "slot": "weapon",
-      "wtype": "shuriken",
-      "atk": 12,
-      "crit": 11
-    },
-    "wolf_shuriken": {
-      "name": "古狼の手裏剣",
-      "slot": "weapon",
-      "wtype": "shuriken",
-      "atk": 24,
-      "crit": 11,
-      "slots": 1,
-      "boss": "wolf"
-    },
-    "gale_shuriken": {
-      "name": "疾風の手裏剣",
-      "slot": "weapon",
-      "wtype": "shuriken",
-      "atk": 17,
-      "crit": 11,
-      "slots": 1,
-      "boss": "gale_bird"
-    },
-    "frog_shuriken": {
-      "name": "毒蛙の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "water",
-        "v": 8
-      },
-      "wtype": "shuriken",
-      "atk": 16,
-      "crit": 11,
-      "slots": 1
     },
     "iron_blade": {
       "name": "鉄の剣",
@@ -853,19 +775,6 @@
       "slots": 2,
       "boss": "stag_beetle"
     },
-    "stag_shuriken": {
-      "name": "大顎の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "ice",
-        "v": 7
-      },
-      "wtype": "shuriken",
-      "atk": 21,
-      "crit": 11,
-      "slots": 1,
-      "boss": "stag_beetle"
-    },
     "stag_db": {
       "name": "大顎の双剣",
       "slot": "weapon",
@@ -1095,19 +1004,6 @@
       "crit": 10,
       "slots": 2
     },
-    "hachi_shuriken": {
-      "name": "女王蜂の手裏剣",
-      "slot": "weapon",
-      "st": {
-        "k": "poison",
-        "buildup": 15
-      },
-      "wtype": "shuriken",
-      "atk": 26,
-      "crit": 11,
-      "slots": 2,
-      "boss": "queen_bee"
-    },
     "hachi_bow": {
       "name": "毒蜂の弓",
       "slot": "weapon",
@@ -1156,19 +1052,6 @@
       "wtype": "tachi",
       "atk": 35,
       "crit": 13,
-      "slots": 2,
-      "boss": "mola_fish"
-    },
-    "mola_shuriken": {
-      "name": "蒼海の鱗手裏剣",
-      "slot": "weapon",
-      "st": {
-        "k": "sleep",
-        "buildup": 15
-      },
-      "wtype": "shuriken",
-      "atk": 35,
-      "crit": 12,
       "slots": 2,
       "boss": "mola_fish"
     },
@@ -1272,19 +1155,6 @@
       "atk": 15,
       "crit": 10,
       "slots": 1
-    },
-    "bw_rhino_shuriken": {
-      "name": "鎧犀の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "water",
-        "v": 5
-      },
-      "wtype": "shuriken",
-      "atk": 12,
-      "crit": 11,
-      "slots": 1,
-      "boss": "rhino"
     },
     "bw_hermit_crab_lance": {
       "name": "宿借の槍",
@@ -1452,19 +1322,6 @@
       "wtype": "lance",
       "atk": 26,
       "crit": 10,
-      "slots": 2,
-      "boss": "giant_frog"
-    },
-    "bw_giant_frog_shuriken": {
-      "name": "大蛙の手裏剣",
-      "slot": "weapon",
-      "st": {
-        "k": "poison",
-        "buildup": 11
-      },
-      "wtype": "shuriken",
-      "atk": 26,
-      "crit": 14,
       "slots": 2,
       "boss": "giant_frog"
     },
@@ -1647,32 +1504,6 @@
       "slots": 2,
       "boss": "deep_octopus"
     },
-    "bw_aquarios_shuriken": {
-      "name": "蒼海竜の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "water",
-        "v": 11
-      },
-      "wtype": "shuriken",
-      "atk": 36,
-      "crit": 12,
-      "slots": 2,
-      "boss": "aquarios"
-    },
-    "bw_twin_shark_shuriken": {
-      "name": "大鮫の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "water",
-        "v": 9
-      },
-      "wtype": "shuriken",
-      "atk": 34,
-      "crit": 12,
-      "slots": 2,
-      "boss": "twin_shark"
-    },
     "bw_mole_sword": {
       "name": "晶土竜の剣",
       "slot": "weapon",
@@ -1816,19 +1647,6 @@
       "slots": 2,
       "boss": "crystal_scorpion"
     },
-    "bw_grados_shuriken": {
-      "name": "地底王の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "fire",
-        "v": 12
-      },
-      "wtype": "shuriken",
-      "atk": 45,
-      "crit": 12,
-      "slots": 2,
-      "boss": "grados"
-    },
     "bw_volcano_dragon_sword": {
       "name": "炎獄竜の剣",
       "slot": "weapon",
@@ -1906,19 +1724,6 @@
       "crit": 11,
       "slots": 2,
       "boss": "felgnas"
-    },
-    "bw_volcano_dragon_shuriken": {
-      "name": "炎獄竜の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "fire",
-        "v": 13
-      },
-      "wtype": "shuriken",
-      "atk": 48,
-      "crit": 13,
-      "slots": 2,
-      "boss": "volcano_dragon"
     },
     "bw_ice_bear_sword": {
       "name": "白熊の剣",
@@ -2102,32 +1907,6 @@
       "slots": 2,
       "boss": "ice_ape"
     },
-    "bw_ice_unicorn_shuriken": {
-      "name": "氷角の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "ice",
-        "v": 13
-      },
-      "wtype": "shuriken",
-      "atk": 55,
-      "crit": 13,
-      "slots": 2,
-      "boss": "ice_unicorn"
-    },
-    "bw_frost_wyvern_shuriken": {
-      "name": "永冬竜の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "ice",
-        "v": 13
-      },
-      "wtype": "shuriken",
-      "atk": 52,
-      "crit": 13,
-      "slots": 2,
-      "boss": "frost_wyvern"
-    },
     "bw_yomi_samurai_sword": {
       "name": "怨霊の剣",
       "slot": "weapon",
@@ -2310,32 +2089,6 @@
       "slots": 2,
       "boss": "abyss_spider"
     },
-    "bw_black_wolf_shuriken": {
-      "name": "黒狼の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "thunder",
-        "v": 14
-      },
-      "wtype": "shuriken",
-      "atk": 59,
-      "crit": 13,
-      "slots": 2,
-      "boss": "black_wolf"
-    },
-    "bw_yomi_samurai_shuriken": {
-      "name": "怨霊の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "mei",
-        "v": 16
-      },
-      "wtype": "shuriken",
-      "atk": 62,
-      "crit": 13,
-      "slots": 2,
-      "boss": "yomi_samurai"
-    },
     "bw_twin_shark_hammer": {
       "name": "大鮫の槌",
       "slot": "weapon",
@@ -2479,19 +2232,6 @@
       "slots": 2,
       "boss": "quake_dragon"
     },
-    "bw_quake_dragon_shuriken": {
-      "name": "轟音の手裏剣",
-      "slot": "weapon",
-      "st": {
-        "k": "slow",
-        "buildup": 15
-      },
-      "wtype": "shuriken",
-      "atk": 43,
-      "crit": 12,
-      "slots": 2,
-      "boss": "quake_dragon"
-    },
     "bw_scarab_sword": {
       "name": "灼甲の剣",
       "slot": "weapon",
@@ -2554,19 +2294,6 @@
       "wtype": "bow",
       "atk": 49,
       "crit": 11,
-      "slots": 2,
-      "boss": "scarab"
-    },
-    "bw_scarab_shuriken": {
-      "name": "灼甲の手裏剣",
-      "slot": "weapon",
-      "st": {
-        "k": "poison",
-        "buildup": 15
-      },
-      "wtype": "shuriken",
-      "atk": 49,
-      "crit": 12,
       "slots": 2,
       "boss": "scarab"
     },
@@ -2635,19 +2362,6 @@
       "slots": 2,
       "boss": "fire_phoenix"
     },
-    "bw_fire_phoenix_shuriken": {
-      "name": "不死鳥の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "mei",
-        "v": 12
-      },
-      "wtype": "shuriken",
-      "atk": 47,
-      "crit": 12,
-      "slots": 2,
-      "boss": "fire_phoenix"
-    },
     "bw_ice_bear_tachi": {
       "name": "白熊の太刀",
       "slot": "weapon",
@@ -2671,19 +2385,6 @@
       "wtype": "lance",
       "atk": 54,
       "crit": 15,
-      "slots": 2,
-      "boss": "ice_bear"
-    },
-    "bw_ice_bear_shuriken": {
-      "name": "白熊の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "ice",
-        "v": 13
-      },
-      "wtype": "shuriken",
-      "atk": 54,
-      "crit": 13,
       "slots": 2,
       "boss": "ice_bear"
     },
@@ -2765,19 +2466,6 @@
       "slots": 2,
       "boss": "headless_knight"
     },
-    "bw_headless_knight_shuriken": {
-      "name": "首狩の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "mei",
-        "v": 14
-      },
-      "wtype": "shuriken",
-      "atk": 60,
-      "crit": 13,
-      "slots": 2,
-      "boss": "headless_knight"
-    },
     "bw_yomi_samurai_greatsword": {
       "name": "怨霊の大剣",
       "slot": "weapon",
@@ -2827,19 +2515,6 @@
       "wtype": "dual",
       "atk": 31,
       "crit": 15,
-      "slots": 2,
-      "boss": "deep_octopus"
-    },
-    "bw_deep_octopus_shuriken": {
-      "name": "大蛸の手裏剣",
-      "slot": "weapon",
-      "st": {
-        "k": "sleep",
-        "buildup": 15
-      },
-      "wtype": "shuriken",
-      "atk": 31,
-      "crit": 12,
       "slots": 2,
       "boss": "deep_octopus"
     },
@@ -2905,19 +2580,6 @@
       "wtype": "lance",
       "atk": 42,
       "crit": 11,
-      "slots": 2,
-      "boss": "giant_bat"
-    },
-    "bw_giant_bat_shuriken": {
-      "name": "大蝙蝠の手裏剣",
-      "slot": "weapon",
-      "st": {
-        "k": "sleep",
-        "buildup": 15
-      },
-      "wtype": "shuriken",
-      "atk": 42,
-      "crit": 12,
       "slots": 2,
       "boss": "giant_bat"
     },
@@ -3025,19 +2687,6 @@
       "slots": 2,
       "boss": "crimson_serpent"
     },
-    "bw_crimson_serpent_shuriken": {
-      "name": "紅蓮の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "fire",
-        "v": 10
-      },
-      "wtype": "shuriken",
-      "atk": 45,
-      "crit": 15,
-      "slots": 2,
-      "boss": "crimson_serpent"
-    },
     "bw_fire_griffon_sword": {
       "name": "翼獅子の剣",
       "slot": "weapon",
@@ -3129,19 +2778,6 @@
       "slots": 2,
       "boss": "fire_griffon"
     },
-    "bw_fire_griffon_shuriken": {
-      "name": "翼獅子の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "fire",
-        "v": 10
-      },
-      "wtype": "shuriken",
-      "atk": 47,
-      "crit": 15,
-      "slots": 2,
-      "boss": "fire_griffon"
-    },
     "bw_eternal_beast_sword": {
       "name": "巨象の剣",
       "slot": "weapon",
@@ -3191,19 +2827,6 @@
       "wtype": "hammer",
       "atk": 52,
       "crit": 2,
-      "slots": 2,
-      "boss": "eternal_beast"
-    },
-    "bw_eternal_beast_shuriken": {
-      "name": "巨象の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "water",
-        "v": 13
-      },
-      "wtype": "shuriken",
-      "atk": 52,
-      "crit": 13,
       "slots": 2,
       "boss": "eternal_beast"
     },
@@ -3298,19 +2921,6 @@
       "slots": 2,
       "boss": "frost_cat"
     },
-    "bw_frost_cat_shuriken": {
-      "name": "霜山猫の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "ice",
-        "v": 11
-      },
-      "wtype": "shuriken",
-      "atk": 53,
-      "crit": 16,
-      "slots": 2,
-      "boss": "frost_cat"
-    },
     "bw_abyss_spider_sword": {
       "name": "冥蜘蛛の剣",
       "slot": "weapon",
@@ -3360,19 +2970,6 @@
       "wtype": "lance",
       "atk": 60,
       "crit": 12,
-      "slots": 2,
-      "boss": "abyss_spider"
-    },
-    "bw_abyss_spider_shuriken": {
-      "name": "冥蜘蛛の手裏剣",
-      "slot": "weapon",
-      "st": {
-        "k": "paralysis",
-        "buildup": 20
-      },
-      "wtype": "shuriken",
-      "atk": 60,
-      "crit": 13,
       "slots": 2,
       "boss": "abyss_spider"
     },
@@ -3467,19 +3064,6 @@
       "slots": 2,
       "boss": "ghost_moth"
     },
-    "bw_ghost_moth_shuriken": {
-      "name": "死霊蛾の手裏剣",
-      "slot": "weapon",
-      "st": {
-        "k": "sleep",
-        "buildup": 20
-      },
-      "wtype": "shuriken",
-      "atk": 59,
-      "crit": 13,
-      "slots": 2,
-      "boss": "ghost_moth"
-    },
     "bw_grave_rat_sword": {
       "name": "墓鼠の剣",
       "slot": "weapon",
@@ -3568,19 +3152,6 @@
       "wtype": "bow",
       "atk": 58,
       "crit": 12,
-      "slots": 2,
-      "boss": "grave_rat"
-    },
-    "bw_grave_rat_shuriken": {
-      "name": "墓鼠の手裏剣",
-      "slot": "weapon",
-      "st": {
-        "k": "poison",
-        "buildup": 20
-      },
-      "wtype": "shuriken",
-      "atk": 58,
-      "crit": 13,
       "slots": 2,
       "boss": "grave_rat"
     },
@@ -3701,19 +3272,6 @@
       "slots": 2,
       "boss": "turtle"
     },
-    "bw_turtle_shuriken": {
-      "name": "大亀の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "water",
-        "v": 7
-      },
-      "wtype": "shuriken",
-      "atk": 34,
-      "crit": 15,
-      "slots": 2,
-      "boss": "turtle"
-    },
     "bw_thunderEel_sword": {
       "name": "雷鰻の剣",
       "slot": "weapon",
@@ -3805,19 +3363,6 @@
       "slots": 2,
       "boss": "thunderEel"
     },
-    "bw_thunderEel_shuriken": {
-      "name": "雷鰻の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "thunder",
-        "v": 9
-      },
-      "wtype": "shuriken",
-      "atk": 35,
-      "crit": 12,
-      "slots": 2,
-      "boss": "thunderEel"
-    },
     "bw_giantWorm_sword": {
       "name": "大蚯蚓の剣",
       "slot": "weapon",
@@ -3906,19 +3451,6 @@
       "wtype": "bow",
       "atk": 36,
       "crit": 14,
-      "slots": 2,
-      "boss": "giantWorm"
-    },
-    "bw_giantWorm_shuriken": {
-      "name": "大蚯蚓の手裏剣",
-      "slot": "weapon",
-      "st": {
-        "k": "slow",
-        "buildup": 15
-      },
-      "wtype": "shuriken",
-      "atk": 36,
-      "crit": 12,
       "slots": 2,
       "boss": "giantWorm"
     },
@@ -4039,19 +3571,6 @@
       "slots": 2,
       "boss": "mole"
     },
-    "bw_mole_shuriken": {
-      "name": "晶土竜の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "thunder",
-        "v": 11
-      },
-      "wtype": "shuriken",
-      "atk": 39,
-      "crit": 12,
-      "slots": 2,
-      "boss": "mole"
-    },
     "bw_centipede_sword": {
       "name": "晶百足の剣",
       "slot": "weapon",
@@ -4101,19 +3620,6 @@
       "wtype": "lance",
       "atk": 40,
       "crit": 14,
-      "slots": 2,
-      "boss": "centipede"
-    },
-    "bw_centipede_shuriken": {
-      "name": "晶百足の手裏剣",
-      "slot": "weapon",
-      "st": {
-        "k": "poison",
-        "buildup": 20
-      },
-      "wtype": "shuriken",
-      "atk": 40,
-      "crit": 12,
       "slots": 2,
       "boss": "centipede"
     },
@@ -4286,19 +3792,6 @@
       "slots": 2,
       "boss": "felgnas"
     },
-    "bw_felgnas_shuriken": {
-      "name": "熔鉄の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "fire",
-        "v": 15
-      },
-      "wtype": "shuriken",
-      "atk": 46,
-      "crit": 10,
-      "slots": 2,
-      "boss": "felgnas"
-    },
     "bw_ice_deer_sword": {
       "name": "氷冠の剣",
       "slot": "weapon",
@@ -4361,19 +3854,6 @@
       "wtype": "bow",
       "atk": 53,
       "crit": 15,
-      "slots": 2,
-      "boss": "ice_deer"
-    },
-    "bw_ice_deer_shuriken": {
-      "name": "氷冠の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "ice",
-        "v": 16
-      },
-      "wtype": "shuriken",
-      "atk": 53,
-      "crit": 11,
       "slots": 2,
       "boss": "ice_deer"
     },
@@ -4494,19 +3974,6 @@
       "slots": 2,
       "boss": "ice_ape"
     },
-    "bw_ice_ape_shuriken": {
-      "name": "剛猿の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "ice",
-        "v": 14
-      },
-      "wtype": "shuriken",
-      "atk": 56,
-      "crit": 13,
-      "slots": 2,
-      "boss": "ice_ape"
-    },
     "bw_bone_dragon_sword": {
       "name": "骨竜の剣",
       "slot": "weapon",
@@ -4556,19 +4023,6 @@
       "wtype": "lance",
       "atk": 61,
       "crit": 12,
-      "slots": 2,
-      "boss": "bone_dragon"
-    },
-    "bw_bone_dragon_shuriken": {
-      "name": "骨竜の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "mei",
-        "v": 12
-      },
-      "wtype": "shuriken",
-      "atk": 61,
-      "crit": 16,
       "slots": 2,
       "boss": "bone_dragon"
     },
@@ -4784,14 +4238,6 @@
       "crit": 11,
       "slots": 2
     },
-    "ore_shuriken": {
-      "name": "黒鉄の手裏剣",
-      "slot": "weapon",
-      "wtype": "shuriken",
-      "atk": 27,
-      "crit": 12,
-      "slots": 2
-    },
     "octo_lance": {
       "name": "大蛸の槍",
       "slot": "weapon",
@@ -4804,19 +4250,6 @@
       "crit": 11,
       "slots": 2,
       "boss": "deep_octopus"
-    },
-    "scorp_shuriken": {
-      "name": "晶毒の手裏剣",
-      "slot": "weapon",
-      "st": {
-        "k": "poison",
-        "buildup": 15
-      },
-      "wtype": "shuriken",
-      "atk": 40,
-      "crit": 12,
-      "slots": 2,
-      "boss": "crystal_scorpion"
     },
     "scorp_db": {
       "name": "晶毒の双剣",
@@ -4893,18 +4326,6 @@
       "wtype": "sword",
       "atk": 52,
       "crit": 12,
-      "slots": 2
-    },
-    "abyss_shuriken": {
-      "name": "冥糸の手裏剣",
-      "slot": "weapon",
-      "el": {
-        "k": "mei",
-        "v": 14
-      },
-      "wtype": "shuriken",
-      "atk": 54,
-      "crit": 13,
       "slots": 2
     },
     "gbat_bow": {
@@ -9254,64 +8675,6 @@
         "old_bone": 2
       }
     },
-    "r_iron_shuriken": {
-      "id": "r_iron_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "iron_shuriken"
-      },
-      "cost": {
-        "scrap_iron__archer": 3,
-        "arrowhead": 2
-      }
-    },
-    "r_hunter_shuriken": {
-      "id": "r_hunter_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "hunter_shuriken"
-      },
-      "cost": {
-        "goblin_string": 2,
-        "scrap_iron": 2,
-        "goblin_hide": 1
-      }
-    },
-    "r_wolf_shuriken": {
-      "id": "r_wolf_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "wolf_shuriken"
-      },
-      "cost": {
-        "wolf_pelt": 4,
-        "wolf_fang": 3
-      }
-    },
-    "r_gale_shuriken": {
-      "id": "r_gale_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "gale_shuriken"
-      },
-      "cost": {
-        "gale_feather": 4,
-        "gale_talon": 3
-      }
-    },
-    "r_frog_shuriken": {
-      "id": "r_frog_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "frog_shuriken"
-      },
-      "cost": {
-        "toxic_gland": 2,
-        "swamp_moss": 1,
-        "leech_skin": 1
-      },
-      "stage": 3
-    },
     "r_iron_blade": {
       "id": "r_iron_blade",
       "out": {
@@ -10916,17 +10279,6 @@
         "stag_mandible": 3
       }
     },
-    "r_stag_shuriken": {
-      "id": "r_stag_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "stag_shuriken"
-      },
-      "cost": {
-        "stag_shell": 4,
-        "stag_mandible": 3
-      }
-    },
     "r_stag_db": {
       "id": "r_stag_db",
       "out": {
@@ -11266,19 +10618,6 @@
       },
       "stage": 4
     },
-    "r_scorp_shuriken": {
-      "id": "r_scorp_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "scorp_shuriken"
-      },
-      "cost": {
-        "scorp_claw": 4,
-        "hard_shell__crystal_scorpion": 3,
-        "crystal_shard": 3
-      },
-      "stage": 5
-    },
     "r_scorp_db": {
       "id": "r_scorp_db",
       "out": {
@@ -11349,19 +10688,6 @@
       "out": {
         "type": "equip",
         "id": "abyss_sword"
-      },
-      "cost": {
-        "spider_silk__abyss_spider": 4,
-        "abyss_thread": 3,
-        "curse_powder": 3
-      },
-      "stage": 8
-    },
-    "r_abyss_shuriken": {
-      "id": "r_abyss_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "abyss_shuriken"
       },
       "cost": {
         "spider_silk__abyss_spider": 4,
@@ -11590,20 +10916,6 @@
         "ore_b": 2,
         "spirit_essence": 2,
         "jelly_gel": 1
-      },
-      "stage": 4
-    },
-    "r_ore_shuriken": {
-      "id": "r_ore_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "ore_shuriken"
-      },
-      "cost": {
-        "ore_a": 2,
-        "ore_b": 2,
-        "piranha_tooth": 2,
-        "water_scale": 1
       },
       "stage": 4
     },
@@ -12001,18 +11313,6 @@
       },
       "stage": 3
     },
-    "r_hachi_shuriken": {
-      "id": "r_hachi_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "hachi_shuriken"
-      },
-      "cost": {
-        "queen_jelly": 4,
-        "poison_spore": 3
-      },
-      "stage": 3
-    },
     "r_hachi_bow": {
       "id": "r_hachi_bow",
       "out": {
@@ -12061,19 +11361,6 @@
         "mola_scale": 4,
         "slime_gel__mola_fish": 3,
         "jelly_gel": 3
-      },
-      "stage": 4
-    },
-    "r_mola_shuriken": {
-      "id": "r_mola_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "mola_shuriken"
-      },
-      "cost": {
-        "mola_scale": 4,
-        "slime_gel__mola_fish": 3,
-        "eel_sac": 3
       },
       "stage": 4
     },
@@ -12172,17 +11459,6 @@
       "cost": {
         "armd_plate": 2,
         "boar_hide": 2
-      }
-    },
-    "r_bw_rhino_shuriken": {
-      "id": "r_bw_rhino_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_rhino_shuriken"
-      },
-      "cost": {
-        "rhino_horn": 4,
-        "rhino_plate": 3
       }
     },
     "r_bw_hermit_crab_lance": {
@@ -12334,18 +11610,6 @@
       "out": {
         "type": "equip",
         "id": "bw_giant_frog_lance"
-      },
-      "cost": {
-        "toad_gland": 4,
-        "toxic_gland": 3
-      },
-      "stage": 3
-    },
-    "r_bw_giant_frog_shuriken": {
-      "id": "r_bw_giant_frog_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_giant_frog_shuriken"
       },
       "cost": {
         "toad_gland": 4,
@@ -12535,32 +11799,6 @@
       },
       "stage": 4
     },
-    "r_bw_aquarios_shuriken": {
-      "id": "r_bw_aquarios_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_aquarios_shuriken"
-      },
-      "cost": {
-        "aqua_fin": 4,
-        "aqua_horn": 3,
-        "water_scale": 3
-      },
-      "stage": 4
-    },
-    "r_bw_twin_shark_shuriken": {
-      "id": "r_bw_twin_shark_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_twin_shark_shuriken"
-      },
-      "cost": {
-        "shark_fin": 4,
-        "hard_shell__twin_shark": 3,
-        "piranha_tooth": 3
-      },
-      "stage": 4
-    },
     "r_bw_mole_sword": {
       "id": "r_bw_mole_sword",
       "out": {
@@ -12704,19 +11942,6 @@
       },
       "stage": 5
     },
-    "r_bw_grados_shuriken": {
-      "id": "r_bw_grados_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_grados_shuriken"
-      },
-      "cost": {
-        "grados_ore": 4,
-        "grados_core": 3,
-        "cave_wing": 3
-      },
-      "stage": 5
-    },
     "r_bw_volcano_dragon_sword": {
       "id": "r_bw_volcano_dragon_sword",
       "out": {
@@ -12792,19 +12017,6 @@
         "felg_horn": 4,
         "heat_crystal": 3,
         "molten_horn": 3
-      },
-      "stage": 6
-    },
-    "r_bw_volcano_dragon_shuriken": {
-      "id": "r_bw_volcano_dragon_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_volcano_dragon_shuriken"
-      },
-      "cost": {
-        "hell_fang": 4,
-        "black_scale": 3,
-        "flame_wing": 3
       },
       "stage": 6
     },
@@ -12990,32 +12202,6 @@
       },
       "stage": 7
     },
-    "r_bw_ice_unicorn_shuriken": {
-      "id": "r_bw_ice_unicorn_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_ice_unicorn_shuriken"
-      },
-      "cost": {
-        "tsuno_horn": 4,
-        "beast_fang__ice_unicorn": 3,
-        "owl_feather": 3
-      },
-      "stage": 7
-    },
-    "r_bw_frost_wyvern_shuriken": {
-      "id": "r_bw_frost_wyvern_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_frost_wyvern_shuriken"
-      },
-      "cost": {
-        "frost_fang": 4,
-        "frost_scale": 3,
-        "ice_shell": 3
-      },
-      "stage": 7
-    },
     "r_bw_yomi_samurai_sword": {
       "id": "r_bw_yomi_samurai_sword",
       "out": {
@@ -13198,32 +12384,6 @@
       },
       "stage": 8
     },
-    "r_bw_black_wolf_shuriken": {
-      "id": "r_bw_black_wolf_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_black_wolf_shuriken"
-      },
-      "cost": {
-        "bwolf_pelt": 4,
-        "bwolf_fang": 3,
-        "goblin_hide__hobgoblin": 3
-      },
-      "stage": 8
-    },
-    "r_bw_yomi_samurai_shuriken": {
-      "id": "r_bw_yomi_samurai_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_yomi_samurai_shuriken"
-      },
-      "cost": {
-        "onry_iron": 4,
-        "onry_mask": 3,
-        "soul_shard": 3
-      },
-      "stage": 8
-    },
     "r_bw_twin_shark_hammer": {
       "id": "r_bw_twin_shark_hammer",
       "out": {
@@ -13367,19 +12527,6 @@
       },
       "stage": 5
     },
-    "r_bw_quake_dragon_shuriken": {
-      "id": "r_bw_quake_dragon_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_quake_dragon_shuriken"
-      },
-      "cost": {
-        "quake_horn": 4,
-        "mire_core__quake_dragon": 3,
-        "rock_scale": 3
-      },
-      "stage": 5
-    },
     "r_bw_scarab_sword": {
       "id": "r_bw_scarab_sword",
       "out": {
@@ -13437,19 +12584,6 @@
       "out": {
         "type": "equip",
         "id": "bw_scarab_bow"
-      },
-      "cost": {
-        "centi_shell__scarab": 4,
-        "scarab_horn": 3,
-        "poison_spore": 3
-      },
-      "stage": 6
-    },
-    "r_bw_scarab_shuriken": {
-      "id": "r_bw_scarab_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_scarab_shuriken"
       },
       "cost": {
         "centi_shell__scarab": 4,
@@ -13523,19 +12657,6 @@
       },
       "stage": 6
     },
-    "r_bw_fire_phoenix_shuriken": {
-      "id": "r_bw_fire_phoenix_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_fire_phoenix_shuriken"
-      },
-      "cost": {
-        "centi_ember__fire_phoenix": 4,
-        "spider_silk__fire_phoenix": 3,
-        "molten_armor": 3
-      },
-      "stage": 6
-    },
     "r_bw_ice_bear_tachi": {
       "id": "r_bw_ice_bear_tachi",
       "out": {
@@ -13559,19 +12680,6 @@
         "shiro_pelt": 4,
         "beast_hide__ice_bear": 3,
         "frozen_crystal": 3
-      },
-      "stage": 7
-    },
-    "r_bw_ice_bear_shuriken": {
-      "id": "r_bw_ice_bear_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_ice_bear_shuriken"
-      },
-      "cost": {
-        "shiro_pelt": 4,
-        "beast_hide__ice_bear": 3,
-        "ice_sickle": 3
       },
       "stage": 7
     },
@@ -13653,19 +12761,6 @@
       },
       "stage": 8
     },
-    "r_bw_headless_knight_shuriken": {
-      "id": "r_bw_headless_knight_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_headless_knight_shuriken"
-      },
-      "cost": {
-        "kubi_armor": 4,
-        "kubi_blade": 3,
-        "soul_shard": 3
-      },
-      "stage": 8
-    },
     "r_bw_yomi_samurai_greatsword": {
       "id": "r_bw_yomi_samurai_greatsword",
       "out": {
@@ -13715,19 +12810,6 @@
         "octo_sucker": 4,
         "slime_gel__deep_octopus": 3,
         "piranha_tooth": 3
-      },
-      "stage": 4
-    },
-    "r_bw_deep_octopus_shuriken": {
-      "id": "r_bw_deep_octopus_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_deep_octopus_shuriken"
-      },
-      "cost": {
-        "octo_sucker": 4,
-        "slime_gel__deep_octopus": 3,
-        "water_scale": 3
       },
       "stage": 4
     },
@@ -13788,19 +12870,6 @@
       "out": {
         "type": "equip",
         "id": "bw_giant_bat_lance"
-      },
-      "cost": {
-        "giant_bat_membrane": 4,
-        "giant_bat_fang": 3,
-        "cave_wing": 3
-      },
-      "stage": 5
-    },
-    "r_bw_giant_bat_shuriken": {
-      "id": "r_bw_giant_bat_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_giant_bat_shuriken"
       },
       "cost": {
         "giant_bat_membrane": 4,
@@ -13913,19 +12982,6 @@
       },
       "stage": 6
     },
-    "r_bw_crimson_serpent_shuriken": {
-      "id": "r_bw_crimson_serpent_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_crimson_serpent_shuriken"
-      },
-      "cost": {
-        "centi_ember__crimson_serpent": 4,
-        "centi_shell__crimson_serpent": 3,
-        "blast_shell": 3
-      },
-      "stage": 6
-    },
     "r_bw_fire_griffon_sword": {
       "id": "r_bw_fire_griffon_sword",
       "out": {
@@ -14017,19 +13073,6 @@
       },
       "stage": 6
     },
-    "r_bw_fire_griffon_shuriken": {
-      "id": "r_bw_fire_griffon_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_fire_griffon_shuriken"
-      },
-      "cost": {
-        "centi_ember__fire_griffon": 4,
-        "rock_scale__fire_griffon": 3,
-        "molten_armor": 3
-      },
-      "stage": 6
-    },
     "r_bw_eternal_beast_sword": {
       "id": "r_bw_eternal_beast_sword",
       "out": {
@@ -14079,19 +13122,6 @@
         "mammoth_hide": 4,
         "beast_hide__eternal_beast": 3,
         "ice_shell": 3
-      },
-      "stage": 7
-    },
-    "r_bw_eternal_beast_shuriken": {
-      "id": "r_bw_eternal_beast_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_eternal_beast_shuriken"
-      },
-      "cost": {
-        "mammoth_hide": 4,
-        "beast_hide__eternal_beast": 3,
-        "seal_fang": 3
       },
       "stage": 7
     },
@@ -14186,19 +13216,6 @@
       },
       "stage": 7
     },
-    "r_bw_frost_cat_shuriken": {
-      "id": "r_bw_frost_cat_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_frost_cat_shuriken"
-      },
-      "cost": {
-        "beast_fang__frost_cat": 4,
-        "crystal_shard__frost_cat": 3,
-        "snow_monkey_fur": 3
-      },
-      "stage": 7
-    },
     "r_bw_abyss_spider_sword": {
       "id": "r_bw_abyss_spider_sword",
       "out": {
@@ -14248,19 +13265,6 @@
         "abyss_thread": 4,
         "spider_silk__abyss_spider": 3,
         "scrap_iron__archer": 3
-      },
-      "stage": 8
-    },
-    "r_bw_abyss_spider_shuriken": {
-      "id": "r_bw_abyss_spider_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_abyss_spider_shuriken"
-      },
-      "cost": {
-        "abyss_thread": 4,
-        "spider_silk__abyss_spider": 3,
-        "rotten_cloth": 3
       },
       "stage": 8
     },
@@ -14355,19 +13359,6 @@
       },
       "stage": 8
     },
-    "r_bw_ghost_moth_shuriken": {
-      "id": "r_bw_ghost_moth_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_ghost_moth_shuriken"
-      },
-      "cost": {
-        "moth_wing": 4,
-        "moth_dust": 3,
-        "soul_shard": 3
-      },
-      "stage": 8
-    },
     "r_bw_grave_rat_sword": {
       "id": "r_bw_grave_rat_sword",
       "out": {
@@ -14451,19 +13442,6 @@
       "out": {
         "type": "equip",
         "id": "bw_grave_rat_bow"
-      },
-      "cost": {
-        "rat_tooth": 4,
-        "rat_tail": 3,
-        "rotten_cloth": 3
-      },
-      "stage": 8
-    },
-    "r_bw_grave_rat_shuriken": {
-      "id": "r_bw_grave_rat_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_grave_rat_shuriken"
       },
       "cost": {
         "rat_tooth": 4,
@@ -14589,19 +13567,6 @@
       },
       "stage": 4
     },
-    "r_bw_turtle_shuriken": {
-      "id": "r_bw_turtle_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_turtle_shuriken"
-      },
-      "cost": {
-        "shell_heart": 4,
-        "turtle_moss": 3,
-        "crab_shell": 3
-      },
-      "stage": 4
-    },
     "r_bw_thunderEel_sword": {
       "id": "r_bw_thunderEel_sword",
       "out": {
@@ -14693,19 +13658,6 @@
       },
       "stage": 4
     },
-    "r_bw_thunderEel_shuriken": {
-      "id": "r_bw_thunderEel_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_thunderEel_shuriken"
-      },
-      "cost": {
-        "thunder_core": 4,
-        "eel_skin": 3,
-        "eel_sac": 3
-      },
-      "stage": 4
-    },
     "r_bw_giantWorm_sword": {
       "id": "r_bw_giantWorm_sword",
       "out": {
@@ -14789,19 +13741,6 @@
       "out": {
         "type": "equip",
         "id": "bw_giantWorm_bow"
-      },
-      "cost": {
-        "worm_hide": 4,
-        "worm_ring": 3,
-        "eel_sac": 3
-      },
-      "stage": 4
-    },
-    "r_bw_giantWorm_shuriken": {
-      "id": "r_bw_giantWorm_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_giantWorm_shuriken"
       },
       "cost": {
         "worm_hide": 4,
@@ -14927,19 +13866,6 @@
       },
       "stage": 5
     },
-    "r_bw_mole_shuriken": {
-      "id": "r_bw_mole_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_mole_shuriken"
-      },
-      "cost": {
-        "mole_claw": 4,
-        "mole_crystal": 3,
-        "spider_silk": 3
-      },
-      "stage": 5
-    },
     "r_bw_centipede_sword": {
       "id": "r_bw_centipede_sword",
       "out": {
@@ -14989,19 +13915,6 @@
         "centi_shell": 4,
         "centi_ember": 3,
         "rock_tooth": 3
-      },
-      "stage": 5
-    },
-    "r_bw_centipede_shuriken": {
-      "id": "r_bw_centipede_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_centipede_shuriken"
-      },
-      "cost": {
-        "centi_shell": 4,
-        "centi_ember": 3,
-        "crystal_shard": 3
       },
       "stage": 5
     },
@@ -15174,19 +14087,6 @@
       },
       "stage": 6
     },
-    "r_bw_felgnas_shuriken": {
-      "id": "r_bw_felgnas_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_felgnas_shuriken"
-      },
-      "cost": {
-        "felg_horn": 4,
-        "heat_crystal": 3,
-        "blast_shell": 3
-      },
-      "stage": 6
-    },
     "r_bw_ice_deer_sword": {
       "id": "r_bw_ice_deer_sword",
       "out": {
@@ -15249,19 +14149,6 @@
         "ice_antler": 4,
         "silver_pelt": 3,
         "owl_gem": 3
-      },
-      "stage": 7
-    },
-    "r_bw_ice_deer_shuriken": {
-      "id": "r_bw_ice_deer_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_ice_deer_shuriken"
-      },
-      "cost": {
-        "ice_antler": 4,
-        "silver_pelt": 3,
-        "ice_sickle": 3
       },
       "stage": 7
     },
@@ -15382,19 +14269,6 @@
       },
       "stage": 7
     },
-    "r_bw_ice_ape_shuriken": {
-      "id": "r_bw_ice_ape_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_ice_ape_shuriken"
-      },
-      "cost": {
-        "ice_arm": 4,
-        "white_pelt": 3,
-        "seal_fang": 3
-      },
-      "stage": 7
-    },
     "r_bw_bone_dragon_sword": {
       "id": "r_bw_bone_dragon_sword",
       "out": {
@@ -15444,19 +14318,6 @@
         "dragon_bone": 4,
         "nether_core": 3,
         "seal_shard": 3
-      },
-      "stage": 8
-    },
-    "r_bw_bone_dragon_shuriken": {
-      "id": "r_bw_bone_dragon_shuriken",
-      "out": {
-        "type": "equip",
-        "id": "bw_bone_dragon_shuriken"
-      },
-      "cost": {
-        "dragon_bone": 4,
-        "nether_core": 3,
-        "scrap_iron__skeleton": 3
       },
       "stage": 8
     },
@@ -17477,52 +16338,6 @@
         "tsuno_lance",
         "ore_lance",
         "octo_lance"
-      ],
-      "shuriken": [
-        "iron_shuriken",
-        "hunter_shuriken",
-        "wolf_shuriken",
-        "gale_shuriken",
-        "frog_shuriken",
-        "stag_shuriken",
-        "hachi_shuriken",
-        "mola_shuriken",
-        "bw_rhino_shuriken",
-        "bw_giant_frog_shuriken",
-        "bw_aquarios_shuriken",
-        "bw_twin_shark_shuriken",
-        "bw_grados_shuriken",
-        "bw_volcano_dragon_shuriken",
-        "bw_ice_unicorn_shuriken",
-        "bw_frost_wyvern_shuriken",
-        "bw_black_wolf_shuriken",
-        "bw_yomi_samurai_shuriken",
-        "bw_quake_dragon_shuriken",
-        "bw_scarab_shuriken",
-        "bw_fire_phoenix_shuriken",
-        "bw_ice_bear_shuriken",
-        "bw_headless_knight_shuriken",
-        "bw_deep_octopus_shuriken",
-        "bw_giant_bat_shuriken",
-        "bw_crimson_serpent_shuriken",
-        "bw_fire_griffon_shuriken",
-        "bw_eternal_beast_shuriken",
-        "bw_frost_cat_shuriken",
-        "bw_abyss_spider_shuriken",
-        "bw_ghost_moth_shuriken",
-        "bw_grave_rat_shuriken",
-        "bw_turtle_shuriken",
-        "bw_thunderEel_shuriken",
-        "bw_giantWorm_shuriken",
-        "bw_mole_shuriken",
-        "bw_centipede_shuriken",
-        "bw_felgnas_shuriken",
-        "bw_ice_deer_shuriken",
-        "bw_ice_ape_shuriken",
-        "bw_bone_dragon_shuriken",
-        "ore_shuriken",
-        "scorp_shuriken",
-        "abyss_shuriken"
       ]
     },
     "weaponsByBoss": {
@@ -17531,11 +16346,9 @@
         "wolf_gs",
         "wolf_tachi",
         "wolf_db",
-        "wolf_hammer",
-        "wolf_shuriken"
+        "wolf_hammer"
       ],
       "gale_bird": [
-        "gale_shuriken",
         "gale_sword",
         "gale_db",
         "gale_bow"
@@ -17563,8 +16376,7 @@
         "bw_scarab_greatsword",
         "bw_scarab_tachi",
         "bw_scarab_lance",
-        "bw_scarab_bow",
-        "bw_scarab_shuriken"
+        "bw_scarab_bow"
       ],
       "meadow_bull": [
         "bull_hammer",
@@ -17574,7 +16386,6 @@
       "stag_beetle": [
         "stag_gs",
         "stag_hammer",
-        "stag_shuriken",
         "stag_db"
       ],
       "hydra": [
@@ -17613,7 +16424,6 @@
         "dorc_hammer"
       ],
       "queen_bee": [
-        "hachi_shuriken",
         "bw_queen_bee_sword",
         "bw_queen_bee_greatsword",
         "bw_queen_bee_dual"
@@ -17624,13 +16434,11 @@
         "bw_twin_shark_sword",
         "bw_twin_shark_tachi",
         "bw_twin_shark_lance",
-        "bw_twin_shark_shuriken",
         "bw_twin_shark_hammer",
         "bw_twin_shark_bow"
       ],
       "mola_fish": [
         "mola_tachi",
-        "mola_shuriken",
         "bw_mola_fish_greatsword",
         "bw_mola_fish_hammer",
         "bw_mola_fish_bow"
@@ -17642,8 +16450,7 @@
         "bw_quake_dragon_tachi",
         "bw_quake_dragon_dual",
         "bw_quake_dragon_lance",
-        "bw_quake_dragon_bow",
-        "bw_quake_dragon_shuriken"
+        "bw_quake_dragon_bow"
       ],
       "fire_phoenix": [
         "phoenix_tachi",
@@ -17652,12 +16459,10 @@
         "bw_fire_phoenix_dual",
         "bw_fire_phoenix_hammer",
         "bw_fire_phoenix_bow",
-        "bw_fire_phoenix_shuriken",
         "phoenix_lance"
       ],
       "rhino": [
-        "bw_rhino_tachi",
-        "bw_rhino_shuriken"
+        "bw_rhino_tachi"
       ],
       "forest_rabbit": [
         "bw_forest_rabbit_bow",
@@ -17669,7 +16474,6 @@
         "bw_giant_frog_dual",
         "bw_giant_frog_hammer",
         "bw_giant_frog_lance",
-        "bw_giant_frog_shuriken",
         "toad_sword",
         "toad_bow"
       ],
@@ -17680,8 +16484,7 @@
         "bw_turtle_sword",
         "bw_turtle_tachi",
         "bw_turtle_hammer",
-        "bw_turtle_lance",
-        "bw_turtle_shuriken"
+        "bw_turtle_lance"
       ],
       "deep_octopus": [
         "bw_deep_octopus_greatsword",
@@ -17689,14 +16492,12 @@
         "bw_deep_octopus_bow",
         "bw_deep_octopus_sword",
         "bw_deep_octopus_dual",
-        "bw_deep_octopus_shuriken",
         "octo_tachi",
         "octo_lance"
       ],
       "aquarios": [
         "bw_aquarios_tachi",
         "bw_aquarios_hammer",
-        "bw_aquarios_shuriken",
         "bw_aquarios_sword",
         "bw_aquarios_greatsword",
         "bw_aquarios_dual",
@@ -17710,8 +16511,7 @@
         "bw_mole_greatsword",
         "bw_mole_tachi",
         "bw_mole_hammer",
-        "bw_mole_bow",
-        "bw_mole_shuriken"
+        "bw_mole_bow"
       ],
       "centipede": [
         "bw_centipede_greatsword",
@@ -17720,8 +16520,7 @@
         "bw_centipede_sword",
         "bw_centipede_tachi",
         "bw_centipede_hammer",
-        "bw_centipede_lance",
-        "bw_centipede_shuriken"
+        "bw_centipede_lance"
       ],
       "crystal_scorpion": [
         "bw_crystal_scorpion_greatsword",
@@ -17730,13 +16529,11 @@
         "bw_crystal_scorpion_sword",
         "bw_crystal_scorpion_tachi",
         "bw_crystal_scorpion_lance",
-        "scorp_shuriken",
         "scorp_db"
       ],
       "grados": [
         "bw_grados_tachi",
         "bw_grados_hammer",
-        "bw_grados_shuriken",
         "bw_grados_sword",
         "bw_grados_greatsword",
         "bw_grados_dual",
@@ -17747,7 +16544,6 @@
         "bw_volcano_dragon_sword",
         "bw_volcano_dragon_tachi",
         "bw_volcano_dragon_bow",
-        "bw_volcano_dragon_shuriken",
         "bw_volcano_dragon_greatsword",
         "bw_volcano_dragon_dual",
         "bw_volcano_dragon_hammer",
@@ -17760,8 +16556,7 @@
         "bw_felgnas_greatsword",
         "bw_felgnas_tachi",
         "bw_felgnas_hammer",
-        "bw_felgnas_lance",
-        "bw_felgnas_shuriken"
+        "bw_felgnas_lance"
       ],
       "ice_bear": [
         "bw_ice_bear_sword",
@@ -17769,14 +16564,12 @@
         "bw_ice_bear_bow",
         "bw_ice_bear_tachi",
         "bw_ice_bear_lance",
-        "bw_ice_bear_shuriken",
         "shiro_gs",
         "shiro_hammer"
       ],
       "ice_unicorn": [
         "bw_ice_unicorn_sword",
         "bw_ice_unicorn_dual",
-        "bw_ice_unicorn_shuriken",
         "bw_ice_unicorn_greatsword",
         "bw_ice_unicorn_tachi",
         "bw_ice_unicorn_hammer",
@@ -17790,13 +16583,11 @@
         "bw_ice_ape_sword",
         "bw_ice_ape_tachi",
         "bw_ice_ape_dual",
-        "bw_ice_ape_lance",
-        "bw_ice_ape_shuriken"
+        "bw_ice_ape_lance"
       ],
       "frost_wyvern": [
         "bw_frost_wyvern_greatsword",
         "bw_frost_wyvern_hammer",
-        "bw_frost_wyvern_shuriken",
         "bw_frost_wyvern_sword",
         "bw_frost_wyvern_tachi",
         "bw_frost_wyvern_dual",
@@ -17810,7 +16601,6 @@
         "bw_eternal_beast_greatsword",
         "bw_eternal_beast_dual",
         "bw_eternal_beast_hammer",
-        "bw_eternal_beast_shuriken",
         "mammoth_tachi",
         "mammoth_bow"
       ],
@@ -17821,14 +16611,12 @@
         "bw_ice_deer_greatsword",
         "bw_ice_deer_dual",
         "bw_ice_deer_hammer",
-        "bw_ice_deer_bow",
-        "bw_ice_deer_shuriken"
+        "bw_ice_deer_bow"
       ],
       "yomi_samurai": [
         "bw_yomi_samurai_sword",
         "bw_yomi_samurai_hammer",
         "bw_yomi_samurai_lance",
-        "bw_yomi_samurai_shuriken",
         "bw_yomi_samurai_greatsword",
         "bw_yomi_samurai_bow",
         "onry_tachi",
@@ -17841,7 +16629,6 @@
         "bw_headless_knight_dual",
         "bw_headless_knight_hammer",
         "bw_headless_knight_bow",
-        "bw_headless_knight_shuriken",
         "kubi_sword",
         "kubi_gs"
       ],
@@ -17852,8 +16639,7 @@
         "bw_bone_dragon_sword",
         "bw_bone_dragon_tachi",
         "bw_bone_dragon_hammer",
-        "bw_bone_dragon_lance",
-        "bw_bone_dragon_shuriken"
+        "bw_bone_dragon_lance"
       ],
       "abyss_spider": [
         "bw_abyss_spider_greatsword",
@@ -17862,13 +16648,11 @@
         "bw_abyss_spider_sword",
         "bw_abyss_spider_tachi",
         "bw_abyss_spider_hammer",
-        "bw_abyss_spider_lance",
-        "bw_abyss_spider_shuriken"
+        "bw_abyss_spider_lance"
       ],
       "black_wolf": [
         "bw_black_wolf_tachi",
         "bw_black_wolf_hammer",
-        "bw_black_wolf_shuriken",
         "bw_black_wolf_sword",
         "bw_black_wolf_greatsword",
         "bw_black_wolf_dual",
@@ -17881,7 +16665,6 @@
         "bw_giant_bat_dual",
         "bw_giant_bat_hammer",
         "bw_giant_bat_lance",
-        "bw_giant_bat_shuriken",
         "gbat_bow",
         "gbat_tachi"
       ],
@@ -17891,7 +16674,6 @@
         "bw_crimson_serpent_dual",
         "bw_crimson_serpent_lance",
         "bw_crimson_serpent_bow",
-        "bw_crimson_serpent_shuriken",
         "serpent_gs",
         "serpent_hammer"
       ],
@@ -17902,8 +16684,7 @@
         "bw_fire_griffon_dual",
         "bw_fire_griffon_hammer",
         "bw_fire_griffon_lance",
-        "bw_fire_griffon_bow",
-        "bw_fire_griffon_shuriken"
+        "bw_fire_griffon_bow"
       ],
       "frost_cat": [
         "bw_frost_cat_sword",
@@ -17912,8 +16693,7 @@
         "bw_frost_cat_dual",
         "bw_frost_cat_hammer",
         "bw_frost_cat_lance",
-        "bw_frost_cat_bow",
-        "bw_frost_cat_shuriken"
+        "bw_frost_cat_bow"
       ],
       "ghost_moth": [
         "bw_ghost_moth_sword",
@@ -17922,8 +16702,7 @@
         "bw_ghost_moth_dual",
         "bw_ghost_moth_hammer",
         "bw_ghost_moth_lance",
-        "bw_ghost_moth_bow",
-        "bw_ghost_moth_shuriken"
+        "bw_ghost_moth_bow"
       ],
       "grave_rat": [
         "bw_grave_rat_sword",
@@ -17932,8 +16711,7 @@
         "bw_grave_rat_dual",
         "bw_grave_rat_hammer",
         "bw_grave_rat_lance",
-        "bw_grave_rat_bow",
-        "bw_grave_rat_shuriken"
+        "bw_grave_rat_bow"
       ],
       "thunderEel": [
         "bw_thunderEel_sword",
@@ -17942,8 +16720,7 @@
         "bw_thunderEel_dual",
         "bw_thunderEel_hammer",
         "bw_thunderEel_lance",
-        "bw_thunderEel_bow",
-        "bw_thunderEel_shuriken"
+        "bw_thunderEel_bow"
       ],
       "giantWorm": [
         "bw_giantWorm_sword",
@@ -17952,8 +16729,7 @@
         "bw_giantWorm_dual",
         "bw_giantWorm_hammer",
         "bw_giantWorm_lance",
-        "bw_giantWorm_bow",
-        "bw_giantWorm_shuriken"
+        "bw_giantWorm_bow"
       ]
     },
     "armorBySlot": {
@@ -19007,21 +17783,6 @@
       "iron_bow": [
         "r_iron_bow"
       ],
-      "iron_shuriken": [
-        "r_iron_shuriken"
-      ],
-      "hunter_shuriken": [
-        "r_hunter_shuriken"
-      ],
-      "wolf_shuriken": [
-        "r_wolf_shuriken"
-      ],
-      "gale_shuriken": [
-        "r_gale_shuriken"
-      ],
-      "frog_shuriken": [
-        "r_frog_shuriken"
-      ],
       "iron_blade": [
         "r_iron_blade"
       ],
@@ -19427,9 +18188,6 @@
       "stag_hammer": [
         "r_stag_hammer"
       ],
-      "stag_shuriken": [
-        "r_stag_shuriken"
-      ],
       "stag_db": [
         "r_stag_db"
       ],
@@ -19514,9 +18272,6 @@
       "octo_lance": [
         "r_octo_lance"
       ],
-      "scorp_shuriken": [
-        "r_scorp_shuriken"
-      ],
       "scorp_db": [
         "r_scorp_db"
       ],
@@ -19534,9 +18289,6 @@
       ],
       "abyss_sword": [
         "r_abyss_sword"
-      ],
-      "abyss_shuriken": [
-        "r_abyss_shuriken"
       ],
       "gbat_bow": [
         "r_gbat_bow"
@@ -19588,9 +18340,6 @@
       ],
       "ore_bow": [
         "r_ore_bow"
-      ],
-      "ore_shuriken": [
-        "r_ore_shuriken"
       ],
       "octo_faulds": [
         "r_octo_faulds"
@@ -19685,9 +18434,6 @@
       "dorc_lance": [
         "r_dorc_lance"
       ],
-      "hachi_shuriken": [
-        "r_hachi_shuriken"
-      ],
       "hachi_bow": [
         "r_hachi_bow"
       ],
@@ -19699,9 +18445,6 @@
       ],
       "mola_tachi": [
         "r_mola_tachi"
-      ],
-      "mola_shuriken": [
-        "r_mola_shuriken"
       ],
       "ondo_hammer": [
         "r_ondo_hammer"
@@ -19726,9 +18469,6 @@
       ],
       "bw_armadillo_lance": [
         "r_bw_armadillo_lance"
-      ],
-      "bw_rhino_shuriken": [
-        "r_bw_rhino_shuriken"
       ],
       "bw_hermit_crab_lance": [
         "r_bw_hermit_crab_lance"
@@ -19768,9 +18508,6 @@
       ],
       "bw_giant_frog_lance": [
         "r_bw_giant_frog_lance"
-      ],
-      "bw_giant_frog_shuriken": [
-        "r_bw_giant_frog_shuriken"
       ],
       "bw_twin_shark_sword": [
         "r_bw_twin_shark_sword"
@@ -19814,12 +18551,6 @@
       "bw_deep_octopus_bow": [
         "r_bw_deep_octopus_bow"
       ],
-      "bw_aquarios_shuriken": [
-        "r_bw_aquarios_shuriken"
-      ],
-      "bw_twin_shark_shuriken": [
-        "r_bw_twin_shark_shuriken"
-      ],
       "bw_mole_sword": [
         "r_bw_mole_sword"
       ],
@@ -19853,9 +18584,6 @@
       "bw_crystal_scorpion_bow": [
         "r_bw_crystal_scorpion_bow"
       ],
-      "bw_grados_shuriken": [
-        "r_bw_grados_shuriken"
-      ],
       "bw_volcano_dragon_sword": [
         "r_bw_volcano_dragon_sword"
       ],
@@ -19873,9 +18601,6 @@
       ],
       "bw_felgnas_bow": [
         "r_bw_felgnas_bow"
-      ],
-      "bw_volcano_dragon_shuriken": [
-        "r_bw_volcano_dragon_shuriken"
       ],
       "bw_ice_bear_sword": [
         "r_bw_ice_bear_sword"
@@ -19919,12 +18644,6 @@
       "bw_ice_ape_bow": [
         "r_bw_ice_ape_bow"
       ],
-      "bw_ice_unicorn_shuriken": [
-        "r_bw_ice_unicorn_shuriken"
-      ],
-      "bw_frost_wyvern_shuriken": [
-        "r_bw_frost_wyvern_shuriken"
-      ],
       "bw_yomi_samurai_sword": [
         "r_bw_yomi_samurai_sword"
       ],
@@ -19967,12 +18686,6 @@
       "bw_abyss_spider_bow": [
         "r_bw_abyss_spider_bow"
       ],
-      "bw_black_wolf_shuriken": [
-        "r_bw_black_wolf_shuriken"
-      ],
-      "bw_yomi_samurai_shuriken": [
-        "r_bw_yomi_samurai_shuriken"
-      ],
       "bw_twin_shark_hammer": [
         "r_bw_twin_shark_hammer"
       ],
@@ -20006,9 +18719,6 @@
       "bw_quake_dragon_bow": [
         "r_bw_quake_dragon_bow"
       ],
-      "bw_quake_dragon_shuriken": [
-        "r_bw_quake_dragon_shuriken"
-      ],
       "bw_scarab_sword": [
         "r_bw_scarab_sword"
       ],
@@ -20023,9 +18733,6 @@
       ],
       "bw_scarab_bow": [
         "r_bw_scarab_bow"
-      ],
-      "bw_scarab_shuriken": [
-        "r_bw_scarab_shuriken"
       ],
       "bw_fire_phoenix_sword": [
         "r_bw_fire_phoenix_sword"
@@ -20042,17 +18749,11 @@
       "bw_fire_phoenix_bow": [
         "r_bw_fire_phoenix_bow"
       ],
-      "bw_fire_phoenix_shuriken": [
-        "r_bw_fire_phoenix_shuriken"
-      ],
       "bw_ice_bear_tachi": [
         "r_bw_ice_bear_tachi"
       ],
       "bw_ice_bear_lance": [
         "r_bw_ice_bear_lance"
-      ],
-      "bw_ice_bear_shuriken": [
-        "r_bw_ice_bear_shuriken"
       ],
       "bw_ice_unicorn_greatsword": [
         "r_bw_ice_unicorn_greatsword"
@@ -20072,9 +18773,6 @@
       "bw_headless_knight_bow": [
         "r_bw_headless_knight_bow"
       ],
-      "bw_headless_knight_shuriken": [
-        "r_bw_headless_knight_shuriken"
-      ],
       "bw_yomi_samurai_greatsword": [
         "r_bw_yomi_samurai_greatsword"
       ],
@@ -20086,9 +18784,6 @@
       ],
       "bw_deep_octopus_dual": [
         "r_bw_deep_octopus_dual"
-      ],
-      "bw_deep_octopus_shuriken": [
-        "r_bw_deep_octopus_shuriken"
       ],
       "bw_giant_bat_sword": [
         "r_bw_giant_bat_sword"
@@ -20104,9 +18799,6 @@
       ],
       "bw_giant_bat_lance": [
         "r_bw_giant_bat_lance"
-      ],
-      "bw_giant_bat_shuriken": [
-        "r_bw_giant_bat_shuriken"
       ],
       "bw_crystal_scorpion_sword": [
         "r_bw_crystal_scorpion_sword"
@@ -20132,9 +18824,6 @@
       "bw_crimson_serpent_bow": [
         "r_bw_crimson_serpent_bow"
       ],
-      "bw_crimson_serpent_shuriken": [
-        "r_bw_crimson_serpent_shuriken"
-      ],
       "bw_fire_griffon_sword": [
         "r_bw_fire_griffon_sword"
       ],
@@ -20156,9 +18845,6 @@
       "bw_fire_griffon_bow": [
         "r_bw_fire_griffon_bow"
       ],
-      "bw_fire_griffon_shuriken": [
-        "r_bw_fire_griffon_shuriken"
-      ],
       "bw_eternal_beast_sword": [
         "r_bw_eternal_beast_sword"
       ],
@@ -20170,9 +18856,6 @@
       ],
       "bw_eternal_beast_hammer": [
         "r_bw_eternal_beast_hammer"
-      ],
-      "bw_eternal_beast_shuriken": [
-        "r_bw_eternal_beast_shuriken"
       ],
       "bw_frost_cat_sword": [
         "r_bw_frost_cat_sword"
@@ -20195,9 +18878,6 @@
       "bw_frost_cat_bow": [
         "r_bw_frost_cat_bow"
       ],
-      "bw_frost_cat_shuriken": [
-        "r_bw_frost_cat_shuriken"
-      ],
       "bw_abyss_spider_sword": [
         "r_bw_abyss_spider_sword"
       ],
@@ -20209,9 +18889,6 @@
       ],
       "bw_abyss_spider_lance": [
         "r_bw_abyss_spider_lance"
-      ],
-      "bw_abyss_spider_shuriken": [
-        "r_bw_abyss_spider_shuriken"
       ],
       "bw_ghost_moth_sword": [
         "r_bw_ghost_moth_sword"
@@ -20234,9 +18911,6 @@
       "bw_ghost_moth_bow": [
         "r_bw_ghost_moth_bow"
       ],
-      "bw_ghost_moth_shuriken": [
-        "r_bw_ghost_moth_shuriken"
-      ],
       "bw_grave_rat_sword": [
         "r_bw_grave_rat_sword"
       ],
@@ -20257,9 +18931,6 @@
       ],
       "bw_grave_rat_bow": [
         "r_bw_grave_rat_bow"
-      ],
-      "bw_grave_rat_shuriken": [
-        "r_bw_grave_rat_shuriken"
       ],
       "bw_aquarios_sword": [
         "r_bw_aquarios_sword"
@@ -20288,9 +18959,6 @@
       "bw_turtle_lance": [
         "r_bw_turtle_lance"
       ],
-      "bw_turtle_shuriken": [
-        "r_bw_turtle_shuriken"
-      ],
       "bw_thunderEel_sword": [
         "r_bw_thunderEel_sword"
       ],
@@ -20312,9 +18980,6 @@
       "bw_thunderEel_bow": [
         "r_bw_thunderEel_bow"
       ],
-      "bw_thunderEel_shuriken": [
-        "r_bw_thunderEel_shuriken"
-      ],
       "bw_giantWorm_sword": [
         "r_bw_giantWorm_sword"
       ],
@@ -20335,9 +19000,6 @@
       ],
       "bw_giantWorm_bow": [
         "r_bw_giantWorm_bow"
-      ],
-      "bw_giantWorm_shuriken": [
-        "r_bw_giantWorm_shuriken"
       ],
       "bw_black_wolf_sword": [
         "r_bw_black_wolf_sword"
@@ -20366,9 +19028,6 @@
       "bw_mole_bow": [
         "r_bw_mole_bow"
       ],
-      "bw_mole_shuriken": [
-        "r_bw_mole_shuriken"
-      ],
       "bw_centipede_sword": [
         "r_bw_centipede_sword"
       ],
@@ -20380,9 +19039,6 @@
       ],
       "bw_centipede_lance": [
         "r_bw_centipede_lance"
-      ],
-      "bw_centipede_shuriken": [
-        "r_bw_centipede_shuriken"
       ],
       "bw_grados_sword": [
         "r_bw_grados_sword"
@@ -20423,9 +19079,6 @@
       "bw_felgnas_lance": [
         "r_bw_felgnas_lance"
       ],
-      "bw_felgnas_shuriken": [
-        "r_bw_felgnas_shuriken"
-      ],
       "bw_ice_deer_sword": [
         "r_bw_ice_deer_sword"
       ],
@@ -20440,9 +19093,6 @@
       ],
       "bw_ice_deer_bow": [
         "r_bw_ice_deer_bow"
-      ],
-      "bw_ice_deer_shuriken": [
-        "r_bw_ice_deer_shuriken"
       ],
       "bw_frost_wyvern_sword": [
         "r_bw_frost_wyvern_sword"
@@ -20471,9 +19121,6 @@
       "bw_ice_ape_lance": [
         "r_bw_ice_ape_lance"
       ],
-      "bw_ice_ape_shuriken": [
-        "r_bw_ice_ape_shuriken"
-      ],
       "bw_bone_dragon_sword": [
         "r_bw_bone_dragon_sword"
       ],
@@ -20485,9 +19132,6 @@
       ],
       "bw_bone_dragon_lance": [
         "r_bw_bone_dragon_lance"
-      ],
-      "bw_bone_dragon_shuriken": [
-        "r_bw_bone_dragon_shuriken"
       ],
       "phoenix_lance": [
         "r_phoenix_lance"
@@ -20902,7 +19546,6 @@
       "scrap_iron": [
         "r_hunter",
         "r_gloves",
-        "r_hunter_shuriken",
         "r_goblin_bow",
         "r_goblin_gloves",
         "r_beetle_arms",
@@ -20914,7 +19557,6 @@
         "r_hunter",
         "r_vest",
         "r_gloves",
-        "r_hunter_shuriken",
         "r_goblin_bow",
         "r_goblin_cap",
         "r_goblin_vest",
@@ -20929,7 +19571,6 @@
       ],
       "goblin_string": [
         "r_hunter",
-        "r_hunter_shuriken",
         "r_goblin_bow",
         "r_goblin_cap",
         "r_goblin_vest",
@@ -20947,7 +19588,6 @@
         "r_bone_mail",
         "r_abyss_faulds",
         "r_bw_abyss_spider_dual",
-        "r_bw_black_wolf_shuriken",
         "r_bw_bone_dragon_hammer"
       ],
       "old_bone": [
@@ -20970,7 +19610,6 @@
         "r_boots",
         "r_iron_tachi",
         "r_iron_db",
-        "r_iron_shuriken",
         "r_iron_blade",
         "r_bone_tachi",
         "r_bone_lance",
@@ -20987,7 +19626,6 @@
         "r_wolflegs",
         "r_wolfwaist",
         "r_wolf_db",
-        "r_wolf_shuriken",
         "r_wolf_gs",
         "r_wolf_tachi",
         "r_wolf_hammer"
@@ -20997,7 +19635,6 @@
         "r_wolfhelm",
         "r_fangking",
         "r_wolf_db",
-        "r_wolf_shuriken",
         "r_wolf_gs",
         "r_wolf_tachi",
         "r_wolf_hammer"
@@ -21041,13 +19678,11 @@
         "r_iron_bow",
         "r_bone_hammer",
         "r_bw_abyss_spider_hammer",
-        "r_bw_black_wolf_greatsword",
-        "r_bw_bone_dragon_shuriken"
+        "r_bw_black_wolf_greatsword"
       ],
       "scrap_iron__archer": [
         "r_iron_tachi",
         "r_iron_db",
-        "r_iron_shuriken",
         "r_iron_blade",
         "r_bone_tachi",
         "r_bone_lance",
@@ -21057,7 +19692,6 @@
         "r_bw_abyss_spider_lance"
       ],
       "gale_feather": [
-        "r_gale_shuriken",
         "r_gale_sword",
         "r_gale_db",
         "r_gale_bow",
@@ -21068,7 +19702,6 @@
         "r_gale_legs"
       ],
       "gale_talon": [
-        "r_gale_shuriken",
         "r_gale_sword",
         "r_gale_db",
         "r_gale_bow",
@@ -21076,7 +19709,6 @@
         "r_gale_legs"
       ],
       "toxic_gland": [
-        "r_frog_shuriken",
         "r_frog_lance",
         "r_frog_hood",
         "r_frog_vest",
@@ -21097,12 +19729,10 @@
         "r_bw_giant_frog_hammer",
         "r_bw_hydra_hammer",
         "r_bw_giant_frog_lance",
-        "r_bw_giant_frog_shuriken",
         "r_hachi_head",
         "r_hachi_arms"
       ],
       "swamp_moss": [
-        "r_frog_shuriken",
         "r_mire_lance",
         "r_croc_helm",
         "r_croc_waist",
@@ -21122,7 +19752,6 @@
         "r_mire_legs"
       ],
       "leech_skin": [
-        "r_frog_shuriken",
         "r_mire_lance",
         "r_croc_tachi",
         "r_croc_mail",
@@ -21181,7 +19810,6 @@
         "r_bwwaist",
         "r_bw_black_wolf_tachi",
         "r_bw_black_wolf_hammer",
-        "r_bw_black_wolf_shuriken",
         "r_bw_black_wolf_sword",
         "r_bw_black_wolf_greatsword",
         "r_bw_black_wolf_dual",
@@ -21196,7 +19824,6 @@
         "r_bwwaist",
         "r_bw_black_wolf_tachi",
         "r_bw_black_wolf_hammer",
-        "r_bw_black_wolf_shuriken",
         "r_bw_black_wolf_sword",
         "r_bw_black_wolf_greatsword",
         "r_bw_black_wolf_dual",
@@ -21250,7 +19877,6 @@
         "r_bw_scarab_tachi",
         "r_bw_scarab_lance",
         "r_bw_scarab_bow",
-        "r_bw_scarab_shuriken",
         "r_syaku_head",
         "r_syaku_body",
         "r_syaku_arms",
@@ -21266,7 +19892,6 @@
         "r_bw_scarab_tachi",
         "r_bw_scarab_lance",
         "r_bw_scarab_bow",
-        "r_bw_scarab_shuriken",
         "r_syaku_head",
         "r_syaku_body",
         "r_syaku_arms",
@@ -21279,7 +19904,6 @@
         "r_scorp_mail",
         "r_scorp_vambrace",
         "r_scorp_greaves",
-        "r_hachi_shuriken",
         "r_syaku_dual",
         "r_syaku_hammer",
         "r_bw_queen_bee_sword",
@@ -21290,7 +19914,6 @@
         "r_bw_scarab_tachi",
         "r_bw_scarab_lance",
         "r_bw_scarab_bow",
-        "r_bw_scarab_shuriken",
         "r_hachi_body",
         "r_hachi_legs",
         "r_syaku_head",
@@ -21344,7 +19967,6 @@
         "r_bw_volcano_dragon_sword",
         "r_bw_volcano_dragon_tachi",
         "r_bw_volcano_dragon_bow",
-        "r_bw_volcano_dragon_shuriken",
         "r_bw_volcano_dragon_greatsword",
         "r_bw_volcano_dragon_dual",
         "r_bw_volcano_dragon_hammer",
@@ -21359,7 +19981,6 @@
         "r_bw_volcano_dragon_sword",
         "r_bw_volcano_dragon_tachi",
         "r_bw_volcano_dragon_bow",
-        "r_bw_volcano_dragon_shuriken",
         "r_bw_volcano_dragon_greatsword",
         "r_bw_volcano_dragon_dual",
         "r_bw_volcano_dragon_hammer",
@@ -21404,8 +20025,6 @@
         "r_felg_vambrace",
         "r_felg_faulds",
         "r_felg_greaves",
-        "r_bw_fire_phoenix_shuriken",
-        "r_bw_fire_griffon_shuriken",
         "r_bw_volcano_dragon_dual",
         "r_bw_felgnas_greatsword"
       ],
@@ -21421,8 +20040,7 @@
         "r_bw_felgnas_greatsword",
         "r_bw_felgnas_tachi",
         "r_bw_felgnas_hammer",
-        "r_bw_felgnas_lance",
-        "r_bw_felgnas_shuriken"
+        "r_bw_felgnas_lance"
       ],
       "heat_crystal": [
         "r_felg_helm",
@@ -21436,12 +20054,10 @@
         "r_bw_felgnas_greatsword",
         "r_bw_felgnas_tachi",
         "r_bw_felgnas_hammer",
-        "r_bw_felgnas_lance",
-        "r_bw_felgnas_shuriken"
+        "r_bw_felgnas_lance"
       ],
       "flame_wing": [
         "r_felg_helm",
-        "r_bw_volcano_dragon_shuriken",
         "r_bw_fire_phoenix_dual",
         "r_bw_fire_griffon_dual",
         "r_bw_felgnas_hammer",
@@ -21461,8 +20077,7 @@
         "r_bw_ice_deer_greatsword",
         "r_bw_ice_deer_dual",
         "r_bw_ice_deer_hammer",
-        "r_bw_ice_deer_bow",
-        "r_bw_ice_deer_shuriken"
+        "r_bw_ice_deer_bow"
       ],
       "frozen_heart": [
         "r_deer_helm",
@@ -21486,8 +20101,7 @@
         "r_bw_ice_deer_greatsword",
         "r_bw_ice_deer_dual",
         "r_bw_ice_deer_hammer",
-        "r_bw_ice_deer_bow",
-        "r_bw_ice_deer_shuriken"
+        "r_bw_ice_deer_bow"
       ],
       "fox_fang": [
         "r_deer_vambrace",
@@ -21532,7 +20146,6 @@
         "r_wyv_faulds",
         "r_bw_frost_wyvern_greatsword",
         "r_bw_frost_wyvern_hammer",
-        "r_bw_frost_wyvern_shuriken",
         "r_bw_frost_wyvern_sword",
         "r_bw_frost_wyvern_tachi",
         "r_bw_frost_wyvern_dual",
@@ -21547,7 +20160,6 @@
         "r_wyv_greaves",
         "r_bw_frost_wyvern_greatsword",
         "r_bw_frost_wyvern_hammer",
-        "r_bw_frost_wyvern_shuriken",
         "r_bw_frost_wyvern_sword",
         "r_bw_frost_wyvern_tachi",
         "r_bw_frost_wyvern_dual",
@@ -21563,7 +20175,6 @@
         "r_mammoth_bow",
         "r_bw_ice_bear_dual",
         "r_bw_ice_ape_hammer",
-        "r_bw_frost_wyvern_shuriken",
         "r_bw_ice_unicorn_greatsword",
         "r_bw_eternal_beast_hammer",
         "r_bw_ice_deer_dual"
@@ -21576,7 +20187,6 @@
         "r_owl_waist",
         "r_owl_legs",
         "r_bw_frost_wyvern_hammer",
-        "r_bw_ice_unicorn_shuriken",
         "r_bw_eternal_beast_dual",
         "r_bw_ice_ape_dual",
         "r_tsuno_lance",
@@ -21606,8 +20216,7 @@
         "r_bw_ice_ape_sword",
         "r_bw_ice_ape_tachi",
         "r_bw_ice_ape_dual",
-        "r_bw_ice_ape_lance",
-        "r_bw_ice_ape_shuriken"
+        "r_bw_ice_ape_lance"
       ],
       "mountain_core": [
         "r_ape_helm",
@@ -21633,13 +20242,11 @@
         "r_bw_ice_ape_sword",
         "r_bw_ice_ape_tachi",
         "r_bw_ice_ape_dual",
-        "r_bw_ice_ape_lance",
-        "r_bw_ice_ape_shuriken"
+        "r_bw_ice_ape_lance"
       ],
       "snow_monkey_fur": [
         "r_ape_greaves",
         "r_bw_ice_unicorn_dual",
-        "r_bw_frost_cat_shuriken",
         "r_bw_ice_deer_greatsword",
         "r_shiro_head",
         "r_shiro_body",
@@ -21657,13 +20264,11 @@
         "r_gbat_tachi",
         "r_bw_centipede_greatsword",
         "r_bw_mole_dual",
-        "r_bw_grados_shuriken",
         "r_bw_giant_bat_sword",
         "r_bw_giant_bat_greatsword",
         "r_bw_giant_bat_dual",
         "r_bw_giant_bat_hammer",
-        "r_bw_giant_bat_lance",
-        "r_bw_giant_bat_shuriken"
+        "r_bw_giant_bat_lance"
       ],
       "cave_fang": [
         "r_bat_helm",
@@ -21690,7 +20295,6 @@
         "r_centi_waist",
         "r_centi_legs",
         "r_scorp_faulds",
-        "r_bw_mole_shuriken",
         "r_bw_centipede_hammer",
         "r_bw_grados_dual"
       ],
@@ -21715,8 +20319,7 @@
         "r_bw_mole_greatsword",
         "r_bw_mole_tachi",
         "r_bw_mole_hammer",
-        "r_bw_mole_bow",
-        "r_bw_mole_shuriken"
+        "r_bw_mole_bow"
       ],
       "mole_crystal": [
         "r_mole_helm",
@@ -21730,19 +20333,16 @@
         "r_bw_mole_greatsword",
         "r_bw_mole_tachi",
         "r_bw_mole_hammer",
-        "r_bw_mole_bow",
-        "r_bw_mole_shuriken"
+        "r_bw_mole_bow"
       ],
       "crystal_shard": [
         "r_mole_helm",
         "r_mole_mail",
         "r_mole_arms",
         "r_mole_legs",
-        "r_scorp_shuriken",
         "r_bw_crystal_scorpion_greatsword",
         "r_bw_grados_hammer",
-        "r_bw_mole_greatsword",
-        "r_bw_centipede_shuriken"
+        "r_bw_mole_greatsword"
       ],
       "rock_scale": [
         "r_mole_waist",
@@ -21762,7 +20362,6 @@
         "r_bw_quake_dragon_dual",
         "r_bw_quake_dragon_lance",
         "r_bw_quake_dragon_bow",
-        "r_bw_quake_dragon_shuriken",
         "r_bw_mole_hammer",
         "r_bw_grados_greatsword",
         "r_ondo_head",
@@ -21781,8 +20380,7 @@
         "r_bw_centipede_sword",
         "r_bw_centipede_tachi",
         "r_bw_centipede_hammer",
-        "r_bw_centipede_lance",
-        "r_bw_centipede_shuriken"
+        "r_bw_centipede_lance"
       ],
       "centi_ember": [
         "r_centi_helm",
@@ -21796,8 +20394,7 @@
         "r_bw_centipede_sword",
         "r_bw_centipede_tachi",
         "r_bw_centipede_hammer",
-        "r_bw_centipede_lance",
-        "r_bw_centipede_shuriken"
+        "r_bw_centipede_lance"
       ],
       "grados_ore": [
         "r_grados_helm",
@@ -21807,7 +20404,6 @@
         "r_grados_legs",
         "r_bw_grados_tachi",
         "r_bw_grados_hammer",
-        "r_bw_grados_shuriken",
         "r_bw_grados_sword",
         "r_bw_grados_greatsword",
         "r_bw_grados_dual",
@@ -21822,7 +20418,6 @@
         "r_grados_legs",
         "r_bw_grados_tachi",
         "r_bw_grados_hammer",
-        "r_bw_grados_shuriken",
         "r_bw_grados_sword",
         "r_bw_grados_greatsword",
         "r_bw_grados_dual",
@@ -21853,7 +20448,6 @@
       "stag_shell": [
         "r_stag_gs",
         "r_stag_hammer",
-        "r_stag_shuriken",
         "r_stag_db",
         "r_stag_helm",
         "r_stag_mail",
@@ -21864,7 +20458,6 @@
       "stag_mandible": [
         "r_stag_gs",
         "r_stag_hammer",
-        "r_stag_shuriken",
         "r_stag_db",
         "r_stag_helm",
         "r_stag_arms"
@@ -21931,8 +20524,7 @@
         "r_bw_giant_frog_tachi",
         "r_bw_giant_frog_dual",
         "r_bw_giant_frog_hammer",
-        "r_bw_giant_frog_lance",
-        "r_bw_giant_frog_shuriken"
+        "r_bw_giant_frog_lance"
       ],
       "octo_sucker": [
         "r_octo_tachi",
@@ -21946,8 +20538,7 @@
         "r_bw_deep_octopus_hammer",
         "r_bw_deep_octopus_bow",
         "r_bw_deep_octopus_sword",
-        "r_bw_deep_octopus_dual",
-        "r_bw_deep_octopus_shuriken"
+        "r_bw_deep_octopus_dual"
       ],
       "slime_gel__deep_octopus": [
         "r_octo_tachi",
@@ -21958,8 +20549,7 @@
         "r_bw_deep_octopus_hammer",
         "r_bw_deep_octopus_bow",
         "r_bw_deep_octopus_sword",
-        "r_bw_deep_octopus_dual",
-        "r_bw_deep_octopus_shuriken"
+        "r_bw_deep_octopus_dual"
       ],
       "eel_sac": [
         "r_octo_tachi",
@@ -21967,7 +20557,6 @@
         "r_ore_tachi",
         "r_ore_hammer",
         "r_ore_lance",
-        "r_mola_shuriken",
         "r_bw_deep_octopus_hammer",
         "r_bw_mola_fish_hammer",
         "r_bw_thunderEel_sword",
@@ -21977,7 +20566,6 @@
         "r_bw_thunderEel_hammer",
         "r_bw_thunderEel_lance",
         "r_bw_thunderEel_bow",
-        "r_bw_thunderEel_shuriken",
         "r_bw_giantWorm_sword",
         "r_bw_giantWorm_greatsword",
         "r_bw_giantWorm_tachi",
@@ -21985,7 +20573,6 @@
         "r_bw_giantWorm_hammer",
         "r_bw_giantWorm_lance",
         "r_bw_giantWorm_bow",
-        "r_bw_giantWorm_shuriken",
         "r_eel_helm",
         "r_eel_mail",
         "r_eel_vambrace",
@@ -21996,7 +20583,6 @@
         "r_worm_greaves"
       ],
       "scorp_claw": [
-        "r_scorp_shuriken",
         "r_scorp_db",
         "r_scorp_helm",
         "r_scorp_mail",
@@ -22011,7 +20597,6 @@
         "r_bw_crystal_scorpion_lance"
       ],
       "hard_shell__crystal_scorpion": [
-        "r_scorp_shuriken",
         "r_scorp_db",
         "r_scorp_helm",
         "r_scorp_mail",
@@ -22037,8 +20622,7 @@
         "r_bw_crimson_serpent_tachi",
         "r_bw_crimson_serpent_dual",
         "r_bw_crimson_serpent_lance",
-        "r_bw_crimson_serpent_bow",
-        "r_bw_crimson_serpent_shuriken"
+        "r_bw_crimson_serpent_bow"
       ],
       "centi_shell__crimson_serpent": [
         "r_serpent_gs",
@@ -22052,8 +20636,7 @@
         "r_bw_crimson_serpent_tachi",
         "r_bw_crimson_serpent_dual",
         "r_bw_crimson_serpent_lance",
-        "r_bw_crimson_serpent_bow",
-        "r_bw_crimson_serpent_shuriken"
+        "r_bw_crimson_serpent_bow"
       ],
       "mammoth_hide": [
         "r_mammoth_tachi",
@@ -22068,8 +20651,7 @@
         "r_bw_eternal_beast_sword",
         "r_bw_eternal_beast_greatsword",
         "r_bw_eternal_beast_dual",
-        "r_bw_eternal_beast_hammer",
-        "r_bw_eternal_beast_shuriken"
+        "r_bw_eternal_beast_hammer"
       ],
       "beast_hide__eternal_beast": [
         "r_mammoth_tachi",
@@ -22080,20 +20662,16 @@
         "r_bw_eternal_beast_sword",
         "r_bw_eternal_beast_greatsword",
         "r_bw_eternal_beast_dual",
-        "r_bw_eternal_beast_hammer",
-        "r_bw_eternal_beast_shuriken"
+        "r_bw_eternal_beast_hammer"
       ],
       "seal_fang": [
         "r_mammoth_tachi",
         "r_bw_frost_wyvern_greatsword",
-        "r_bw_eternal_beast_shuriken",
         "r_bw_frost_cat_dual",
-        "r_bw_ice_deer_hammer",
-        "r_bw_ice_ape_shuriken"
+        "r_bw_ice_deer_hammer"
       ],
       "spider_silk__abyss_spider": [
         "r_abyss_sword",
-        "r_abyss_shuriken",
         "r_abyss_helm",
         "r_abyss_mail",
         "r_abyss_vambrace",
@@ -22105,12 +20683,10 @@
         "r_bw_abyss_spider_sword",
         "r_bw_abyss_spider_tachi",
         "r_bw_abyss_spider_hammer",
-        "r_bw_abyss_spider_lance",
-        "r_bw_abyss_spider_shuriken"
+        "r_bw_abyss_spider_lance"
       ],
       "abyss_thread": [
         "r_abyss_sword",
-        "r_abyss_shuriken",
         "r_abyss_helm",
         "r_abyss_mail",
         "r_abyss_vambrace",
@@ -22122,12 +20698,10 @@
         "r_bw_abyss_spider_sword",
         "r_bw_abyss_spider_tachi",
         "r_bw_abyss_spider_hammer",
-        "r_bw_abyss_spider_lance",
-        "r_bw_abyss_spider_shuriken"
+        "r_bw_abyss_spider_lance"
       ],
       "curse_powder": [
         "r_abyss_sword",
-        "r_abyss_shuriken",
         "r_abyss_helm",
         "r_abyss_mail",
         "r_abyss_vambrace",
@@ -22143,8 +20717,7 @@
         "r_bw_giant_bat_greatsword",
         "r_bw_giant_bat_dual",
         "r_bw_giant_bat_hammer",
-        "r_bw_giant_bat_lance",
-        "r_bw_giant_bat_shuriken"
+        "r_bw_giant_bat_lance"
       ],
       "giant_bat_fang": [
         "r_gbat_bow",
@@ -22153,8 +20726,7 @@
         "r_bw_giant_bat_greatsword",
         "r_bw_giant_bat_dual",
         "r_bw_giant_bat_hammer",
-        "r_bw_giant_bat_lance",
-        "r_bw_giant_bat_shuriken"
+        "r_bw_giant_bat_lance"
       ],
       "slime_gel__mud_whale": [
         "r_toad_mail",
@@ -22185,7 +20757,6 @@
         "r_bw_turtle_tachi",
         "r_bw_turtle_hammer",
         "r_bw_turtle_lance",
-        "r_bw_turtle_shuriken",
         "r_turtle_helm",
         "r_turtle_mail",
         "r_turtle_vambrace",
@@ -22210,8 +20781,7 @@
         "r_ore_dual",
         "r_ore_hammer",
         "r_ore_lance",
-        "r_ore_bow",
-        "r_ore_shuriken"
+        "r_ore_bow"
       ],
       "ore_b": [
         "r_ore_sword",
@@ -22220,17 +20790,14 @@
         "r_ore_dual",
         "r_ore_hammer",
         "r_ore_lance",
-        "r_ore_bow",
-        "r_ore_shuriken"
+        "r_ore_bow"
       ],
       "piranha_tooth": [
         "r_ore_sword",
         "r_ore_dual",
-        "r_ore_shuriken",
         "r_shark_dual",
         "r_bw_deep_octopus_greatsword",
         "r_bw_mola_fish_dual",
-        "r_bw_twin_shark_shuriken",
         "r_bw_mola_fish_greatsword",
         "r_bw_deep_octopus_dual",
         "r_shark_head",
@@ -22240,15 +20807,12 @@
       "water_scale": [
         "r_ore_gs",
         "r_ore_tachi",
-        "r_ore_shuriken",
         "r_octo_greaves",
         "r_shark_gs",
         "r_bw_mola_fish_sword",
         "r_bw_aquarios_tachi",
         "r_bw_aquarios_hammer",
-        "r_bw_aquarios_shuriken",
         "r_bw_twin_shark_hammer",
-        "r_bw_deep_octopus_shuriken",
         "r_bw_aquarios_sword",
         "r_bw_aquarios_greatsword",
         "r_bw_aquarios_dual",
@@ -22313,10 +20877,8 @@
       "ice_sickle": [
         "r_mammoth_greaves",
         "r_bw_ice_ape_greatsword",
-        "r_bw_ice_bear_shuriken",
         "r_bw_eternal_beast_greatsword",
         "r_bw_frost_cat_hammer",
-        "r_bw_ice_deer_shuriken",
         "r_shiro_gs"
       ],
       "kama_scythe": [
@@ -22376,7 +20938,6 @@
         "r_dorc_hammer"
       ],
       "queen_jelly": [
-        "r_hachi_shuriken",
         "r_hachi_bow",
         "r_bw_queen_bee_sword",
         "r_bw_queen_bee_greatsword",
@@ -22393,7 +20954,6 @@
         "r_bw_twin_shark_sword",
         "r_bw_twin_shark_tachi",
         "r_bw_twin_shark_lance",
-        "r_bw_twin_shark_shuriken",
         "r_bw_twin_shark_hammer",
         "r_bw_twin_shark_bow",
         "r_shark_head",
@@ -22408,7 +20968,6 @@
         "r_bw_twin_shark_sword",
         "r_bw_twin_shark_tachi",
         "r_bw_twin_shark_lance",
-        "r_bw_twin_shark_shuriken",
         "r_bw_twin_shark_hammer",
         "r_bw_twin_shark_bow",
         "r_shark_body",
@@ -22418,7 +20977,6 @@
       ],
       "mola_scale": [
         "r_mola_tachi",
-        "r_mola_shuriken",
         "r_bw_mola_fish_sword",
         "r_bw_mola_fish_dual",
         "r_bw_mola_fish_lance",
@@ -22433,7 +20991,6 @@
       ],
       "slime_gel__mola_fish": [
         "r_mola_tachi",
-        "r_mola_shuriken",
         "r_bw_mola_fish_sword",
         "r_bw_mola_fish_dual",
         "r_bw_mola_fish_lance",
@@ -22451,7 +21008,6 @@
         "r_bw_quake_dragon_dual",
         "r_bw_quake_dragon_lance",
         "r_bw_quake_dragon_bow",
-        "r_bw_quake_dragon_shuriken",
         "r_ondo_head",
         "r_ondo_body",
         "r_ondo_arms",
@@ -22466,7 +21022,6 @@
         "r_bw_quake_dragon_dual",
         "r_bw_quake_dragon_lance",
         "r_bw_quake_dragon_bow",
-        "r_bw_quake_dragon_shuriken",
         "r_ondo_head",
         "r_ondo_body",
         "r_ondo_arms",
@@ -22480,7 +21035,6 @@
         "r_bw_fire_phoenix_dual",
         "r_bw_fire_phoenix_hammer",
         "r_bw_fire_phoenix_bow",
-        "r_bw_fire_phoenix_shuriken",
         "r_phoenix_lance",
         "r_phoenix_head",
         "r_phoenix_body",
@@ -22495,7 +21049,6 @@
         "r_bw_fire_phoenix_dual",
         "r_bw_fire_phoenix_hammer",
         "r_bw_fire_phoenix_bow",
-        "r_bw_fire_phoenix_shuriken",
         "r_phoenix_lance",
         "r_phoenix_head",
         "r_phoenix_body",
@@ -22505,7 +21058,6 @@
       ],
       "rhino_horn": [
         "r_bw_rhino_tachi",
-        "r_bw_rhino_shuriken",
         "r_rhino_helm",
         "r_rhino_mail",
         "r_rhino_vambrace",
@@ -22513,7 +21065,6 @@
       ],
       "rhino_plate": [
         "r_bw_rhino_tachi",
-        "r_bw_rhino_shuriken",
         "r_rhino_helm",
         "r_rhino_mail",
         "r_rhino_vambrace",
@@ -22528,7 +21079,6 @@
         "r_bw_turtle_tachi",
         "r_bw_turtle_hammer",
         "r_bw_turtle_lance",
-        "r_bw_turtle_shuriken",
         "r_turtle_helm",
         "r_turtle_mail",
         "r_turtle_vambrace",
@@ -22543,7 +21093,6 @@
         "r_bw_turtle_tachi",
         "r_bw_turtle_hammer",
         "r_bw_turtle_lance",
-        "r_bw_turtle_shuriken",
         "r_turtle_helm",
         "r_turtle_mail",
         "r_turtle_vambrace",
@@ -22553,7 +21102,6 @@
       "aqua_fin": [
         "r_bw_aquarios_tachi",
         "r_bw_aquarios_hammer",
-        "r_bw_aquarios_shuriken",
         "r_bw_aquarios_sword",
         "r_bw_aquarios_greatsword",
         "r_bw_aquarios_dual",
@@ -22568,7 +21116,6 @@
       "aqua_horn": [
         "r_bw_aquarios_tachi",
         "r_bw_aquarios_hammer",
-        "r_bw_aquarios_shuriken",
         "r_bw_aquarios_sword",
         "r_bw_aquarios_greatsword",
         "r_bw_aquarios_dual",
@@ -22590,7 +21137,6 @@
         "r_bw_ice_bear_bow",
         "r_bw_ice_bear_tachi",
         "r_bw_ice_bear_lance",
-        "r_bw_ice_bear_shuriken",
         "r_shiro_gs",
         "r_shiro_hammer",
         "r_shiro_head",
@@ -22605,7 +21151,6 @@
         "r_bw_ice_bear_bow",
         "r_bw_ice_bear_tachi",
         "r_bw_ice_bear_lance",
-        "r_bw_ice_bear_shuriken",
         "r_shiro_gs",
         "r_shiro_hammer",
         "r_shiro_arms",
@@ -22614,7 +21159,6 @@
       "tsuno_horn": [
         "r_bw_ice_unicorn_sword",
         "r_bw_ice_unicorn_dual",
-        "r_bw_ice_unicorn_shuriken",
         "r_bw_ice_unicorn_greatsword",
         "r_bw_ice_unicorn_tachi",
         "r_bw_ice_unicorn_hammer",
@@ -22629,7 +21173,6 @@
       "beast_fang__ice_unicorn": [
         "r_bw_ice_unicorn_sword",
         "r_bw_ice_unicorn_dual",
-        "r_bw_ice_unicorn_shuriken",
         "r_bw_ice_unicorn_greatsword",
         "r_bw_ice_unicorn_tachi",
         "r_bw_ice_unicorn_hammer",
@@ -22643,7 +21186,6 @@
         "r_bw_yomi_samurai_sword",
         "r_bw_yomi_samurai_hammer",
         "r_bw_yomi_samurai_lance",
-        "r_bw_yomi_samurai_shuriken",
         "r_bw_yomi_samurai_greatsword",
         "r_bw_yomi_samurai_bow",
         "r_onry_tachi",
@@ -22658,7 +21200,6 @@
         "r_bw_yomi_samurai_sword",
         "r_bw_yomi_samurai_hammer",
         "r_bw_yomi_samurai_lance",
-        "r_bw_yomi_samurai_shuriken",
         "r_bw_yomi_samurai_greatsword",
         "r_bw_yomi_samurai_bow",
         "r_onry_tachi",
@@ -22676,11 +21217,9 @@
         "r_bw_yomi_samurai_hammer",
         "r_bw_yomi_samurai_lance",
         "r_bw_headless_knight_lance",
-        "r_bw_yomi_samurai_shuriken",
         "r_bw_headless_knight_dual",
         "r_bw_headless_knight_hammer",
         "r_bw_headless_knight_bow",
-        "r_bw_headless_knight_shuriken",
         "r_bw_yomi_samurai_greatsword",
         "r_bw_yomi_samurai_bow",
         "r_bw_ghost_moth_sword",
@@ -22690,7 +21229,6 @@
         "r_bw_ghost_moth_hammer",
         "r_bw_ghost_moth_lance",
         "r_bw_ghost_moth_bow",
-        "r_bw_ghost_moth_shuriken",
         "r_bw_black_wolf_bow",
         "r_kubi_sword",
         "r_kubi_gs",
@@ -22707,7 +21245,6 @@
         "r_bw_headless_knight_dual",
         "r_bw_headless_knight_hammer",
         "r_bw_headless_knight_bow",
-        "r_bw_headless_knight_shuriken",
         "r_kubi_sword",
         "r_kubi_gs",
         "r_kubi_head",
@@ -22723,7 +21260,6 @@
         "r_bw_headless_knight_dual",
         "r_bw_headless_knight_hammer",
         "r_bw_headless_knight_bow",
-        "r_bw_headless_knight_shuriken",
         "r_kubi_sword",
         "r_kubi_gs",
         "r_kubi_head",
@@ -22739,8 +21275,7 @@
         "r_bw_bone_dragon_sword",
         "r_bw_bone_dragon_tachi",
         "r_bw_bone_dragon_hammer",
-        "r_bw_bone_dragon_lance",
-        "r_bw_bone_dragon_shuriken"
+        "r_bw_bone_dragon_lance"
       ],
       "nether_core": [
         "r_bw_bone_dragon_greatsword",
@@ -22749,12 +21284,10 @@
         "r_bw_bone_dragon_sword",
         "r_bw_bone_dragon_tachi",
         "r_bw_bone_dragon_hammer",
-        "r_bw_bone_dragon_lance",
-        "r_bw_bone_dragon_shuriken"
+        "r_bw_bone_dragon_lance"
       ],
       "rotten_cloth": [
         "r_bw_bone_dragon_greatsword",
-        "r_bw_abyss_spider_shuriken",
         "r_bw_grave_rat_sword",
         "r_bw_grave_rat_greatsword",
         "r_bw_grave_rat_tachi",
@@ -22762,7 +21295,6 @@
         "r_bw_grave_rat_hammer",
         "r_bw_grave_rat_lance",
         "r_bw_grave_rat_bow",
-        "r_bw_grave_rat_shuriken",
         "r_bw_black_wolf_dual",
         "r_kubi_head",
         "r_onry_head",
@@ -22786,10 +21318,8 @@
       ],
       "blast_shell": [
         "r_bw_fire_phoenix_hammer",
-        "r_bw_crimson_serpent_shuriken",
         "r_bw_fire_griffon_hammer",
-        "r_bw_volcano_dragon_greatsword",
-        "r_bw_felgnas_shuriken"
+        "r_bw_volcano_dragon_greatsword"
       ],
       "centi_ember__fire_griffon": [
         "r_bw_fire_griffon_sword",
@@ -22798,8 +21328,7 @@
         "r_bw_fire_griffon_dual",
         "r_bw_fire_griffon_hammer",
         "r_bw_fire_griffon_lance",
-        "r_bw_fire_griffon_bow",
-        "r_bw_fire_griffon_shuriken"
+        "r_bw_fire_griffon_bow"
       ],
       "rock_scale__fire_griffon": [
         "r_bw_fire_griffon_sword",
@@ -22808,8 +21337,7 @@
         "r_bw_fire_griffon_dual",
         "r_bw_fire_griffon_hammer",
         "r_bw_fire_griffon_lance",
-        "r_bw_fire_griffon_bow",
-        "r_bw_fire_griffon_shuriken"
+        "r_bw_fire_griffon_bow"
       ],
       "beast_fang__frost_cat": [
         "r_bw_frost_cat_sword",
@@ -22818,8 +21346,7 @@
         "r_bw_frost_cat_dual",
         "r_bw_frost_cat_hammer",
         "r_bw_frost_cat_lance",
-        "r_bw_frost_cat_bow",
-        "r_bw_frost_cat_shuriken"
+        "r_bw_frost_cat_bow"
       ],
       "crystal_shard__frost_cat": [
         "r_bw_frost_cat_sword",
@@ -22828,8 +21355,7 @@
         "r_bw_frost_cat_dual",
         "r_bw_frost_cat_hammer",
         "r_bw_frost_cat_lance",
-        "r_bw_frost_cat_bow",
-        "r_bw_frost_cat_shuriken"
+        "r_bw_frost_cat_bow"
       ],
       "moth_wing": [
         "r_bw_ghost_moth_sword",
@@ -22838,8 +21364,7 @@
         "r_bw_ghost_moth_dual",
         "r_bw_ghost_moth_hammer",
         "r_bw_ghost_moth_lance",
-        "r_bw_ghost_moth_bow",
-        "r_bw_ghost_moth_shuriken"
+        "r_bw_ghost_moth_bow"
       ],
       "moth_dust": [
         "r_bw_ghost_moth_sword",
@@ -22848,8 +21373,7 @@
         "r_bw_ghost_moth_dual",
         "r_bw_ghost_moth_hammer",
         "r_bw_ghost_moth_lance",
-        "r_bw_ghost_moth_bow",
-        "r_bw_ghost_moth_shuriken"
+        "r_bw_ghost_moth_bow"
       ],
       "rat_tooth": [
         "r_bw_grave_rat_sword",
@@ -22858,8 +21382,7 @@
         "r_bw_grave_rat_dual",
         "r_bw_grave_rat_hammer",
         "r_bw_grave_rat_lance",
-        "r_bw_grave_rat_bow",
-        "r_bw_grave_rat_shuriken"
+        "r_bw_grave_rat_bow"
       ],
       "rat_tail": [
         "r_bw_grave_rat_sword",
@@ -22868,8 +21391,7 @@
         "r_bw_grave_rat_dual",
         "r_bw_grave_rat_hammer",
         "r_bw_grave_rat_lance",
-        "r_bw_grave_rat_bow",
-        "r_bw_grave_rat_shuriken"
+        "r_bw_grave_rat_bow"
       ],
       "thunder_core": [
         "r_bw_thunderEel_sword",
@@ -22879,7 +21401,6 @@
         "r_bw_thunderEel_hammer",
         "r_bw_thunderEel_lance",
         "r_bw_thunderEel_bow",
-        "r_bw_thunderEel_shuriken",
         "r_eel_helm",
         "r_eel_mail",
         "r_eel_vambrace",
@@ -22894,7 +21415,6 @@
         "r_bw_thunderEel_hammer",
         "r_bw_thunderEel_lance",
         "r_bw_thunderEel_bow",
-        "r_bw_thunderEel_shuriken",
         "r_eel_helm",
         "r_eel_mail",
         "r_eel_vambrace",
@@ -22909,7 +21429,6 @@
         "r_bw_giantWorm_hammer",
         "r_bw_giantWorm_lance",
         "r_bw_giantWorm_bow",
-        "r_bw_giantWorm_shuriken",
         "r_worm_helm",
         "r_worm_mail",
         "r_worm_vambrace",
@@ -22924,7 +21443,6 @@
         "r_bw_giantWorm_hammer",
         "r_bw_giantWorm_lance",
         "r_bw_giantWorm_bow",
-        "r_bw_giantWorm_shuriken",
         "r_worm_helm",
         "r_worm_mail",
         "r_worm_vambrace",
