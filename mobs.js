@@ -1,21 +1,21 @@
 // ===== 雑魚（もんだんの小さな魔物）：3Dの体・動き・攻撃 =====
 // 体は球やカプセルを組み合わせたアニメ調（セル塗り＋黒い輪郭）。魔物は自然の生き物なので、飾りや防具は付けない。
 // 数値はもんだんの値（体力・攻撃・防御）をドカドンの大きさに合わせて倍率をかけて使う。
-import {createSlimes} from './slime.js?v=0.78.0';
-import {createBeasts} from './mob-beasts.js?v=0.78.0';
+import {createSlimes} from './slime.js?v=0.78.1';
+import {createBeasts} from './mob-beasts.js?v=0.78.1';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
   goblin_archer:  {hp:26, atk:10, def:1, look:'garcher', ai:'archer', spd:2.8, r:.42, h:1.15, range:14, shot:'arrow', wind:.85},
   slime:          {hp:46, atk:13, def:0, look:'slime',   ai:'hop',    spd:2.1, r:.55, h:.9,  slam:1.9, wind:.8},
   field_rat:      {hp:14, atk:6,  def:0, look:'rat',     ai:'melee',  spd:5.4, r:.32, h:.45, reach:.85, wind:.32, pack:true},
-  wild_boar:      {hp:40, atk:11, def:2, look:'boar',    ai:'dash',   spd:3.4, r:.55, h:.95, dash:13, wind:.75},
+  wild_boar:      {hp:40, atk:11, def:2, look:'boar',    ai:'dash',   spd:3.4, r:.55, h:.95, dash:13, reach:1.3, wind:.75},
   forest_wolf:    {hp:42, atk:12, def:2, look:'wolf',    ai:'dash',   spd:5.0, r:.55, h:1.05, dash:14, reach:1.3, wind:.6, pack:true},
   beetle:         {hp:70, atk:13, def:6, look:'beetle',  ai:'melee',  spd:1.7, r:.7,  h:.85, reach:1.45, wind:.7, guard:true, heavy:true},
   spore_mushroom: {hp:38, atk:6,  def:1, look:'shroom',  ai:'spore',  spd:1.0, r:.5,  h:1.25, cloud:2.6, wind:1.0},
   worker_bee:     {hp:30, atk:10, def:1, look:'bee',     ai:'dash',   spd:4.6, r:.42, h:.8,  dash:12, reach:1.3, wind:.65, pack:true, fly:1.05}, // fly：ふだん飛ぶ高さ
   hanayari:       {hp:50, atk:12, def:2, look:'hanayari',ai:'turret', spd:0,   r:.5,  h:1.6, range:15, shot:'spike', wind:.9, heavy:true},
   mahibana:       {hp:45, atk:5,  def:2, look:'mahibana',ai:'turret', spd:0,   r:.5,  h:1.5, range:13, shot:'pollen', wind:1.1, heavy:true},
-  poison_frog:    {hp:58, atk:15, def:2, look:'frog',    ai:'dash',   spd:2.6, r:.5,  h:.8,  dash:10, hop:true, wind:.7},
+  poison_frog:    {hp:58, atk:15, def:2, look:'frog',    ai:'dash',   spd:2.6, r:.5,  h:.8,  dash:10, reach:1.3, hop:true, wind:.7},
   leech:          {hp:50, atk:14, def:0, look:'leech',   ai:'melee',  spd:2.4, r:.42, h:.45, reach:1.15, wind:.55, drain:true},
   carnivore_plant:{hp:90, atk:14, def:3, look:'flytrap', ai:'melee',  spd:.6,  r:.65, h:1.9, reach:2.3, wind:.65, heavy:true},
   bloater:        {hp:110,atk:16, def:2, look:'bloat',   ai:'hop',    spd:1.7, r:.9,  h:1.9, slam:2.7, wind:1.0, float:true, heavy:true},
@@ -356,6 +356,11 @@ export function createMobs(ctx) {
       part(head, SPH, 0x101010, [s*.22, .2, .13], [.02, .06, .02], null, 0, basic(0x101010));
     }
     part(head, CAP(.4, .01), 0x2a1a10, [0, -.04, .32], null, [0, 0, Math.PI/2], 0, basic(0x2a1a10));
+    const tongue = J.tongue = joint('tongue', head, 0, -.05, .28); tongue.visible = false; // 近くの相手をはたく舌
+    part(tongue, SPH, 0x3a1014, [0, 0, .03], [.17, .09, .06], null, 0);
+    const lash = J.lash = joint('lash', tongue, 0, 0, 0);
+    part(lash, CAP(.8, .045), 0xd06078, [0, 0, .42], null, [Math.PI/2, 0, 0], .012);
+    part(lash, SPH, 0xe07890, [0, 0, .86], [.1, .07, .12], null, .012);
     for (const s of [-1, 1]) {
       const th = J['th'+s] = joint('th', body, s*.3, -.05, -.25);
       part(th, SPH, 0x5a9a3a, [s*.05, 0, .08], [.13, .13, .28], null, .016);
@@ -374,6 +379,10 @@ export function createMobs(ctx) {
     if (m.moving) { const h = (m.idle*2.2)%1; y += Math.sin(h*Math.PI)*.35; ext = Math.sin(h*Math.PI); }
     if (m.state === 'dash') { const h = clamp(m.t/.6, 0, 1); y += Math.sin(h*Math.PI)*1.1; ext = 1; }
     if (m.state === 'wind') { y -= .06; J.body.rotation.x = -.15; } else J.body.rotation.x *= .8;
+    const lick = m.state === 'strike' ? Math.sin(clamp(m.t/.34, 0, 1)*Math.PI) : 0; // 口を開けて舌を伸ばし、すぐ引っこめる
+    J.tongue.visible = lick > .01 || (m.state === 'wind' && m.t > m.d.wind*.5);
+    J.lash.scale.z = Math.max(.05, lick); J.lash.rotation.y = Math.sin(m.t*16)*.18*lick;
+    J.head.position.z = .38+.1*lick;
     J.body.position.y = y;
     for (const s of [-1, 1]) { J['th'+s].rotation.x = ext*.9; J['sh'+s].rotation.x = -ext*.8; }
     J.head.scale.y = 1+(m.state === 'wind' ? Math.sin(m.t*30)*.05 : 0);
@@ -530,7 +539,7 @@ export function createMobs(ctx) {
         if (d.ai === 'dash') {
           if (dist > 3.2 && dist < 11 && m.cd <= 0 && aligned) { begin(m, 'wind'); m.dashMode = true; return; }
           if (dist < 1.6 && m.cd <= 0 && aligned && d.reach) { begin(m, 'wind'); m.dashMode = false; return; }
-          if (dist > (d.reach ? 1.4 : 2.2)) walk(d.spd*(dist > 11 ? 1 : .55)); // 近くでも攻撃できる雑魚（狼・蜂）は、届く所まで寄る
+          if (dist > (d.reach ? 1.4 : 2.2)) walk(d.spd*(dist > 11 ? 1 : .55)); // 近くでも攻撃できる雑魚は、届く所まで寄る
           return;
         }
         if (d.ai === 'hop') { if (dist < 3.4 && m.cd <= 0) begin(m, 'wind'); else walk(d.spd); return; }
