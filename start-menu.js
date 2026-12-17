@@ -1,10 +1,10 @@
 import {progress, savedHunter, saveHunter} from './progression.js?v=0.88.0';
 import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.88.0';
-import {readGraphics, saveGraphics} from './game-settings.js?v=0.83.0';
-import {runPadNav} from './pad-nav.js?v=0.99.1';
+import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.99.2';
+import {runPadNav} from './pad-nav.js?v=0.99.2';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.99.1';
+const home='hunt3d.html?village&v=0.99.2';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
@@ -41,7 +41,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.99.1');
+  const module=await import('./hunter-preview.js?v=0.99.2');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);
@@ -70,11 +70,12 @@ function setup(next){
 }
 $('new').onclick=()=>setup('new');
 $('continue').onclick=()=>{if(progress().hunterName)location.href=home;else setup('continue')};
-$('settings-open').onclick=()=>{refreshMenu();$('quality').value=readGraphics();panel('settings')};
+$('settings-open').onclick=()=>{refreshMenu();$('quality').value=readGraphics();$('camera').value=readCamera();$('camera-text').textContent=cameraText(readCamera());panel('settings')};
 $('edit').onclick=()=>setup('edit');
 $('cancel').onclick=()=>{revision++;display?.cancel();refreshMenu();panel(closeOnReturn)};
 document.querySelectorAll('[data-menu]').forEach(el=>el.onclick=()=>{refreshMenu();panel('menu')});
 $('quality').onchange=()=>{try{saveGraphics($('quality').value);notice('画質設定を保存しました。')}catch{notice('画質設定を保存できませんでした。')}};
+$('camera').oninput=()=>{const v=Number($('camera').value);$('camera-text').textContent=cameraText(v);try{saveCamera(v);notice('カメラの距離を保存しました。')}catch{notice('カメラの距離を保存できませんでした。')}};
 $('body-type').onchange=()=>{draft.sex=$('body-type').value;chooseFaces();chooseHair();preview()};
 $('face-pick').onchange=()=>{draft.face=Number($('face-pick').value);preview()};
 for(const [id,key] of hairFields)$(id).onchange=()=>{

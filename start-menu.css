@@ -6,7 +6,7 @@ a{color:#f7d899;padding:8px 0}.card{background:#19241df2;border:1px solid #957a4
 .narrow{max-width:430px}.kicker{color:#e5c881;letter-spacing:.13em;margin:0}h1{font-family:"Noto Serif CJK JP","Yu Mincho",serif;font-size:clamp(23px,4vw,36px);margin:0 0 10px}
 button,select,input{font:inherit}button,select,input:not([type=checkbox]){min-height:44px;padding:7px 10px;border:1px solid #aa946e;border-radius:5px;background:#29382d;color:#fff1ce}
 button{cursor:pointer}button:hover{background:#3c4634}button:disabled{opacity:.45;cursor:default}
-.narrow button,form button,.controls select,.controls input:not([type=checkbox]),#quality{width:100%;margin:4px 0}
+.narrow button,form button,.controls select,.controls input:not([type=checkbox]),#quality,#camera{width:100%;margin:4px 0}
 #new,#enter{color:#241d13;background:#dfbf80;font-weight:850}button[aria-pressed=true]{border-color:#f3d696;background:#444836}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffe3a9;outline-offset:3px}
 .setup{max-width:820px}
