@@ -1,9 +1,10 @@
 import {progress, savedHunter, saveHunter} from './progression.js?v=0.88.0';
 import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.88.0';
 import {readGraphics, saveGraphics} from './game-settings.js?v=0.83.0';
+import {runPadNav} from './pad-nav.js?v=0.99.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.98.0';
+const home='hunt3d.html?village&v=0.99.0';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
@@ -40,7 +41,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.98.0');
+  const module=await import('./hunter-preview.js?v=0.99.0');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);
@@ -115,3 +116,7 @@ $('hunter-form').onsubmit=async e=>{
  }catch(e){notice(e.message||'保存できませんでした。')}finally{$('enter').disabled=false}
 };
 refreshMenu();
+runPadNav({
+ first:()=>!$('menu').hidden?$($('continue').disabled?'new':'continue'):$($('setup').hidden?'quality':'hunter-name'),
+ back(){if(!$('setup').hidden)$('cancel').click();else if(!$('settings').hidden)$('settings').querySelector('[data-menu]').click();else location.href='index.html'},
+ tab:by=>{if(!$('setup').hidden)setAngle((angle+by+angles.length)%angles.length)}});

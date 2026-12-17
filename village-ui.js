@@ -1,5 +1,6 @@
 // ===== 村の画面（話しかける表示・ギルド／鍛冶屋／よろず屋の窓） =====
 import {STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, weaponTypes, practiceWeapon, starterWeapon, currentWeapon, equipWeapon} from './progression.js';
+import {padName} from './pad-nav.js?v=0.99.0';
 
 const BOSS_NAME={meadow_bull:'草原の暴角獣',boar:'轟牙の大猪',rhino:'草原の鎧犀',wolf:'古狼',stag_beetle:'古森の大顎クワガタ',forest_rabbit:'古森の跳ね兎',giant_frog:'毒ガエル',swamp_croc:'沼喰いワニ',mushroom:'沼冠の菌王',turtle:'水瀑の大亀',thunderEel:'雷鳴の大鯰',aquarios:'蒼海竜アクアリオス'};
 const QUESTS=STAGES.map(st=>[`ステージ${st.n} · ${st.name}`,st.bosses.map(id=>[id,bosses[id]?.name||BOSS_NAME[id]||id]),st]);
@@ -39,8 +40,6 @@ const css=`
 #vpanel .room .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #vpanel .mem{display:flex;flex-wrap:wrap;gap:6px}#vpanel .mem span{padding:3px 9px;border-radius:12px;background:#1c110b;border:1px solid #5a4028;font-size:14px}
 #vpanel .mem span.ok{border-color:#8fd070;color:#c8f0a8}
-#vroom{position:fixed;top:56px;right:12px;padding:8px 12px;background:#1a0f08d8;border:1px solid #b08840;border-radius:6px;color:#f6e2b0;font:14px serif;line-height:1.6;pointer-events:none;display:none;max-width:46vw}
-#vroom b{color:#ffe7ad}#vroom .ok{color:#a8f088}
 `;
 
 const QNAME={...Object.fromEntries(QUESTS.flatMap(([,l])=>l)),...Object.fromEntries(Object.values(MOB_QUESTS).map(q=>[q.id,q.name]))};
@@ -48,16 +47,15 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
  const st=document.createElement('style');st.textContent=css;document.head.append(st);
  const prompt=document.createElement('div');prompt.id='vprompt';document.body.append(prompt);
  const toast=document.createElement('div');toast.id='vtoast';document.body.append(toast);
- const hud=document.createElement('div');hud.id='vroom';document.body.append(hud);
  const panel=document.createElement('div');panel.id='vpanel';panel.innerHTML='<section class="vp" role="dialog"></section>';document.body.append(panel);
  const box=panel.firstChild;
- let guildTab='boss',open=null,near=null,toastT=0,smithBefore='',forgeLoaded=false,forgeHost=null,dev='key';
- const key=(d,what)=>d==='pad'?{ok:'×',back:'○'}[what]:d==='touch'?{ok:'調べる',back:'戻る'}[what]:{ok:'Space',back:'Esc'}[what];
+ let guildTab='boss',open=null,near=null,toastT=0,smithBefore='',forgeLoaded=false,forgeHost=null,dev='key',picking=false;
+ const key=(d,what)=>d==='pad'?padName(what==='ok'?0:1):d==='touch'?{ok:'調べる',back:'戻る'}[what]:{ok:'Space',back:'Esc'}[what];
 
  function say(text){toast.textContent=text;toast.style.opacity=1;toastT=2.6}
  function foot(extra=''){return `<div class="vfoot"><span>${extra}</span><button type="button" data-close>戻る（${key(dev,'back')}）</button></div>`}
- function show(html,title,sub=''){box.innerHTML=`<h2>${title}<small>${sub}</small></h2>${html}`;panel.style.display='flex';exitPointer();
-  box.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);padPrev=readPad();focusFirst()}
+ function show(html,title,sub=''){picking=false;box.innerHTML=`<h2>${title}<small>${sub}</small></h2>${html}`;panel.style.display='flex';exitPointer();
+  box.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);focusFirst()}
  function focusables(){return [...box.querySelectorAll('button:not(:disabled),select,a[href]')].filter(e=>e.offsetParent)}
  function focusFirst(){const f=box.querySelector('[data-first]:not(:disabled)')||focusables()[0];f?.focus({preventScroll:false})}
 
@@ -118,19 +116,19 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   for(const [attr,to] of [['in',true],['out',false]])box.querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=async()=>{const id=b.dataset[attr];let m;try{await moveItem(id,to);m=to?`${shopItems[id].name}をポーチに入れました。`:`${shopItems[id].name}をボックスにしまいました。`}catch(err){m=err.message}itembox(m);box.querySelector(`[data-${attr}="${id}"]`)?.focus()})}
  function pick(title,list,cur,done){let html='<div class="vbody">';
   for(const [id,name] of list)html+=`<div class="row"><strong>${name}${id===cur?'　【装備中】':''}</strong><button type="button" data-pick="${id}" ${id===cur?'disabled':''}>これにする</button></div>`;
-  show(html+'<p class="msg" role="status"></p></div>'+foot(''),title,'');
+  show(html+'<p class="msg" role="status"></p></div>'+foot(''),title,'');picking=true;
   box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await done(b.dataset.pick)}catch(err){box.querySelector('.msg').textContent=err.message;b.disabled=false}});
   const back=document.createElement('button');back.type='button';back.textContent='ボックスへ戻る';back.onclick=()=>itembox();box.querySelector('.vfoot,.foot')?.prepend(back);
   box.querySelector('[data-pick]:not(:disabled)')?.setAttribute('data-first','');focusFirst()}
  function reloadAt(spot){const q=new URLSearchParams(location.search);q.set('village',spot);location.href='hunt3d.html?'+q}
- function renderHud(){if(!net||net.status!=='in'){hud.style.display='none';return}hud.style.display='block';
-  hud.innerHTML=`<b>部屋 ${net.code}</b>　${net.quest?'受注中：'+(QNAME[net.quest]||net.quest):'クエスト未受注'}<br>${net.members().map(m=>`<span class="${m.ready?'ok':''}">${m.id.toUpperCase()}${m.me?'(あなた)':''} ${m.ready?'✓準備完了':'準備中'}</span>`).join('　')}`}
+ // メニューの中に出す、部屋のようす
+ const room=()=>net?.status!=='in'?'':`部屋 ${net.code}　${net.quest?'受注中：'+(QNAME[net.quest]||net.quest):'クエスト未受注'}\n${net.members().map(m=>`${m.id.toUpperCase()}${m.me?'（あなた）':''} ${m.ready?'✓準備完了':'準備中'}`).join('　')}`;
  // よろず屋
  function shop(msg=''){const s=progress();let html='<div class="vbody">';
   for(const [id,it] of Object.entries(shopItems)){const have=s.items[id]||0;
    html+=`<div class="row"><strong>${it.name}　<span style="font-weight:normal">${it.price}文</span></strong><small>${it.text}　ポーチ ${have}/${it.max}　ボックス ${s.box[id]||0}</small><button type="button" data-buy="${id}" ${s.money<it.price?'disabled':''}>買う</button></div>`}
   html+=`<p class="msg" role="status">${msg}</p></div>`;
-  show(html+foot('狩りで納刀中に □（V・回復ボタン）で飲めます'),'よろず屋',`所持金 ${s.money}文`);
+  show(html+foot(`狩りで納刀中に ${dev==='pad'?padName(4):'V・回復ボタン'} で飲めます`),'よろず屋',`所持金 ${s.money}文`);
   box.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{let m;try{const where=await buyItem(b.dataset.buy);m=`${shopItems[b.dataset.buy].name}を買いました。`+(where==='box'?'（ポーチがいっぱいなのでボックスへ）':'')}catch(e){m=e.message}shop(m);box.querySelector(`[data-buy="${b.dataset.buy}"]`)?.focus()})}
  // 鍛冶屋（今までの鍛冶屋の画面をそのまま入れる）
  async function smith(){const s=progress();smithBefore=JSON.stringify([s.weapon,s.armor]);
@@ -147,10 +145,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
    say(net?.status==='in'?'集会所でクエストを受注してね':'狩りに出るときは、集会所で依頼を受けてね');return}
   open=spot.id;({guild,shop,smith,box:itembox})[spot.id]()}
 
- // パッド・キーボードでの選択
- let padPrev={};
- function readPad(){const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g&&g.connected):null;if(!gp)return {};const b=i=>gp.buttons[i]?.pressed;
-  return {ok:b(0),back:b(1),up:b(12)||gp.axes[1]<-.6,down:b(13)||gp.axes[1]>.6,left:b(14)||gp.axes[0]<-.6,right:b(15)||gp.axes[0]>.6}}
+ // キーボードでの選択（コントローラーは pad-nav.js）
  function move(dir){const f=focusables();if(!f.length)return;const i=f.indexOf(document.activeElement);const el=document.activeElement;
   if((dir==='left'||dir==='right')&&el?.tagName==='SELECT'){el.selectedIndex=Math.max(0,Math.min(el.options.length-1,el.selectedIndex+(dir==='right'?1:-1)));el.dispatchEvent(new Event('change'));return}
   const n=i<0?0:Math.max(0,Math.min(f.length-1,i+(dir==='down'||dir==='right'?1:-1)));f[n].focus();f[n].scrollIntoView({block:'nearest'})}
@@ -162,20 +157,19 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   else if((k==='ArrowLeft'||k==='ArrowRight')&&document.activeElement?.tagName==='SELECT'){e.preventDefault();move(k==='ArrowLeft'?'left':'right')}
   else if(k==='Space'&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();activate()}},true);
  panel.addEventListener('pointerdown',e=>{if(e.target===panel)close()});
- let repeat=0;
- function padNav(dt){const p=readPad();const edge=k=>p[k]&&!padPrev[k];
-  if(edge('back'))close();else if(edge('ok'))activate();
-  for(const d of ['up','down','left','right']){if(edge(d)){move(d);repeat=.35}else if(p[d]){repeat-=dt;if(repeat<=0){move(d);repeat=.12}}}
-  padPrev=p}
-
  return {
   busy:()=>Boolean(open),
-  say,refresh(){renderHud();if(open==='guild')guild()},
+  say,room,panel:box,
+  // 一つ前へ戻る（えらぶ画面からはボックスへ、ほかは閉じる）
+  back(){if(picking)itembox();else close()},
+  tab(by){if(open==='guild'){guildTab=guildTab==='boss'?'mob':'boss';guild();box.querySelector(`[data-tab="${guildTab}"]`)?.focus()}
+   else if(open==='smith'){const s=box.querySelector('#forge-boss');if(s){s.selectedIndex=(s.selectedIndex+by+s.options.length)%s.options.length;s.dispatchEvent(new Event('change'))}}},
+  refresh(){if(open==='guild')guild()},
   update(dt,H,talk,d){dev=d;if(toastT>0){toastT-=dt;if(toastT<=0)toast.style.opacity=0}
-   if(open){padNav(dt);prompt.style.display='none';return}
+   if(open){prompt.style.display='none';return}
    near=null;let best=1e9;for(const s of spots){const dd=Math.hypot(H.x-s.x,H.z-s.z);if(dd<s.r&&dd<best){best=dd;near=s}}
    if(near){const verb=near.id==='gate'&&net?.status==='in'&&net.quest?(net.ready?'準備完了を取り消す':'準備完了にする'):near.verb;prompt.style.display='flex';prompt.innerHTML=`<b>${key(d,'ok')}</b>${near.name}<small>${verb}</small>`}else prompt.style.display='none';
    if(talk&&near)enter(near)},
-  help(d){return d==='pad'?'左スティック 移動　R1 走る　右スティック カメラ　× 話す・調べる':d==='touch'?'左側をなぞって移動　右側をなぞってカメラ　調べるボタンで話す':'WASD 移動　Shift 走る　マウス／ドラッグ カメラ　Space・E 話す・調べる'},
+  help(d){return d==='pad'?`左スティック 移動　${padName(5)} 走る　右スティック カメラ　${padName(0)} 話す・調べる　${padName(8)} 装備　${padName(9)} メニュー`:d==='touch'?'左下のスティックで移動　画面をなぞってカメラ　話す・調べるボタンで話す':'WASD 移動　Shift 走る　マウス／ドラッグ カメラ　Space・E 話す・調べる'},
  };
 }

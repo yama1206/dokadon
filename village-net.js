@@ -1,7 +1,7 @@
 // ===== 村のマルチプレイ（村がそのまま集会所） =====
 // ホスト(p1)が部屋の状態（受注中のクエスト・準備完了）と全員の位置をまとめて配る。
 // 全員が準備完了になったら、ホストが出発の合図を出して狩り場へ。
-import {createPeerRoom} from './peer-battle.js?v=0.98.0';
+import {createPeerRoom} from './peer-battle.js?v=0.99.0';
 
 export function createVillageNet({capture,buildRemote,onChange,toast}){
  let room=null,role=null,me=null,code=null,status='none',sendT=0,error='';
@@ -9,7 +9,7 @@ export function createVillageNet({capture,buildRemote,onChange,toast}){
  const remotes=new Map();                         // id -> {model,target,loading}
  let myReady=false,departing=false,lastControl=null;
 
- function url(extra){const q=new URLSearchParams({v:'0.98.0',...extra});const current=new URLSearchParams(location.search);for(const key of ['netfast','netdebug','quality','sex'])if(current.has(key))q.set(key,current.get(key));return 'hunt3d.html?'+q}
+ function url(extra){const q=new URLSearchParams({v:'0.99.0',...extra});const current=new URLSearchParams(location.search);for(const key of ['netfast','netdebug','quality','sex'])if(current.has(key))q.set(key,current.get(key));return 'hunt3d.html?'+q}
  function remember(){const q=new URLSearchParams(location.search);if(room){q.set('room',role);q.set('code',code)}else{q.delete('room');q.delete('code')}history.replaceState(null,'','?'+q)}
 
  async function open(r,c){if(room)leave();status='connecting';error='';onChange();
