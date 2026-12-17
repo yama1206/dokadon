@@ -350,6 +350,22 @@ export function growGrass(T, scene, time, lite, grass) {
   return tufts;
 }
 
+export function floating(T, random, time, count, color) { // ただよう光の粒。カメラのまわりだけに出す
+  const pos = []; for (let i = 0; i < count; i++) pos.push(random()*36, random()*7, random()*36);
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  const dots = new T.Points(g, new T.ShaderMaterial({transparent:true, depthWrite:false, blending:T.AdditiveBlending, fog:false, uniforms:{time},
+    vertexShader:`uniform float time;varying float vA;
+      void main(){vec3 p=position;p.x+=time*.35+sin(time*.6+position.z)*.6;p.z+=time*.2+cos(time*.5+position.x)*.6;p.y=.3+mod(p.y+time*.12,7.);
+        p.xz=mod(p.xz-cameraPosition.xz,36.)-18.+cameraPosition.xz;vec4 v=viewMatrix*vec4(p,1.);
+        vA=(.5+.5*sin(time*1.3+position.x*9.))*smoothstep(18.,11.,-v.z)*smoothstep(1.5,4.,-v.z);
+        gl_PointSize=clamp(60./max(-v.z,.1),2.,9.);gl_Position=projectionMatrix*v;}`,
+    fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(${color.map(v => v.toFixed(2))},(1.-smoothstep(.2,1.,d))*vA*.7);
+        #include <colorspace_fragment>
+      }`}));
+  dots.frustumCulled = false; dots.renderOrder = 3;
+  return dots;
+}
+
 export function lightUp(T, scene, {fog, sky, ground, fill, sun:color, power}) {
   scene.fog = new T.Fog(...fog);
   scene.add(new T.HemisphereLight(sky, ground, fill));

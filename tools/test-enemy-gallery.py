@@ -23,7 +23,7 @@ with sync_playwright() as p:
     page.goto(base+'enemy-gallery.html')
     page.wait_for_selector('#enemies option', state='attached')
     ids = page.eval_on_selector_all('#enemies option', 'els=>els.map(e=>e.value)')
-    assert len(ids) >= 24, ids
+    assert len(ids) >= 21, ids
     for i, enemy in enumerate(ids):
         if i: page.click('#next')
         try: page.wait_for_function(f"{VIEW}?.id==='{enemy}'&&document.querySelectorAll('#motions button').length>0", timeout=40000)

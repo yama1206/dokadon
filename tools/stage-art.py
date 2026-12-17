@@ -10,6 +10,7 @@
   python tools/stage-art.py selftest                             継ぎ目消しの計算を確かめる（ComfyUI 不要）
 
 --place forest を付けると、ステージ2の森林用の絵になる（tree は葉・シダ・つた・巨木・樹皮。atlas もこの順に渡す）。
+--place swamp はステージ3の沼地用（tree は葉・ガマ・たれる苔・マングローブ・樹皮）。
 元画像と途中の画像はリポジトリの外に置く。同じ名前のファイルがあれば作り直さない。
 """
 import argparse, io, json, os, random, time, urllib.parse, urllib.request, uuid
@@ -73,6 +74,33 @@ FOREST = {
            'low ferns and bushes in an unbroken band along the bottom edge, horizon level across the lower third, strong sense of depth, '
            'no water, no path, no buildings, no people, no creatures, no foreground objects, ',
 }
+
+# ステージ3の沼地の言葉（--place swamp）。石と崖は草原の絵を使う
+SWAMP = {
+    'ground': {
+        'grass': 'seamless game ground texture of a swamp bog floor, strictly top-down view straight from above, damp olive green moss, '
+                 'short flattened marsh grass and tiny duckweed leaves, close shades of muted olive green, evenly distributed, even flat lighting, ',
+        'dirt': 'seamless game ground texture of wet swamp mud, strictly top-down view straight from above, smooth dark brown soft mud with '
+                'small rotten leaves, thin roots and soft dents, muted grey brown colors, evenly distributed, even flat lighting, ',
+    },
+    'tree': {
+        'leaf': 'one single dense drooping tuft of swamp cypress foliage, many fine feathery twigs with small olive green leaves hanging softly, '
+                'leafy irregular outline, muted yellow green on top and deep green shade below, no trunk, no flowers, centered, fills most of the picture, ',
+        'reed': 'one single clump of tall cattail reeds, many long narrow upright green blades and several brown cattail heads spreading slightly from '
+                'one center point at the bottom, side view, no water, no soil, no pot, centered, fills most of the picture, ',
+        'moss': 'one single hanging curtain of spanish moss, many thin ragged grey green strands hanging straight down from the top edge, '
+                'strands of different length, pointed irregular lower outline, no branch, centered, fills most of the picture, ',
+        'tree': 'one single complete old swamp mangrove tree, twisted dark grey trunk standing on many tall arching stilt roots, crooked branches, '
+                'sparse olive green leafy clumps with hanging moss, side view, no water, no ground, centered, ',
+    },
+    'bark': ('seamless game texture of old swamp tree bark, strictly flat frontal close-up view filling the whole picture, twisted vertical ridges and deep furrows, '
+             'dark grey brown, damp, thin olive moss in the furrows, evenly distributed, even flat lighting, '),
+    'far': 'very wide panoramic view of a vast misty swamp forest, rows of twisted mangrove and cypress trees with hanging moss fading one behind another into pale '
+           'yellow green fog, hazy glowing overcast sky in the upper part of the picture, reeds and low bushes in an unbroken band along the bottom edge, '
+           'horizon level across the lower third, mysterious but beautiful mood, strong sense of depth, '
+           'no path, no buildings, no people, no creatures, no foreground objects, ',
+}
+PLACES = {'meadow': {'ground': GROUND, 'tree': TREE, 'bark': BARK, 'far': FAR}, 'forest': FOREST, 'swamp': SWAMP}
 
 
 def call(path, body=None, timeout=60, kind='application/json'):
@@ -328,10 +356,10 @@ def main():
     parser.add_argument('paths', nargs='*')
     parser.add_argument('--seeds', type=int, default=3)
     parser.add_argument('--base', default='stage1')
-    parser.add_argument('--place', choices=['meadow', 'forest'], default='meadow')
+    parser.add_argument('--place', choices=list(PLACES), default='meadow')
     parser.add_argument('--size', type=int, default=1024)
     args = parser.parse_args()
-    words = FOREST if args.place == 'forest' else {'ground': GROUND, 'tree': TREE, 'bark': BARK, 'far': FAR}
+    words = PLACES[args.place]
     if args.command == 'selftest':
         return selftest()
     if args.command == 'tile':
@@ -342,7 +370,7 @@ def main():
         return save_new(panorama(Image.open(left), Image.open(right), random.Random(args.base).randrange(2**31), words=words['far']), target)
     if args.command == 'atlas':
         *sources, target = args.paths
-        return save_new(atlas(*map(Image.open, sources), whole=args.place == 'forest'), target)
+        return save_new(atlas(*map(Image.open, sources), whole=args.place != 'meadow'), target)
     if args.command == 'erase':
         source, target, *boxes = args.paths
         boxes = [tuple(map(int, b.split(','))) for b in boxes]

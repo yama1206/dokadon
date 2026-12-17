@@ -1,8 +1,8 @@
 // ===== ステージ2「緑風の森林」の景色：苔むした巨木に囲まれた、木もれ日の広場 =====
 // 仕組みは stage-kit.js。ここは森の形と、置く物を決める。
 // 遠景は img/3d/stages/forest/far.webp を置き換えるだけで替わる。石と崖の絵は草原と同じ物を使う。
-import {apart, buildLand, buildSky, bushShape, cards, farTree, foliageMaterial, growGrass, lightUp, loadTextures, merge, mix, natureMaterial, patchShaders, pie, placer,
-  rockGeometry, scatter, seeded, stageOf, steepness, step, treePicture, tubes} from './stage-kit.js?v=0.81.1';
+import {apart, buildLand, buildSky, bushShape, cards, farTree, floating, foliageMaterial, growGrass, lightUp, loadTextures, merge, mix, natureMaterial, patchShaders, pie, placer,
+  rockGeometry, scatter, seeded, stageOf, steepness, step, treePicture, tubes} from './stage-kit.js?v=0.87.0';
 
 const DIR = './img/3d/stages/forest/', SHARED = './img/3d/stages/meadow/';
 // 画像と、読めない時の色
@@ -93,21 +93,6 @@ function sunbeams(T, random, time) { // 木もれ日の光の柱。広場の真�
   beams.frustumCulled = false; beams.renderOrder = 3;
   return beams;
 }
-function pollen(T, random, time, count) { // ただよう光の粒。カメラのまわりだけに出す
-  const pos = []; for (let i = 0; i < count; i++) pos.push(random()*36, random()*7, random()*36);
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-  const dots = new T.Points(g, new T.ShaderMaterial({transparent:true, depthWrite:false, blending:T.AdditiveBlending, fog:false, uniforms:{time},
-    vertexShader:`uniform float time;varying float vA;
-      void main(){vec3 p=position;p.x+=time*.35+sin(time*.6+position.z)*.6;p.z+=time*.2+cos(time*.5+position.x)*.6;p.y=.3+mod(p.y+time*.12,7.);
-        p.xz=mod(p.xz-cameraPosition.xz,36.)-18.+cameraPosition.xz;vec4 v=viewMatrix*vec4(p,1.);
-        vA=(.5+.5*sin(time*1.3+position.x*9.))*smoothstep(18.,11.,-v.z)*smoothstep(1.5,4.,-v.z);
-        gl_PointSize=clamp(60./max(-v.z,.1),2.,9.);gl_Position=projectionMatrix*v;}`,
-    fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(.95,1.,.6,(1.-smoothstep(.2,1.,d))*vA*.7);
-        #include <colorspace_fragment>
-      }`}));
-  dots.frustumCulled = false; dots.renderOrder = 3;
-  return dots;
-}
 
 // ---------- 置く ----------
 function plants(T, scene, tex, time, lite) {
@@ -166,7 +151,7 @@ export function buildStage({T, scene, lite = false}) {
   scene.add(sky); scene.userData.sky = sky;
   lightUp(T, scene, {fog:[0x8fbd9c, 38, 210], sky:0xe2f7e4, ground:0x6f8a52, fill:1.85, sun:0xffefc4, power:2.5});
   scene.add(buildLand(T, natureMaterial(T, tex, 'land', LOOK), LAND));
-  const count = lite ? 50 : 110, dots = pollen(T, random, time, count);
+  const count = lite ? 50 : 110, dots = floating(T, random, time, count, [.95, 1, .6]);
   scene.add(sunbeams(T, random, time), dots);
   return stageOf({height:landHeight, time, tufts:plants(T, scene, tex, time, lite), quality:ratio => dots.geometry.setDrawRange(0, Math.ceil(count*ratio))});
 }

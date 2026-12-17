@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {starterArmorSet,armorRecipe} from './progression.js?v=0.86.0';
-import {catalog,newCharacter} from './lib/jsm/dokadon/wardrobe.js?v=0.86.0';
+import {starterArmorSet,armorRecipe} from './progression.js?v=0.87.0';
+import {catalog,newCharacter} from './lib/jsm/dokadon/wardrobe.js?v=0.87.0';
 
 export function hunterPreview(canvas){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
