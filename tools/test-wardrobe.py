@@ -210,6 +210,7 @@ with sync_playwright() as pw:
         page.select_option('#sex',sex);ready()
         # The drawn faces are gone; whatever does not fit the body falls back to its first face.
         assert page.eval_on_selector_all('#look-face option','o=>o.map(x=>+x.value)')==list(faces)
+        assert page.eval_on_selector_all('#look-face option','o=>o.map(x=>x.textContent)')==[str(n+1) for n in range(len(faces))]
         assert page.locator('#look-face').input_value()==str(faces[0])
         for n,i in enumerate(faces):
             page.select_option('#look-face',str(i));ready();page.select_option('#look-eyes',str(n%5));ready()

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {activeAttackArea,areaProgress} from './boss-battle.js?v=0.72.0';
+import {activeAttackArea,areaProgress} from './boss-battle.js?v=0.72.1';
 
 export class BossTelegraph {
   constructor(scene) {
