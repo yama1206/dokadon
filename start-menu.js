@@ -1,9 +1,9 @@
-import {progress, savedHunter, saveHunter} from './progression.js?v=0.84.0';
-import {APPEARANCE, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.84.0';
+import {progress, savedHunter, saveHunter} from './progression.js?v=0.86.0';
+import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.86.0';
 import {readGraphics, saveGraphics} from './game-settings.js?v=0.83.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.84.0';
+const home='hunt3d.html?village&v=0.86.0';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
@@ -31,7 +31,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.84.0');
+  const module=await import('./hunter-preview.js?v=0.86.0');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   await display.update({...draft});
@@ -40,13 +40,17 @@ async function preview(){
 }
 function setup(next){
  mode=next;expectedSave=savedHunter();closeOnReturn=mode==='edit'?'settings':'menu';
- draft=mode==='new'?normalizeAppearance():readAppearance();
+ draft=mode==='new'?normalizeAppearance({skin:NEW_HUNTER_SKIN}):readAppearance();
  $('setup-heading').textContent=mode==='edit'?'猟師の外見・名前':'猟師を作る';
  $('hunter-name').value=mode==='new'?'':progress().hunterName;
  $('hunter-name').setCustomValidity('');
  $('body-type').value=draft.sex;
  chooseHair();
  chooseFaces();
+ for(const [id,key] of [['hair-color','hairColor'],['skin-pick','skin']]){
+  $(id).replaceChildren(...APPEARANCE[key].map((option,i)=>new Option(option.name,i)));
+  $(id).value=draft[key];
+ }
  $('overwrite').hidden=mode!=='new'||!expectedSave;
  $('replace-save').checked=false;$('replace-save').required=!$('overwrite').hidden;
  $('enter').textContent=mode==='edit'?'変更を保存':mode==='new'&&expectedSave?'上書きして猟火の里へ':'決定して猟火の里へ';
@@ -62,6 +66,8 @@ $('quality').onchange=()=>{try{saveGraphics($('quality').value);notice('画質�
 $('body-type').onchange=()=>{draft.sex=$('body-type').value;chooseFaces();chooseHair();preview()};
 $('face-pick').onchange=()=>{draft.face=Number($('face-pick').value);preview()};
 $('hair-pick').onchange=()=>{draft.hair=Number($('hair-pick').value);preview()};
+$('hair-color').onchange=()=>{draft.hairColor=Number($('hair-color').value);preview()};
+$('skin-pick').onchange=()=>{draft.skin=Number($('skin-pick').value);preview()};
 for(const which of ['face','full'])$(which+'-view').onclick=()=>{
  for(const key of ['face','full'])$(key+'-view').setAttribute('aria-pressed',String(key===which));
  display?.frame(which);

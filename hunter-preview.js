@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {catalog,newCharacter} from './lib/jsm/dokadon/wardrobe.js?v=0.85.0';
+import {starterArmorSet,armorRecipe} from './progression.js?v=0.86.0';
+import {catalog,newCharacter} from './lib/jsm/dokadon/wardrobe.js?v=0.86.0';
 
 export function hunterPreview(canvas){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
@@ -8,7 +9,7 @@ export function hunterPreview(canvas){
  scene.add(new T.HemisphereLight(0xfff6ed,0xaab7cf,2));
  const key=new T.DirectionalLight(0xffe9cc,1.65);key.position.set(2,4,5);scene.add(key);
  const sets=catalog();let current=null,serial=0,view='face';
- const outfit={head:'none',body:'cloth',waist:'none',arm:'none',leg:'none'};
+ const outfit=Object.fromEntries(Object.entries(starterArmorSet).map(([slot,id])=>[slot,armorRecipe(id,slot).modelSet]));
  function draw(){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(!w||!h)return;

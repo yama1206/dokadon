@@ -80,6 +80,8 @@ function inferCleared(stored) {
 }
 
 export const starterArmor='cloth';
+export const starterArmorSet=Object.freeze(Object.fromEntries(clothSeries.map(([id,,slot])=>[slot,id])));
+const starterOwnership=Object.fromEntries(Object.values(starterArmorSet).map(id=>[id,true]));
 export function savedHunter() {
   try {
     const raw=localStorage.getItem(saveKey);
@@ -92,8 +94,8 @@ function normalizeName(name) {
   return text&&Array.from(text).length<=16&&!/[\p{Cc}\p{Cf}]/u.test(text)?text:'';
 }
 function stateFrom(stored) {
-  return { materials: stored?.materials || {}, crafted: {...stored?.crafted,[starterArmor]:true},
-    armor: stored?.armor || {body:starterArmor}, weapon: stored?.weapon || starterWeapon.id,
+  return { materials: stored?.materials || {}, crafted: stored?{...stored.crafted,[starterArmor]:true}:{...starterOwnership},
+    armor: stored?(stored.armor||{body:starterArmor}):{...starterArmorSet}, weapon: stored?.weapon || starterWeapon.id,
     money: stored?.money ?? 300, items: stored?.items || {potion: 2}, box: stored?.box || {},
     cleared: stored?.cleared || inferCleared(stored), hunterName:normalizeName(stored?.hunterName) };
 }
