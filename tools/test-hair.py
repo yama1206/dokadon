@@ -39,6 +39,18 @@ with sync_playwright() as pw:
             page.select_option('#look-hair',i);ready()
             r=page.evaluate(CHECK)
             assert r and r['ok'] and any('head' in n for n in r['names']),(lod,i,r)
+    # Head coverage controls whether the chosen hair can be rendered.
+    for set_id,sex,style,expected in (
+        ('cloth','male','3',True),('leather','female','9',True),('leather','male','3',True),
+        ('forest_rabbit','female','9',False),('thunder_eel','male','3',False)):
+        page.goto(f'{args.origin}/wardrobe.html?set={set_id}&sex={sex}');ready()
+        page.select_option('#look-helm','0');ready()
+        for lod in ('near','far'):
+            page.select_option('#lod',lod);ready()
+            page.select_option('#look-hair',style);ready()
+            r=page.evaluate(CHECK)
+            assert bool(r)==expected,(set_id,sex,lod,r)
+            if r: assert r['ok'] and any('head' in n for n in r['names']),(set_id,sex,lod,r)
     if args.shot:
         import io
         from PIL import Image

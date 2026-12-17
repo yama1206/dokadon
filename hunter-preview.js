@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {catalog,newCharacter} from './lib/jsm/dokadon/wardrobe.js?v=0.84.0';
+import {catalog,newCharacter} from './lib/jsm/dokadon/wardrobe.js?v=0.85.0';
 
 export function hunterPreview(canvas){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
