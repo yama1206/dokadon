@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="./no-zoom.js?v=0.95.1"></script>
 <title>禍獣討伐録</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
@@ -122,7 +122,7 @@ import { weaponMoves, controlHelp } from './lib/jsm/dokadon/hunter-moves.js';
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.88.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.95.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.95.1',$=id=>document.getElementById(id);
 $('pzgallery').addEventListener('click',()=>window.open('wardrobe.html?v='+VER,'_blank','noopener'));
 const trialParams=new URLSearchParams(location.search);
 const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
@@ -797,7 +797,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  }catch(error){if(STUDIO_FIT)throw error;console.warn('防具画像一覧を取得できません',error)}
  const active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
  if(!STUDIO_FIT){
-  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.95.0');
+  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.95.1');
   const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
   const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
   try{
