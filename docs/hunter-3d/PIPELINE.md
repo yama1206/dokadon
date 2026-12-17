@@ -65,6 +65,9 @@ blender -b --factory-startup --python-exit-code 1 -P tools/bake-far-lod.py -- pr
 
 画像がフォルダーにない顔は、face-pictures.js の今の行をそのまま残す。三面図の女の子の顔は `tools/face-sheet.py` が描く（大きさが足りない絵を測って描き直す例）。
 
+### 装備に一体化している髪の色
+鎧犀・暴角牛・大猪の頭防具は、元の髪型を維持したまま選択中の髪色を反映する。男女ごとの頭スロットに `bakedHair` を指定し、wardrobe.js の `bakedHairProfiles` で髪の位置と塗りを絞る。角や甲殻、結び目の帯、肌、顔は着色対象にしない。近遠モデルの前・横・背面で、白や桃色など判別しやすい色を使って境界を検品する。閉じた兜にこの指定を使わない。
+
 ### 髪型を追加する（v0.70.0以降）
 
 1. `lib/jsm/dokadon/hair.js` の `STYLES` の末尾に足す。`front` は前髪で [生え際の角度, 毛先の角度, 毛先の高さ, 幅, {lift,flare}]、`back` は後ろの段、`pull`・`tails`・`braids` は結び髪、`sway` は揺れる範囲。前髪は髪型ごとに別の形にし、毛先は高さ1.75前後（目に少しかかる）にする。
