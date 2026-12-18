@@ -1,14 +1,14 @@
-import {hairAdjustEditor} from './lib/jsm/dokadon/hair-adjust.js?v=0.118.3';
-import {progress, savedHunter, saveHunter} from './progression.js?v=0.118.3';
-import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance, hairColorHex, parseHairColor, recommendedHairColor} from './lib/jsm/dokadon/appearance.js?v=0.118.3';
+import {hairAdjustEditor} from './lib/jsm/dokadon/hair-adjust.js?v=0.118.4';
+import {progress, savedHunter, saveHunter} from './progression.js?v=0.118.4';
+import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance, hairColorHex, parseHairColor, recommendedHairColor} from './lib/jsm/dokadon/appearance.js?v=0.118.4';
 import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.104.0';
 import {runPadNav} from './pad-nav.js?v=0.104.0';
-import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.118.3';
-import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.118.3';
+import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.118.4';
+import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.118.4';
 import {closeControls, controlsBox, openControls} from './controls.js?v=0.108.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.118.3';
+const home='hunt3d.html?village&v=0.118.4';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
@@ -54,7 +54,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.118.3');
+  const module=await import('./hunter-preview.js?v=0.118.4');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);
