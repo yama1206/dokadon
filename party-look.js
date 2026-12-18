@@ -1,4 +1,4 @@
-import {HAIR_PARTS,cleanHairAdjust,WHOLE_HAIR,cleanWholeHair} from './lib/jsm/dokadon/hair-adjust.js?v=0.118.4';
+import {HAIR_PARTS,cleanHairAdjust,WHOLE_HAIR,cleanWholeHair} from './lib/jsm/dokadon/hair-adjust.js?v=0.119.11';
 // 一緒に狩る仲間の見た目：装備・武器・性別と顔を知らせ合い、動き（姿勢）を小さな整数の列で送る。
 // 見た目だけに使う。体力・当たり・ダメージの計算には使わない。
 const SLOTS=['head','body','arm','waist','leg'];
