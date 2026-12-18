@@ -9,3 +9,5 @@
 .hair-adjust summary { cursor:pointer; padding:10px 0; color:#f2d295; }
 .hair-adjust-body .hair-adjust-row input[type="range"] { padding:0; margin:0; }
 .hair-adjust :is(summary,input[type="range"]) { scroll-margin-top:54dvh; }
+
+.hair-adjust-body .hair-height-row { grid-template-columns:6.4em minmax(0,1fr) 4.1em; }

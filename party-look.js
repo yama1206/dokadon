@@ -1,4 +1,4 @@
-import {HAIR_PARTS,cleanHairAdjust} from './lib/jsm/dokadon/hair-adjust.js?v=0.114.0';
+import {HAIR_PARTS,cleanHairAdjust,cleanHairHeight} from './lib/jsm/dokadon/hair-adjust.js?v=0.117.0';
 // 一緒に狩る仲間の見た目：装備・武器・性別と顔を知らせ合い、動き（姿勢）を小さな整数の列で送る。
 // 見た目だけに使う。体力・当たり・ダメージの計算には使わない。
 const SLOTS=['head','body','arm','waist','leg'];
@@ -8,6 +8,7 @@ export function cleanLook(look){
  const a=look?.appearance||{},appearance={};
  for(const key of ['face','hair','hairFront','hairBack','hairColor','eyes','skin','helm'])appearance[key]=Number.isInteger(a[key])?a[key]:0;
  if(Number.isInteger(a.hairColorRgb)&&a.hairColorRgb>=0&&a.hairColorRgb<=0xffffff)appearance.hairColorRgb=a.hairColorRgb;
+ const height=cleanHairHeight(a.hairHeight);if(height!==undefined)appearance.hairHeight=height;
  for(const key of HAIR_PARTS){const tweak=cleanHairAdjust(a[key]);if(tweak)appearance[key]=tweak;}
  appearance.sex=a.sex==='male'?'male':'female';
  return {...Object.fromEntries(SLOTS.map(slot=>[slot,text(look?.[slot])])),weapon:text(look?.weapon),appearance};
