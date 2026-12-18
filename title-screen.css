@@ -1,13 +1,16 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#fff4dc;background:#171c16}
+html,body{margin:0;overflow:hidden;overscroll-behavior:none}
 .title-scene{--ivory:#fff3d8;--gold:#d9bd82;--muted:#e3d7be;--edge:max(clamp(24px,6vw,105px),env(safe-area-inset-left),env(safe-area-inset-right));color:var(--ivory);background:#111914}
 .title-scene *{box-sizing:border-box}
-.title-scene{position:relative;isolation:isolate;display:grid;min-height:100vh;min-height:100svh;align-items:center;overflow:hidden}
+.title-scene{position:relative;isolation:isolate;display:grid;grid-template-rows:minmax(0,1fr) auto;height:100vh;height:100dvh;align-items:center;overflow:hidden}
 .back,.shade,.frame{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .back{background:#263529 url('img/title/ryouka-dawn.webp?v=0.82.0') center 56%/cover no-repeat}
 .shade{background:linear-gradient(90deg,rgba(8,16,13,.92),rgba(8,16,13,.79) 25%,rgba(8,16,13,.33) 51%,transparent 73%),linear-gradient(0deg,rgba(8,14,10,.88),transparent 27%)}
 .frame{inset:15px;border:1px solid #e8cf8d44}
 .frame::before,.frame::after{content:"";position:absolute;width:24px;height:24px;border:solid var(--gold);opacity:.75}
 .frame::before{top:-1px;left:-1px;border-width:1px 0 0 1px}.frame::after{bottom:-1px;right:-1px;border-width:0 1px 1px 0}
-.title-intro{padding:clamp(26px,7vh,72px) var(--edge) clamp(88px,15vh,145px);width:min(100%,750px)}
+.title-intro{padding:max(14px,env(safe-area-inset-top)) var(--edge) 0;width:min(100%,750px)}
 .crest{display:block;width:74px;height:auto;color:var(--gold);margin-bottom:15px}
 .eyebrow{display:flex;align-items:center;gap:13px;color:var(--gold);letter-spacing:.28em;font-size:12px;font-weight:800;margin:0 0 10px}
 .eyebrow::after{content:"";width:62px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
@@ -17,12 +20,12 @@
 .title-scene a{text-decoration:none;color:inherit}
 .title-scene .start{min-width:min(300px,100%);display:inline-flex;min-height:56px;justify-content:space-between;align-items:center;gap:22px;background:linear-gradient(110deg,#ebd3a3,#b78a47);border:1px solid #f4dfb7;color:#211b12;padding:12px 18px 12px 21px;font-weight:900;letter-spacing:.08em;box-shadow:0 5px 20px #0007}
 .title-scene .start:hover{background:#ffe1a2}.start span{font-size:22px;line-height:1}
-.title-scene a:focus-visible{outline:3px solid #fff4ca;outline-offset:4px}
-.title-footer{position:absolute;z-index:1;inset:auto var(--edge) max(25px,env(safe-area-inset-bottom)) var(--edge);display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);letter-spacing:.04em;font-size:13px}
-.title-footer nav{display:flex;gap:18px;flex-wrap:wrap}.title-footer a{display:flex;align-items:center;min-height:38px}.title-footer a:hover{text-decoration:underline}
+.title-scene :is(a,button):focus-visible{outline:3px solid #fff4ca;outline-offset:4px}
+.title-footer{z-index:1;margin:0 var(--edge) max(22px,calc(env(safe-area-inset-bottom) + 10px));display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;color:var(--muted);letter-spacing:.04em;font-size:13px}
+.title-footer nav{display:flex;gap:18px;flex-wrap:wrap}.title-footer a{display:flex;align-items:center;min-height:38px;white-space:nowrap}.title-footer a:hover{text-decoration:underline}
 .preview{font-size:11px;letter-spacing:.16em;white-space:nowrap;color:#ddcc9e}
-@media (max-width:560px) and (orientation:portrait){.title-scene{align-items:end}.back{background-position:73% 50%}.shade{background:linear-gradient(0deg,#0d1510 1%,#0d1510ed 22%,#0d15106b 55%,transparent 73%)}.frame{inset:11px}.title-intro{padding-bottom:117px}.crest{width:54px;margin-bottom:9px}.title-scene h1{font-size:clamp(40px,10vw,62px)}.tag{margin:12px 0 23px}.title-footer{flex-wrap:wrap;gap:1px}.title-footer a{min-height:32px}}
-@media (orientation:landscape) and (max-height:490px){.title-scene{min-height:max(320px,100svh)}.title-intro{padding-block:16px 64px}.crest{width:51px;margin-bottom:9px}.eyebrow{font-size:10px;margin-bottom:7px}.title-scene h1{font-size:clamp(37px,7.1vw,71px)}.tag{margin:8px 0 16px}.title-scene .start{min-height:46px}.frame{inset:9px}.title-footer{bottom:max(12px,env(safe-area-inset-bottom))}}
+@media (max-width:560px) and (orientation:portrait){.title-intro{align-self:end}.back{background-position:73% 50%}.shade{background:linear-gradient(0deg,#0d1510 1%,#0d1510ed 22%,#0d15106b 55%,transparent 73%)}.frame{inset:11px}.title-intro{padding-bottom:clamp(22px,7dvh,66px)}.crest{width:54px;margin-bottom:9px}.title-scene h1{font-size:clamp(40px,10vw,62px)}.tag{margin:12px 0 23px}.title-footer{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.title-footer a{min-height:32px}}
+@media (orientation:landscape) and (max-height:490px){.title-intro{padding-block:max(8px,env(safe-area-inset-top)) 2px}.crest{width:51px;margin-bottom:9px}.eyebrow{font-size:10px;margin-bottom:7px}.title-scene h1{font-size:clamp(37px,7.1vw,71px)}.tag{margin:8px 0 16px}.title-scene .start{min-height:46px}.frame{inset:9px}.title-footer{margin-bottom:max(12px,calc(env(safe-area-inset-bottom) + 7px))}}
 
 .title-footer a{padding:0;border:0;border-radius:0;background:none;color:inherit}.title-footer a:hover,.title-footer a:focus-visible{background:none}.title-scene .start{border-radius:0}.title-scene h1{margin:0}.title-intro{min-width:0}
 
@@ -31,11 +34,27 @@
  .title-footer{font-size:12px}
 }
 @media(max-width:560px) and (orientation:portrait){
- .title-footer nav{width:100%}
- .title-intro{padding-bottom:134px}
+ .title-footer nav{grid-column:1/-1}
 }
 @media(orientation:landscape) and (max-width:700px){
  .title-footer{font-size:11px;gap:5px}
  .title-footer nav{gap:0 8px}
  .title-footer a{min-height:28px}
+}
+
+
+#title-refresh{justify-self:end;min-width:65px;min-height:44px;padding:6px 12px;
+ border:1px solid #d9bd8280;border-radius:4px;background:#172018db;color:var(--ivory);
+ font:inherit;font-weight:750;white-space:nowrap;cursor:pointer}
+#title-refresh:hover{background:#2c3828;border-color:var(--gold)}
+@media(max-height:550px) and (orientation:portrait){
+ .title-intro{padding-bottom:20px}
+ .crest{width:43px;margin-bottom:6px}
+ .tag{margin:8px 0 17px}
+ .title-footer{margin-bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px))}
+}
+@media(max-height:290px) and (orientation:landscape){
+ .crest{display:none}
+ .title-scene h1{font-size:clamp(29px,8.5vh,45px)}
+ .tag{margin:5px 0 10px}
 }
