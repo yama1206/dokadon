@@ -133,12 +133,12 @@ import { weaponMoves, moveNames, controlHelp } from './lib/jsm/dokadon/hunter-mo
 import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.108.0';
 import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.118.4';
 import {activePad,createPadNav,padDown,padStick,runPadNav} from './pad-nav.js?v=0.104.0';
-import {buildModelSword,mountGear,SW_BACK,holdWeapon,alignGrip} from './lib/jsm/dokadon/weapon-grip.js?v=0.119.6';
-import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/dokadon/weapon-models.js?v=0.119.6';
+import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/dokadon/weapon-grip.js?v=0.119.8';
+import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/dokadon/weapon-models.js?v=0.119.8';
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.118.4';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.119.6',$=id=>document.getElementById(id);
+const T=THREE,VER='0.119.8',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -2232,7 +2232,7 @@ async function dressRemoteHunter(look,id){const valid={};for(const [slot] of SLO
  // 武器を背中に負うか、手に持つか
  const hold=on=>{if(on===inHand)return;inHand=on;
   for(const [blade,hand,side] of blades){blade.position.set(0,0,0);blade.quaternion.identity();blade.scale.set(1,1,1);
-   if(on){blade.position.set(0,-.075,.01);r.J[hand].add(blade)}else{r.J.chest.add(blade);blade.applyMatrix4(SW_BACK);blade.position.x+=side;if(held.type==='hammer')blade.position.z-=.12}}};
+   if(on){blade.position.set(0,-.075,.01);r.J[hand].add(blade)}else sheatheWeapon(r.J,blade,held.type,side)}};
  hold(false);
  r.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});const label=labelSprite(String(id).toUpperCase());label.position.y=2.25;r.o.add(label);
  return {...r,hold,gear:hb.gear,get inHand(){return inHand},dispose(){r.o.removeFromParent();label.material.map.dispose();label.material.dispose();for(const list of Object.values(r.active||{}))list.forEach(a=>a.dispose());r.base?.dispose()}}}
