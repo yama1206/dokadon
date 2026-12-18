@@ -9,7 +9,7 @@ import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startClo
 import {closeControls, controlsBox, openControls} from './controls.js?v=0.108.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.119.11';
+const home='hunt3d.html?village&v=0.119.12';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
@@ -21,7 +21,7 @@ function refreshMenu(){
  $('save-label').textContent=!saved?'セーブデータはありません。':name?'狩人：'+name:'既存のセーブがあります。';
  $('new').disabled=false;$('continue').disabled=!saved;$('edit').hidden=!saved;
 }
-const hairFields=[['hair-pick','hair'],['hair-front','hairFront'],['hair-back','hairBack']];
+const hairFields=[['hair-pick','hair']];
 const angles=['front','side','back'],angleLabels=['正面','横','後ろ'];let angle=0,showCloth=true;
 function setAngle(next){
  angle=next;display?.angle(angles[angle]);
@@ -55,7 +55,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=face-edit-1');
+  const module=await import('./hunter-preview.js?v=0.119.12');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);
@@ -85,7 +85,7 @@ function setup(next){
  chooseHair();
  faceEditor.sync();$('face-adjust').open=!!draft.faceAdjust;
  hairEditor.sync();$('hair-adjust').open=[draft.hairHeight,draft.hairWidth,draft.hairVertical,draft.hairFrontAdjust,draft.hairBackAdjust].some(v=>v!==undefined);
- $('hair-details').open=!!(draft.hairFront||draft.hairBack);setAngle(0);setCloth(true);
+ setAngle(0);setCloth(true);
  chooseFaces();
  for(const [id,key] of [['hair-color','hairColor'],['skin-pick','skin']]){
   $(id).replaceChildren(...APPEARANCE[key].map((option,i)=>new Option(option.name,i)));
@@ -163,8 +163,7 @@ $('body-type').onchange=()=>{draft.sex=$('body-type').value;chooseFaces();choose
 $('face-pick').onchange=()=>{draft.face=Number($('face-pick').value);preview()};
 for(const [id,key] of hairFields)$(id).onchange=()=>{
  draft[key]=Number($(id).value);
- if(key==='hair'){draft.hairFront=0;draft.hairBack=0;chooseHair();paletteView();setAngle(0)}
- else setAngle(key==='hairBack'?2:0);
+ draft.hairFront=0;draft.hairBack=0;chooseHair();paletteView();setAngle(0);
  preview();
 };
 function setCloth(next){
