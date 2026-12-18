@@ -58,3 +58,8 @@ html,body{margin:0;overflow:hidden;overscroll-behavior:none}
  .title-scene h1{font-size:clamp(29px,8.5vh,45px)}
  .tag{margin:5px 0 10px}
 }
+
+/* スマホのみタイトル本体を約1cm右へ。右側の余白も確保する。 */
+@media (pointer:coarse) and (max-width:560px) and (orientation:portrait), (pointer:coarse) and (orientation:landscape) and (max-height:490px){
+ .title-intro{padding-left:calc(var(--edge) + 38px);padding-right:max(12px,calc(var(--edge) - 38px))}
+}
