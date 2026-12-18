@@ -1,4 +1,4 @@
-import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/dokadon/appearance.js?v=0.117.0';
+import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/dokadon/appearance.js?v=0.118.0';
 export const saveKey = 'dokadon3d_forge_v1';
 export const starterWeapon = {id:'starter', name:'鉄の大剣', slot:'weapon', type:'greatsword', attack:0};
 
