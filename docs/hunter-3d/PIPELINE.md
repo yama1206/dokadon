@@ -77,7 +77,7 @@ blender -b --factory-startup --python-exit-code 1 -P tools/bake-far-lod.py -- pr
 2. 同じ順で appearance.js の `APPEARANCE.hair` の末尾に名前を足す。並びは保存と通信に使うので途中に入れない。
 3. `python tools/test-hair.py --origin … --shot 画像.png` で確認する。
 
-v0.88.0以降、セットと独立した前髪・後ろ髪の番号も保存する。番号0はセットのまま、1〜11は既存セットのパーツ。パーツのみの追加は `hair.js` の `FRONT` または `REAR` と `APPEARANCE.hairFront/hairBack` の末尾に同じ順で足す。今後セットを増やすときは、冒頭の旧11種の展開を固定して既存パーツの番号を変えない。ヘルメットの表示判定は wardrobe.js が担当。革の頭防具には前髪だけ、閉じた兜にはどちらも表示しない。 女性用の雷鳴は元の髪を `faceOpening: "thunder-female"` で描画・影から外し、`hairFit: "thunder-circlet"` で前後の髪全体を額と耳飾りの周囲に収める。男性用の雷鳴は閉じた兜のまま。
+v0.119.12では前髪・後ろ髪の形の組み合わせを公開画面から外し、描画は髪型セット本来の造形のみを使う。部位ごとの位置・大きさの調整は残す。旧セーブとの互換性のため、v0.88.0以降のセットと独立した前髪・後ろ髪の番号も読み込み可能だが、描画には使わない。番号0はセットのまま、1〜11は既存セットのパーツ。将来再導入する場合のパーツのみの追加は `hair.js` の `FRONT` または `REAR` と `APPEARANCE.hairFront/hairBack` の末尾に同じ順で足す。今後セットを増やすときは、冒頭の旧11種の展開を固定して既存パーツの番号を変えない。ヘルメットの表示判定は wardrobe.js が担当。革の頭防具には前髪だけ、閉じた兜にはどちらも表示しない。 女性用の雷鳴は元の髪を `faceOpening: "thunder-female"` で描画・影から外し、`hairFit: "thunder-circlet"` で前後の髪全体を額と耳飾りの周囲に収める。男性用の雷鳴は閉じた兜のまま。
 
 ## 回帰試験
 
