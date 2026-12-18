@@ -59,11 +59,7 @@ html,body{margin:0;overflow:hidden;overscroll-behavior:none}
  .tag{margin:5px 0 10px}
 }
 
-/* スマホのみ背景画像を左へ約1cm。タイトル文字・ボタンは変更しない。 */
+/* スマホ縦画面のみ背景画像を左へ約1cm。横画面・タイトル文字・ボタンは変更しない。 */
 @media (pointer:coarse) and (max-width:560px) and (orientation:portrait){
  .back{background-position:calc(73% - 38px) 50%}
-}
-@media (pointer:coarse) and (orientation:landscape) and (max-height:490px){
- /* 元画像は1500×844。横に移動しても右端に空白が出ない最小幅。 */
- .back{background-size:max(calc(100% + 76px),177.725119dvh) auto;background-position:calc(50% - 38px) 56%}
 }
