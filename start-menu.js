@@ -1,13 +1,14 @@
-import {progress, savedHunter, saveHunter} from './progression.js?v=0.112.0';
-import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance, hairColorHex, parseHairColor, recommendedHairColor} from './lib/jsm/dokadon/appearance.js?v=0.112.0';
+import {hairAdjustEditor} from './lib/jsm/dokadon/hair-adjust.js?v=0.114.0';
+import {progress, savedHunter, saveHunter} from './progression.js?v=0.114.0';
+import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance, hairColorHex, parseHairColor, recommendedHairColor} from './lib/jsm/dokadon/appearance.js?v=0.114.0';
 import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.104.0';
 import {runPadNav} from './pad-nav.js?v=0.104.0';
-import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.112.0';
-import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.112.0';
+import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.114.0';
+import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.114.0';
 import {closeControls, controlsBox, openControls} from './controls.js?v=0.108.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.113.0';
+const home='hunt3d.html?village&v=0.114.0';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
@@ -53,7 +54,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.112.0');
+  const module=await import('./hunter-preview.js?v=0.114.0');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);
@@ -61,7 +62,14 @@ async function preview(){
   if(tick===revision)$('preview-status').textContent='';
  }catch(e){if(tick===revision)$('preview-status').textContent='3Dプレビューを表示できません。名前と外見は選べます。';console.warn(e)}
 }
+let hairRefresh;
+const hairEditor=hairAdjustEditor($('hair-adjust-body'),()=>draft,(key,value)=>{
+ if(!draft)return;
+ if(value)draft[key]=value;else delete draft[key];
+ clearTimeout(hairRefresh);hairRefresh=setTimeout(()=>{if(!$('setup').hidden)preview()},75);
+});
 function setup(next){
+ clearTimeout(hairRefresh);
  mode=next;expectedSave=savedHunter();closeOnReturn=mode==='edit'?'settings':'menu';
  draft=mode==='new'?normalizeAppearance({skin:NEW_HUNTER_SKIN}):readAppearance();
  $('setup-heading').textContent=mode==='edit'?'狩人の外見・名前':'狩人を作る';
@@ -69,6 +77,7 @@ function setup(next){
  $('hunter-name').setCustomValidity('');
  $('body-type').value=draft.sex;
  chooseHair();
+ hairEditor.sync();$('hair-adjust').open=!!(draft.hairFrontAdjust||draft.hairBackAdjust);
  $('hair-details').open=!!(draft.hairFront||draft.hairBack);setAngle(0);setCloth(true);
  chooseFaces();
  for(const [id,key] of [['hair-color','hairColor'],['skin-pick','skin']]){

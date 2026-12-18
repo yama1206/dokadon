@@ -1,0 +1,11 @@
+.hair-adjust { margin-block:8px; }
+.hair-adjust-body { display:grid; gap:5px; padding:0 3px 8px; }
+.hair-adjust-body label { margin:0; }
+.hair-adjust-body .hair-adjust-row { display:grid; grid-template-columns:3.7em minmax(0,1fr) 4.1em; align-items:center; gap:8px; }
+.hair-adjust-row input[type="range"] { width:100%; min-height:36px; padding:0; accent-color:#e1b77b; touch-action:pan-y; }
+.hair-adjust-row output { font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+.hair-adjust-body small { margin-block:3px; opacity:.85; }
+.hair-adjust-body button { justify-self:start; min-height:40px; }
+.hair-adjust summary { cursor:pointer; padding:10px 0; color:#f2d295; }
+.hair-adjust-body .hair-adjust-row input[type="range"] { padding:0; margin:0; }
+.hair-adjust :is(summary,input[type="range"]) { scroll-margin-top:54dvh; }

@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="./no-zoom.js?v=0.104.0"></script><!-- ホーム画面に追加した時、全部の画面を1つのアプリとして開く --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/title/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="禍獣討伐録"><meta name="theme-color" content="#171c16">
-<title>禍獣討伐録 | 狩人の支度</title><link rel="stylesheet" href="start-menu.css?v=0.112.0">
+<link rel="stylesheet" href="hair-adjust.css?v=0.114.0"><title>禍獣討伐録 | 狩人の支度</title><link rel="stylesheet" href="start-menu.css?v=0.112.0">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
 <body><main>
-<header><a href="index.html?v=0.113.0">‹ タイトルへ</a><span>禍獣討伐録</span></header>
+<header><a href="index.html?v=0.114.0">‹ タイトルへ</a><span>禍獣討伐録</span></header>
 <section class="card narrow" id="menu" aria-labelledby="menu-heading">
 <p class="kicker">猟火の里</p><h1 id="menu-heading" tabindex="-1">狩りの支度</h1>
 <p id="save-label">セーブデータを確認中…</p>
@@ -91,6 +91,7 @@
 <button type="button" aria-label="後ろ髪：次の候補" data-pick="hair-back" data-step="1">›</button>
 </div>
 </details>
+<details class="hair-adjust" id="hair-adjust"><summary>髪の位置・大きさ</summary><div class="hair-adjust-body" id="hair-adjust-body"></div></details>
 <label for="hair-color">髪色</label>
 <div class="look-stepper">
 <button type="button" aria-label="髪色：前の候補" data-pick="hair-color" data-step="-1">‹</button>
@@ -111,5 +112,5 @@
 </form>
 </section>
 <p id="notice" role="status"></p>
-</main><script type="module" src="start-menu.js?v=0.113.0"></script>
+</main><script type="module" src="start-menu.js?v=0.114.0"></script>
 </body></html>
