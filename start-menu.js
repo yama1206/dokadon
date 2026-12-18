@@ -1,9 +1,10 @@
+import {faceAdjustEditor} from './lib/jsm/dokadon/face-adjust.js?v=face-edit-1';
 import {hairAdjustEditor} from './lib/jsm/dokadon/hair-adjust.js?v=0.119.11';
-import {progress, savedHunter, saveHunter} from './progression.js?v=0.118.4';
-import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance, hairColorHex, parseHairColor, recommendedHairColor} from './lib/jsm/dokadon/appearance.js?v=0.119.11';
+import {progress, savedHunter, saveHunter} from './progression.js?v=face-edit-1';
+import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance, hairColorHex, parseHairColor, recommendedHairColor} from './lib/jsm/dokadon/appearance.js?v=face-edit-1';
 import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.104.0';
 import {runPadNav} from './pad-nav.js?v=0.104.0';
-import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.118.4';
+import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=face-edit-1';
 import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.118.4';
 import {closeControls, controlsBox, openControls} from './controls.js?v=0.108.0';
 
@@ -54,7 +55,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.119.11');
+  const module=await import('./hunter-preview.js?v=face-edit-1');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);
@@ -68,6 +69,11 @@ const hairEditor=hairAdjustEditor($('hair-adjust-body'),()=>draft,(key,value)=>{
  if(value!==undefined)draft[key]=value;else delete draft[key];
  clearTimeout(hairRefresh);hairRefresh=setTimeout(()=>{if(!$('setup').hidden)preview()},75);
 });
+const faceEditor=faceAdjustEditor($('face-adjust-body'),()=>draft,(key,value)=>{
+ if(!draft)return;
+ if(value!==undefined)draft[key]=value;else delete draft[key];
+ clearTimeout(hairRefresh);hairRefresh=setTimeout(()=>{if(!$('setup').hidden)preview()},100);
+});
 function setup(next){
  clearTimeout(hairRefresh);
  mode=next;expectedSave=savedHunter();closeOnReturn=mode==='edit'?'settings':'menu';
@@ -77,6 +83,7 @@ function setup(next){
  $('hunter-name').setCustomValidity('');
  $('body-type').value=draft.sex;
  chooseHair();
+ faceEditor.sync();$('face-adjust').open=!!draft.faceAdjust;
  hairEditor.sync();$('hair-adjust').open=[draft.hairHeight,draft.hairWidth,draft.hairVertical,draft.hairFrontAdjust,draft.hairBackAdjust].some(v=>v!==undefined);
  $('hair-details').open=!!(draft.hairFront||draft.hairBack);setAngle(0);setCloth(true);
  chooseFaces();
