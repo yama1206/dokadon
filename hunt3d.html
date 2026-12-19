@@ -116,7 +116,7 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
- completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.120.1';
+ completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.121.0';
 import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.104.0';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.94.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.119.11';
@@ -136,9 +136,9 @@ import {activePad,createPadNav,padDown,padStick,runPadNav} from './pad-nav.js?v=
 import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/dokadon/weapon-grip.js?v=0.119.10';
 import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/dokadon/weapon-models.js?v=0.119.10';
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
-import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.120.1';
+import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.121.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.120.1',$=id=>document.getElementById(id);
+const T=THREE,VER='0.121.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -818,7 +818,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  }catch(error){if(STUDIO_FIT)throw error;console.warn('防具画像一覧を取得できません',error)}
  const active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
  if(!STUDIO_FIT){
-  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.120.1');
+  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.121.0');
   const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
   const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
   try{

@@ -19,13 +19,20 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':1300,'height':1000})
     page.on('pageerror',lambda e:errors.append(str(e)))
     ready=lambda:page.wait_for_function("window.wardrobeTest?.people.length&&document.querySelector('#notice').textContent.includes('装着済み')",timeout=30000)
+    # The numbered fitting links select matching hair, face and colour without saving.
+    for i,style in enumerate(('skyBob','plait','sweep','halfUp','raven','petal','indigo','coil','wave')):
+        page.goto(f'{args.origin}/wardrobe.html?closeup&style={style}');ready()
+        assert page.evaluate("k=>localStorage.getItem(k)",KEY) is None
+        ids=[int(page.input_value('#look-'+k)) for k in ('face','hair','hairColor')]
+        assert ids==[[49,50,51,52,53,56,57,58,59][i],25+i,25+i],(style,ids)
+        assert page.evaluate(CHECK)['ok']
     for sex in ('female','male'):
         page.goto(f'{args.origin}/wardrobe.html?set=sea_dragon&sex={sex}');ready()
         page.select_option('#look-helm','1');ready()
         for lod in ('near','far'):
             page.select_option('#lod',lod);ready()
             ids=page.locator('#look-hair option').evaluate_all('os=>os.map(o=>Number(o.value))')
-            assert ids==(list(range(11)) if sex=='female' else [*range(8),*range(11,17)]),ids
+            assert ids==([*range(11),*range(25,34)] if sex=='female' else [*range(8),*range(11,17)]),ids
             seen=set()
             for i in ids:
                 page.select_option('#look-hair',str(i));ready();page.wait_for_timeout(60)
@@ -37,10 +44,10 @@ with sync_playwright() as pw:
     page.select_option('#look-helm','0');ready();page.wait_for_timeout(100);assert page.evaluate(CHECK) is None
     # Female cloth cap uses the selected hair; male and closed headgear are unchanged.
     page.goto(f'{args.origin}/wardrobe.html?set=cloth&sex=female');ready()
-    assert page.locator('#look-hair option').count()==11
+    assert page.locator('#look-hair option').count()==20
     for lod in ('near','far'):
         page.select_option('#lod',lod);ready()
-        for i in ('8','9','10'):
+        for i in ('8','9','10','25','29','32'):
             page.select_option('#look-hair',i);ready()
             r=page.evaluate(CHECK)
             assert r and r['ok'] and any('head' in n for n in r['names']),(lod,i,r)
@@ -71,7 +78,7 @@ with sync_playwright() as pw:
         sheet.save(args.shot)
     # Choose, save, and meet the same look in the hunt.
     page.goto(f'{args.origin}/wardrobe.html?set=cloth&sex=female');ready()
-    want={'face':'31','hair':'6','hairColor':'8','helm':'1'}
+    want={'face':'53','hair':'29','hairColor':'29','helm':'1'}
     for k,v in want.items():page.select_option('#look-'+k,v);ready()
     page.get_by_role('button',name='この見た目をゲームで使う').click();page.wait_for_timeout(300)
     saved=json.loads(page.evaluate('k=>localStorage.getItem(k)',KEY));print('saved',saved)

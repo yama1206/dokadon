@@ -67,6 +67,8 @@ blender -b --factory-startup --python-exit-code 1 -P tools/bake-far-lod.py -- pr
 
 画像がフォルダーにない顔は、face-pictures.js の今の行をそのまま残す。三面図の女の子の顔は `tools/face-sheet.py` が描く（大きさが足りない絵を測って描き直す例）。
 
+女性22〜30番（v0.121.0）は個別の原寸素材 `img/3d/wardrobe/faces/portrait-番号.png` と `portrait-faces.js` を優先。顔IDは49〜53、56〜59。髪なし正面図の顔を原寸の正方形に収め、tile に画像内の顔中心x、目y、横方向1単位の画素数、目から顎までの画素数を記入する。虹彩の中心間隔の半分と水平・垂直半径も画素数で指定。絵の陰影と3Dの光が重なるときは paintLight を調整する。22番の roundFace は輪郭と頭頂、耳を専用の寸法にする。顔の奥行きは他と同じく face-shapes.js で管理。
+
 ### 頭装備と選択した前髪の位置合わせ
 頭防具ごとの face の x/y/z/scale は保持する。この補正を手前の前髪にも fringeFit として適用し、頭頂ではなだらかに元の位置へ戻す。帽子の天井・前髪の収まりは hairFit、元モデルの髪や不要な面の除去は faceOpening の個別設定。大亀・蒼海竜の女性用は前後とも装着可能、男性の閉じた兜では非表示を保つ。
 
@@ -74,6 +76,8 @@ blender -b --factory-startup --python-exit-code 1 -P tools/bake-far-lod.py -- pr
 鎧犀・暴角牛・大猪の頭防具は、元の髪型を維持したまま選択中の髪色を反映する。男女ごとの頭スロットに `bakedHair` を指定し、wardrobe.js の `bakedHairProfiles` で髪の位置と塗りを絞る。角や甲殻、結び目の帯、肌、顔は着色対象にしない。近遠モデルの前・横・背面で、白や桃色など判別しやすい色を使って境界を検品する。閉じた兜にこの指定を使わない。
 
 ### 髪型を追加する（v0.70.0以降）
+
+v0.121.0 の女性用9種は `hair-presets.js` の PORTRAIT_CUTS に顔IDと推奨色、`hair-portraits.js` に目を基準にしたミリ単位の毛束と髪飾りを定義する。防具目録の `?closeup&style=skyBob` で試着可能。22〜30番の順に skyBob、plait、sweep、halfUp、raven、petal、indigo、coil、wave。追加する場合は保存済みのIDを動かさずに末尾へ加え、tools/test-hair.py の一覧も更新する。旧髪型ID17〜24は再利用しない。
 
 1. `lib/jsm/dokadon/hair.js` の `STYLES` の末尾に足す。`front` は前髪で [生え際の角度, 毛先の角度, 毛先の高さ, 幅, {lift,flare}]、`back` は後ろの段、`pull`・`tails`・`braids` は結び髪、`sway` は揺れる範囲。前髪は髪型ごとに別の形にし、毛先は高さ1.75前後（目に少しかかる）にする。
 2. 同じ順で appearance.js の `APPEARANCE.hair` の末尾に名前を足す。並びは保存と通信に使うので途中に入れない。
