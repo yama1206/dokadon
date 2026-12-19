@@ -12,7 +12,7 @@ CHECK='''()=>{
  const g=h.geometry,w=g.attributes.skinWeight.array,p=g.attributes.position.array;
  let ok=p.every(Number.isFinite);
  for(let i=0;i<w.length;i+=4)if(Math.abs(w[i]+w[i+1]+w[i+2]+w[i+3]-1)>.001)ok=false;
- return {ok,tri:(g.index?g.index.count:p.length/3)/3,names:c.stage.children.map(o=>o.name)};
+ return {ok,uuid:g.uuid,tri:(g.index?g.index.count:p.length/3)/3,names:c.stage.children.map(o=>o.name)};
 }'''
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel=args.channel,args=['--mute-audio'])
@@ -24,10 +24,15 @@ with sync_playwright() as pw:
         page.select_option('#look-helm','1');ready()
         for lod in ('near','far'):
             page.select_option('#lod',lod);ready()
-            for i in range(page.locator('#look-hair option').count()):
+            ids=page.locator('#look-hair option').evaluate_all('os=>os.map(o=>Number(o.value))')
+            assert ids==(list(range(11)) if sex=='female' else [*range(8),*range(11,17)]),ids
+            seen=set()
+            for i in ids:
                 page.select_option('#look-hair',str(i));ready();page.wait_for_timeout(60)
                 r=page.evaluate(CHECK);print(sex,lod,i,r and r['tri'],flush=True)
-                assert r and r['ok'] and r['tri']<(16000 if lod=='near' else 6000),(sex,lod,i,r)
+                assert r and r['uuid'] not in seen,(sex,lod,i,r)
+                seen.add(r['uuid'])
+                assert r['ok'] and r['tri']<(16000 if lod=='near' else 6000),(sex,lod,i,r)
     # With the headgear shown the armour keeps its own hair.
     page.select_option('#look-helm','0');ready();page.wait_for_timeout(100);assert page.evaluate(CHECK) is None
     # Female cloth cap uses the selected hair; male and closed headgear are unchanged.
@@ -76,6 +81,9 @@ with sync_playwright() as pw:
         page.wait_for_selector('#ld',state='hidden',timeout=30000);page.wait_for_timeout(1500)
         return page.evaluate("(()=>{let n=0;HUNT.scene.traverse(o=>{if(o.name==='hair'&&o.isMesh)n++});return {look:HUNT.H.appearance,hair:n}})()")
     got=hunt();print('hunt',got);assert all(got['look'][k]==int(v) for k,v in want.items()) and got['hair']
+    # Retired styles fall back without changing the portrait or the hair palette.
+    page.evaluate("k=>localStorage.setItem(k,JSON.stringify({face:59,sex:'female',hair:24,hairColor:24,helm:1}))",KEY)
+    got=hunt();assert got['hair'] and got['look']['hair']==0 and got['look']['face']==59 and got['look']['hairColor']==24,got
     # A save from before hairstyles.
     page.evaluate("k=>localStorage.setItem(k,JSON.stringify({face:2,sex:'male',hair:99}))",KEY)
     got=hunt();print('old save',got);assert got['look']['hair']==0 and got['look']['helm']==0 and got['look']['sex']=='male'
