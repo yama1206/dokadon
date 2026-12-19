@@ -7,7 +7,7 @@
         "near": "cloth-female-near.glb",
         "far": "cloth-female-far.glb",
         "slots": {
-          "head": {"parts":["head"],"hide":[],"hairFit":"cloth-cap","face":{"x":0,"y":0.007,"z":0.005,"scale":1.026,"neck":true},"rigid":"head"},
+          "head": {"parts":["head"],"hide":[],"hairFit":"cloth-cap","seatY":-0.008,"face":{"x":0,"y":0.007,"z":0.005,"scale":1.026,"neck":true},"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"}},
           "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
@@ -301,7 +301,7 @@
         "near": "turtle-female-near.glb",
         "far": "turtle-female-far.glb",
         "slots": {
-          "head": {"parts":["head"],"hide":[],"faceOpening":"turtle-female","hairFit":"turtle-cap","face":{"x":0,"y":0.016,"z":0.0169,"scale":1.03,"neck":true},"rigid":"head"},
+          "head": {"parts":["head"],"hide":[],"faceOpening":"turtle-female","hairFit":"turtle-cap","seatY":-0.008,"face":{"x":0,"y":0.016,"z":0.0169,"scale":1.03,"neck":true},"rigid":"head"},
           "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1},
           "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"}},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
