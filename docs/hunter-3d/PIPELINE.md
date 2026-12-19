@@ -62,6 +62,8 @@ blender -b --factory-startup --python-exit-code 1 -P tools/bake-far-lod.py -- pr
 1. 正面・髪なし・無地背景の画像で、中心x、顎y、目y、輪郭の左右、虹彩の中心と半径を測り、画像と同じフォルダーの faces.json に全員分を書く（形式は `tools/face-image.py` の先頭）。
 2. `python tools/face-image.py フォルダー` を実行する。`img/3d/wardrobe/faces/` の画像と `lib/jsm/dokadon/face-pictures.js` が書き換わる。faces.json には今までの顔も残しておく（測った値の控え：`docs/hunter-3d/faces/faces.json`。face-pictures.js は全員分を書き直すため）。
 3. 名前と `sex` を appearance.js の `APPEARANCE.face` の末尾に加える。
+4. v0.120.0 から `face-shapes.js` の同じ内部IDに、顎を0、目の高さを100mmとして鼻先・口の高さ、幅、口角、鼻や頬などの奥行きを記入する。正面の絵にない奥行きは横顔で決める。大きく口を開いている顔は `sculptFor` の opening も指定する。元絵の色・傷と造形に同じ座標を使う。
+5. `wardrobe.html?closeup&motion=bind` で正面、左右、斜め、髪や頭防具との境界を確認する。追加した数に合わせて `tools/test-face-sculpt.py` の期待値を更新し、近遠と調整範囲の検査を実行する。
 
 画像がフォルダーにない顔は、face-pictures.js の今の行をそのまま残す。三面図の女の子の顔は `tools/face-sheet.py` が描く（大きさが足りない絵を測って描き直す例）。
 
