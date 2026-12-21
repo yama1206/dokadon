@@ -57,9 +57,9 @@ with sync_playwright() as pw:
       }
       return [tested,profiles.size];
     }""")
-    assert result == [330, 55], result
+    assert result == [336, 56], result
     print('Meshes and profiles', result, flush=True)
-    for sex, count in [('male', 25), ('female', 30)]:
+    for sex, count in [('male', 25), ('female', 31)]:
         page.select_option('#sex', sex)
         ready()
         ids = page.locator('#look-face option').evaluate_all('o=>o.map(v=>v.value)')
@@ -91,7 +91,7 @@ with sync_playwright() as pw:
     page.goto(args.origin + '/hunt3d.html', wait_until='domcontentloaded')
     page.wait_for_selector('#ld', state='hidden')
     page.wait_for_function('window.HUNT?.H.clothes?.stage.children.some(o=>o.name==="face")')
-    assert page.evaluate('HUNT.H.appearance.face===59 && HUNT.H.appearance.faceAdjust.noseDepth===2')
+    assert page.evaluate('HUNT.H.appearance.face===60 && HUNT.H.appearance.faceAdjust.noseDepth===2')
     print('Appearance carried into hunt')
     browser.close()
 assert not errors, errors

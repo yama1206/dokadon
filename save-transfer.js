@@ -1,7 +1,7 @@
 // ===== セーブデータの引き継ぎ：2台を直接つないで送る（8けたの番号）か、ファイルで移す。どこのサーバーにも保存しない =====
 import {peerLibrary, opening} from './peer-battle.js?v=0.108.0';
-import {progress, savedHunter, saveKey} from './progression.js?v=0.121.0';
-import {APPEARANCE_KEY, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.121.0';
+import {progress, savedHunter, saveKey} from './progression.js?v=0.122.0';
+import {APPEARANCE_KEY, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.122.0';
 
 const BACKUP = 'dokadon3d_transfer_backup_v1', PREFIX = 'dokadon3d-save-', GAME = 'dokadon-save', LIMIT = 200_000;
 const plain = v => v && typeof v === 'object' && !Array.isArray(v) ? v : null;
