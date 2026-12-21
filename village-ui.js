@@ -53,7 +53,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
  const panel=document.createElement('div');panel.id='vpanel';panel.innerHTML='<section class="vp" role="dialog"></section>';document.body.append(panel);
  const box=panel.firstChild;
  let guildTab='story',open=null,near=null,toastT=0,smithBefore='',forgeLoaded=false,forgeHost=null,dev='key',picking=false;
- const key=(d,what)=>d==='pad'?(what==='ok'?padLabel('talk'):padName(1)):d==='touch'?{ok:'調べる',back:'戻る'}[what]:{ok:keyLabel('talk'),back:'Esc'}[what];
+ const key=(d,what)=>d==='pad'?(what==='ok'?padLabel('talk'):padName(1)):d==='touch'?{back:'戻る'}[what]:{ok:keyLabel('talk'),back:'Esc'}[what];
 
  function say(text){toast.textContent=text;toast.style.opacity=1;toastT=2.6}
  function foot(extra=''){return `<div class="vfoot"><span>${extra}</span><button type="button" data-close>戻る（${key(dev,'back')}）</button></div>`}
@@ -187,7 +187,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   update(dt,H,talk,d){dev=d;if(toastT>0){toastT-=dt;if(toastT<=0)toast.style.opacity=0}
    if(open){prompt.style.display='none';return}
    near=null;let best=1e9;for(const s of spots){const dd=Math.hypot(H.x-s.x,H.z-s.z);if(dd<s.r&&dd<best){best=dd;near=s}}
-   if(near){const verb=near.id==='gate'&&net?.status==='in'&&net.quest?(net.ready?'準備完了を取り消す':'準備完了にする'):near.verb;prompt.style.display='flex';prompt.innerHTML=`<b>${key(d,'ok')}</b>${near.name}<small>${verb}</small>`}else prompt.style.display='none';
+   if(near){const verb=near.id==='gate'&&net?.status==='in'&&net.quest?(net.ready?'準備完了を取り消す':'準備完了にする'):near.verb;prompt.style.display='flex';prompt.innerHTML=`${d==='touch'?'':`<b>${key(d,'ok')}</b>`}${near.name}<small>${verb}</small>`}else prompt.style.display='none';
    if(talk&&near)enter(near)},
   help(d){return d==='pad'?`左スティック 移動　${padLabel('dash')} 走る　右スティック カメラ　${padLabel('talk')} 話す・調べる　${padLabel('equip')} 装備　${padName(9)} メニュー`:d==='touch'?'左下のスティックで移動　画面をなぞってカメラ　話す・調べるボタンで話す':`${['up','left','down','right'].map(keyLabel).join('')} 移動　${keyLabel('dash')} 走る　マウス／ドラッグ カメラ　${keyLabel('talk')} 話す・調べる`},
  };
