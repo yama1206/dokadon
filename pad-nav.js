@@ -6,18 +6,31 @@ const NAMES = {
   xbox:['A','B','X','Y','LB','RB','LT','RT','BACK','START','L押しこみ','R押しこみ','十字↑','十字↓','十字←','十字→','Xbox','共有'],
 };
 let last = null;
-// 今使っているコントローラー（何台かある時は、さわった物）
+const connectedPads = new Map();
+window.addEventListener('gamepadconnected', ({gamepad}) => {
+  connectedPads.set(gamepad.index, gamepad);
+});
+window.addEventListener('gamepaddisconnected', ({gamepad}) => {
+  connectedPads.delete(gamepad.index);
+  if (last === gamepad.index) last = null;
+});
+const pressed = button => typeof button === 'number' ? button > .35 : button?.pressed || button?.value > .35;
 export function activePad() {
-  let pads = []; try { pads = [...(navigator.getGamepads?.() || [])].filter(p => p?.connected); } catch {}
-  const used = pads.find(p => p.buttons.some(b => b.pressed) || Math.hypot(p.axes[0] || 0, p.axes[1] || 0) > .5);
+  let slots;
+  try { slots = (navigator.getGamepads || navigator.webkitGetGamepads)?.call(navigator); } catch {}
+  const pads = Array.from(slots ?? connectedPads.values()).filter(p => p && p.connected !== false);
+  // スマホ内蔵センサーの傾きより、実際に押されたボタンを優先する。
+  const controllers = pads.filter(p => p.buttons.length);
+  const candidates = controllers.length ? controllers : pads;
+  const used = candidates.find(p => Array.prototype.some.call(p.buttons, pressed))
+    || candidates.find(p => Math.hypot(p.axes[0] || 0, p.axes[1] || 0) > .5);
   if (used) last = used.index;
-  // スマホの部品がコントローラーとして見えることがあるので、ボタンのそろった物を先に
-  return pads.find(p => p.index === last) || pads.find(p => p.buttons.length >= 10) || pads[0] || null;
+  return used || candidates.find(p => p.index === last) || candidates.find(p => p.buttons.length >= 10) || candidates[0] || null;
 }
 // 標準の並びで届かないコントローラーは、十字キーが10番目の軸で届くことがある（上から右回りに -1〜1、はなすと1より大きい）
 const HAT = {12:[7, 0, 1], 15:[1, 2, 3], 13:[3, 4, 5], 14:[5, 6, 7]};
 const hat = pad => { const v = pad.mapping === 'standard' ? 9 : pad.axes[9] ?? 9; return v > 1.1 || v === 0 ? -1 : Math.round((v+1)*3.5); };
-export const padDown = (pad, i) => Boolean(pad && (pad.buttons[i]?.pressed || pad.buttons[i]?.value > .35 || HAT[i]?.includes(hat(pad))));
+export const padDown = (pad, i) => Boolean(pad && (pressed(pad.buttons[i]) || HAT[i]?.includes(hat(pad))));
 // 丸い遊び（少しの傾きは0にして、ななめも素直に）
 export function padStick(pad, side) {
   const [a, b] = !side ? [0, 1] : pad && pad.mapping !== 'standard' && pad.axes.length >= 10 ? [2, 5] : [2, 3];

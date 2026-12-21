@@ -14,9 +14,9 @@
 <p class="eyebrow">狩猟譚</p>
 <h1 id="game">禍獣討伐録</h1>
 <p class="tag">里の灯がともる。狩りの朝が来る。</p>
-<a class="start" href="start-menu.html?v=0.122.3">猟火の里へ<span aria-hidden="true">›</span></a>
+<a class="start" href="start-menu.html?v=0.122.4">猟火の里へ<span aria-hidden="true">›</span></a>
 </div>
-<div class="title-footer"><nav aria-label="目録"><a href="wardrobe.html?v=0.122.3">防具目録</a><a href="weapon-gallery.html?v=0.121.7">武器目録</a><a href="enemy-gallery.html?v=0.108.0">獣生態録</a></nav><span class="preview">v0.122.3</span><button type="button" id="title-refresh" aria-label="タイトル画面を更新">更新</button></div>
+<div class="title-footer"><nav aria-label="目録"><a href="wardrobe.html?v=0.122.4">防具目録</a><a href="weapon-gallery.html?v=0.122.4">武器目録</a><a href="enemy-gallery.html?v=0.122.4">獣生態録</a></nav><span class="preview">v0.122.4</span><button type="button" id="title-refresh" aria-label="タイトル画面を更新">更新</button></div>
 </header>
 <script>
 document.getElementById('title-refresh').addEventListener('click', () => {
@@ -28,7 +28,7 @@ document.getElementById('title-refresh').addEventListener('click', () => {
 });
 </script>
 <script type="module">
-import {runPadNav} from './pad-nav.js?v=0.104.0';
+import {runPadNav} from './pad-nav.js?v=0.122.4';
 const start=document.querySelector('.start');
 runPadNav({first:()=>start,back(){start.focus({preventScroll:true})}});
 </script>

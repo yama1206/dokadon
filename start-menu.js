@@ -3,13 +3,13 @@ import {hairAdjustEditor} from './lib/jsm/dokadon/hair-adjust.js?v=0.119.11';
 import {progress, savedHunter, saveHunter} from './progression.js?v=0.122.0';
 import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance, hairColorHex, parseHairColor, recommendedHairColor} from './lib/jsm/dokadon/appearance.js?v=0.122.0';
 import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.104.0';
-import {runPadNav} from './pad-nav.js?v=0.104.0';
+import {runPadNav} from './pad-nav.js?v=0.122.4';
 import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.122.0';
 import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.122.0';
-import {closeControls, controlsBox, openControls} from './controls.js?v=0.108.0';
+import {closeControls, controlsBox, openControls} from './controls.js?v=0.122.4';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.122.3';
+const home='hunt3d.html?village&v=0.122.4';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
