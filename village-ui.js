@@ -27,14 +27,6 @@ const css=`
 #vpanel .vfoot{display:flex;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid #8a6438;padding-top:10px}
 #vpanel .vfoot span{font-size:13px;color:#d8b880}
 #vpanel .msg{min-height:1.2em;margin:0;color:#ffceaa;font-size:14px}
-#vpanel #forge{margin:0;border:0}
-#vpanel #forge h2{display:none}
-#vpanel #forge-items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-#vpanel #forge-items li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;padding:6px 8px;background:#1c110bcc;border:1px solid #5a4028;border-radius:6px}
-#vpanel #forge-items small{grid-column:1;color:#cfb486;font-size:12px}
-#vpanel #forge-items button{grid-area:1/2/3/3}
-#vpanel #forge-items .forge-preview{grid-area:1/3/3/4;font-size:13px}
-#vpanel #forge p{margin:4px 0;font-size:14px}
 #vpanel label{font-size:14px}
 #vpanel input{font:inherit;width:7em;min-height:40px;padding:4px 8px;border:1px solid #967047;border-radius:5px;background:#1c110b;color:#f6e2b0}
 #vpanel .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#vpanel .tabs button.on{background:#6a4220;border-color:#ffe3a4;color:#fff3d0}
@@ -52,12 +44,12 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
  const toast=document.createElement('div');toast.id='vtoast';document.body.append(toast);
  const panel=document.createElement('div');panel.id='vpanel';panel.innerHTML='<section class="vp" role="dialog"></section>';document.body.append(panel);
  const box=panel.firstChild;
- let guildTab='story',open=null,near=null,toastT=0,smithBefore='',forgeLoaded=false,forgeHost=null,dev='key',picking=false;
+ let guildTab='story',open=null,near=null,toastT=0,smithBefore='',forgeUI=null,dev='key',picking=false;
  const key=(d,what)=>d==='pad'?(what==='ok'?padLabel('talk'):padName(1)):d==='touch'?{back:'戻る'}[what]:{ok:keyLabel('talk'),back:'Esc'}[what];
 
  function say(text){toast.textContent=text;toast.style.opacity=1;toastT=2.6}
  function foot(extra=''){return `<div class="vfoot"><span>${extra}</span><button type="button" data-close>戻る（${key(dev,'back')}）</button></div>`}
- function show(html,title,sub=''){picking=false;box.innerHTML=`<h2>${title}<small>${sub}</small></h2>${html}`;panel.style.display='flex';exitPointer();
+ function show(html,title,sub=''){picking=false;forgeUI?.unmount();box.classList.remove('wide');box.innerHTML=`<h2>${title}<small>${sub}</small></h2>${html}`;panel.style.display='flex';exitPointer();
   box.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);focusFirst()}
  function focusables(){return [...box.querySelectorAll('button:not(:disabled),select,a[href]')].filter(e=>e.offsetParent)}
  function focusFirst(){const f=box.querySelector('[data-first]:not(:disabled)')||focusables()[0];f?.focus({preventScroll:false})}
@@ -151,13 +143,10 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   box.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{let m;try{const where=await buyItem(b.dataset.buy);m=`${shopItems[b.dataset.buy].name}を買いました。`+(where==='box'?'（道具袋がいっぱいなので道具蔵へ）':'')}catch(e){m=e.message}shop(m);box.querySelector(`[data-buy="${b.dataset.buy}"]`)?.focus()})}
  // 鍛冶処（今までの鍛冶処の画面をそのまま入れる）
  async function smith(){const s=progress();smithBefore=JSON.stringify([s.weapon,s.armor]);
-  show(`<div class="vbody"></div>`+foot('素材を集めて武器や防具を作ろう'),'鍛冶処',`所持金 ${s.money}文`);
-  if(!forgeHost){forgeHost=document.createElement('div');forgeHost.innerHTML=`<section id="forge" hidden><h2>鍛冶処</h2><label>装備の種類 <select id="forge-boss"></select></label><p id="forge-stock"></p><p id="forge-weapon"></p>
-   <button id="forge-starter" type="button">鉄の大剣に戻す</button><ul id="forge-items"></ul><p id="forge-status" role="status"></p></section>`}
-  box.querySelector('.vbody').append(forgeHost);
-  if(!forgeLoaded){forgeLoaded=true;await import('./forge.js?v='+ver)}else dispatchEvent(new Event('pageshow'));
-  box.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);focusFirst()}
- function close(){if(!open)return;const was=open;open=null;panel.style.display='none';box.innerHTML='';
+  show('<div class="vbody"></div>'+foot(dev==='pad'?'L1・R1 で種類を切りかえ':'素材を手に入れた相手の装備が増えていきます'),'鍛冶処',`所持金 ${s.money}文`);
+  box.classList.add('wide');
+  try{forgeUI??=await import('./forge.js?v='+ver);if(open==='smith')forgeUI.mount(box.querySelector('.vbody'))}catch(e){forgeUI=null;console.error(e);if(open==='smith')box.querySelector('.vbody').textContent='鍛冶処を開けませんでした。もう一度開いてみてください。'}}
+ function close(){if(!open)return;const was=open;open=null;forgeUI?.unmount();panel.style.display='none';box.innerHTML='';
   if(was==='smith'){const s=progress();if(JSON.stringify([s.weapon,s.armor])!==smithBefore){say('装備を替えました。');reloadAt('smith')}}}
  function enter(spot){if(spot.id==='gate'){
    if(net?.status==='in'&&net.quest){net.toggleReady();say(net.ready?'準備完了！ みんなを待っています':'準備完了を取り消しました');return}
@@ -182,7 +171,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   // 一つ前へ戻る（えらぶ画面からは道具蔵へ、ほかは閉じる）
   back(){if(picking)itembox();else close()},
   tab(by){if(open==='guild'){const tabs=['story','boss','mob'];guildTab=tabs[(tabs.indexOf(guildTab)+by+tabs.length)%tabs.length];guild();box.querySelector(`[data-tab="${guildTab}"]`)?.focus()}
-   else if(open==='smith'){const s=box.querySelector('#forge-boss');if(s){s.selectedIndex=(s.selectedIndex+by+s.options.length)%s.options.length;s.dispatchEvent(new Event('change'))}}},
+   else if(open==='smith')forgeUI?.tab(by)},
   refresh(){if(open==='guild')guild()},
   update(dt,H,talk,d){dev=d;if(toastT>0){toastT-=dt;if(toastT<=0)toast.style.opacity=0}
    if(open){prompt.style.display='none';return}
