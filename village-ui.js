@@ -1,5 +1,5 @@
 // ===== 村の画面（話しかける表示・討伐衆／鍛冶処／万屋の窓） =====
-import {STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, weaponTypes, practiceWeapon, starterWeapon, currentWeapon, equipWeapon} from './progression.js';
+import {STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon} from './progression.js?v=0.124.0';
 import {CHAPTER_ONE,storyProgress} from './story.mjs?v=0.111.0';
 import {padName} from './pad-nav.js?v=0.122.4';
 import {inputName, keyLabel, padLabel} from './controls.js?v=0.122.4';
@@ -117,7 +117,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
    b.textContent='出発！';location.href='hunt3d.html?'+q})}
  // 道具蔵：装備を替える・持っていく道具を出し入れする
  function itembox(msg=''){const s=progress(),owned=ownedEquipment(s);const cw=currentWeapon(s);
-  const wopts=[starterWeapon,...Object.keys(weaponTypes).map(t=>practiceWeapon(t)),...owned.filter(i=>i.slot==='weapon')];
+  const wopts=owned.filter(i=>i.slot==='weapon');
   let html='<div class="vbody"><h3>装備</h3>';
   html+=`<div class="row"><strong>武器：${cw.name}</strong><small>替えると里を読み直します</small><button type="button" data-wep>武器を替える</button></div>`;
   for(const [slot,label] of Object.entries(armorSlots)){const cur=armorRecipe(s.armor[slot],slot);const curId=s.crafted[cur?.id]?cur.id:'none';

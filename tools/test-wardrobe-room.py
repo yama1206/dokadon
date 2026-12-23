@@ -8,7 +8,7 @@ parser.add_argument('--channel',default='msedge')
 parser.add_argument('--shots')
 args=parser.parse_args()
 code=randrange(100000,999999)
-gear=[['forest_rabbit','female','bull_gs'],['wolf','male','practice_hammer'],['mushroom','female','practice_dual'],['boar','male','starter']]
+gear=[['forest_rabbit','female','bull_gs'],['wolf','male','iron_hammer'],['mushroom','female','iron_db'],['boar','male','iron_gs']]
 errors=[]
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel=args.channel,args=['--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding'])

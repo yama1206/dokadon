@@ -1,6 +1,6 @@
 import {MOB_GEAR, mobMaterials, skillText, stageOpen, equipment, allEquipment, armorRecipe, armorSlots, bosses, canForge, currentWeapon, equipArmor,
-  equipWeapon, forge, materials, materialText, practiceWeapon, progress, starterWeapon,
-  weaponTypes} from './progression.js';
+  equipWeapon, forge, materials, materialText, progress, starterWeapon,
+  weaponTypes} from './progression.js?v=0.124.0';
 
 const panel = document.getElementById('forge');
 const select = document.getElementById('forge-boss');
@@ -19,6 +19,9 @@ for (const [id,type] of Object.entries(weaponTypes)) select.add(new Option(type.
 for (const [id,label] of Object.entries(armorSlots)) select.add(new Option(label+'の防具','armor:'+id));
 const dropped = new Set([...Object.values(bosses).flatMap(boss => boss.materials), ...mobMaterials]);
 
+// 最初から持っている鉄の武器と同じ名前の古いデータ。持っている人にだけ見せる
+const sameName = /^(stone_|iron_blade$)/;
+
 function render() {
   const state = progress();
   const boss = bosses[select.value];
@@ -27,7 +30,7 @@ function render() {
   const recipes = group ? group.items.map(equipment).filter(Boolean) : boss ? (boss.recipes.length ? boss.recipes :
     allEquipment.filter(item => item.boss === select.value || item.modelSet === boss.set ||
       boss.equipment?.includes(item.id))) : kind === 'weapon'
-    ? [practiceWeapon(key), ...allEquipment.filter(item => item.type === key)]
+    ? allEquipment.filter(item => item.type === key && (!sameName.test(item.id) || state.crafted[item.id]))
     : allEquipment.filter(item => item.slot === key);
   const loot = group ? [...new Set(group.items.flatMap(id => Object.keys(equipment(id)?.cost || {})))] : boss ? boss.materials : Object.keys(state.materials).filter(id => state.materials[id] > 0);
   const activeWeapon = currentWeapon(state);
@@ -35,7 +38,7 @@ function render() {
   stock.textContent = loot.map(id => `${materials[id].name} ×${state.materials[id] || 0}`).join('、') || '所持素材なし';
   const rows = recipes.map(recipe => {
     const row = document.createElement('li');
-    const owned = recipe.practice || state.crafted[recipe.id];
+    const owned = state.crafted[recipe.id];
     const isWeapon = recipe.slot === 'weapon';
     const equipped = isWeapon ? activeWeapon.id === recipe.id :
       armorRecipe(state.armor[recipe.slot],recipe.slot)?.id === recipe.id;

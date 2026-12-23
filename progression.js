@@ -1,6 +1,5 @@
 import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/dokadon/appearance.js?v=0.122.0';
 export const saveKey = 'dokadon3d_forge_v1';
-export const starterWeapon = {id:'starter', name:'鉄の大剣', slot:'weapon', type:'greatsword', attack:0};
 
 async function load(path) {
   const response = await fetch(path);
@@ -51,11 +50,16 @@ const clothSeries = [
 ];
 for (const [id, name, slot, defense, cost] of clothSeries) all.set(id, {...all.get(id), id, name, slot, defense, cost, modelSet:'cloth'});
 for (const id of ['leather_cap','leather_vest','leather_gloves','leather_belt','leather_boots']) all.get(id).modelSet = 'leather';
-const practice = Object.fromEntries(Object.entries(weaponTypes).map(([type, spec]) =>
-  [type, {...starterWeapon, id:'practice_'+type, name:'訓練用'+spec.name, type, practice:true}]));
-const available = new Map([[starterWeapon.id, starterWeapon], ...Object.values(practice).map(item => [item.id,item]), ...all]);
+// 鉄の武器は最初から全種類持っている（作らなくてよい）
+const ironWeapons = {sword:'iron_sword', greatsword:'iron_gs', tachi:'iron_tachi', dual:'iron_db',
+  hammer:'iron_hammer', lance:'iron_lance', bow:'iron_bow'};
+export const starterWeapon = all.get(ironWeapons.greatsword);
+const starterWeaponOwnership = Object.fromEntries(Object.values(ironWeapons).map(id => [id, true]));
+// 0.123 までのセーブと仲間の装備にある、仮の大剣と訓練用武器のIDは、同じ種類の鉄の武器として読む
+const retired = new Map([['starter', ironWeapons.greatsword],
+  ...Object.entries(ironWeapons).map(([type, id]) => ['practice_'+type, id])]);
+const available = new Map([...all, ...[...retired].map(([old, id]) => [old, all.get(id)])]);
 export const allEquipment = [...all.values()];
-export const practiceWeapon = type => practice[type];
 export const equipment = id => available.get(id);
 
 export function armorRecipe(id, slot) {
@@ -94,8 +98,8 @@ function normalizeName(name) {
   return text&&Array.from(text).length<=16&&!/[\p{Cc}\p{Cf}]/u.test(text)?text:'';
 }
 function stateFrom(stored) {
-  return { materials: stored?.materials || {}, crafted: stored?{...stored.crafted,[starterArmor]:true}:{...starterOwnership},
-    armor: stored?(stored.armor||{body:starterArmor}):{...starterArmorSet}, weapon: stored?.weapon || starterWeapon.id,
+  return { materials: stored?.materials || {}, crafted: {...(stored?{...stored.crafted,[starterArmor]:true}:starterOwnership),...starterWeaponOwnership},
+    armor: stored?(stored.armor||{body:starterArmor}):{...starterArmorSet}, weapon: retired.get(stored?.weapon) || stored?.weapon || starterWeapon.id,
     money: stored?.money ?? 300, items: stored?.items || {potion: 2}, box: stored?.box || {},
     cleared: stored?.cleared || inferCleared(stored), hunterName:normalizeName(stored?.hunterName) };
 }
@@ -183,16 +187,16 @@ export function equipArmor(slot, id) {
 export function equipWeapon(id) {
   return change(state => {
     const weapon = available.get(id);
-    if (weapon?.slot !== 'weapon' || (id !== starterWeapon.id && !weapon.practice && !state.crafted[id])) {
+    if (weapon?.slot !== 'weapon' || !state.crafted[weapon.id]) {
       throw new Error('先に武器を作ってください。');
     }
-    state.weapon = id;
+    state.weapon = weapon.id;
   });
 }
 
 export function currentWeapon(state) {
   const weapon = available.get(state.weapon);
-  return weapon?.slot === 'weapon' && (weapon.practice || state.crafted[state.weapon]) ? weapon : starterWeapon;
+  return weapon?.slot === 'weapon' && state.crafted[weapon.id] ? weapon : starterWeapon;
 }
 
 // ===== 村：お金（文）と道具 =====
