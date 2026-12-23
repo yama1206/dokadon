@@ -127,8 +127,8 @@ import {BossEffects} from './boss-effects.js?v=0.90.1';
 import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.82.0';
 import {BossTelegraph} from './boss-telegraph.js?v=0.89.1';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.66.0';
-import { createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.119.10';
+import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.123.0';
+import { PALM, createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.123.0';
 import { weaponMoves, moveNames, controlHelp } from './lib/jsm/dokadon/hunter-moves.js?v=0.108.0';
 import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.122.4';
 import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.122.0';
@@ -138,7 +138,7 @@ import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/dokadon/weapon-mod
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.122.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.122.4',$=id=>document.getElementById(id);
+const T=THREE,VER='0.123.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -237,7 +237,7 @@ function taper(pts,r0,r1,rs=8){const c=new T.CatmullRomCurve3(pts),n=14,pos=[],i
 function joint(name,parent,x,y,z){const j=new T.Group();j.name=name;j.position.set(x,y,z);parent.add(j);return j}
 
 // ---------- 姿勢の仕組み：関節ごとの回転[x,y,z]＋根元[高さ,前後,回転] ----------
-const EASE={lin:u=>u,io:u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,in:u=>u*u*u,out:u=>1-Math.pow(1-u,3),in2:u=>u*u,out2:u=>1-(1-u)*(1-u),sio:u=>u*u*(3-2*u)};
+const EASE={lin:u=>u,io:u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,in:u=>u*u*u,out:u=>1-Math.pow(1-u,3),in2:u=>u*u,out2:u=>1-(1-u)*(1-u),sio:u=>u*u*(3-2*u),dodge:u=>1-Math.pow(1-u,1.6)};
 function P(rig,o){const a=new Float32Array(rig.n*3+3);rig.names.forEach((nm,i)=>{const v=o[nm];if(v){a[i*3]=v[0]||0;a[i*3+1]=v[1]||0;a[i*3+2]=v[2]||0}});const r=o._r;if(r){a[rig.n*3]=r[0]||0;a[rig.n*3+1]=r[1]||0;a[rig.n*3+2]=r[2]||0}return a}
 function clip(rig,base,keys,o){return Object.assign({dur:keys[keys.length-1][0],keys:keys.map(([t,ov,e])=>({t,p:P(rig,Object.assign({},base,ov)),e:EASE[e||'io']}))},o||{})}
 function sample(c,t,out){const k=c.keys;if(t<=k[0].t){out.set(k[0].p);return out}
@@ -452,11 +452,11 @@ function mkHunterClips(rig){const G=GUARD;
    reach:m.reach,arc:m.arc,repeat:m.repeat,demonOnly:m.demonOnly,
   });
  }
- HC.hop=clip(rig,STAND,[[0,{}],[.1,{spine:[.2,0,0],thighL:[-.5,0,0],shinL:[.8,0,0],thighR:[-.3,0,0],shinR:[.6,0,0],_r:[-.08,0,0]},'out'],[.42,{}]],{move:[[0,.28,1.9]],ifr:[.02,.24]});
+ HC.hop=clip(rig,STAND,[[0,{}],[.1,{spine:[.2,0,0],thighL:[-.5,0,0],shinL:[.8,0,0],thighR:[-.3,0,0],shinR:[.6,0,0],_r:[-.08,0,0]},'out'],[.42,{}]],{move:[[0,.28,2.28,EASE.dodge]],ifr:[.02,.24]});
  const tuck={spine:[0.7,0,0],chest:[0.5,0,0],head:[0.5,0,0],thighL:[-1.9,0,0.1],shinL:[2.2,0,0],thighR:[-1.9,0,-0.1],shinR:[2.2,0,0],uArmL:[-1.2,0,0.3],fArmL:[-1.5,0,0],uArmR:[-1.2,0,-0.3],fArmR:[-1.5,0,0]};
  HC.roll=clip(rig,STAND,[[0,{spine:[0.3,0,0],thighL:[-0.6,0,0],shinL:[0.9,0,0],thighR:[-0.3,0,0],shinR:[0.6,0,0],_r:[-0.15,0,0]}],
   [0.1,Object.assign({},tuck,{_r:[-0.25,0,0.9]}),'in2'],[0.3,Object.assign({},tuck,{_r:[-0.15,0,3.3]}),'lin'],[0.46,Object.assign({},tuck,{_r:[-0.25,0,5.6]}),'lin'],
-  [0.56,{spine:[0.35,0,0],thighL:[-0.9,0,0.1],shinL:[1.3,0,0],thighR:[-0.2,0,-0.1],shinR:[0.6,0,0],_r:[-0.3,0,2*Math.PI]},'out'],[0.72,{_r:[-0.05,0,2*Math.PI]}]],{move:[[0.04,0.56,3.4]],ifr:[0.03,0.4]});
+  [0.56,{spine:[0.35,0,0],thighL:[-0.9,0,0.1],shinL:[1.3,0,0],thighR:[-0.2,0,-0.1],shinR:[0.6,0,0],_r:[-0.3,0,2*Math.PI]},'out'],[0.72,{_r:[-0.05,0,2*Math.PI]}]],{move:[[0,0.56,4.08,EASE.dodge]],ifr:[0.03,0.4]});
  HC.hit=clip(rig,STAND,[[0,{}],[0.1,{spine:[-0.45,0,0.2],head:[-0.35,0,0],uArmL:[0.4,0,0.5],uArmR:[0.4,0,-0.5],thighL:[-0.3,0,0],shinL:[0.4,0,0],_r:[-0.08,-0.15,0]},'out'],[0.5,{}]]);
  const lie={spine:[0.1,0,0],head:[0.3,0,0],uArmL:[0,0,1.2],uArmR:[0,0,-1.2],thighL:[-0.3,0,0.2],thighR:[-0.1,0,-0.2],shinL:[0.5,0,0],_r:[-0.45,0,-Math.PI/2]};
  HC.down=clip(rig,STAND,[[0,{}],[0.18,{spine:[-0.5,0,0],head:[-0.4,0,0],uArmL:[-1.5,0,0.8],uArmR:[-1.5,0,-0.8],thighL:[-0.8,0,0],shinL:[1.2,0,0],thighR:[-0.4,0,0],shinR:[0.8,0,0],_r:[0.35,0,-0.9]},'out'],
@@ -818,7 +818,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  }catch(error){if(STUDIO_FIT)throw error;console.warn('防具画像一覧を取得できません',error)}
  const active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
  if(!STUDIO_FIT){
-  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.122.3');
+  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.123.0');
   const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
   const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
   try{
@@ -1041,6 +1041,8 @@ function hLoco(out,dt){
   fArmL:[-elbow-.18*run*Math.max(0,-s),0,0],fArmR:[-elbow-.18*run*Math.max(0,s),0,0],
   handL:[.035,0,0],handR:[.035,0,0]
  };
+ // 手のひらを体の方へ向ける（立ち姿と同じ向き）
+ if(!drawn&&H.clothes)for(const [side,sign] of [['L',1],['R',-1]]){mv['fArm'+side][1]=PALM.forearm*sign;mv['hand'+side][1]=PALM.hand*sign}
  // Solve two-bone leg pose from a continuous stance/swing ankle path.
  // Stance keeps the ankle at a constant height; swing adds clearance.
  const a=H.skinned?H.J.shinL.position.length():.44,b=H.skinned?H.J.footL.position.length():.43;
@@ -1123,7 +1125,7 @@ function hUpdate(dt,I){const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
   if(I[c.holdBtn+'Held']&&H.chargeT<(ranged?60:levels.at(-1)+.35)){H.t=c.hold;H.chargeT+=dt;const lv=Math.max(H.charge,levels.filter(time=>H.chargeT>=time).length);if(lv>H.charge){H.charge=lv;flashCharge(lv)}rate=0;if(ranged||H.aiming)H.yaw=camYaw}else{H.released=true;if(H.charge)sfx('swing'+Math.min(3,H.charge))}}
  if(rate)H.t+=dt*rate;
  if(H.act.startsWith('atk')&&H.t<0.12&&ang!==null&&!H.aiming&&!H.focusMode){H.yaw+=clamp(wrapA(ang-H.yaw),-8*dt,8*dt)}
- if(c?.move)for(const [a,b,dist] of c.move){const u0=clamp((t0-a)/(b-a),0,1),u1=clamp((H.t-a)/(b-a),0,1),d=(EASE.sio(u1)-EASE.sio(u0))*dist*(H.act.startsWith('atk')?1+H.charge*0.1:H.act==='hop'?H.hopSign:1);H.x+=Math.sin(H.yaw)*d;H.z+=Math.cos(H.yaw)*d}
+ if(c?.move)for(const [a,b,dist,ease=EASE.sio] of c.move){const u0=clamp((t0-a)/(b-a),0,1),u1=clamp((H.t-a)/(b-a),0,1),d=(ease(u1)-ease(u0))*dist*(H.act.startsWith('atk')?1+H.charge*0.1:H.act==='hop'?H.hopSign:1);H.x+=Math.sin(H.yaw)*d;H.z+=Math.cos(H.yaw)*d}
  if(c?.hits){const i=c.hits.findIndex(w=>H.t>=w[0]&&H.t<=w[1]);if(i>=0&&i!==H.hitIdx){H.hitIdx=i;H.hitDone=false;if(i>0)sfx('swing0')}}
  if(H.act.startsWith('atk')&&H.drawAtk&&!H.inHand&&H.t>Math.min(.22,c.dur*.23))holdSword(true);
  if(H.act==='atk_demon'&&!H.demon&&H.t>=c.dur*.6){H.demon=true;sfx('charge2')}
@@ -2030,7 +2032,7 @@ async function loadRemoteBody(model,id,look,key){
  const data=model.userData;
  data.loading=true;data.lookKey=key;
  try{
-  const [mate,{animate}]=await Promise.all([dressRemoteHunter(look,id),import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.66.0')]);
+  const [mate,{animate}]=await Promise.all([dressRemoteHunter(look,id),import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.123.0')]);
   if(remoteHunters.get(id)!==model){mate.dispose();return}
   data.mate?.dispose();data.mate=mate;model.add(mate.o);
   model.children[0].visible=false;
@@ -2237,13 +2239,14 @@ async function dressRemoteHunter(look,id){const valid={};for(const [slot] of SLO
  r.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});const label=labelSprite(String(id).toUpperCase());label.position.y=2.25;r.o.add(label);
  return {...r,hold,gear:hb.gear,get inHand(){return inHand},dispose(){r.o.removeFromParent();label.material.map.dispose();label.material.dispose();for(const list of Object.values(r.active||{}))list.forEach(a=>a.dispose());r.base?.dispose()}}}
 async function buildRemoteHunter(eq,id){const r=await dressRemoteHunter(eq,id);scene.add(r.o);
- const qa=new T.Quaternion(),qb=new T.Quaternion();let first=true;
- return {apply(s,dt){if(!s||!Array.isArray(s.q))return;const k=first?1:Math.min(1,dt*14);first=false;
+ const qa=new T.Quaternion(),qb=new T.Quaternion();let first=true,pace=0;
+ return {apply(s,dt){if(!s||!Array.isArray(s.q))return;const k=first?1:Math.min(1,dt*14),moved=first?0:k*Math.hypot(s.x-r.o.position.x,s.z-r.o.position.z);first=false;
+   if(dt>0)pace+=(Math.min(12,moved/dt)-pace)*Math.min(1,dt*9);
    r.o.position.x+=(s.x-r.o.position.x)*k;r.o.position.z+=(s.z-r.o.position.z)*k;r.o.rotation.y+=Math.atan2(Math.sin(s.yaw-r.o.rotation.y),Math.cos(s.yaw-r.o.rotation.y))*k;
    const b=s.b||[];r.body.position.lerp(V(b[0]||0,b[1]||0,b[2]||0),k);qa.set(b[3]||0,b[4]||0,b[5]||0,b[6]??1);r.body.quaternion.slerp(qa,k);r.pivot.rotation.x+=((b[7]||0)-r.pivot.rotation.x)*k;
    HN.forEach((nm,i)=>{qb.fromArray(s.q,i*4);if(Number.isFinite(qb.w))r.J[nm].quaternion.slerp(qb.normalize(),k)});
    poseGear(r,r.inHand);
-   r.clothes?.update(dt,{yaw:s.yaw,lift:s.b?.[1]||0},r.o.position.distanceTo(cam.position));
+   r.clothes?.update(dt,{run:pace>3.8,yaw:s.yaw,lift:s.b?.[1]||0},r.o.position.distanceTo(cam.position));
   },
   dispose:r.dispose}}
 const NO_INPUT={mx:0,my:0,dx:0,dz:0,atk:false,atkHeld:false,tri:false,cir:false,both:false,r2:false,triHeld:false,cirHeld:false,r2Held:false,l2Held:false,r1Held:false,roll:false,sheathe:false,focus:false,guard:false,item:false,next:0,bar:false,talk:false};

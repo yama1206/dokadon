@@ -9,7 +9,7 @@ import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startClo
 import {closeControls, controlsBox, openControls} from './controls.js?v=0.122.4';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.122.4';
+const home='hunt3d.html?village&v=0.123.0';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
@@ -55,7 +55,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.122.3');
+  const module=await import('./hunter-preview.js?v=0.123.0');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);
