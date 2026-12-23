@@ -116,7 +116,7 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
- completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.126.0';
+ completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.129.0';
 import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.125.0';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.94.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.125.0';
@@ -131,14 +131,14 @@ import {backwardLegs} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.126.0';
 import { PALM, createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.126.0';
 import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.126.0';
 import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.125.0';
-import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.128.0';
+import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.129.0';
 import {activePad,createPadNav,padDown,padStick,runPadNav} from './pad-nav.js?v=0.122.4';
 import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.127.0';
 import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.119.10';
 import {facetGeometry,hornGeometry} from './lib/jsm/kajutou/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.128.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.129.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -1662,7 +1662,7 @@ let mobGroup=0;
 // need：依頼で倒す相手は、場所がせまくても必ず出す
 function spawnPack(id,n,need=true){const {x,z,gap}=mobSpot(),g=++mobGroup;if(!need&&gap<PACK_GAP)return;for(let i=0;i<n;i++)MOBS.spawn(id,x+rnd(-2.2,2.2),z+rnd(-2.2,2.2),{group:g})}
 // ひとつの群れは多くても3体
-const packSize=id=>({field_rat:[2,3],goblin:[2,3],forest_wolf:[2,3],worker_bee:[2,3],slime:[2,3],leech:[2,3],poison_frog:[2,2],goblin_archer:[1,2],wild_boar:[1,2]}[id]||[1,2]);
+const packSize=id=>({field_rat:[2,3],goblin:[2,3],forest_wolf:[2,3],worker_bee:[2,3],slime:[2,3],leech:[2,3],poison_frog:[2,2],goblin_archer:[1,2],wild_boar:[1,2],water_lizard:[1,2],piranha:[2,3],jellyfish:[2,2]}[id]||[1,2]);
 const rndOf=list=>list[Math.floor(Math.random()*list.length)];
 const rollPack=id=>{const [a,b]=packSize(id);return a+Math.floor(Math.random()*(b-a+1))};
 async function initMobs(){

@@ -4,6 +4,7 @@
 import {createSlimes} from './slime.js?v=0.81.1';
 import {hold} from './arena.js?v=0.94.0';
 import {createBeasts} from './mob-beasts.js?v=0.81.1';
+import {createShore} from './mob-shore.js?v=0.129.0';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
   goblin_archer:  {hp:26, atk:10, def:1, look:'garcher', ai:'archer', spd:2.8, r:.42, h:1.15, range:14, wind:.85},
@@ -15,6 +16,12 @@ export const MOB_DEFS = {
   spore_mushroom: {hp:60, atk:14, def:2, look:'shroom',  ai:'spore',  spd:1.0, r:.5,  h:1.25, cloud:2.6, wind:1.0},
   worker_bee:     {hp:30, atk:10, def:1, look:'bee',     ai:'dash',   spd:4.6, r:.42, h:.8,  dash:12, reach:1.3, wind:.65, pack:true, fly:1.05}, // fly：ふだん飛ぶ高さ
   poison_frog:    {hp:58, atk:15, def:2, look:'frog',    ai:'dash',   spd:2.6, r:.5,  h:.8,  dash:10, reach:1.3, hop:true, wind:.7},
+  // ステージ4：水辺（体は mob-shore.js）
+  water_lizard:   {hp:62, atk:16, def:2, look:'lizard',  ai:'dash',   spd:4.6, r:.55, h:.75, dash:13, reach:1.35, wind:.6},
+  jellyfish:      {hp:50, atk:15, def:0, look:'jelly',   ai:'spore',  spd:1.7, r:.5,  h:.9,  cloud:2.3, wind:.95, fly:.95},
+  piranha:        {hp:42, atk:16, def:1, look:'piranha', ai:'melee',  spd:5.2, r:.38, h:.6,  reach:1.1, wind:.42, pack:true, fly:.75},
+  crab:           {hp:90, atk:17, def:8, look:'crab',    ai:'melee',  spd:1.8, r:.78, h:.9,  reach:1.5, wind:.75, guard:true, heavy:true},
+  eel:            {hp:66, atk:18, def:2, look:'eel',     ai:'dash',   spd:4.4, r:.5,  h:.55, dash:14, reach:1.35, wind:.65},
   leech:          {hp:50, atk:14, def:0, look:'leech',   ai:'melee',  spd:2.4, r:.42, h:.45, reach:1.15, wind:.55, drain:true},
 };
 const HP_MULT = 5, ATK_MULT = 1.6;
@@ -320,7 +327,7 @@ export function createMobs(ctx) {
     });
   }
 
-  const slimes = createSlimes(ctx), beasts = createBeasts(ctx);
+  const slimes = createSlimes(ctx), beasts = createBeasts(ctx), shore = createShore(ctx);
   const BUILD = {
     rat:() => quad({len:.8, hip:.2, bw:.42, bh:.36, c:0x9a8a7a, c2:0xc8b8a8, hs:.36, sl:.18, snoutC:0xb8a898, nose:0xe0a0a0, ear:'round', earIn:0xe8a8a8, tail:'thin', tailC:0xd8a8a8, legR:.035, eye:0x200808, teeth:true}),
     boar:() => quad({len:1.15, hip:.36, bw:.62, bh:.58, c:0x6a4a34, c2:0x8a6a4a, hs:.5, sl:.26, snoutC:0x8a6a54, nose:0xd09080, ear:'point', tail:'stub', legR:.07, tusk:true, mane:0x3a2618, paw:0x2a1a12}),
@@ -329,8 +336,9 @@ export function createMobs(ctx) {
     slime:() => slimes.build(),
     beetle:bug, bee:bug,
     shroom, frog, leech,
+    ...Object.fromEntries(shore.names.map(name => [name, () => shore.build(name)])),
   };
-  const ANIM = {quad:animQuad, biped:animBiped, slime:slimes.animate, beast:beasts.animate, bug:animBug, shroom:animShroom, frog:animFrog, leech:animLeech};
+  const ANIM = {quad:animQuad, biped:animBiped, slime:slimes.animate, beast:beasts.animate, shore:shore.animate, bug:animBug, shroom:animShroom, frog:animFrog, leech:animLeech};
 
   // ---------- 出現・動き ----------
   let serial = 0;
@@ -376,6 +384,7 @@ export function createMobs(ctx) {
   // 狩人の一覧。共闘では部屋の全員（自分の端末にいない人へは ctx.hurt が知らせを送る）
   const hunters = H => ctx.hunters?.() || (H ? [H] : []);
   // 当たる場所にいる全員に当てる。1人でも当たれば true
+  const sporeColor = m => m.id === 'jellyfish' ? 0x9fd8ff : 0xc070b0;
   function hurtAll(m, H, dmg, kind, inside) {
     let hit = false;
     for (const p of hunters(H)) if (!p.dead && inside(p) && ctx.hurt(dmg, kind, p.x-m.x, p.z-m.z, m, p)) hit = true;
@@ -456,7 +465,8 @@ export function createMobs(ctx) {
       }
       case 'wind': {
         if (d.ai !== 'hop' && d.ai !== 'spore') turn(face, d.ai === 'archer' ? 4 : 2.2);
-        if (m.t < .02) {
+        if (!m.hitDone) { // 構えた最初の1回だけ、ねらう場所と予告を決める（コマ数が少ない端末でも必ず通る）
+          m.hitDone = true;
           if (d.ai === 'hop') { m.tx = m.x+clamp(dx, -3, 3); m.tz = m.z+clamp(dz, -3, 3); m.mark = mark(m.tx, m.tz, d.slam*m.scale, d.wind+.55, true); }
           if (d.ai === 'spore') m.mark = mark(m.x, m.z, d.cloud, d.wind+.2, true);
         }
@@ -495,7 +505,7 @@ export function createMobs(ctx) {
         }
         if (d.ai === 'spore') {
           if (!m.hitDone) {
-            m.hitDone = true; puff(m.x, .5, m.z, 0xc070b0, 16, 1.6);
+            m.hitDone = true; puff(m.x, .5+m.alt*.5, m.z, sporeColor(m), 16, 1.6);
             hurtAll(m, H, d.atk*ATK_MULT, 'hit', p => Math.hypot(p.x-m.x, p.z-m.z) < d.cloud+.3);
           }
           if (m.t > .6) { begin(m, 'recover'); }
@@ -529,7 +539,8 @@ export function createMobs(ctx) {
         if (m.rig.kind === 'slime') slimes.die(m, dt);
         if (m.rig.kind === 'beast') beasts.die(m);
         const u = clamp(m.t/.35, 0, 1);
-        if (m.rig.kind !== 'slime') m.o.rotation.z = m.fall*u*Math.PI/2*(m.rig.kind === 'shroom' ? .3 : 1);
+        if (m.rig.kind === 'shore') shore.die(m, dt);
+        else if (m.rig.kind !== 'slime') m.o.rotation.z = m.fall*u*Math.PI/2*(m.rig.kind === 'shroom' ? .3 : 1);
         if (m.rig.kind === 'blob') m.o.scale.y = m.scale*Math.max(.15, 1-u*.8);
         if (m.t > 2.6) m.o.position.y = -(m.t-2.6)*.8;
         if (m.t > 4) { scene.remove(m.o); m.rig.dispose?.(); list.splice(i, 1); }
@@ -655,7 +666,7 @@ export function createMobs(ctx) {
     m.x += (m.net.x-m.x)*k; m.z += (m.net.z-m.z)*k; m.yaw += wrapA(m.net.yaw-m.yaw)*k;
     if (m.state !== 'strike' || m.hitDone) return;
     if (m.d.ai === 'archer') { m.hitDone = true; shoot(m, {x:m.x+Math.sin(m.yaw)*8, z:m.z+Math.cos(m.yaw)*8}); }
-    else if (m.d.ai === 'spore') { m.hitDone = true; puff(m.x, .5, m.z, 0xc070b0, 16, 1.6); }
+    else if (m.d.ai === 'spore') { m.hitDone = true; puff(m.x, .5+m.alt*.5, m.z, sporeColor(m), 16, 1.6); }
     else if (m.d.ai === 'hop' && m.t >= .5) { m.hitDone = true; ctx.dust?.(V(m.x, 0, m.z), 10, m.d.slam*.5); if (m.rig.kind === 'slime') puff(m.x, .15, m.z, 0x8fe0ec, 8, .7); }
   }
   function alive(id) { return list.filter(m => !m.dead && (!id || m.id === id)).length; }

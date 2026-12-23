@@ -30,7 +30,7 @@ function mobMotions(d) {
   if (d.spd > 0) list.push(['walk',d.fly ? '飛ぶ' : '歩く',[['walk',LOOP]]]);
   if (d.ai === 'dash') {
     list.push(['charge', d.hop ? '飛びかかり' : d.fly ? '急降下' : '突進', [['wind',d.wind],['dash',d.hop ? .6 : .7],rest]]);
-    if (d.reach) list.push(['attack',d.fly ? 'ひと刺し' : d.hop ? '舌ではたく' : d.look === 'boar' ? '牙で突き上げ' : 'かみつき',[['wind',d.wind],['strike',strike],rest]]);
+    if (d.reach) list.push(['attack',d.fly ? 'ひと刺し' : d.hop ? '舌ではたく' : d.look === 'boar' ? '牙で突き上げ' : d.look === 'eel' ? '電気かみつき' : 'かみつき',[['wind',d.wind],['strike',strike],rest]]);
   } else list.push(['attack','攻撃',[['wind',d.wind],['strike',strike],rest]]);
   list.push(['die','討伐',[['die',2.4]]]);
   return list;

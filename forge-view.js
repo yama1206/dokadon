@@ -1,6 +1,6 @@
 // ===== 鍛冶処の見た目：選んだ武器はそのまま、防具は今の装備に重ねて着せて回す =====
 import * as T from 'three';
-import {armorRecipe, armorSlots} from './progression.js?v=0.126.0';
+import {armorRecipe, armorSlots} from './progression.js?v=0.129.0';
 import {readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {catalog, newCharacter} from './lib/jsm/kajutou/wardrobe.js?v=0.123.0';
 import {loadWeaponModel} from './lib/jsm/kajutou/weapon-models.js?v=0.119.10';

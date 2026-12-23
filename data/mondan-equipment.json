@@ -10901,7 +10901,7 @@
         "ore_a": 2,
         "ore_b": 2,
         "eel_sac": 2,
-        "spirit_essence": 1
+        "jelly_gel": 1
       },
       "stage": 4
     },
@@ -10914,8 +10914,7 @@
       "cost": {
         "ore_a": 2,
         "ore_b": 2,
-        "spirit_essence": 2,
-        "jelly_gel": 1
+        "jelly_gel": 3
       },
       "stage": 4
     },
@@ -10928,7 +10927,7 @@
       "cost": {
         "octo_sucker": 4,
         "slime_gel__deep_octopus": 3,
-        "spirit_essence": 3
+        "jelly_gel": 3
       },
       "stage": 4
     },
@@ -11626,7 +11625,7 @@
       "cost": {
         "shark_fin": 4,
         "hard_shell__twin_shark": 3,
-        "spirit_essence": 3
+        "jelly_gel": 3
       },
       "stage": 4
     },
@@ -11691,7 +11690,7 @@
       "cost": {
         "shark_fin": 4,
         "hard_shell__twin_shark": 3,
-        "spirit_essence": 3
+        "jelly_gel": 3
       },
       "stage": 4
     },
@@ -11756,7 +11755,7 @@
       "cost": {
         "shark_fin": 4,
         "hard_shell__twin_shark": 3,
-        "spirit_essence": 3
+        "jelly_gel": 3
       },
       "stage": 4
     },
@@ -20772,7 +20771,12 @@
         "r_bw_mola_fish_bow",
         "r_mola_waist",
         "r_worm_mail",
-        "r_worm_vambrace"
+        "r_worm_vambrace",
+        "r_ore_lance",
+        "r_octo_faulds",
+        "r_bw_twin_shark_sword",
+        "r_bw_twin_shark_tachi",
+        "r_bw_twin_shark_lance"
       ],
       "ore_a": [
         "r_ore_sword",
@@ -20829,14 +20833,6 @@
         "r_aqua_vambrace",
         "r_aqua_faulds",
         "r_aqua_greaves"
-      ],
-      "spirit_essence": [
-        "r_ore_lance",
-        "r_ore_bow",
-        "r_octo_faulds",
-        "r_bw_twin_shark_sword",
-        "r_bw_twin_shark_tachi",
-        "r_bw_twin_shark_lance"
       ],
       "hot_stinger": [
         "r_serpent_vambrace",

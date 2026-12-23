@@ -391,11 +391,6 @@
       "color": "#ffe858",
       "desc": "雷電ウナギが蓄える電気の袋。（蒼流の水辺）"
     },
-    "spirit_essence": {
-      "name": "水霊の核",
-      "color": "#70c0e8",
-      "desc": "水霊の中心にある澄んだ核。（蒼流の水辺）"
-    },
     "aqua_fin": {
       "name": "蒼海の鰭",
       "color": "#60c0f0",
@@ -1867,18 +1862,6 @@
         1
       ]
     },
-    "water_spirit": {
-      "spirit_essence": [
-        0.5,
-        1,
-        1
-      ],
-      "jelly_gel": [
-        0.4,
-        1,
-        1
-      ]
-    },
     "aquarios": {
       "aquarios_spirit": [
         0.1,
@@ -3253,10 +3236,6 @@
     "eel": {
       "name": "雷電ウナギ",
       "table": "eel"
-    },
-    "water_spirit": {
-      "name": "水霊",
-      "table": "water_spirit"
     },
     "aquarios": {
       "name": "蒼海竜アクアリオス",

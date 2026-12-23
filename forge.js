@@ -1,7 +1,7 @@
 // ===== 鍛冶処：モンハンの加工屋のように、一覧・見た目・性能・素材を1つの画面で見て作る =====
 // 素材を一度も手に入れていないモンスターの装備は出さない（素材を使い切っても、記録が残るので消えない）。
 import {MOB_GEAR, skillText, equipment, allEquipment, armorRecipe, armorSlots, bosses, canForge, currentWeapon, equipArmor,
-  equipWeapon, forge, materials, mobMaterials, progress, weaponTypes} from './progression.js?v=0.126.0';
+  equipWeapon, forge, materials, mobMaterials, progress, weaponTypes} from './progression.js?v=0.129.0';
 
 const KINDS = ['greatsword', 'tachi', 'sword', 'dual', 'hammer', 'lance', 'bow', 'armor'];
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -180,7 +180,7 @@ export function mount(host) {
   root.addEventListener('focusin', event => { const id = event.target.dataset?.item; if (id) select(id); });
   kind = currentWeapon(progress()).type || 'greatsword'; chosen = null; only = false;
   setKind(kind); rowOf(chosen)?.focus({preventScroll:true});
-  import('./forge-view.js?v=0.127.0').then(({forgeView}) => {
+  import('./forge-view.js?v=0.129.0').then(({forgeView}) => {
     if (mine !== serial || !root) return;
     view = forgeView(root.querySelector('.look canvas'), root.querySelector('.look i')); if (chosen) view.show(equipment(chosen), progress());
   }).catch(error => console.warn('見た目を出せません', error));

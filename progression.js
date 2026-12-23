@@ -254,12 +254,12 @@ export const STAGES = [
     mobs:['forest_wolf','beetle','worker_bee']},
   {n:3, name:'沼地', bosses:['giant_frog','swamp_croc','mushroom'],
     mobs:['poison_frog','leech','spore_mushroom']},
-  {n:4, name:'蒼流の水辺', bosses:['turtle','thunderEel','aquarios'], mobs:[]}, // 小型獣はまだいない
+  {n:4, name:'蒼流の水辺', bosses:['turtle','thunderEel','aquarios'], mobs:['water_lizard','piranha','jellyfish','crab','eel']},
 ];
 // 禍獣討伐録の小型獣ID → もんだんの魔物ID（キノコの小型獣だけ、大型獣の「沼冠の菌王」とIDが重なるので名前を変えている）
 const mobSource = {spore_mushroom:'mushroom'};
 const mondanId = id => mobSource[id] || id;
-const ownName = {slime:'スライム'}; // 三面図が青いので「グリーン」を外した
+const ownName = {slime:'スライム', eel:'雷電ウナギ'}; // 三面図が青いので「グリーン」を外した
 export const mobName = id => ownName[id] || mondan.enemies[mondanId(id)]?.name || id;
 export const stageOf = id => STAGES.find(stage => stage.bosses.includes(id) || stage.mobs.includes(id))?.n || 1;
 export function testMode() { try { return localStorage.getItem('kajutou_test') === '1'; } catch { return false; } }
@@ -288,6 +288,8 @@ const mobQuestReward = {
   worker_bee:{money:300, mats:{poison_spore:2}},
   poison_frog:{money:300, mats:{toxic_gland:2}}, leech:{money:300, mats:{leech_skin:2}},
   spore_mushroom:{money:300, mats:{poison_spore:2}},
+  water_lizard:{money:360, mats:{water_scale:2}}, piranha:{money:360, mats:{piranha_tooth:2}}, jellyfish:{money:360, mats:{jelly_gel:2}},
+  crab:{money:360, mats:{crab_shell:2}}, eel:{money:360, mats:{eel_sac:2}},
 };
 export const MOB_QUESTS = Object.fromEntries(STAGES.flatMap(stage => stage.mobs.map(mob => ['min_'+mob, {
   id:'min_'+mob, stage:stage.n, mob, count:10, name:mobName(mob)+'の討伐',
@@ -295,7 +297,7 @@ export const MOB_QUESTS = Object.fromEntries(STAGES.flatMap(stage => stage.mobs.
 }])));
 // 狩場の小型獣をまとめて退治（どの小型獣でも数える）
 const mixedReward = {1:{money:420, mats:{boar_hide:2, slime_gel:2}}, 2:{money:520, mats:{beast_hide:2, hard_shell:2}},
-  3:{money:520, mats:{toxic_gland:2, swamp_moss:2}}};
+  3:{money:520, mats:{toxic_gland:2, swamp_moss:2}}, 4:{money:640, mats:{water_scale:2, crab_shell:2}}};
 for (const stage of STAGES) if (stage.mobs.length) MOB_QUESTS['mix_'+stage.n] = {id:'mix_'+stage.n, stage:stage.n, mob:'any', count:10,
   name:stage.name+'の小型獣退治', ...mixedReward[stage.n]};
 export const mobQuestTarget = q => q.mob === 'any' ? STAGES[q.stage-1].name+'の小型獣' : mobName(q.mob);
