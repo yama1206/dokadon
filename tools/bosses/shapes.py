@@ -1,7 +1,7 @@
 """体のひな形。大型獣と雑魚で使い回す（大きさは大型獣に合わせて作り、雑魚は書き出す時に縮める）。"""
 import math
 import numpy as np
-from kit import Model, flat, grade, eye, mix_to, step, fbm
+from kit import Model, scales, flat, grade, eye, mix_to, step, fbm
 
 Z = (0, 0, 1)
 
@@ -71,7 +71,7 @@ def wings(m, at, span, coat, bone_coat, parent='body', fingers=4, drop=.9, back=
     m.sheet(rows, ['wingL', 6.8, tip+'L'], coat)
 
 
-def spider(m, coat, legcoat, *, R=.8, H=1.05, reach=2.1, abd=1.2, eyes='#ff4a6a', fang=('#2a1a24', '#d86a8a'), r=.15, pairs=4, jaw=.42):
+def spider(m, coat, legcoat, *, R=.8, H=1.05, reach=2.1, abd=1.2, eyes='#ff4a6a', fang=('#2a1a24', '#d86a8a'), r=.15, pairs=4, jaw=.42, angles=(38, 74, 108, 142)):
     """八本脚。R 胴の大きさ、abd 腹の大きさ、reach 脚の長さ"""
     m.bone('body', '体', 'body', '', (0, H, .3), R*1.05); m.bone('abd', '腹', 'tail', 'body', (0, H+.15, -R*.55), abd*1.0, (0, abd*.3, -abd*.75)); m.bone('head', '頭', 'head', 'body', (0, H+.02, .3+R*.7), R*.72, (0, 0, .1)); m.bone('jawL', '左の牙', 'joint', 'head', (R*.24, H-.1, .3+R*1.22))
     m.loft([(0, H, .3-R*.95), (0, H+.05, .3-R*.4), (0, H+.08, .3+R*.3), (0, H, .3+R*.95)], [(R*.3, R*.3), (R*.86, R*.52), (R*.9, R*.55), (R*.55, R*.4)], 'body', coat, nv=26, nu=18)
@@ -82,7 +82,7 @@ def spider(m, coat, legcoat, *, R=.8, H=1.05, reach=2.1, abd=1.2, eyes='#ff4a6a'
     m.pair = False
     b = .3+R*1.25; m.loft([(R*.24, H-.05, b), (R*.32, H-.2, b+.18), (R*.26, H-.2-jaw*.7, b+.2), (R*.12, H-.2-jaw*1.3, b+.05)], [R*.17, R*.18, R*.11, .012], 'jawL', grade(*fang), up=Z, nv=10, nu=14)
     for i in range(pairs):
-        a = math.radians([38, 74, 108, 142][i]); s, c = math.sin(a), math.cos(a); k = [1.05, .95, .95, 1.12][i]; root = np.array([R*.55*s, H+.02, .3+R*.6*c]); knee = np.array([root[0]+reach*.42*s*k, H+reach*.42, root[2]+reach*.42*c*k]); end = np.array([root[0]+reach*.98*s*k, .02, root[2]+reach*.98*c*k])
+        a = math.radians(angles[i]); s, c = math.sin(a), math.cos(a); k = [1.05, .95, .95, 1.12][i]; root = np.array([R*.55*s, H+.02, .3+R*.6*c]); knee = np.array([root[0]+reach*.42*s*k, H+reach*.42, root[2]+reach*.42*c*k]); end = np.array([root[0]+reach*.98*s*k, .02, root[2]+reach*.98*c*k])
         m.bone(f'legL{i+1}', f'左の脚{i+1}', 'leg', 'body', root, R*.3, tuple((knee-root)*.6)); m.bone(f'shinL{i+1}', f'左のすね{i+1}', 'foot', f'legL{i+1}', knee, 0)
         m.loft([root, (root*2+knee)/3+[0, .1, 0], knee, (knee+end)/2+np.array([.12*s, .1, .12*c]), end], [r*1.1, r*1.25, r*.95, r*.72, .015], [f'legL{i+1}', 2.0, f'shinL{i+1}'], legcoat, up=(-s, 0, -c) if abs(s) > 2 else (0, 1, 0.01), nv=11, nu=24)
 
@@ -170,3 +170,46 @@ def feathers(m, at, span, coat, tipcoat, parent='body', chord=.55):
 
 
 def fin(m, rows, bone, coat): m.sheet([[np.array(p, float) for p in r] for r in rows], bone, coat)
+
+
+def scorpion(m, coat, legcoat, *, claw, sting=('#3a1a10', '#e8b04a', '#fff0b0'), eyes='#ff5a3a', R=.85, H=.85):
+    """蠍。骨は八本脚と同じ（leg1 と shin1 がはさみの腕）に、尾 abd tail1〜3 を足した形"""
+    m.bone('body', '体', 'body', '', (0, H, .2), R*1.2); m.bone('head', '頭', 'head', 'body', (0, H, .9), R*.75, (0, 0, .25))
+    m.loft([(0, H-.05, -1.5), (0, H, -.9), (0, H+.05, -.1), (0, H+.05, .7), (0, H-.02, 1.35)], [(.3, .2), (R*.85, .4, .26), (R*1.08, .48, .3), (R*.95, .42, .28), (R*.5, .24, .18)], 'body', coat, nv=30, nu=30, bump=lambda p: .05*np.sin(p[..., 2]*13))
+    m.pair = True
+    for x, z in ((.16, 1.12), (.42, .95)): m.ball((x, H+.32 if x < .2 else H+.27, z), .085, 'head', lambda g: mix_to(flat(eyes)(g), '#ffffff', step(.8, .92, g.dir@np.array([.3, .62, .72]))), 9, texels=2.5)
+    m.pair = False; m.bone('jawL', '左の牙', 'joint', 'head', (.16, H, 1.25)); m.loft([(.16, H, 1.2), (.2, H-.04, 1.45), (.08, H-.12, 1.62)], [.13, .11, .012], 'jawL', grade(*claw), nv=9, nu=9)
+    for i, a in enumerate((None, 66, 100, 136)): # 歩く脚
+        if a is None: continue
+        a = math.radians(a); s, c = math.sin(a), math.cos(a); root = np.array([R*.75*s, H, .1+R*.8*c]); knee = root+np.array([.85*s, .55, .85*c]); end = np.array([root[0]+1.65*s, .02, root[2]+1.75*c])
+        m.bone(f'legL{i+1}', f'左の脚{i+1}', 'leg', 'body', root, .24, tuple((knee-root)*.6)); m.bone(f'shinL{i+1}', f'左のすね{i+1}', 'foot', f'legL{i+1}', knee, 0); m.loft([root, (root+knee)/2+[0, .08, 0], knee, (knee+end)/2+[.08*s, .06, 0], end], [.17, .16, .125, .09, .015], [f'legL{i+1}', 2., f'shinL{i+1}'], legcoat, up=(0, 1, .01), nv=11, nu=20)
+    root = np.array([R*.7, H, .85]); knee = np.array([1.55, H+.25, 1.55]); hand = np.array([1.35, H+.1, 2.3]) # はさみ
+    m.bone('legL1', '左のはさみの腕', 'leg', 'body', root, .3, tuple((knee-root)*.6)); m.bone('shinL1', '左のはさみ', 'leg', 'legL1', knee, .6, (0, 0, .95))
+    m.loft([root, (root+knee)/2+[.12, .08, 0], knee, hand], [.2, .22, .2, .17], ['legL1', 2., 'shinL1'], legcoat, up=(0, 1, .01), nv=13, nu=18)
+    m.loft([hand-[0, 0, .15], hand+[0, .02, .3], hand+[.02, 0, .75]], [(.2, .17), (.46, .32), (.3, .24)], 'shinL1', coat, nv=20, nu=14)
+    for s, w in ((1, .17), (-1, .13)): m.loft([hand+[s*.2, 0, .6], hand+[s*.42, .03, 1.1], hand+[s*.05, 0, 1.68]], [w, w*.85, .012], 'shinL1', grade(*claw), nv=11, nu=12)
+    pts = [(0, H, -1.35), (0, H+.3, -2.1), (0, H+1.05, -2.6), (0, H+1.95, -2.45), (0, H+2.5, -1.8)]; up = 'body' # 反り上がった尾
+    for i, id in enumerate(('abd', 'tail1', 'tail2', 'tail3')):
+        m.bone(id, f'尾{i+1}', 'tail', up, pts[i], .34); up = id; a, b = np.array(pts[i]), np.array(pts[i+1]); r = .36-.045*i; m.loft([a-(b-a)*.1, a+(b-a)*.3, a+(b-a)*.7, b], [(r*.7, r*.7), (r, r), (r, r), (r*.72, r*.72)], id, coat, up=(1, 0, 0), nv=16, nu=10)
+    e = np.array(pts[-1]); m.ball(e+[0, .02, .16], (.27, .27, .34), 'tail3', coat, 13); m.spike(e+[0, .05, .4], e+[0, -.45, .95], .14, 'tail3', grade(*sting), 9, curve=(0, .2, .06))
+
+
+def flybody(m, coat, belly, *, R=.52, skull=.42, beak=None, snout=None, iris='#ffb030', tail=.8, legs='#d89a4a', headcoat=None, eye_at=(.72, .2, .42), neck=0.):
+    """飛ぶ雑魚の体（羽は別に足す）。beak=(長さ, 太さ, 下がり, 色) か snout=長さ"""
+    hc = headcoat or coat; m.bone('body', '体', 'body', '', (0, .85, 0), R*1.3); hy, hz = 1.2+neck*.4, .8+neck; m.bone('head', '頭', 'head', 'body', (0, hy-.05, hz-.15), skull*1.3, (0, .05, .15)); m.bone('jaw', '下あご', 'joint', 'head', (0, hy-skull*.25, hz+skull*.4))
+    skin = lambda g: mix_to(coat(g), belly, step(-.05, -.6, g.n[..., 1])); m.loft([(0, .62, -1.05), (0, .7, -.6), (0, .84, 0), (0, 1.05, .5), (0, hy-.02, hz)], [(R*.2, R*.16), (R*.74, R*.66), (R, R*.96), (R*.74, R*.78), (skull*.72, skull*.72)], ['body', 3.4, 'head'], skin, nv=24, nu=24)
+    m.ball((0, hy, hz), (skull, skull*.95, skull*1.02), 'head', hc, 16)
+    if beak:
+        l, r, dy, c = beak; b = hz+skull*.75; bc = c if callable(c) else grade(*c); m.loft([(0, hy, b-.1), (0, hy+.03, b+l*.5), (0, hy+dy, b+l)], [(r, r, r*.35), (r*.82, r*.9, r*.22), (.02, .02)], 'head', bc, nv=14, nu=13); m.loft([(0, hy-r*.3, b-.1), (0, hy-r*.3, b+l*.5), (0, hy+dy*.9, b+l*.88)], [(r*.82, .03, r*.55), (r*.64, .03, r*.42), (.015, .015)], 'jaw', bc, nv=12, nu=10)
+    if snout:
+        m.loft([(0, hy, hz+skull*.4), (0, hy-.03, hz+skull*.7+snout*.5), (0, hy-.06, hz+skull*.7+snout)], [(skull*.72, skull*.55, .1), (skull*.5, skull*.34, .06), (skull*.26, .1, .04)], 'head', hc, nv=18, nu=12); m.loft([(0, hy-.12, hz+skull*.3), (0, hy-.14, hz+skull*.7+snout*.45), (0, hy-.12, hz+skull*.7+snout*.92)], [(skull*.6, .04, .12), (skull*.42, .04, .1), (.06, .02, .03)], 'jaw', hc, nv=14, nu=10); m.pair = True
+        for i in range(3): m.spike((skull*(.24+.1*i), hy-.08, hz+skull*.6+snout*(.9-.3*i)), (skull*(.24+.1*i), hy-.24, hz+skull*.6+snout*(.9-.3*i)), .035, 'head', grade('#e8dcc0', '#fffbea'), 5)
+        m.pair = False
+    x, y, z = eye_at; m.pair = True; m.ball((skull*x, hy+skull*y, hz+skull*z), skull*.24, 'head', eye(iris, slit=.95 if beak else .4), 12, texels=3); m.pair = False
+    if legs:
+        m.bone('thighL', '左足', 'foot', 'body', (.22, .5, -.15)); lc = legs if callable(legs) else flat(legs); m.loft([(.22, .58, -.15), (.25, .3, -.1), (.26, .06, 0)], [.1, .055, .05], 'thighL', lc, up=Z, nv=8, nu=8)
+        for i in range(3): m.spike((.26, .06, 0), (.12+.14*i, .01, .26), .04, 'thighL', lc, 6)
+    if tail:
+        m.bone('tail1', '尾羽', 'tail', 'body', (0, .66, -.95))
+        for i in range(5): a = (i-2)*.21; m.loft([(0, .66, -.85), (math.sin(a)*tail*.6, .66, -.9-tail*.6), (math.sin(a)*tail, .6, -.9-tail)], [(.1, .04), (.13, .03), (.03, .012)], 'tail1', coat, nv=7, nu=7)
+    return hy, hz

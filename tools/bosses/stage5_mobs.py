@@ -42,7 +42,7 @@ def rock_shell():
 
 
 def cave_spider():
-    m = Model('cave_spider', '鍾乳蜘蛛', '八本脚', 512); m.mob = .34
+    m = Model('cave_spider', '鍾乳蜘蛛', '八本脚', 512); m.mob = .34; m.detail = .66
     base = rock('#a8a498', '#5c5868', '#d8e0d8', '#7ae8ff', .6); shapes.spider(m, base, grade('#5c5868', '#b8b4a8', '#d8d4c8'), eyes='#4ae0ff', fang=('#3a3444', '#e8f4ff'), abd=1.0)
     for i in range(9): # 背中の鍾乳石
         a = i*2.4; r = .55*math.sqrt(i/9); m.spike((math.sin(a)*r, 2.0-r*.45, -1.45+math.cos(a)*r), (math.sin(a)*r*1.5, 2.65-r*.5, -1.6+math.cos(a)*r*1.4), .15, 'abd', grade('#8a8678', '#e0dcd0', '#ffffff'), 7)

@@ -385,11 +385,14 @@ def spider_mob(attack='stabs', beat=.9): return mob(spider(None, dict(atk=(attac
 def serpent_mob(n, neck, attack='lunge', beat=.9, amp=12): return mob(serpent(None, dict(atk=(attack, beat, .3, beat+1)), n, neck, 0, amp), 'atk', beat)
 
 
-def floating(C, sink=1.1):
+def floating(C, sink=1.1, roll=8):
     """宙に浮く体（魚・エイ）：地面に足をつけない。倒れた時だけ落ちる"""
     for name, c in C.items():
         c.pop('plant', None)
-        if name in ('fall', 'defeat', 'die'): d = c['duration']; c['lift'] = [[0, 0], [d*.4, -sink], [d, -sink]]
+        if name in ('fall', 'defeat', 'die'): # 頭を下げすぎず、体を少しかたむけて落ちる
+            for bone, q in c['tracks'].items():
+                if bone.startswith('neck') or bone == 'head': c['tracks'][bone] = [[t, [v[0]*.2, v[1], v[2]]] for t, v in q]
+            d = c['duration']; c['tracks']['body'] = [[0, [0, 0, 0]], [d*.4, [4, 0, roll]], [d, [4, 0, roll if name != 'fall' else 0]]]; c['lift'] = [[0, 0], [d*.4, -sink], [d, -sink]]
         elif not c.get('lift'): d = c['duration']; c['lift'] = [[round(d*i/8, 4), round(.09*math.sin(i/8*math.tau), 4)] for i in range(9)]
     return C
 
@@ -408,4 +411,37 @@ def swing(C, bone, amp, rate=.8, axis=0):
     for name, c in C.items():
         d = c['duration']; n = max(1, round(d*rate)); v = lambda i: [round(amp*math.sin(i/8*math.tau), 2) if a == axis else 0 for a in range(3)]
         c['tracks'].setdefault(bone, [[round(d*i/(n*8), 4), v(i)] for i in range(n*8+1)])
+    return C
+
+
+def stinger(C, sting):
+    """蠍の尾を、体の動きに合わせてしならせる。sting：{動きの名前: 刺す時}"""
+    for name, c in C.items():
+        d, T = c['duration'], c['tracks']
+        for i, bone in enumerate(('abd', 'tail1', 'tail2', 'tail3')):
+            if name in sting: b = sting[name]; k = [(0, 0), (b*.5, -16), (b*.82, -20), (b, (52, 26, 14, 8)[i]), (b+.2, (46, 22, 10, 6)[i]), (min(d, b+.75), 0), (d, 0)]
+            elif name in ('defeat', 'fall'): k = [(0, 0), (d*.4, (-34, -20, -14, 10)[i]), (d, (-36, -20, -14, 10)[i] if name == 'defeat' else 0)]
+            else: n = max(1, round(d*.8)); T[bone] = [[round(d*j/(n*8), 4), [round((3+2*i)*math.sin((j/8-.12*i)*math.tau), 2), round((3+i)*math.sin((j/8-.12*i)*math.tau), 2), 0]] for j in range(n*8+1)]; continue
+            T[bone] = [[round(t, 4), [x, 0, 0]] for t, x in k]
+    return C
+
+
+def strider(C, k=1.):
+    """二本足の鳥：走る時の脚を左右交互にする"""
+    for name, dur, amp, up in (('run', .5, 44, 62), ('walk', 1.2, 24, 34)):
+        legs = {}
+        for s, p, side in (('L', 0, 1), ('R', .5, -1)): legs['thigh'+s], legs['foot'+s] = step_leg(amp*k, up, p, side, 1.)
+        fast = name == 'run'; C[name] = loop(dur, {**legs, 'body': lambda t: ((8 if fast else 2)+2*sn(2*t), 0, 2*sn(t)), 'neck': lambda t: ((22 if fast else 6)+6*sn(2*t, .1), 0, 0), 'head': lambda t: (-(18 if fast else 6)-6*sn(2*t, .1), 0, 0), 'wing*': lambda t: (0, 0, (16 if fast else 2)+6*sn(2*t)), 'tail1': lambda t: (5*sn(2*t), 0, 0)}, [(0, .03), (dur*.25, .2), (dur*.5, .03), (dur*.75, .2), (dur, .03)] if fast else None, n=16, events=[dust('body', .1, (0, -1.4, .3), .9)] if fast else ())
+    return C
+
+
+def hopper():
+    """カンガルー：歩く時も攻撃も、両足で跳ぶ（骨：body chest head armL handL thighL footL tail1〜3）"""
+    tail = lambda f: {f'tail{i+1}': (lambda t, i=i: (f(t)*(1-.2*i), 0, 0)) for i in range(3)}
+    C = {'idle': loop(2, {'chest': lambda t: (2*sn(t), 0, 0), 'head': lambda t: (2*sn(t), 14*sn(t, .1), 0), 'arm*': lambda t: (3*sn(t), 0, 0), **tail(lambda t: 3*sn(t))})}
+    C['walk'] = loop(.8, {'body': lambda t: (12-12*math.cos(t*math.tau), 0, 0), 'chest': lambda t: (4*sn(t), 0, 0), 'head': lambda t: (-10+10*math.cos(t*math.tau), 0, 0), 'thigh*': lambda t: (-20+34*math.cos((t-.2)*math.tau), 0, 0), 'foot*': lambda t: (26-30*math.cos((t-.2)*math.tau), 0, 0), 'arm*': lambda t: (-8*sn(t), 0, 0), **tail(lambda t: -12+16*math.cos((t-.1)*math.tau))}, [(0, 0), (.12, .04), (.4, .5), (.68, .04), (.8, 0)], n=16, plant=False)
+    C['wind'] = K(1, {'body': [(.7, 20, 0, 0), (1, 22, 0, 0)], 'chest': [(.7, 12, 0, 0), (1, 14, 0, 0)], 'head': [(.7, -28, 0, 0), (1, -30, 0, 0)], 'thigh*': [(.7, -34, 0, 0), (1, -36, 0, 0)], 'foot*': [(.7, 40, 0, 0), (1, 42, 0, 0)], 'arm*': [(.7, 24, 0, 0), (1, 26, 0, 0)], 'tail1': [(.7, -16, 0, 0), (1, -18, 0, 0)]}, ends=False)
+    C['strike'] = {**K(.75, {'body': [(0, 20, 0, 0), (.14, -34, 0, 0), (.42, -30, 0, 0), (.55, 14, 0, 0)], 'head': [(0, -28, 0, 0), (.14, 20, 0, 0), (.5, 0, 0, 0)], 'thigh*': [(0, -36, 0, 0), (.14, 10, 0, 0), (.36, -78, 0, 0), (.5, -50, 0, 0)], 'foot*': [(0, 42, 0, 0), (.14, 10, 0, 0), (.36, 6, 0, 0), (.55, 30, 0, 0)], 'arm*': [(.2, -50, 0, 20)], 'tail1': [(.2, 22, 0, 0), (.5, -14, 0, 0)]}, plant=False), 'lift': [[0, 0], [.08, .1], [.27, 1.2], [.48, 0], [.75, 0]]}
+    C['dash'] = C['walk']; C['hit'] = K(.4, {'body': [(.08, -14, 8, 0)], 'chest': [(.08, -14, 10, 0)], 'head': [(.08, -20, 16, 0)], 'arm*': [(.08, -40, 0, 20)]})
+    C['die'] = K(1.2, {'body': [(.2, -16, 0, 10), (.7, 20, 0, 78), (1.2, 16, 0, 80)], 'chest': [(.7, 14, 0, 0)], 'head': [(.2, -20, 0, 0), (.7, 16, 0, 8)], 'thigh*': [(.7, -30, 0, 0)], 'foot*': [(.7, 40, 0, 0)], 'arm*': [(.7, -30, 0, 0)], 'tail1': [(.7, 10, 10, 0)]}, ends=False)
     return C

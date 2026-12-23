@@ -4,7 +4,7 @@
 書き出す形式は、三面図から作ったボスと同じ。絵から作り直した時は、フォルダの2つのファイルを入れ替えればよい。
 向き：前が +z、上が +y、左が +x。名前の終わりが L の骨に付けた形は、自動で右側（R）も作る。
 """
-import io, json, math, struct
+import io, json, math, struct, re
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -119,6 +119,11 @@ def eye(iris, pupil='#100808', slit=.45, white=None):
     return paint
 
 
+def other(id):
+    """左の骨の名前（armL、legL3 など）から、右の骨の名前を作る"""
+    return re.sub(r'L(\d*)$', r'R\1', id)
+
+
 def mix_to(c, to, k):
     return c+(hexc(to)-c)*np.clip(np.asarray(k), 0, 1)[..., None]
 
@@ -132,24 +137,27 @@ class Model:
     def __init__(self, boss, name, form, size=2048):
         self.boss, self.name, self.form, self.size = boss, name, form, size
         self.bones, self.patches = [], []
+        self.only = False # True の間に足した形は、左の骨に付けても右には作らない（弓・盾など）
         self.pair = False # True の間に足した形は、中央の骨に付けた物も左右の両方に作る（目・角など）
 
     def bone(self, id, name, role, parent, at, radius=0, offset=(0, 0, 0)):
         """at はモデル全体での位置。radius があれば攻撃が当たる球になる（offset は球の中心のずれ）"""
         self.bones.append(dict(id=id, name=name, role=role, parent=parent, at=np.array(at, float), radius=radius, offset=offset))
-        if id.endswith('L') and id[:-1]+'R' not in [b['id'] for b in self.bones]:
-            flip = lambda v: (-v[0], v[1], v[2]); up = parent[:-1]+'R' if parent.endswith('L') else parent
-            self.bones.append(dict(id=id[:-1]+'R', name=name.replace('左', '右'), role=role, parent=up, at=np.array(flip(at), float), radius=radius, offset=flip(offset)))
+        if other(id) != id and other(id) not in [b['id'] for b in self.bones]:
+            flip = lambda v: (-v[0], v[1], v[2]); up = other(parent)
+            self.bones.append(dict(id=other(id), name=name.replace('左', '右'), role=role, parent=up, at=np.array(flip(at), float), radius=radius, offset=flip(offset)))
 
     def add(self, grid, weight, paint, t, s, long, around, direction=None, wrap=True, facet=False, texels=1., both=None):
         weight = [weight] if isinstance(weight, str) else weight
-        one = both if both is not None else not self.pair and not any(isinstance(w, str) and w.endswith('L') for w in weight)
+        one = both if both is not None else getattr(self, 'only', False) or not self.pair and not any(isinstance(w, str) and other(w) != w for w in weight)
         self.patches.append(dict(grid=np.asarray(grid, float), weight=weight, paint=paint, t=t, s=s, long=long, around=around, dir=direction, wrap=wrap, facet=facet, texels=texels, one=one))
 
     def loft(self, points, radii, weight, paint, up=(0, 1, 0), nu=None, nv=24, power=2., facet=False, texels=1., bump=None):
         """points に沿った太さの変わる管。radii：[横, 縦] か [横, 上, 下]。weight：骨の名前、または [骨, 境目の番号, 骨, …]"""
         P, R = np.array(points, float), np.array([(r[0], r[1], r[-1]) if hasattr(r, '__len__') else (r, r, r) for r in radii], float)
-        n = len(P); nu = nu or max(6, (n-1)*6); s = np.linspace(0, n-1, nu+1)
+        n = len(P); nu = nu or max(6, (n-1)*6); k = getattr(self, 'detail', 1) # detail：雑魚は細かさを下げる
+        if k != 1 and not facet: nu, nv = max(n+1, round(nu*k)), max(6, round(nv*k)) if nv > 6 else nv
+        s = np.linspace(0, n-1, nu+1)
         if facet and nu == n-1: C, D = P, np.gradient(P, axis=0)
         else:
             f = CubicSpline(np.arange(n), P, bc_type='natural') if n > 2 else None
@@ -245,17 +253,19 @@ class Model:
                 if not patch['wrap']: # 裏の面
                     c0 = len(v); v, m, u = np.concatenate([v, v]), np.concatenate([m, -m]), np.concatenate([u, u]); bl = [(b, np.concatenate([q, q])) for b, q in bl]; f = np.concatenate([f, f[:, ::-1]+c0])
                 area = np.linalg.norm(np.cross(v[f[:, 1]]-v[f[:, 0]], v[f[:, 2]]-v[f[:, 0]]), axis=1); f = f[area > 1e-10]
-                W = np.stack([q for _, q in bl], 1); J = np.array([index[b[:-1]+'R' if side and b.endswith('L') else b] for b, _ in bl]); order = np.argsort(-W, 1)[:, :4]
+                W = np.stack([q for _, q in bl], 1); J = np.array([index[other(b) if side else b] for b, _ in bl]); order = np.argsort(-W, 1)[:, :4]
                 jj, ww = np.zeros((len(v), 4), np.uint8), np.zeros((len(v), 4), np.float32); k = order.shape[1]
                 jj[:, :k] = J[order]; ww[:, :k] = np.take_along_axis(W, order, 1); ww /= ww.sum(1, keepdims=True); jj[ww == 0] = 0
                 pos.append(v); nor.append(m); uvs.append(u); joints.append(jj); wts.append(ww); faces.append(f+base); base += len(v)
         cat = lambda list_, kind: np.concatenate(list_).astype(kind)
         return cat(pos, np.float32), cat(nor, np.float32), cat(uvs, np.float32), cat(joints, np.uint8), cat(wts, np.float32), cat(faces, np.uint32), image
 
-    def save(self, clips, mob=False, scale=1.):
+    def save(self, clips, mob=False, scale=1.): # self.tall=(向き, 長さ m) があれば、その大きさに合わせて縮める
         """mob：雑魚として img/3d/mobs/<ID>/ に書き出す。scale：できあがりの大きさ"""
         out = ROOT/('img/3d/mobs' if mob else 'img/3d/bosses')/self.boss; out.mkdir(parents=True, exist_ok=True)
-        P, N, U, J, W, F, image = self.bake(); P = P*np.float32(scale)
+        P, N, U, J, W, F, image = self.bake()
+        if hasattr(self, 'tall'): scale = self.tall[1]/float(np.ptp(P[:, self.tall[0]]))
+        P = P*np.float32(scale)
         for b in self.bones: b['at'] = b['at']*scale; b['offset'] = [v*scale for v in b['offset']]; b['radius'] *= scale
         jpg = io.BytesIO(); Image.fromarray((image*255).round().astype('uint8')).save(jpg, 'JPEG', quality=88)
         data, views, access = bytearray(), [], []

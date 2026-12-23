@@ -20,7 +20,7 @@ def main():
             name = build.__name__; known.append(name)
             if names and name not in names: continue
             model, clips = build()
-            scale = getattr(model, 'mob', 0) # 雑魚は、できあがりの大きさを mob に入れておく
+            scale = getattr(model, 'mob', 0) or hasattr(model, 'tall')*1. # 雑魚は、できあがりの大きさを mob に入れておく
             if not only: model.save(clips, bool(scale), scale or 1); continue
             path = HERE.parents[1]/('img/3d/mobs' if scale else 'img/3d/bosses')/name/('mob.json' if scale else 'boss.json'); doc = json.loads(path.read_text(encoding='utf-8')); parts = {p['id'] for p in doc['parts']}
             doc['clips'] = {k: {**c, 'tracks': {p: t for p, t in c['tracks'].items() if p in parts}} for k, c in clips.items()}
