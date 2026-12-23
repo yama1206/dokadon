@@ -127,7 +127,7 @@ import {BossEffects} from './boss-effects.js?v=0.90.1';
 import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.82.0';
 import {BossTelegraph} from './boss-telegraph.js?v=0.89.1';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.123.0';
+import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.123.1';
 import { PALM, createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.123.0';
 import { weaponMoves, moveNames, controlHelp } from './lib/jsm/dokadon/hunter-moves.js?v=0.108.0';
 import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.122.4';
@@ -138,7 +138,7 @@ import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/dokadon/weapon-mod
 import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.122.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.123.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.123.1',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -1028,12 +1028,13 @@ function holdSword(inHand){holdWeapon(H,weapon,inHand)}
 function hLoco(out,dt){
  const drawn=H.drawn,speed=Math.max(0,H.spd),run=drawn?0:T.MathUtils.smoothstep(speed,2.8,5.4);
  const w=T.MathUtils.smoothstep(speed,0,.45),tm=performance.now()/1000;
- const stride=drawn?1.28:T.MathUtils.lerp(1.35,2.65,run);
+ // 速く歩くほど歩幅を広げ、足と腕の回転が細かくなりすぎないようにする
+ const reach=T.MathUtils.smoothstep(speed,.6,2.4),stride=(drawn?.95:1)*T.MathUtils.lerp(T.MathUtils.lerp(1.35,2.1,reach),2.65,run);
  H.ph=(H.ph+speed*dt/stride)%1;
  const q=H.ph*Math.PI*2,s=Math.sin(q),c=Math.cos(q);
  const base=drawn?GUARD:(H.clothes?.idlePose||STAND);
  const idle={...base,chest:[(base.chest?.[0]||0)+Math.sin(tm*2.2)*.012,base.chest?.[1]||0,0]};
- const drop=T.MathUtils.lerp(.045,.09,run)-.012*Math.cos(2*q);
+ const drop=T.MathUtils.lerp(.045+.008*reach,.09,run)-T.MathUtils.lerp(.012+.010*reach,.012,run)*Math.cos(2*q);
  const swing=T.MathUtils.lerp(.34,.71,run),elbow=T.MathUtils.lerp(.18,1.02,run);
  const mv=drawn?{...GUARD,spine:[.09,-.28,0]}:{
   spine:[.045+.19*run,.045*s,0],chest:[.012,.065*s,0],head:[-.045-.14*run,-.07*s,0],
@@ -1048,7 +1049,7 @@ function hLoco(out,dt){
  const a=H.skinned?H.J.shinL.position.length():.44,b=H.skinned?H.J.footL.position.length():.43;
  for(const [side,phase,sign] of [['L',q,1],['R',q+Math.PI,-1]]){
   const step=Math.sin(phase),lift=Math.max(0,Math.cos(phase));
-  const z=step*T.MathUtils.lerp(.22,.41,run)*(drawn?.86:1);
+  const z=step*T.MathUtils.lerp(.22+.12*reach,.41,run)*(drawn?.86:1);
   const y=a+b-drop-lift*T.MathUtils.lerp(.12,.23,run);
   const d=clamp(Math.hypot(y,z),Math.abs(a-b)+.001,a+b-.001);
   const knee=Math.PI-Math.acos(clamp((a*a+b*b-d*d)/(2*a*b),-1,1));
@@ -2032,7 +2033,7 @@ async function loadRemoteBody(model,id,look,key){
  const data=model.userData;
  data.loading=true;data.lookKey=key;
  try{
-  const [mate,{animate}]=await Promise.all([dressRemoteHunter(look,id),import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.123.0')]);
+  const [mate,{animate}]=await Promise.all([dressRemoteHunter(look,id),import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.123.1')]);
   if(remoteHunters.get(id)!==model){mate.dispose();return}
   data.mate?.dispose();data.mate=mate;model.add(mate.o);
   model.children[0].visible=false;
