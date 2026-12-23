@@ -115,13 +115,13 @@ class Comfy:
         if target.exists() and target.read_bytes()[:4] == b'glTF':
             return target
         for node, image in images.items():
-            name = f'dokadon-{node}-{key}.png'
-            boundary = 'dokadon-' + key
+            name = f'kajutou-{node}-{key}.png'
+            boundary = 'kajutou-' + key
             field = f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="{name}"\r\nContent-Type: image/png\r\n\r\n'.encode()
             body = field + image + f'\r\n--{boundary}--\r\n'.encode()
             self.request('/upload/image', body, {'Content-Type': f'multipart/form-data; boundary={boundary}'})
             graph[node]['inputs']['image'] = name
-        graph['12']['inputs']['filename_prefix'] = f'dokadon/individual/{target.stem}'
+        graph['12']['inputs']['filename_prefix'] = f'kajutou/individual/{target.stem}'
         try:
             prompt = self.data('/prompt', {'prompt': graph})['prompt_id']
         except urllib.error.HTTPError as error:

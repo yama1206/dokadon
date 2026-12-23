@@ -1,7 +1,7 @@
 import { fitNumberField } from '/fit-controls.js';
 import { setupMotionEditor } from '/motion-editor.js';
 import { setupWeaponCombo } from '/weapon-combo.js';
-import { retimeWeaponMotion } from '/lib/jsm/dokadon/motion-timing.js';
+import { retimeWeaponMotion } from '/lib/jsm/kajutou/motion-timing.js';
 
 const DEFAULT_GRIP = [0, 0, 0, 0, 0, 0, 1, 1, 1];
 const AXES = ['X', 'Y', 'Z'];

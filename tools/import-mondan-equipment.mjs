@@ -42,7 +42,7 @@ const weaponTypes = section('weaponTypes');
 const weaponSkills = section('weaponSkills');
 const equipment = section('equipment');
 const armorSets = section('armorSets');
-// 手裏剣はドカドンでは使わない
+// 手裏剣は禍獣討伐録では使わない
 delete weaponSkills[weaponTypes.shuriken?.ws];
 delete weaponTypes.shuriken;
 for (const [id, item] of Object.entries(equipment)) if (item.wtype === 'shuriken') delete equipment[id];

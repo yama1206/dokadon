@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone DOKADON shape-only A/B trial; never writes game assets."""
+"""Standalone KAJUTOU shape-only A/B trial; never writes game assets."""
 import argparse
 import json
 import time
@@ -54,7 +54,7 @@ def upload(base, path, run_id):
     body = (f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="{name}"\r\n'
             'Content-Type: image/png\r\n\r\n').encode() + path.read_bytes()
     body += (f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="subfolder"\r\n\r\n'
-             f'dokadon_trial/{run_id}\r\n--{boundary}--\r\n').encode()
+             f'kajutou_trial/{run_id}\r\n--{boundary}--\r\n').encode()
     res = request(base + "/upload/image", body, {"Content-Type": "multipart/form-data; boundary=" + boundary})
     return "/".join(x for x in (res.get("subfolder"), res["name"]) if x)
 
@@ -127,8 +127,8 @@ def run(args):
     info = request(args.server + "/object_info") if args.execute else None
     for name, folder in jobs:
         views = prepare_images(folder, output / name)
-        prefix = f"dokadon_trial/{run_id}/{name}"
-        images = {v: f"dokadon_trial/{run_id}/{name}/{p.name}" for v,p in views.items()}
+        prefix = f"kajutou_trial/{run_id}/{name}"
+        images = {v: f"kajutou_trial/{run_id}/{name}/{p.name}" for v,p in views.items()}
         g = graph(images,prefix,args.model,args.seed,args.resolution,args.steps)
         if args.execute:
             images = {v:upload(args.server,p,run_id+"/"+name) for v,p in views.items()}

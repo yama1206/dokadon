@@ -1,5 +1,5 @@
-import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/dokadon/appearance.js?v=0.122.0';
-export const saveKey = 'dokadon3d_forge_v1';
+import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
+export const saveKey = 'kajutou3d_forge_v1';
 
 async function load(path) {
   const response = await fetch(path);
@@ -10,13 +10,13 @@ async function load(path) {
 const [catalog, mondan, gear] = await Promise.all([
   load('./data/forge.json'), load('./data/mondan-materials.json'), load('./data/mondan-equipment.json'),
 ]);
-// もんだんの「雷鳴の大鰻」は、ドカドンではデンキナマズ。セーブが壊れないよう ID はそのままにして、名前だけ変える
+// もんだんの「雷鳴の大鰻」は、禍獣討伐録ではデンキナマズ。セーブが壊れないよう ID はそのままにして、名前だけ変える
 const catfish = text => text.replace('雷電ウナギ', '雷鳴の大鯰').replace('大鰻', '大鯰').replace('雷鰻', '雷鯰');
 for (const table of [mondan.materials, gear.weapons, gear.armor, gear.extraMaterials, mondan.enemies]) {
   for (const item of Object.values(table || {})) for (const key of ['name', 'desc']) if (item[key]?.includes?.('鰻') || item[key]?.includes?.('雷電ウナギ')) item[key] = catfish(item[key]);
 }
 export const bosses = catalog;
-// ドカドンだけの素材は forge.json の大型獣の newMaterials に、落ちる確率・数は drops に書く
+// 禍獣討伐録だけの素材は forge.json の大型獣の newMaterials に、落ちる確率・数は drops に書く
 export const materials = {...mondan.materials, ...gear.extraMaterials,
   ...Object.assign({}, ...Object.values(catalog).map(boss => boss.newMaterials))};
 export const weaponTypes = gear.weaponTypes;
@@ -42,7 +42,7 @@ for (const [id, item] of Object.entries({...gear.weapons, ...gear.armor})) {
 for (const [id, recipe] of legacyRecipes) {
   all.set(id, {...all.get(id), ...recipe, type:recipe.slot === 'weapon' ? 'greatsword' : undefined});
 }
-// 布シリーズ：もんだんには「布の服」しかないので、残りの部位と作り方はドカドンで足す
+// 布シリーズ：もんだんには「布の服」しかないので、残りの部位と作り方は禍獣討伐録で足す
 const clothSeries = [
   ['cloth_cap','布の頭巾','head',2,{goblin_string:1}], ['cloth','布の服','body',3,{goblin_string:2}],
   ['cloth_gloves','布の手甲','arm',2,{goblin_string:1}], ['cloth_belt','布の腰巻き','waist',2,{goblin_string:1}],
@@ -256,16 +256,16 @@ export const STAGES = [
     mobs:['poison_frog','leech','spore_mushroom']},
   {n:4, name:'蒼流の水辺', bosses:['turtle','thunderEel','aquarios'], mobs:[]}, // 小型獣はまだいない
 ];
-// ドカドンの小型獣ID → もんだんの魔物ID（キノコの小型獣だけ、大型獣の「沼冠の菌王」とIDが重なるので名前を変えている）
+// 禍獣討伐録の小型獣ID → もんだんの魔物ID（キノコの小型獣だけ、大型獣の「沼冠の菌王」とIDが重なるので名前を変えている）
 const mobSource = {spore_mushroom:'mushroom'};
 const mondanId = id => mobSource[id] || id;
 const ownName = {slime:'スライム'}; // 三面図が青いので「グリーン」を外した
 export const mobName = id => ownName[id] || mondan.enemies[mondanId(id)]?.name || id;
 export const stageOf = id => STAGES.find(stage => stage.bosses.includes(id) || stage.mobs.includes(id))?.n || 1;
-export function testMode() { try { return localStorage.getItem('dokadon_test') === '1'; } catch { return false; } }
+export function testMode() { try { return localStorage.getItem('kajutou_test') === '1'; } catch { return false; } }
 export function toggleTestMode() {
   const on = !testMode();
-  try { on ? localStorage.setItem('dokadon_test','1') : localStorage.removeItem('dokadon_test'); } catch {}
+  try { on ? localStorage.setItem('kajutou_test','1') : localStorage.removeItem('kajutou_test'); } catch {}
   return on;
 }
 export function stageOpen(n, state = progress()) {
@@ -336,7 +336,7 @@ export const MOB_GEAR = [
   {stage:3, name:'沼地の小型獣素材', items:['frog_hood','frog_vest','frog_gloves','frog_belt','frog_boots',
     'frog_lance']},
 ];
-// ドカドンにまだいない大型獣の素材を使うレシピは、同じ狩場の小型獣素材に置きかえる
+// 禍獣討伐録にまだいない大型獣の素材を使うレシピは、同じ狩場の小型獣素材に置きかえる
 const mobCost = {
   leather_cap:{goblin_hide:2, scrap_iron:1}, leather_belt:{goblin_hide:2, goblin_string:1}, leather_boots:{goblin_hide:2, slime_gel:1},
   beast_vest:{beast_hide:3, poison_spore:1}, beast_belt:{beast_hide:2, poison_spore:1},

@@ -1,10 +1,10 @@
-const CACHE = 'dokadon-offline-preview-{{STUDIO_VERSION}}';
+const CACHE = 'kajutou-offline-preview-{{STUDIO_VERSION}}';
 const FILES = [
   '/offline', '/offline.js', '/offline-store.js', '/preview.js', '/weapon-motions.js', '/style.css', '/game-rig.js',
   '/lib/three.module.min.js', '/lib/jsm/loaders/GLTFLoader.js', '/lib/jsm/utils/BufferGeometryUtils.js',
-  '/lib/jsm/dokadon/weapon-motion.js',
-  '/lib/jsm/dokadon/motion-timing.js',
-  '/lib/jsm/dokadon/weapon-types.js',
+  '/lib/jsm/kajutou/weapon-motion.js',
+  '/lib/jsm/kajutou/motion-timing.js',
+  '/lib/jsm/kajutou/weapon-types.js',
   '/img/3d/hunter/base.glb', '/img/3d/hunter/base_front.webp', '/img/3d/hunter/base_back.webp',
 ];
 
@@ -15,7 +15,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     for (const name of await caches.keys()) {
-      if (name.startsWith('dokadon-offline-preview-') && name !== CACHE) await caches.delete(name);
+      if (name.startsWith('kajutou-offline-preview-') && name !== CACHE) await caches.delete(name);
     }
     await self.clients.claim();
   })());
@@ -50,7 +50,7 @@ self.addEventListener('fetch', event => {
 
 self.addEventListener('push', event => {
   const { batch, done, failed } = event.data.json();
-  event.waitUntil(self.registration.showNotification('DOKADON Studio', {
+  event.waitUntil(self.registration.showNotification('禍獣討伐録 Studio', {
     body: `防具の生成が終了しました。完了 ${done}件、失敗 ${failed}件。`,
     tag: batch,
   }));

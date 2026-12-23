@@ -27,7 +27,7 @@ BOSS_VIEWS = (*VIEWS, 'top')
 PARTS = ('head', 'body', 'upperArmL', 'upperArmR', 'armL', 'armR', 'waist', 'legL', 'legR')
 SOURCES = json.loads((ROOT / 'tools/armor3d/sources.json').read_text(encoding='utf-8'))
 BULL = SOURCES['sets']['bull']['parts']
-DATA = Path(os.environ.get('DOKADON_STUDIO_DATA', Path(os.environ['LOCALAPPDATA']) / 'DOKADON Studio'))
+DATA = Path(os.environ.get('KAJUTOU_STUDIO_DATA', Path(os.environ['LOCALAPPDATA']) / '禍獣討伐録 Studio'))
 COMFY = Comfy('http://127.0.0.1:8188')
 
 
@@ -98,7 +98,7 @@ def generation_inputs(folder, job):
 
 
 def prepare_graph(folder, job, graph, images):
-    graph['12']['inputs']['filename_prefix'] = 'dokadon-studio/' + folder.name
+    graph['12']['inputs']['filename_prefix'] = 'kajutou-studio/' + folder.name
     for node, image in images.items():
         name = f'studio-{folder.name}-{job["attempt"]}-{node}.png'
         boundary = uuid4().hex

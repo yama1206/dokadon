@@ -25,7 +25,7 @@ with sync_playwright() as pw:
           const p=await import('./progression.js');
           const a=p.allEquipment.filter(i=>i.modelSet===set&&i.slot!=='weapon');
           localStorage.setItem(p.saveKey,JSON.stringify({crafted:Object.fromEntries([...a.map(i=>[i.id,true]),[weapon,true]]),armor:Object.fromEntries(a.map(i=>[i.slot,i.id])),weapon}));
-          localStorage.setItem('dokadon3d_appearance_v1',JSON.stringify({face:0,sex}));
+          localStorage.setItem('kajutou3d_appearance_v1',JSON.stringify({face:0,sex}));
         }""",gear[i])
         mode='lguest' if i else 'lhost'
         page.goto(f'{args.origin}/hunt3d.html?netdebug=1&mode={mode}&code={code}',wait_until='domcontentloaded')

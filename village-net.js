@@ -1,7 +1,7 @@
 // ===== 村の共闘（村がそのまま討伐所） =====
 // ホスト(p1)が部屋の状態（受注中の討伐依頼・準備完了）と全員の位置をまとめて配る。
 // 全員が準備完了になったら、ホストが出発の合図を出して狩場へ。
-import {createPeerRoom} from './peer-battle.js?v=0.108.0';
+import {createPeerRoom} from './peer-battle.js?v=0.125.0';
 
 export function createVillageNet({capture,buildRemote,onChange,toast}){
  let room=null,role=null,me=null,code=null,status='none',sendT=0,error='';

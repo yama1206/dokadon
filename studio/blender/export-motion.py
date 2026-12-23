@@ -7,7 +7,7 @@ import bpy
 from mathutils import Matrix
 
 
-ARMATURE = 'DOKADON Hunter Rig'
+ARMATURE = 'KAJUTOU Hunter Rig'
 # Convert the game's Y-up coordinates to Blender's Z-up coordinates.
 AXES = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 
@@ -24,7 +24,7 @@ def export_motion(path):
     duration = (last - first) / fps
     if not 0 < duration <= 10 or last - first > 600:
         raise ValueError('Set a playback range of 2–601 frames and at most 10 seconds.')
-    definition = json.loads(rig['dokadon_bind'])
+    definition = json.loads(rig['kajutou_bind'])
     indices = {item['name']: i for i, item in enumerate(definition)}
     nodes = [{'name': item['name']} for item in definition]
     for index, item in enumerate(definition):
@@ -81,9 +81,9 @@ def export_motion(path):
     for i, values in enumerate(rotations):
         channel(i, 'rotation', floats(values, 'VEC4'))
     action = rig.animation_data and rig.animation_data.action
-    gltf = {'asset': {'version': '2.0', 'generator': 'DOKADON Studio / Blender'},
+    gltf = {'asset': {'version': '2.0', 'generator': 'KAJUTOU Studio / Blender'},
             'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': nodes,
-            'extras': {'dokadonMotion': 1},
+            'extras': {'kajutouMotion': 1},
             'bufferViews': views, 'accessors': accessors, 'buffers': [{'byteLength': len(binary)}],
             'animations': [{'name': action.name if action else path.stem, 'samplers': samplers, 'channels': channels}]}
     header = json.dumps(gltf, ensure_ascii=False, separators=(',', ':')).encode()
@@ -98,4 +98,4 @@ if __name__ == '__main__':
     if not bpy.data.filepath:
         raise ValueError('Save the project before exporting.')
     output = export_motion(Path(bpy.data.filepath).with_suffix('.motion.glb'))
-    print(f'DOKADON Studio motion exported: {output}')
+    print(f'KAJUTOU Studio motion exported: {output}')

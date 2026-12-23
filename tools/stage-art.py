@@ -151,7 +151,7 @@ def base_graph(prompt, seed, denoise=1):
             'model': ['4', 0], 'seed': seed, 'steps': 8, 'cfg': 1, 'sampler_name': 'res_multistep', 'scheduler': 'simple',
             'positive': ['5', 0], 'negative': ['6', 0], 'latent_image': ['7', 0], 'denoise': denoise}},
         '9': {'class_type': 'VAEDecode', 'inputs': {'samples': ['8', 0], 'vae': ['3', 0]}},
-        '10': {'class_type': 'SaveImage', 'inputs': {'images': ['9', 0], 'filename_prefix': 'dokadon/stage'}},
+        '10': {'class_type': 'SaveImage', 'inputs': {'images': ['9', 0], 'filename_prefix': 'kajutou/stage'}},
     }
 
 
@@ -224,8 +224,8 @@ def repaint(image, mask, prompt, seed, denoise):
     key = uuid.uuid4().hex[:10]
     graph = base_graph(prompt, seed, denoise)
     graph.update({
-        '20': {'class_type': 'LoadImage', 'inputs': {'image': upload(image, f'dokadon_{key}.png')}},
-        '21': {'class_type': 'LoadImageMask', 'inputs': {'image': upload(mask_image, f'dokadon_{key}_mask.png'), 'channel': 'red'}},
+        '20': {'class_type': 'LoadImage', 'inputs': {'image': upload(image, f'kajutou_{key}.png')}},
+        '21': {'class_type': 'LoadImageMask', 'inputs': {'image': upload(mask_image, f'kajutou_{key}_mask.png'), 'channel': 'red'}},
         '22': {'class_type': 'VAEEncode', 'inputs': {'pixels': ['20', 0], 'vae': ['3', 0]}},
         '7': {'class_type': 'SetLatentNoiseMask', 'inputs': {'samples': ['22', 0], 'mask': ['21', 0]}},
     })

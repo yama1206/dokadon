@@ -116,10 +116,10 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
- completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.124.0';
-import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.104.0';
+ completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.125.0';
+import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.125.0';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.94.0';
-import {PartyLooks,packPose,showPose} from './party-look.js?v=0.119.11';
+import {PartyLooks,packPose,showPose} from './party-look.js?v=0.125.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.94.0';
 import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.94.0';
 import {arena,hold} from './arena.js?v=0.94.0';
@@ -127,18 +127,18 @@ import {BossEffects} from './boss-effects.js?v=0.90.1';
 import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.82.0';
 import {BossTelegraph} from './boss-telegraph.js?v=0.89.1';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import {backwardLegs} from './lib/jsm/dokadon/wardrobe-motion.js?v=0.123.1';
-import { PALM, createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/dokadon/hunter-motions.js?v=0.123.0';
-import { weaponMoves, moveNames, controlHelp } from './lib/jsm/dokadon/hunter-moves.js?v=0.108.0';
-import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.122.4';
-import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.124.0';
+import {backwardLegs} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.123.1';
+import { PALM, createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.123.0';
+import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.108.0';
+import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.125.0';
+import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.125.0';
 import {activePad,createPadNav,padDown,padStick,runPadNav} from './pad-nav.js?v=0.122.4';
-import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/dokadon/weapon-grip.js?v=0.121.7';
-import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/dokadon/weapon-models.js?v=0.119.10';
-import {facetGeometry,hornGeometry} from './lib/jsm/dokadon/weapon-shapes.js?v=0.66.0';
-import {normalizeAppearance,readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.122.0';
-import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/dokadon/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.124.0',$=id=>document.getElementById(id);
+import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.121.7';
+import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.119.10';
+import {facetGeometry,hornGeometry} from './lib/jsm/kajutou/weapon-shapes.js?v=0.66.0';
+import {normalizeAppearance,readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
+import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.66.0';
+const T=THREE,VER='0.125.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -147,14 +147,14 @@ for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']])
  e.target.dataset.sure=1;e.target.textContent='狩りをやめて開く（もう一度押す）'});
 }
 const trialParams=new URLSearchParams(location.search);
-const trialBossId=globalThis.DOKADON_TRIAL&&trialParams.get('boss');
+const trialBossId=globalThis.KAJUTOU_TRIAL&&trialParams.get('boss');
 const bossInspect=Boolean(trialBossId&&trialParams.get('bossPreview')==='1');
 const params=new URLSearchParams(location.search);
 // 獣生態録（enemy-gallery.html）から開く表示専用モード。?enemyView=<敵ID>。ゲームと同じ形・動きをそのまま見せる
-const enemyView=globalThis.DOKADON_TRIAL?null:params.get('enemyView');
+const enemyView=globalThis.KAJUTOU_TRIAL?null:params.get('enemyView');
 if(bossInspect||enemyView)document.body.classList.add('boss-inspect');
 // Studio's trial pages (and ?fit) check parts made by Studio itself, which only the old part loader can show.
-const STUDIO_FIT=!!globalThis.DOKADON_TRIAL||params.has('fit');
+const STUDIO_FIT=!!globalThis.KAJUTOU_TRIAL||params.has('fit');
 const mode=params.get('mode'), mockMode=mode==='mock', online=['host','guest','lhost','lguest'].includes(mode);
 // 拠点の村（?village）。狩りは村の討伐衆から from=village で始まり、終わると里へ帰還
 const VILLAGE=params.has('village')&&!online&&!mockMode, FROM_VILLAGE=params.get('from')==='village';let VIL=null,VUI=null,VNET=null;
@@ -818,7 +818,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  }catch(error){if(STUDIO_FIT)throw error;console.warn('防具画像一覧を取得できません',error)}
  const active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
  if(!STUDIO_FIT){
-  const api=await import('./lib/jsm/dokadon/wardrobe.js?v=0.123.0');
+  const api=await import('./lib/jsm/kajutou/wardrobe.js?v=0.123.0');
   const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
   const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
   try{
@@ -1831,7 +1831,7 @@ let STAGE=null;
 let FIELD=null,FBOSS=null,FHUD=null;
 async function buildScenery(){
  const stage=mobQuest?.stage||stageOf(huntBoss);
- const file=!enemyView&&!bossInspect&&!globalThis.DOKADON_TRIAL&&!mockMode&&SCENERY[stage];
+ const file=!enemyView&&!bossInspect&&!globalThis.KAJUTOU_TRIAL&&!mockMode&&SCENERY[stage];
  const before=new Set(scene.children);
  if(file)try{STAGE=(await import(file+'?v='+VER)).buildStage({T,scene,lite:matchMedia('(pointer:coarse)').matches});
   if(STAGE.field){arena.field=FIELD=STAGE.field;const {createFieldHud}=await import('./field-hud.js?v='+VER);FHUD=createFieldHud({field:FIELD,hud:$('hud')});document.body.classList.add('field')}return}
@@ -2033,7 +2033,7 @@ async function loadRemoteBody(model,id,look,key){
  const data=model.userData;
  data.loading=true;data.lookKey=key;
  try{
-  const [mate,{animate}]=await Promise.all([dressRemoteHunter(look,id),import('./lib/jsm/dokadon/wardrobe-motion.js?v=0.123.1')]);
+  const [mate,{animate}]=await Promise.all([dressRemoteHunter(look,id),import('./lib/jsm/kajutou/wardrobe-motion.js?v=0.123.1')]);
   if(remoteHunters.get(id)!==model){mate.dispose();return}
   data.mate?.dispose();data.mate=mate;model.add(mate.o);
   model.children[0].visible=false;

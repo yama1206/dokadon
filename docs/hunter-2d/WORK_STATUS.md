@@ -83,5 +83,5 @@
 - 方向ごとに15部位の2点アンカーを手作業で概略設定し、画像側A/Bで識別。輪郭と部位の距離を使った仮分割で238個の非空PNGを出力（2部位は隠れているため空）。静止再合成は透過処理済み原画と16/16でピクセル一致。関節精度・左右の解剖学的対応・装甲の裏面は未完成。
 - オフラインHTMLの16方向×3状態（Tポーズ、待機・腕下げ、仮走行）をChromium 430px幅で確認。48組の描画、横はみ出しなし、JSエラーなし。実機スマホ、自然な足の接地、真横の隠れ面、回避・攻撃は未検証/未実装。
 - 54722236fb5a0c9a5476a09e68549c5efc7db3f4: hunter-2d-tpose.js に暫定分割と姿勢変換。67776ff255716fc60fa5a5b892068e9c515f9185: 240組の数学テストを追加・実行成功。2c8004fbe4523635066f2d79777068127400d41a でCIに接続。
-- チャットで生成した成果物: forest_rabbit_tpose16.png、rabbit_tpose16_parts.zip（アトラス、manifest.json、layers.json、部位画像）、dokadon_rabbit_tpose16_preview.html、rabbit_tpose16_run_preview.gif。これらのバイナリはまだGitHubに登録できていないため、チャット添付から入手する必要がある。Studio側に渡す際は同梱メタデータを使用。
+- チャットで生成した成果物: forest_rabbit_tpose16.png、rabbit_tpose16_parts.zip（アトラス、manifest.json、layers.json、部位画像）、kajutou_rabbit_tpose16_preview.html、rabbit_tpose16_run_preview.gif。これらのバイナリはまだGitHubに登録できていないため、チャット添付から入手する必要がある。Studio側に渡す際は同梱メタデータを使用。
 - 次: 原画の各方向の関節とマスクを目視修正、奥側手足と関節・腰装甲裏面を別途描き足し、解剖学的な左右へ対応付ける。Tポーズから自然な待機、足接地を伴う走行へ調整。配信用形式をStudioと合意してからゲーム本体へ接続。

@@ -84,7 +84,7 @@ def check_elbows():
     # Sample actual vertex transforms on both arms. A rotation blend's determinant
     # is the squared minimum stretch, independent of the pose's translation.
     result=page.evaluate("""async()=>{
-      const {animate,actions}=await import('./lib/jsm/dokadon/wardrobe-motion.js');
+      const {animate,actions}=await import('./lib/jsm/kajutou/wardrobe-motion.js');
       const {people,clips}=wardrobeTest, r=people[0], sk=r.clothes.skeleton;
       const samples=[],sides=new Set(),matrix=r.o.matrix.clone();
       for(const mesh of r.clothes.stage.children){
@@ -218,11 +218,11 @@ with sync_playwright() as pw:
             assert page.evaluate("n=>performance.getEntriesByType('resource').some(r=>r.name.includes('/faces/'+n+'.webp'))",f'{sex}-{n+1}')
             if n<3:shot(f'{sex}-face{n+1}')
     assert len(seen)==39
-    assert page.evaluate("localStorage.getItem('dokadon3d_appearance_v1')") is None
+    assert page.evaluate("localStorage.getItem('kajutou3d_appearance_v1')") is None
     page.select_option('#sex','female');ready()
     assert page.locator('#look-face').input_value()=='18'
     page.select_option('#look-face','20');ready();page.click('#look-save')
-    look=page.evaluate("localStorage.getItem('dokadon3d_appearance_v1')")
+    look=page.evaluate("localStorage.getItem('kajutou3d_appearance_v1')")
     assert json.loads(look)['face']==20
     for i in [0,1]:
         page.locator('#slots select').nth(i).select_option('forest_rabbit')
@@ -299,7 +299,7 @@ with sync_playwright() as pw:
         game.wait_for_selector('#ld',state='hidden',timeout=30000)
         game.wait_for_timeout(900)
         if not args.no_screenshots:game.screenshot(path=args.out/('game'+str(len(mode))+'.png'))
-        assert game.evaluate("localStorage.getItem('dokadon3d_forge_v1')")==save
+        assert game.evaluate("localStorage.getItem('kajutou3d_forge_v1')")==save
         assert game.evaluate("HUNT.H.appearance.sex")==('male' if mode=='sex=male' else 'female')
         assert game.evaluate("!!HUNT.H.clothes.stage")
         if mode=='':
@@ -319,9 +319,9 @@ with sync_playwright() as pw:
               }
               return H.clothes.stage.children.length===1;
             }''')
-            assert game.evaluate("localStorage.getItem('dokadon3d_forge_v1')")==save
+            assert game.evaluate("localStorage.getItem('kajutou3d_forge_v1')")==save
     # The pages have separate storage, so hand over exactly what the studio saved.
-    game.evaluate("v=>localStorage.setItem('dokadon3d_appearance_v1',v)",look)
+    game.evaluate("v=>localStorage.setItem('kajutou3d_appearance_v1',v)",look)
     for set_id in ['rhino','boar','bull','wolf','swamp_frog','swamp_croc','leather','cloth','mushroom','turtle','thunder_eel','sea_dragon','forest_rabbit','stag_beetle']:
         game.evaluate("""async id=>{
          const p=await import('./progression.js');
@@ -338,13 +338,13 @@ with sync_playwright() as pw:
             assert game.evaluate("HUNT.H.appearance.face")==20
     # The body chosen in the gallery is used without any link option.
     for sex in ['male','female']:
-        game.evaluate("([v,sex])=>localStorage.setItem('dokadon3d_appearance_v1',JSON.stringify({...JSON.parse(v),sex}))",[look,sex])
+        game.evaluate("([v,sex])=>localStorage.setItem('kajutou3d_appearance_v1',JSON.stringify({...JSON.parse(v),sex}))",[look,sex])
         game.goto(args.origin+'/hunt3d.html',wait_until='domcontentloaded')
         game.wait_for_selector('#ld',state='hidden',timeout=30000)
         assert game.evaluate("HUNT.H.appearance.sex")==sex
     # Armor without a 3D model leaves the undersuit, never a box.
     bare=game.evaluate("""async()=>{
-     const p=await import('./progression.js'),c=await (await import('./lib/jsm/dokadon/wardrobe.js?v=0.66.0')).catalog();
+     const p=await import('./progression.js'),c=await (await import('./lib/jsm/kajutou/wardrobe.js?v=0.66.0')).catalog();
      const items=p.allEquipment.filter(i=>i.slot==='body'&&!c[i.modelSet]);
      localStorage.setItem(p.saveKey,JSON.stringify({crafted:{[items[0].id]:true},armor:{body:items[0].id}}));
      return items.map(i=>i.name+'/'+i.modelSet);

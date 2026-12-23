@@ -19,7 +19,7 @@ scene = bpy.context.scene
 armature = bpy.data.armatures.new(ARMATURE)
 rig = bpy.data.objects.new(ARMATURE, armature)
 scene.collection.objects.link(rig)
-rig['dokadon_bind'] = json.dumps(source['bind'])
+rig['kajutou_bind'] = json.dumps(source['bind'])
 bpy.context.view_layer.objects.active = rig
 rig.select_set(True)
 rig.show_in_front = True
@@ -119,7 +119,7 @@ scene.frame_set(scene.frame_start)
 export_text = bpy.data.texts.load(str(HERE / 'export-motion.py'))
 export_text.name = 'Export Studio GLB.py'
 readme = bpy.data.texts.new('START HERE')
-readme.write('DOKADON Studio — Hunter motion template\n\n'
+readme.write('KAJUTOU Studio — Hunter motion template\n\n'
              'Edit the active action in Pose Mode. Keep the named bones and their hierarchy.\n'
              'Use Save As for your own project. Set the scene playback range to the action.\n'
              'Open Export Studio GLB.py in the Text Editor and choose Run Script.\n'

@@ -20,10 +20,10 @@ with sync_playwright() as pw:
     page.goto(args.origin + '/wardrobe.html?closeup&motion=bind')
     ready()
     result = page.evaluate("""async()=>{
-      const {APPEARANCE}=await import('./lib/jsm/dokadon/appearance.js');
-      const {FACE_GROUPS}=await import('./lib/jsm/dokadon/face-adjust.js');
-      const {faceGeometry,FACE}=await import('./lib/jsm/dokadon/face.js');
-      const {sculptFor}=await import('./lib/jsm/dokadon/face-shapes.js');
+      const {APPEARANCE}=await import('./lib/jsm/kajutou/appearance.js');
+      const {FACE_GROUPS}=await import('./lib/jsm/kajutou/face-adjust.js');
+      const {faceGeometry,FACE}=await import('./lib/jsm/kajutou/face.js');
+      const {sculptFor}=await import('./lib/jsm/kajutou/face-shapes.js');
       const bounds=[2,3].map(i=>Object.fromEntries(FACE_GROUPS.flatMap(([,rows])=>rows.map(row=>[row[0],row[i]]))));
       let tested=0;
       const profiles=new Set();

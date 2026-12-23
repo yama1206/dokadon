@@ -1,6 +1,6 @@
 import {
   MOTION_MAX_DURATION, motionDuration, splitMotionSegments, trimMotionSegments,
-} from '/lib/jsm/dokadon/motion-timing.js';
+} from '/lib/jsm/kajutou/motion-timing.js';
 
 export function setupMotionEditor({ $, seek, changed, notice }) {
   const panel = $('weapon-motion-editor'), slider = $('weapon-motion-seek'), time = $('weapon-motion-time');

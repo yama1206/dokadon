@@ -6,7 +6,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from playwright.sync_api import sync_playwright, expect
 repo=Path.cwd()
-user_data=Path(os.environ['LOCALAPPDATA'])/'DOKADON Studio'
+user_data=Path(os.environ['LOCALAPPDATA'])/'禍獣討伐録 Studio'
 url='http://127.0.0.1:8729'
 def done_head(folder):
     job=folder/'job.json'
@@ -24,7 +24,7 @@ def api(path,data=None):
 with tempfile.TemporaryDirectory() as folder:
     temp=Path(folder)
     for j in source_ids: shutil.copytree(user_data/'jobs'/j['id'],temp/'jobs'/j['id'])
-    env=dict(os.environ,DOKADON_STUDIO_DATA=folder)
+    env=dict(os.environ,KAJUTOU_STUDIO_DATA=folder)
     code="""import sys;sys.path.insert(0,'studio');import server,content
 content.LIVE=content.DATA/'game-content.js'
 content.LIVE_ASSETS=content.DATA/'live-assets'
@@ -73,7 +73,7 @@ server.main()
             page.get_by_role('button',name='3Dで装着',exact=True).click()
             expect(page.locator('#viewport')).to_have_attribute('data-loaded',head['id'],timeout=20000)
             page.goto(url+'/trial/')
-            assert page.evaluate("(id)=>ITEMS[id].v===19&&ITEMS[id].cost.s7_2===2&&ITEMS[id].sk.def_up===3&&SAVE_KEY==='dokadon_studio_trial'",row['id'])
+            assert page.evaluate("(id)=>ITEMS[id].v===19&&ITEMS[id].cost.s7_2===2&&ITEMS[id].sk.def_up===3&&SAVE_KEY==='kajutou_studio_trial'",row['id'])
             page.keyboard.press('Enter')
             page.locator('[data-key=title] .it').first.click()
             page.locator('[data-key=base] .it').nth(1).click()
@@ -84,9 +84,9 @@ server.main()
             page.locator('#panel .hint [data-b=x]').click()
             page.locator('[data-key=ceq] .it').first.click()
             assert page.evaluate("(id)=>SAVE.owned.includes(id) && SAVE.equip.armor[MEMBERS[0].w].head===id && SAVE.mats.s7_2===997",row['id'])
-            saved=json.loads(page.evaluate("localStorage.getItem('dokadon_studio_trial')"))
+            saved=json.loads(page.evaluate("localStorage.getItem('kajutou_studio_trial')"))
             assert row['id'] in saved['owned'] and any(gear['head']==row['id'] for gear in saved['equip']['armor'].values())
-            assert page.evaluate("localStorage.getItem('dokadon_save_v1')") is None
+            assert page.evaluate("localStorage.getItem('kajutou_save_v1')") is None
             page.goto(url+'/trial/hunt3d.html')
             page.keyboard.press('Escape')
             slot=page.locator('#eq [data-slot=head]')
@@ -98,8 +98,8 @@ server.main()
                 page.locator('#equip-confirm').click()
             assert model.value.ok,model.value.url
             expect(slot).to_contain_text(default['name'],timeout=30000)
-            assert json.loads(page.evaluate("localStorage.getItem('dokadon_studio_trial_3d')"))['head']==armor
-            assert page.evaluate("localStorage.getItem('dokadon3d_equip')") is None
+            assert json.loads(page.evaluate("localStorage.getItem('kajutou_studio_trial_3d')"))['head']==armor
+            assert page.evaluate("localStorage.getItem('kajutou3d_equip')") is None
             part=api('/api/content')[1]['changes'][0]
             assert part['id']==row['id']
             assert not errors,errors

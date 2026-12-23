@@ -1,6 +1,6 @@
 # Studio とゲーム本体の分担・素材交換仕様（v1）
 
-ゲーム描画担当とStudio担当は並行作業可能。Studio担当は別ブランチで既存Studioの機能を保護し、hunt3d.html、armor-gallery.html、lib/jsm/dokadon/hunter-2d.js、既存アトラスを上書きしない。ゲーム担当がランタイム対応を進める。共通仕様の変更はこの文書で共有する。
+ゲーム描画担当とStudio担当は並行作業可能。Studio担当は別ブランチで既存Studioの機能を保護し、hunt3d.html、armor-gallery.html、lib/jsm/kajutou/hunter-2d.js、既存アトラスを上書きしない。ゲーム担当がランタイム対応を進める。共通仕様の変更はこの文書で共有する。
 
 ## 方向アトラス（当面の実装契約）
 透過PNG、各セル256×512 px、足元の共通基準はセル下端から16 px、人物の目安高さ464 px。方向順は正面=0、右回りに等間隔、行優先（左から右、上から下）。

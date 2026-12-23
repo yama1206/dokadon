@@ -1,12 +1,12 @@
-# DOKADON Studio
+# 禍獣討伐録 Studio
 
 Studioを改善したら、公開する変更と一緒に `studio/VERSION` を更新します。修正はパッチ、小さな機能追加はマイナー、大きな更新はメジャーを上げます。ヘッダーとオフラインプレビューは同じ番号を使います。
 
-Windows上で動くドカドン専用の制作ツールです。防具の画像、生成結果、装着設定、ステージ案をローカルに保存します。
+Windows上で動く禍獣討伐録専用の制作ツールです。防具の画像、生成結果、装着設定、ステージ案をローカルに保存します。
 
 ## 起動
 
-このPCではデスクトップの **DOKADON Studio** をダブルクリックすると、専用ウィンドウが開きます。ウィンドウの「×」でStudioも終了します。生成・待機中のジョブがある場合は、理由を表示してウィンドウを開いたままにします。スマートフォンから使う間は、PCのウィンドウを最小化できます。ComfyUIが動作中なら接続し、停止中なら既存のComfy DesktopインストールにあるPythonとチェックポイントでローカルバックエンドを起動します。
+このPCではデスクトップの **禍獣討伐録 Studio** をダブルクリックすると、専用ウィンドウが開きます。ウィンドウの「×」でStudioも終了します。生成・待機中のジョブがある場合は、理由を表示してウィンドウを開いたままにします。スマートフォンから使う間は、PCのウィンドウを最小化できます。ComfyUIが動作中なら接続し、停止中なら既存のComfy DesktopインストールにあるPythonとチェックポイントでローカルバックエンドを起動します。
 
 別のPCではWindows PowerShellでリポジトリのルートから実行します。Python 3.12 x64とComfy Desktop版のHunyuan3D 2.1が必要です。
 
@@ -14,13 +14,13 @@ Windows上で動くドカドン専用の制作ツールです。防具の画像�
 powershell -ExecutionPolicy Bypass -File .\studio\install.ps1
 ~~~
 
-セットアップはStudio専用の仮想環境を %LOCALAPPDATA%\DOKADON Studio\python に作ります。依存ライブラリを既に備えたPythonを使用する場合は -ReusePython が使えます。ブラウザーを開かずに起動する場合は次のコマンドを使います。
+セットアップはStudio専用の仮想環境を %LOCALAPPDATA%\禍獣討伐録 Studio\python に作ります。依存ライブラリを既に備えたPythonを使用する場合は -ReusePython が使えます。ブラウザーを開かずに起動する場合は次のコマンドを使います。
 
 ~~~powershell
-& "$env:LOCALAPPDATA\DOKADON Studio\python\Scripts\python.exe" studio\launcher.py --no-browser
+& "$env:LOCALAPPDATA\禍獣討伐録 Studio\python\Scripts\python.exe" studio\launcher.py --no-browser
 ~~~
 
-起動時のログは %LOCALAPPDATA%\DOKADON Studio の studio.log と comfy.log です。生成中ステータス、入力PNG、GLB、処理時間、GPU使用率、VRAM、システムRAMは同じ保存先の jobs に残ります。生成計測は数秒間隔のサンプルです。
+起動時のログは %LOCALAPPDATA%\禍獣討伐録 Studio の studio.log と comfy.log です。生成中ステータス、入力PNG、GLB、処理時間、GPU使用率、VRAM、システムRAMは同じ保存先の jobs に残ります。生成計測は数秒間隔のサンプルです。
 
 ## 防具を作る
 
@@ -51,8 +51,8 @@ GPUジョブは順次実行します。途中でStudioが停止した場合は�
 標準ではStudioと起動するComfyUIをループバックに限定します。スマートフォンでの操作画面はブラウザー幅390pxで確認しています。同じPC以外から操作する場合は、信頼できる暗号化済みのプライベートネットワークでPCのプライベートIPv4アドレスにバインドし、16文字以上の認証用パスワードを設定してください。ユーザー名は studio です。StudioのHTTP Basic認証自体に暗号化はありません。
 
 ~~~powershell
-$env:DOKADON_STUDIO_PASSWORD = '<16文字以上のパスワード>'
-& "$env:LOCALAPPDATA\DOKADON Studio\python\Scripts\python.exe" studio\server.py --bind '<PCのプライベートIPv4>'
+$env:KAJUTOU_STUDIO_PASSWORD = '<16文字以上のパスワード>'
+& "$env:LOCALAPPDATA\禍獣討伐録 Studio\python\Scripts\python.exe" studio\server.py --bind '<PCのプライベートIPv4>'
 ~~~
 
 既定ポートは8719です。通常起動とプライベート接続起動は同じ保存先を使うため、片方だけを起動します。このPCではLAN公開やファイアウォールの変更を行っていません。
@@ -62,9 +62,9 @@ $env:DOKADON_STUDIO_PASSWORD = '<16文字以上のパスワード>'
 Windows PCとスマートフォンを同じプライベートなTailscaleネットワークに参加させます。PCの完全な `.ts.net` ホスト名をTailscaleの端末一覧で確認し、Studioを終了してから次の環境変数を設定して起動します。
 
 ~~~powershell
-$env:DOKADON_STUDIO_TAILSCALE_HOST = '<PCの完全な .ts.net ホスト名>'
-$env:DOKADON_STUDIO_PASSWORD = '<16文字以上のパスワード>'
-& "$env:LOCALAPPDATA\DOKADON Studio\python\Scripts\python.exe" studio\launcher.py --no-browser
+$env:KAJUTOU_STUDIO_TAILSCALE_HOST = '<PCの完全な .ts.net ホスト名>'
+$env:KAJUTOU_STUDIO_PASSWORD = '<16文字以上のパスワード>'
+& "$env:LOCALAPPDATA\禍獣討伐録 Studio\python\Scripts\python.exe" studio\launcher.py --no-browser
 ~~~
 
 管理者権限のPowerShellで `tailscale serve --bg http://127.0.0.1:8719` を実行します。スマートフォンではTailscaleに接続した状態で、Serveが表示したHTTPSのURLを開きます。Studioのユーザー名は `studio` です。PCとStudioは稼働している必要があります。HTTPSを有効にすると端末の完全なホスト名が証明書の公開ログに記録されます。[Tailscale Serveの設定](https://tailscale.com/docs/features/tailscale-serve) ／ [HTTPS証明書の仕組み](https://tailscale.com/docs/how-to/set-up-https-certificates)

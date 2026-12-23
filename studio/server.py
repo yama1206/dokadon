@@ -1,4 +1,4 @@
-"""DOKADON Studio HTTP server and persistent single GPU worker."""
+"""禍獣討伐録 Studio HTTP server and persistent single GPU worker."""
 import argparse
 import base64
 from copy import deepcopy
@@ -785,12 +785,12 @@ def save_stage(data):
     return row
 
 
-SESSION_COOKIE = '__Host-DokadonStudio'
+SESSION_COOKIE = '__Host-KajutouStudio'
 SESSION_SECONDS = 30 * 24 * 60 * 60
 
 
 def session_signature(expiry):
-    message = f'dokadon-studio:{REMOTE_HOST}:{expiry}'.encode()
+    message = f'kajutou-studio:{REMOTE_HOST}:{expiry}'.encode()
     return hmac.digest(REMOTE_PASSWORD.encode(), message, 'sha256').hex()
 
 
@@ -864,7 +864,7 @@ class Handler(BaseHTTPRequestHandler):
             actual = self.headers.get('Authorization', '').encode()
             if not hmac.compare_digest(actual, expected.encode()):
                 self.send_response(401)
-                self.send_header('WWW-Authenticate', 'Basic realm="DOKADON Studio", charset="UTF-8"')
+                self.send_header('WWW-Authenticate', 'Basic realm="KAJUTOU Studio", charset="UTF-8"')
                 self.send_header('Content-Length', '0')
                 self.end_headers()
                 return False
@@ -1027,7 +1027,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.file(SITE / ('index.html' if path == '/' else path[1:]))
             if path == '/trial/game-content.js':
                 staged = content.read(content.TRIAL, {})
-                source = 'globalThis.DOKADON_TRIAL = true;\n' + content.script(staged['data'] if staged else content.live())
+                source = 'globalThis.KAJUTOU_TRIAL = true;\n' + content.script(staged['data'] if staged else content.live())
                 return self.send(source.encode(), 'text/javascript; charset=utf-8')
             if path in ('/trial/', '/trial/index.html', '/trial/hunt3d.html'):
                 return self.file(ROOT / ('hunt3d.html' if path.endswith('hunt3d.html') else 'index.html'))
@@ -1208,24 +1208,24 @@ def main():
     parser.add_argument('--open', action='store_true')
     args = parser.parse_args()
     PORT, HOST = args.port, args.bind
-    REMOTE_HOST = os.environ.get('DOKADON_STUDIO_TAILSCALE_HOST', '').strip().lower()
+    REMOTE_HOST = os.environ.get('KAJUTOU_STUDIO_TAILSCALE_HOST', '').strip().lower()
     if REMOTE_HOST:
         if HOST != '127.0.0.1' or not re.fullmatch(
             r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.ts\.net',
             REMOTE_HOST,
         ):
             parser.error('Tailscale Serveにはループバック起動と端末の完全な .ts.net ホスト名が必要です')
-        REMOTE_PASSWORD = os.environ.get('DOKADON_STUDIO_PASSWORD', '')
+        REMOTE_PASSWORD = os.environ.get('KAJUTOU_STUDIO_PASSWORD', '')
         if len(REMOTE_PASSWORD) < 16:
-            parser.error('DOKADON_STUDIO_PASSWORD に16文字以上のパスワードを設定してください')
+            parser.error('KAJUTOU_STUDIO_PASSWORD に16文字以上のパスワードを設定してください')
     if HOST != '127.0.0.1':
         from ipaddress import ip_address, IPv4Network
         local_ranges = ('10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '100.64.0.0/10')
         if not any(ip_address(HOST) in IPv4Network(net) for net in local_ranges):
             parser.error('接続先にPCのプライベートIPv4アドレスを指定してください')
-        PASSWORD = os.environ.get('DOKADON_STUDIO_PASSWORD', '')
+        PASSWORD = os.environ.get('KAJUTOU_STUDIO_PASSWORD', '')
         if len(PASSWORD) < 16:
-            parser.error('DOKADON_STUDIO_PASSWORD に16文字以上のパスワードを設定してください')
+            parser.error('KAJUTOU_STUDIO_PASSWORD に16文字以上のパスワードを設定してください')
     init()
     # A single data directory must never have two workers, even on different ports.
     import msvcrt
@@ -1234,7 +1234,7 @@ def main():
         try:
             msvcrt.locking(lease.fileno(), msvcrt.LK_NBLCK, 1)
         except OSError:
-            parser.error('同じ保存先でDOKADON Studioが起動済みです')
+            parser.error('同じ保存先で禍獣討伐録 Studioが起動済みです')
         with ThreadingHTTPServer((HOST, PORT), Handler) as server:
             server.daemon_threads = False
             Thread(target=worker, args=(server,), daemon=True).start()

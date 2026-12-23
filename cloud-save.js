@@ -2,10 +2,10 @@
 // モンダンのクラウド保存と同じ Firestore に置く。置き場所の名前は、名前と合言葉から作った64文字（合言葉を知らない人は開けない）。
 // 端末の中のセーブが主で、クラウドはその写し。通信できなくても遊べる。
 // 「最後にクラウドと合わせた時」から、どちらが変わったかだけで決める（端末の時計は使わない）。両方変わっていたら、人に聞く。
-import {payload, readTransfer, importSave, keepBackup, summary} from './save-transfer.js?v=0.124.0';
-import {progress, savedHunter} from './progression.js?v=0.124.0';
+import {payload, readTransfer, importSave, keepBackup, summary} from './save-transfer.js?v=0.125.0';
+import {progress, savedHunter} from './progression.js?v=0.125.0';
 
-const VERSION = '0.104.0', LINK = 'dokadon3d_cloud_v1';
+const VERSION = '0.104.0', LINK = 'kajutou3d_cloud_v1';
 const CFG = {project:'mondan-5e231', key:'AIzaSyAsbA5pIwu1r9YXMJZRkNZPWRlkGiv7oE8'}; // ウェブに載せる前提の番号（秘密ではない）
 const read = () => { try { const o = JSON.parse(localStorage.getItem(LINK)); return /^[0-9a-f]{64}$/.test(o?.id) ? o : null; } catch { return null; } };
 const write = o => { if (o) localStorage.setItem(LINK, JSON.stringify(o)); else localStorage.removeItem(LINK); };
@@ -91,7 +91,7 @@ function choose(link, cloud, got, changed) {
 // ---------- つなぐ・外す ----------
 async function place(name, pass) {
   const text = new TextEncoder(), key = await crypto.subtle.importKey('raw', text.encode(pass), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:text.encode('kaju-save:'+name), iterations:200_000}, key, 256);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:text.encode('kajutou-save:'+name), iterations:200_000}, key, 256);
   return [...new Uint8Array(bits)].map(v => v.toString(16).padStart(2, '0')).join('');
 }
 // はじめての名前と合言葉なら、確かめてから新しく作る。もうある所なら、その中身と合わせる

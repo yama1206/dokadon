@@ -1,5 +1,5 @@
 import { fitNumberField } from '/fit-controls.js';
-import { WEAPON_TYPES } from '/lib/jsm/dokadon/weapon-types.js';
+import { WEAPON_TYPES } from '/lib/jsm/kajutou/weapon-types.js';
 const $ = id => document.getElementById(id);
 for (const screen of [$('preview'), $('weapon')]) {
   screen.addEventListener('contextmenu', event => {
@@ -152,7 +152,7 @@ const sheetDrafts = {};
 let draft = {}, sample = {};
 let activeSheet = '';
 try {
-  const saved = JSON.parse(localStorage.getItem('dokadonStudioArmor') || 'null');
+  const saved = JSON.parse(localStorage.getItem('kajutouStudioArmor') || 'null');
   if (saved) {
     Object.assign(assets, saved.assets);
     Object.assign(detectedCrops, saved.detectedCrops);
@@ -166,7 +166,7 @@ try {
 } catch {}
 
 function saveDraft() {
-  localStorage.setItem('dokadonStudioArmor', JSON.stringify({
+  localStorage.setItem('kajutouStudioArmor', JSON.stringify({
     assets, draft, detectedCrops, sheetDrafts, activeSheet, layout: $('sheet-layout').value,
     unlit: $('unlit').checked, shapeMode: $('shape-mode').value,
   }));
@@ -1320,7 +1320,7 @@ $('props-auto').onclick = () => {
   renderStage();
 };
 $('stage-export').onclick = () => {
-  if (stageForm.reportValidity()) download('dokadon-stage.json', { schemaVersion: 1, ...stageData() });
+  if (stageForm.reportValidity()) download('kajutou-stage.json', { schemaVersion: 1, ...stageData() });
 };
 stageForm.onsubmit = handle(async event => {
   event.preventDefault();

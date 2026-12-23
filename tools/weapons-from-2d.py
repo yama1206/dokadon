@@ -323,7 +323,7 @@ def write(path, parts, image):
                 dict(bufferView=put(p['I'].astype(np.uint16).tobytes(), 34963), componentType=5123, count=p['I'].size, type='SCALAR')]
         meshes.append(dict(name=name, primitives=[dict(attributes=dict(POSITION=k, NORMAL=k + 1, TEXCOORD_0=k + 2), indices=k + 3, material=0)]))
     pic = put(b.getvalue())
-    j = dict(asset=dict(version='2.0', generator='dokadon weapons-from-2d'), scene=0, scenes=[dict(nodes=list(range(len(parts))))],
+    j = dict(asset=dict(version='2.0', generator='kajutou weapons-from-2d'), scene=0, scenes=[dict(nodes=list(range(len(parts))))],
         nodes=[dict(name=n, mesh=i) for i, n in enumerate(parts)], meshes=meshes, accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(buf))],
         images=[dict(bufferView=pic, mimeType='image/jpeg')], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=33071, wrapT=33071)], textures=[dict(source=0, sampler=0)],
         materials=[dict(name=path.stem, pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=0, roughnessFactor=.77))])

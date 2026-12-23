@@ -23,7 +23,7 @@ ROUTE = '/desktop-launch/'
 CONFIG = launcher.DATA / 'desktop-launch-apps.json'
 TAILSCALE = Path(os.environ.get('ProgramFiles', 'C:/Program Files')) / 'Tailscale/tailscale.exe'
 BUILTINS = {
-    'studio': ('DOKADON Studio', None),
+    'studio': ('禍獣討伐録 Studio', None),
     'chatgpt': ('ChatGPT（デスクトップ）', r'shell:AppsFolder\OpenAI.Codex_2p2nqsd0c76g0!App'),
     'chatgpt-web': ('ChatGPT（Webアプリ）', r'shell:AppsFolder\chatgpt.com-A170E4B6_ch69rtgtz055j!App'),
 }
@@ -88,8 +88,8 @@ class AppLauncher:
                     return
                 if self.studio_process and self.studio_process.poll() is None:
                     return
-                env = {**os.environ, 'DOKADON_STUDIO_TAILSCALE_HOST': self.host,
-                       'DOKADON_STUDIO_PASSWORD': self.secret}
+                env = {**os.environ, 'KAJUTOU_STUDIO_TAILSCALE_HOST': self.host,
+                       'KAJUTOU_STUDIO_PASSWORD': self.secret}
                 with (launcher.DATA / 'remote-start.log').open('ab') as log:
                     self.studio_process = subprocess.Popen(
                         [sys.executable, str(launcher.BASE / 'launcher.py'), '--no-browser'],
@@ -136,7 +136,7 @@ class Handler(BaseHTTPRequestHandler):
             return False
         actual = self.headers.get('Authorization', '')
         if not hmac.compare_digest(actual.encode(), app.authorization.encode()):
-            self.respond(401, extra={'WWW-Authenticate': 'Basic realm="DOKADON Studio", charset="UTF-8"'})
+            self.respond(401, extra={'WWW-Authenticate': 'Basic realm="KAJUTOU Studio", charset="UTF-8"'})
             return False
         return True
 

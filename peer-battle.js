@@ -1,7 +1,7 @@
 const PROTOCOL = 3; // 狩場の形や送る中身を変えたら上げる（違う版どうしはつながらない）
 // Low-latency state channel is enabled by default; netfast=0 selects reliable-only mode.
 const fastEnabled=()=>new URLSearchParams(location.search).get('netfast')!=='0';
-const PREFIX = 'dokadon3d-room-';
+const PREFIX = 'kajutou3d-room-';
 const PEER_LIBS = [
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
   'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js',
@@ -44,7 +44,7 @@ function installFast(conn,allowed,deliver){
   const m=linkMetrics(conn);
   try{
     const id=42;if(conn.dataChannel?.id===id||!conn.peerConnection?.createDataChannel)return false;
-    const dc=conn.peerConnection.createDataChannel('dokadon-state-v1',{negotiated:true,id,ordered:false,maxRetransmits:0});
+    const dc=conn.peerConnection.createDataChannel('kajutou-state-v1',{negotiated:true,id,ordered:false,maxRetransmits:0});
     m.fast=dc;
     const ready=()=>{if(conn.open)sendPeer(conn,{type:'net-fast-ready'})};
     dc.addEventListener('open',ready);

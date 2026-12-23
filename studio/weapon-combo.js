@@ -1,4 +1,4 @@
-import { ATTACK_SLOTS } from '/lib/jsm/dokadon/weapon-combo.js';
+import { ATTACK_SLOTS } from '/lib/jsm/kajutou/weapon-combo.js';
 
 const slots = Object.entries(ATTACK_SLOTS);
 const buttons = [['attack', '攻撃'], ['branch', '派生']];

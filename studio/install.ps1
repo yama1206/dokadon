@@ -3,7 +3,7 @@
 $ErrorActionPreference = 'Stop'
 $studioPython = (Get-Command python.exe).Source
 if (-not $ReusePython) {
-    $studioData = Join-Path $env:LOCALAPPDATA 'DOKADON Studio'
+    $studioData = Join-Path $env:LOCALAPPDATA '禍獣討伐録 Studio'
     $studioEnv = Join-Path $studioData 'python'
     if (-not (Test-Path (Join-Path $studioEnv 'Scripts/python.exe'))) {
         & $studioPython -m venv $studioEnv
@@ -17,12 +17,12 @@ if (-not $ReusePython) {
 if ($LASTEXITCODE) { throw 'Studioに必要なライブラリが見つかりません。' }
 
 $desktop = [Environment]::GetFolderPath('DesktopDirectory')
-$shortcutPath = Join-Path $desktop 'DOKADON Studio.lnk'
+$shortcutPath = Join-Path $desktop '禍獣討伐録 Studio.lnk'
 $shell = New-Object -ComObject WScript.Shell
 $shortcut = $shell.CreateShortcut($shortcutPath)
 $shortcut.TargetPath = Join-Path (Split-Path $studioPython) 'pythonw.exe'
 $shortcut.Arguments = '"' + (Join-Path $PSScriptRoot 'launcher.py') + '"'
 $shortcut.WorkingDirectory = $PSScriptRoot
-$shortcut.Description = 'DOKADON Studioを起動'
+$shortcut.Description = '禍獣討伐録 Studioを起動'
 $shortcut.Save()
 Write-Output $shortcutPath

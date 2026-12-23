@@ -18,8 +18,8 @@ with sync_playwright() as pw:
     for sex in ['female','male']:
         for lod in ['near','far']:
             result=page.evaluate("""async ([sex,lod])=>{
-              const {catalog,newCharacter}=await import('./lib/jsm/dokadon/wardrobe.js');
-              const {animate}=await import('./lib/jsm/dokadon/wardrobe-motion.js');
+              const {catalog,newCharacter}=await import('./lib/jsm/kajutou/wardrobe.js');
+              const {animate}=await import('./lib/jsm/kajutou/wardrobe-motion.js');
               const sets=await catalog(),ids=['none',...Object.keys(sets).filter(id=>sets[id][sex])];
               const rig=newCharacter(sets,sex),{clothes,J,o}=rig,clips=wardrobeTest.clips;
               const v=o.position.clone(),root=v.clone(),axis=v.clone();

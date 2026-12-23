@@ -2,8 +2,8 @@ import * as T from 'three';
 import { GLTFLoader } from '/lib/jsm/loaders/GLTFLoader.js';
 import { makeRig, mkHunterClips, animateRig, fitHunterPart, loadTex, projMat, threeViewArmorMaterial, hunterLining, applyPose, setStudioShield, P, STAND } from '/game-rig.js';
 import { ATTACK_LABELS, makeWeaponAttacks, poseWeaponAttack } from '/weapon-motions.js';
-import { applyWeaponMotion, readWeaponMotion } from '/lib/jsm/dokadon/weapon-motion.js';
-import { WEAPON_TYPES, WEAPON_PREVIEW_LENGTH } from '/lib/jsm/dokadon/weapon-types.js';
+import { applyWeaponMotion, readWeaponMotion } from '/lib/jsm/kajutou/weapon-motion.js';
+import { WEAPON_TYPES, WEAPON_PREVIEW_LENGTH } from '/lib/jsm/kajutou/weapon-types.js';
 
 const defaultTransform = [0, 0, 0, 0, 0, 0, 1, 1, 1];
 

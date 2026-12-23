@@ -1,9 +1,9 @@
 // ===== セーブデータの引き継ぎ：2台を直接つないで送る（8けたの番号）か、ファイルで移す。どこのサーバーにも保存しない =====
-import {peerLibrary, opening} from './peer-battle.js?v=0.108.0';
-import {progress, savedHunter, saveKey} from './progression.js?v=0.124.0';
-import {APPEARANCE_KEY, normalizeAppearance, readAppearance} from './lib/jsm/dokadon/appearance.js?v=0.122.0';
+import {peerLibrary, opening} from './peer-battle.js?v=0.125.0';
+import {progress, savedHunter, saveKey} from './progression.js?v=0.125.0';
+import {APPEARANCE_KEY, normalizeAppearance, readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 
-const BACKUP = 'dokadon3d_transfer_backup_v1', PREFIX = 'dokadon3d-save-', GAME = 'dokadon-save', LIMIT = 200_000;
+const BACKUP = 'kajutou3d_transfer_backup_v1', PREFIX = 'kajutou3d-save-', GAME = 'kajutou-save', LIMIT = 200_000;
 const plain = v => v && typeof v === 'object' && !Array.isArray(v) ? v : null;
 const id = v => typeof v === 'string' && /^[\w-]{1,64}$/.test(v) && !['__proto__', 'constructor', 'prototype'].includes(v);
 const count = v => Number.isSafeInteger(v) && v >= 0 && v <= 99_999_999;

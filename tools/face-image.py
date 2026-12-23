@@ -1,7 +1,7 @@
-"""Turn straight-on face pictures (no hair) into layers for lib/jsm/dokadon/face.js.
+"""Turn straight-on face pictures (no hair) into layers for lib/jsm/kajutou/face.js.
 
 python tools/face-image.py FOLDER   reads FOLDER/faces.json, writes img/3d/wardrobe/faces/*.webp
-                                    and lib/jsm/dokadon/face-pictures.js. Run from the repository root.
+                                    and lib/jsm/kajutou/face-pictures.js. Run from the repository root.
 faces.json: [{"index":5,"file":"male-1","picture":"m1.webp","center":x,"chin":y,"eye":y,
               "outline":[[y,left,right],...],"iris":[[x,y,rx,ry],[x,y,rx,ry]]},...] in picture pixels.
   index  position in APPEARANCE.face (appearance.js)
@@ -71,7 +71,7 @@ def convert(folder,s,out):
      iris=[[f((x-cx)/ux),f((chin-y)/uy),f(rx/ux),f(ry/uy)] for x,y,rx,ry in s['iris']])
 
 def main(folder):
-    folder=pathlib.Path(folder);rows=[];target=pathlib.Path('lib/jsm/dokadon/face-pictures.js')
+    folder=pathlib.Path(folder);rows=[];target=pathlib.Path('lib/jsm/kajutou/face-pictures.js')
     old={int(r.split(':')[0]):r.rstrip(',') for r in target.read_text(encoding='utf8').splitlines() if r[:1]==' '}
     for s in json.load(open(folder/'faces.json',encoding='utf8')):
         if not (folder/s['picture']).exists() and s['index'] in old:rows.append(old[s['index']]);continue

@@ -1,6 +1,6 @@
 async function database() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('dokadon-offline-preview', 1);
+    const request = indexedDB.open('kajutou-offline-preview', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('batches', { keyPath: 'id' });
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);

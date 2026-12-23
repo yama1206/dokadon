@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 import webbrowser
 
 BASE = Path(__file__).resolve().parent
-DATA = Path(os.environ.get('DOKADON_STUDIO_DATA', Path(os.environ['LOCALAPPDATA']) / 'DOKADON Studio'))
+DATA = Path(os.environ.get('KAJUTOU_STUDIO_DATA', Path(os.environ['LOCALAPPDATA']) / '禍獣討伐録 Studio'))
 STUDIO = 'http://127.0.0.1:8719'
 COMFY = 'http://127.0.0.1:8188'
 
@@ -64,7 +64,7 @@ def comfy_command(port=8188):
 
 def start_comfy():
     args, cwd = comfy_command()
-    env = {key: value for key, value in os.environ.items() if key != 'DOKADON_STUDIO_PASSWORD'}
+    env = {key: value for key, value in os.environ.items() if key != 'KAJUTOU_STUDIO_PASSWORD'}
     process = background(args, cwd, 'comfy.log', env)
     wait_for(COMFY + '/system_stats', 'system', process, 150)
 
@@ -95,7 +95,7 @@ def open_studio_window():
     except ImportError as error:
         raise RuntimeError('Studioのウィンドウを開くには studio/requirements.txt の依存ライブラリが必要です。') from error
     webview.settings['ALLOW_DOWNLOADS'] = True
-    window = webview.create_window('DOKADON Studio', STUDIO + '/', width=1220, height=850,
+    window = webview.create_window('禍獣討伐録 Studio', STUDIO + '/', width=1220, height=850,
                                    min_size=(460, 420))
     window_state = Lock()
     loaded = closed = browser_opened = False
@@ -117,7 +117,7 @@ def open_studio_window():
 
     def show_warning(message):
         handle = ctypes.c_void_p(window.native.Handle.ToInt64())
-        ctypes.windll.user32.MessageBoxW(handle, message, 'DOKADON Studio', 0x30)
+        ctypes.windll.user32.MessageBoxW(handle, message, '禍獣討伐録 Studio', 0x30)
 
     def on_closing():
         nonlocal closed
@@ -163,14 +163,14 @@ def log_launcher_error(message):
 
 def studio_environment():
     env = os.environ.copy()
-    if not env.get('DOKADON_STUDIO_TAILSCALE_HOST') and (DATA / 'tailscale-password.dpapi').is_file():
+    if not env.get('KAJUTOU_STUDIO_TAILSCALE_HOST') and (DATA / 'tailscale-password.dpapi').is_file():
         from remote_launch import password, tailscale_host
         try:
             host, secret = tailscale_host(), password()
         except (OSError, ValueError, KeyError, subprocess.SubprocessError):
             return env
         if len(secret) >= 16:
-            env.update(DOKADON_STUDIO_TAILSCALE_HOST=host, DOKADON_STUDIO_PASSWORD=secret)
+            env.update(KAJUTOU_STUDIO_TAILSCALE_HOST=host, KAJUTOU_STUDIO_PASSWORD=secret)
     return env
 
 
@@ -199,4 +199,4 @@ if __name__ == '__main__':
         message = f'{error}\n{DATA}'
         if '--no-browser' in sys.argv:
             raise
-        ctypes.windll.user32.MessageBoxW(None, message, 'DOKADON Studio', 0x10)
+        ctypes.windll.user32.MessageBoxW(None, message, '禍獣討伐録 Studio', 0x10)

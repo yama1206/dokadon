@@ -6,7 +6,7 @@ parser.add_argument('--origin',default='http://127.0.0.1:18782')
 parser.add_argument('--channel',default='msedge')
 parser.add_argument('--shot',help='write a picture of the moving hair here')
 args=parser.parse_args()
-KEY='dokadon3d_appearance_v1';errors=[]
+KEY='kajutou3d_appearance_v1';errors=[]
 CHECK='''()=>{
  const c=wardrobeTest.people[0].clothes,h=c.stage.children.find(o=>o.name==='hair');if(!h)return null;
  const g=h.geometry,w=g.attributes.skinWeight.array,p=g.attributes.position.array;

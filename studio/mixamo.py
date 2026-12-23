@@ -13,7 +13,7 @@ _CONVERSION = Lock()
 
 
 def blender_executable():
-    configured = os.environ.get('DOKADON_STUDIO_BLENDER')
+    configured = os.environ.get('KAJUTOU_STUDIO_BLENDER')
     if configured and Path(configured).is_file():
         return Path(configured)
     executable = shutil.which('blender')
@@ -34,7 +34,7 @@ def convert(raw):
     if not _CONVERSION.acquire(blocking=False):
         raise ValueError('別のMixamoモーションを変換中です')
     try:
-        with TemporaryDirectory(prefix='dokadon-mixamo-') as temporary:
+        with TemporaryDirectory(prefix='kajutou-mixamo-') as temporary:
             source = Path(temporary) / 'animation.fbx'
             result = source.with_suffix('.motion.glb')
             source.write_bytes(raw)

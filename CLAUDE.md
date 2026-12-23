@@ -1,4 +1,4 @@
-# 禍獣討伐録（旧：ドカドン 3D）Claude Code 引き継ぎ
+# 禍獣討伐録　Claude Code 引き継ぎ
 
 @AGENTS.md
 @docs/GAME_DESIGN.md

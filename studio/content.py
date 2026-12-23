@@ -21,7 +21,7 @@ SLOTS = {
 SLOT_NAMES = {'head': '兜', 'body': '胴鎧', 'arms': '腕防具', 'waist': '腰当て', 'legs': '脚防具'}
 KEY = re.compile(r'[a-f0-9]{32}')
 ASSET = re.compile(r'[a-f0-9]{64}\.(?:glb|webp)')
-PREFIX = 'globalThis.DOKADON_CONTENT = '
+PREFIX = 'globalThis.KAJUTOU_CONTENT = '
 LIVE = ROOT / 'game-content.js'
 DRAFTS = DATA / 'armor-drafts.json'
 TRIAL = DATA / 'trial-content.json'
@@ -288,7 +288,7 @@ def validate_weapon_motion(raw):
     if raw[16:20] != b'JSON' or size > len(raw) - 28:
         raise ValueError('BlenderモーションのGLBを確認してください')
     data = json.loads(raw[20:20 + size])
-    if (data.get('extras', {}).get('dokadonMotion') != 1 or len(data.get('animations', [])) != 1
+    if (data.get('extras', {}).get('kajutouMotion') != 1 or len(data.get('animations', [])) != 1
             or data.get('meshes') or data.get('images') or data.get('extensionsRequired')
             or len(data.get('buffers', [])) != 1 or 'uri' in data['buffers'][0]):
         raise ValueError('StudioのBlenderテンプレートから書き出したGLBを指定してください')

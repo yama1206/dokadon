@@ -1,5 +1,9 @@
 # 3D装着工房　2026-12-17
 
+## 2026-12-23 旧名の廃止（claude/run-hands-dodge）
+- v0.125.0：りょうさんの指定で、文書・コメント・Studioの表示名を「禍獣討伐録」に、内部名（コードのフォルダ、セーブキー、通信ID、環境変数、モーションの目印、GLBの作成元）を `kajutou` に統一。セーブの引き継ぎは不要との指定なので、旧セーブ・旧クラウド保存は読まない。
+- Studioの保存先は `%LOCALAPPDATA%\禍獣討伐録 Studio`、環境変数は `KAJUTOU_STUDIO_*`。Studioは v0.32.1。
+
 ## 2026-12-23 訓練用武器を廃止し、鉄の武器を最初から全種所持（v0.124.0、claude/run-hands-dodge）
 - りょうさんの指定。訓練用7種と攻撃0の仮の「鉄の大剣」を廃止。新しいセーブも今までのセーブも、鉄の剣・大剣・太刀・双剣・槌・槍・弓を最初から持つ。性能は既存データのまま（攻撃10〜12、会心0〜14%）。
 - 古いID（starter、practice_*）は progression.js の retired で同じ種類の鉄の武器として読む。セーブの形は変更なし。
@@ -290,7 +294,7 @@
 ## 2026-12-17 操作をモンハンワイルズ式に、ボタンの変更、スマホのコントローラー（v0.102.0、branch `claude/wilds-controls`）
 
 - 割り当ては新しい `controls.js` に集約。△・○・△＋○ 攻撃、R2 技・ガード、L2 狙う・集中、× 回避、□ 納刀（抜刀中）／アイテム（納刀中）、L1＋□・○ アイテム選び、R1・L3 走る、R3 ボスを見る、○ 話す（村）。
-- 「操作の設定」をタイトルの設定とゲーム中のメニューに追加。コントローラー・キー・マウスを変えられ、端末に保存（`dokadon3d_controls_v1`）。重なったら入れかえ。
+- 「操作の設定」をタイトルの設定とゲーム中のメニューに追加。コントローラー・キー・マウスを変えられ、端末に保存（`kajutou3d_controls_v1`）。重なったら入れかえ。
 - 回復薬は飲みながら少しずつ回復し、回避か被弾で途中で止まる（全部飲んだ時の量は同じ）。弓は ○ もすばやく射る、△＋○ が竜の一矢。
 - スマホ：標準でない並びの十字キー、使用中に画面を消さない、切断時にタッチのボタンへ戻す、狭い画面では長い説明を隠す。
 - メニューや店を閉じたボタンが、そのまま攻撃・会話にならないよう修正。
@@ -305,7 +309,7 @@
 
 ## 鉄シリーズの武器を3D化（2026-12-17、Claude、claude/iron-weapons、v0.100.0）
 - りょうさんの三面図から、片手剣・盾、大剣、太刀・鞘、双剣、槌、槍・盾、弓・矢の GLB を作った（`img/3d/weapons/iron_*.glb`、1つ1,700〜3,500三角形、260〜450KB）。輪郭は前の絵、厚みは横の絵から取り、3枚の絵をそのまま貼っている。
-- 使う武器：最初の大剣（`starter`）、`practice_*`、`iron_*`、`stone_*`。手裏剣は絵がないので前の形のまま。読み込めない時も前の形で出る。選び方は `lib/jsm/dokadon/weapon-models.js` の `weaponModelKey`。
+- 使う武器：最初の大剣（`starter`）、`practice_*`、`iron_*`、`stone_*`。手裏剣は絵がないので前の形のまま。読み込めない時も前の形で出る。選び方は `lib/jsm/kajutou/weapon-models.js` の `weaponModelKey`。
 - 盾は左の前腕（構えると正面へ立つ）、鞘は背中、弓は左手。`poseGear` が毎フレーム、関節の姿勢から置く。仲間の姿も同じ計算なので、通信の中身は変えていない。`H.shield` は動きの選び方が変わるので使っていない。
 - 見た目だけの変更。攻撃の判定・性能・セーブは同じ。Studio の試用画面（`STUDIO_FIT`）は前の形のまま。
 - 確認（Edge、音なし）：7種の納刀・構え・攻撃・ガード、3画面の部屋で仲間の武器・盾・弓・鞘、`tests/multiplayer-perf.test.mjs` 成功。
@@ -431,7 +435,7 @@
 
 
 ## 公開タイトルと拠点の改称（2026-12-17、v0.82.0）
-- 公開ゲーム名は **禍獣討伐録**（旧：ドカドン 3D）、拠点は **猟火の里（りょうかのさと）**（旧：ドカドン村）。v0.82.0 で改称。公開URL・リポジトリ名・セーブキー・通信ID・PC用 DOKADON Studio の名称は維持。旧名は既存コードや過去の記録に残ります。
+- 公開ゲーム名は **禍獣討伐録**、拠点は **猟火の里（りょうかのさと）**。旧名は画面・文書・コメント・報告で使わない（2026-12-23 りょうさん）。内部名も `kajutou` に統一済み。リポジトリ名・公開URLと、PC内の作業場所のフォルダ名だけは前のまま。
 - タイトルに朝焼けのイラストと「猟火の里へ」を採用。防具・敵ギャラリーを画面下に、従来のステージ直行・鍛冶屋・集会所をその下に維持。里の門の看板も改称。
 - 背景は img/title/ryouka-dawn.webp。タイトルのスタイルは title-screen.css。戦闘、モンスター、装備、セーブデータの仕様に変更なし。
 - ローカルChromiumでPC・スマホ横持ち・縦持ち相当の表示、従来メニューへの導線、里の開始URLを確認。スマホ実機でのプレイは未確認。
@@ -634,7 +638,7 @@
 
 ## 革と布の防具（2026-12-16、Claude、claude/cloth-leather-armor、v0.68.0）
 - りょうさんの三面図から、革と布の防具を男女で3D化。`leather`・`cloth`（img/3d/wardrobe、近距離と遠距離）。顔は素体の顔を使い、髪は絵の黒髪を頭の部品に残した。布は肩当てなし。
-- 作れる装備：布シリーズ5部位（新規 cloth_cap・cloth_gloves・cloth_belt・cloth_boots と、もんだんの cloth「布の服」）。防御は頭2・胴3・腕2・腰2・脚2、スキルなし。材料はゴブリンの弓弦だけ。革シリーズ5部位（leather_*）は防御とスキルをもんだんのまま使い、ドカドンで手に入らない材料だけ草原の雑魚素材に替えた。どれも鍛冶の「草原の雑魚素材」に並ぶ。
+- 作れる装備：布シリーズ5部位（新規 cloth_cap・cloth_gloves・cloth_belt・cloth_boots と、もんだんの cloth「布の服」）。防御は頭2・胴3・腕2・腰2・脚2、スキルなし。材料はゴブリンの弓弦だけ。革シリーズ5部位（leather_*）は防御とスキルをもんだんのまま使い、禍獣討伐録で手に入らない材料だけ草原の雑魚素材に替えた。どれも鍛冶の「草原の雑魚素材」に並ぶ。
 - 布の女性は、りょうさんが送り直した三面図（横の図に腕がない）で塗り直した。形と男性は最初のまま（男性の絵は同じ）。髪飾り・羽・垂れた飾りひもは左側だけ。
 - 革と布の女性は、前髪が真ん中の1房だけに見えたので、額の端まで毛束を増やした（顔の穴の上の縁を毛束の形にし、額に髪の色を塗った）。
 - 試験：草原の雑魚の戦利品だけで10部位すべて製作・装備できること、test-wardrobe.py（革と布を追加）、test-wardrobe-seams.py、test-wardrobe-room.py、test-enemy-gallery.py。スマホ実機と別々の機器での通信は未確認。
@@ -652,7 +656,7 @@
 - 分けて残したもの：外見の設定は appearance.js、武器の形は weapon-shapes.js。
 - 性別：外見の保存に `sex` を追加。防具ギャラリーの「この性別と顔をゲームで使う」で保存し、村の仲間にも伝わる。古い保存は顔の性別に合わせ、未設定なら女性。`?sex=` は一時的な上書き。
 - 3Dモデルのない防具（胴だけで47種。布の服・革の胴着・雑魚素材の防具など）は、着けても素体のまま見える。性能は変わらない。読み込みに失敗したときは素体、素体も読めなければ再読み込みの案内を出す。
-- Studio の試用画面（DOKADON_TRIAL）と `?fit` だけは、Studioで作った部位を確認するため以前の部位別GLBの表示を使う。
+- Studio の試用画面（KAJUTOU_TRIAL）と `?fit` だけは、Studioで作った部位を確認するため以前の部位別GLBの表示を使う。
 - 試験：tools/test-wardrobe.py（4通りの開き方、性別の保存、モデルなし防具を追加）、test-wardrobe-room.py（同じPC内の4人）、test-enemy-gallery.py が合格。村の2人部屋で互いの性別と防具を画像でも確認。スマホ実機・別々の機器での通信・Studio画面そのものは未確認。
 - 残り：studio/game_bridge.py は、この変更より前から hunt3d.html の目印（const HN=）が見つからず動かない。
 
@@ -818,7 +822,7 @@
 
 ## 素体の顔を選べるように（2026-12-15、v0.54.0 / Studio v0.25.0）
 - 決定（りょうさん）：顔は防具に含めず素体の顔を見せる。プレイヤーが顔を選ぶ。
-- lib/jsm/dokadon/face.js が顔を作る。形は計算、目・眉・鼻・口は 1024px の絵をその場で描く。既存の見た目データ dokadon3d_appearance_v1 の face（5種）と eyes（6色）を使い、保存形式と通信形式は変えていない。
+- lib/jsm/kajutou/face.js が顔を作る。形は計算、目・眉・鼻・口は 1024px の絵をその場で描く。既存の見た目データ kajutou3d_appearance_v1 の face（5種）と eyes（6色）を使い、保存形式と通信形式は変えていない。
 - 大猪・大牛の頭（男女、近・遠）から生成された顔を切り抜いた。顔の凸凹は、前髪や兜のふちが目の下まで張り出し、その段差に目が描かれていたのが原因。
 - 素体4モデルも前髪の下を切り抜き、肌の色を防具の絵に合わせた。元の素体にあった粗い顔は表示しない。
 - 装着工房に「顔」「目の色」と「この顔をゲームで使う」を追加。ボタンを押すまでゲームの設定は変わらない。
@@ -852,7 +856,7 @@
 対象ブランチ `experiment/rabbit-image-to-3d`、ベース `origin/main c785d37`、生成試験ツール `d2aae8c`。ゲーム 0.50.0、Studio 0.21.0。実験ブランチで試用する。公開版への採用判定は保留。
 
 ## 確認経路
-- リポジトリ直下で `python -m http.server 18762 --bind 127.0.0.1` を実行。http://127.0.0.1:18762/wardrobe.html で試着。ゲームは http://127.0.0.1:18762/hunt3d.html?visual=wardrobe 。男性は &sex=male を付ける。通常起動は従来表示。Studio は studio/server.py から起動した画面の「3D装着工房」。試験用の Studio は DOKADON_STUDIO_DATA を別フォルダーに設定して別ポートで起動する。
+- リポジトリ直下で `python -m http.server 18762 --bind 127.0.0.1` を実行。http://127.0.0.1:18762/wardrobe.html で試着。ゲームは http://127.0.0.1:18762/hunt3d.html?visual=wardrobe 。男性は &sex=male を付ける。通常起動は従来表示。Studio は studio/server.py から起動した画面の「3D装着工房」。試験用の Studio は KAJUTOU_STUDIO_DATA を別フォルダーに設定して別ポートで起動する。
 - 工房は初期状態で女性用の跳ね兎一式を表示。装備の所持やセーブを変更しない。ゲームの試験表示では既存の所持状態・装備 ID を利用する。男性用の兎は後日別制作の指定。男性のときは女性用モデルを適用しない。既存表示・試作データを削除していない。
 - 素体、分割、スキニング、モデル追加と確認手順は [PIPELINE.md](PIPELINE.md) を参照。
 
@@ -886,8 +890,8 @@
 ## PCでの実行（PowerShell、リポジトリのルート）
 ```powershell
 git fetch origin experiment/rabbit-image-to-3d
-git worktree add ../dokadon-rabbit-trial origin/experiment/rabbit-image-to-3d
-cd ../dokadon-rabbit-trial
+git worktree add ../kajutou-rabbit-trial origin/experiment/rabbit-image-to-3d
+cd ../kajutou-rabbit-trial
 python -m pip install Pillow
 python tools/rabbit-image-to-3d.py --self-test
 python tools/rabbit-image-to-3d.py --atlas img/2d/hunter/forest_rabbit.png
@@ -900,7 +904,7 @@ ComfyUI Desktopを起動し、使用中のモデルディレクトリの checkpo
 ```powershell
 python tools/rabbit-image-to-3d.py --atlas img/2d/hunter/forest_rabbit.png --execute
 ```
-ComfyUI出力の dokadon_trial 以下にGLB、作業ディレクトリの rabbit-3d-trials 以下に入力画像・グラフ・履歴を保存する。エラーの場合は勝手に既存環境を書き換えない。VRAM不足なら --resolution 128 で再試験する（品質差があるため比較時は設定を揃える）。
+ComfyUI出力の kajutou_trial 以下にGLB、作業ディレクトリの rabbit-3d-trials 以下に入力画像・グラフ・履歴を保存する。エラーの場合は勝手に既存環境を書き換えない。VRAM不足なら --resolution 128 で再試験する（品質差があるため比較時は設定を揃える）。
 ## A/B比較
 - A: 全身4枚（front.png, left.png, back.png, right.png）を入れたフォルダ。--input で指定。Tポーズ全身から一体生成。
 - B: 同じデザインで独立した防具四面図を parts/head, parts/body, parts/upperarm, parts/forearm, parts/waist, parts/leg 等に配置し --parts parts を併用。各フォルダの画像名はAと同じ。各部位の裏面が描かれていること。既存の素体と同一スケールへ合わせる作業は別途必要。

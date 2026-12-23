@@ -284,7 +284,7 @@ def write(path, name, V, N, uv, I, image):
         views.append(dict(buffer=0, byteOffset=len(buf), byteLength=len(c), **({} if i == 4 else {'target': 34963 if i == 3 else 34962})))
         buf += c + b'\0' * (-len(c) % 4)
     n = len(V)
-    j = dict(asset=dict(version='2.0', generator='dokadon greatsword-from-2d'), scene=0, scenes=[dict(nodes=[0])], nodes=[dict(name='blade', mesh=0)],
+    j = dict(asset=dict(version='2.0', generator='kajutou greatsword-from-2d'), scene=0, scenes=[dict(nodes=[0])], nodes=[dict(name='blade', mesh=0)],
         meshes=[dict(name='blade', primitives=[dict(attributes=dict(POSITION=0, NORMAL=1, TEXCOORD_0=2), indices=3, material=0)])],
         accessors=[dict(bufferView=0, componentType=5126, count=n, type='VEC3', min=V.min(0).tolist(), max=V.max(0).tolist()),
                    dict(bufferView=1, componentType=5126, count=n, type='VEC3'), dict(bufferView=2, componentType=5126, count=n, type='VEC2'),
