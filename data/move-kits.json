@@ -1,0 +1,23 @@
+{
+"_":"技のひな形。world.json の大型獣は [ひな形, 技の名前, 見た目(任意), 上書き(任意)] を並べるだけで技になる。beat=当たる時(秒) active=当たる長さ dur=全体の長さ near/far=使う距離(m) w=選ばれやすさ power=威力の倍率 motion=体の型ごとの動き(tools/bosses/motions.py)。当たる場所は boss-moves.js の KIT_SHAPES",
+"claws":  {"beat":0.7, "active":0.7, "dur":1.9,"near":0,"far":6.6,"w":5,"power":0.8,"fx":"slash","motion":{"quad":"swipes","biped":"hooks","weapon":"combo","spider":"stabs","serpent":"lunge"}},
+"bite":   {"beat":0.86,"active":0.26,"dur":1.9,"near":0,"far":8.5,"w":5,"power":0.92,"fx":"slash","motion":{"quad":"lunge","biped":"hooks","weapon":"thrust","spider":"stabs","serpent":"lunge"}},
+"toss":   {"beat":0.95,"active":0.3, "dur":2.1,"near":0,"far":7.5,"w":5,"power":1.0,"fx":"wind","motion":{"quad":"toss","biped":"slam","weapon":"slash","spider":"stabs","serpent":"lunge"}},
+"spin":   {"beat":0.95,"active":0.6, "dur":2.3,"near":0,"far":7.5,"w":4,"power":0.88,"fx":"wind","face":"any","spin":[0.8,1.6,1],"motion":{"quad":"whirl","biped":"spin","weapon":"spin","spider":"spin","serpent":"whip"}},
+"tail":   {"beat":0.85,"active":0.35,"dur":1.9,"near":0,"far":8,"w":7,"power":0.85,"fx":"slash","face":"back","motion":{"quad":"tail","biped":"spin","weapon":"spin","spider":"spin","serpent":"whip"}},
+"leap":   {"beat":1.45,"active":0.22,"dur":2.6,"near":4,"far":20,"w":4,"power":1.08,"fx":"quake","face":"any","motion":{"quad":"leap","biped":"leap","weapon":"leap","spider":"leap","serpent":"burrow"}},
+"pounce": {"beat":1.1, "active":0.36,"dur":2.4,"near":5,"far":18,"w":4,"power":0.95,"fx":"rush","motion":{"quad":"charge","biped":"charge","weapon":"charge","spider":"charge","serpent":"charge"}},
+"zig":    {"beat":0.9, "active":1.5, "dur":3.2,"near":7,"far":25,"w":4,"power":0.9,"fx":"rush","motion":{"quad":"charge","biped":"charge","weapon":"charge","spider":"charge","serpent":"charge"}},
+"balls":  {"beat":1.2, "active":0.76,"dur":2.5,"near":5,"far":22,"w":4,"power":0.82,"fx":"rock","motion":{"quad":"spit","biped":"throw","weapon":"slash","spider":"shoot","serpent":"spit"}},
+"dig":    {"beat":1.2, "active":0.5, "dur":2.1,"near":5,"far":19,"w":3,"power":0.78,"fx":"mud","motion":{"quad":"dig","biped":"throw","weapon":"slash","spider":"shoot","serpent":"spit"}},
+"breath": {"beat":1.2, "active":0.7, "dur":2.5,"near":3,"far":17,"w":3,"power":0.85,"fx":"fire","motion":{"quad":"spit","biped":"call","weapon":"cleave","spider":"spit","serpent":"spit"}},
+"sweep":  {"beat":1.1, "active":0.8, "dur":2.7,"near":3,"far":14,"w":3,"power":0.85,"fx":"fire","motion":{"quad":"sweep","biped":"call","weapon":"slash","spider":"spit","serpent":"sweep"}},
+"tongue": {"beat":0.95,"active":0.3, "dur":2.0,"near":4,"far":13,"w":4,"power":0.9,"fx":"tongue","motion":{"quad":"spit","biped":"call","weapon":"thrust","spider":"spit","serpent":"spit"}},
+"line":   {"beat":1.25,"active":1.14,"dur":2.8,"near":6,"far":25,"w":4,"power":0.95,"fx":"spike","motion":{"quad":"call","biped":"slam","weapon":"cleave","spider":"call","serpent":"call"}},
+"ring":   {"beat":1.3, "active":1.0, "dur":2.9,"near":0,"far":13,"w":3,"power":0.88,"fx":"wave","face":"any","motion":{"quad":"call","biped":"slam","weapon":"cleave","spider":"call","serpent":"call"}},
+"star":   {"beat":1.4, "active":0.9, "dur":3.1,"near":0,"far":16,"w":3,"power":0.92,"fx":"quake","face":"any","motion":{"quad":"howl","biped":"slam","weapon":"cleave","spider":"howl","serpent":"howl"}},
+"gust":   {"beat":1.2, "active":0.9, "dur":2.8,"near":2,"far":15,"w":3,"power":0.75,"fx":"wind","motion":{"quad":"flap","biped":"call","weapon":"slash","spider":"howl","serpent":"howl"}},
+"burrow": {"beat":2.0, "active":0.24,"dur":3.2,"near":4,"far":26,"w":4,"power":1.04,"fx":"quake","face":"any","motion":{"quad":"burrow","biped":"leap","weapon":"leap","spider":"burrow","serpent":"burrow"}},
+"rain":   {"beat":1.4, "active":2.2, "dur":4.1,"near":0,"far":26,"w":5,"power":0.82,"fx":"rock","face":"any","rage":true,"motion":{"quad":"howl","biped":"call","weapon":"call","spider":"howl","serpent":"howl"}},
+"wrath":  {"beat":1.9, "active":1.7, "dur":4.3,"near":0,"far":24,"w":6,"power":1.15,"fx":"wave","face":"any","rage":true,"motion":{"quad":"leap","biped":"leap","weapon":"leap","spider":"leap","serpent":"burrow"}}
+}

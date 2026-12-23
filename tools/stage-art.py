@@ -12,6 +12,7 @@
 --place forest を付けると、ステージ2の森林用の絵になる（tree は葉・シダ・つた・巨木・樹皮。atlas もこの順に渡す）。
 --place swamp はステージ3の沼地用（tree は葉・ガマ・たれる苔・マングローブ・樹皮）。
 --place shore はステージ4の水辺用（tree は柳の葉・アヤメ・つた・柳の木・樹皮）。
+--place cave / volcano / snow / crypt / desert / ruins / storm / abyss はステージ5〜12用（tree はない。ground は grass / dirt / cliff / stone の4枚）。
 元画像と途中の画像はリポジトリの外に置く。同じ名前のファイルがあれば作り直さない。
 """
 import argparse, io, json, os, random, time, urllib.parse, urllib.request, uuid
@@ -125,7 +126,83 @@ SHORE = {
            'unbroken band along the bottom edge, horizon line exactly level across the lower third, strong sense of scale and depth, fresh and clear mood, '
            'no path, no buildings, no boats, no people, no creatures, no foreground objects, ',
 }
-PLACES = {'meadow': {'ground': GROUND, 'tree': TREE, 'bark': BARK, 'far': FAR}, 'forest': FOREST, 'swamp': SWAMP, 'shore': SHORE}
+# ステージ5〜12の言葉。木の絵は使わず、地面（grass＝広場、dirt＝道）・壁（cliff）・石（stone）・遠景だけを作る
+TOP, FRONT, END = 'strictly top-down view straight from above, ', 'strictly flat frontal view filling the whole picture, ', 'evenly distributed, even flat lighting, '
+CAVE = {
+    'ground': {
+        'grass': 'seamless game ground texture of a crystal cave floor, ' + TOP + 'dark slate blue rock with patches of soft teal moss and many tiny pale cyan crystal chips, close shades of dark blue and teal, ' + END,
+        'dirt': 'seamless game ground texture of a cave path, ' + TOP + 'grey blue gravel and packed cave dust with small rounded pebbles, muted colors, ' + END,
+        'cliff': 'seamless game texture of a cave rock wall, ' + FRONT + 'dark blue grey layered rock with vertical folds and a few thin veins of pale cyan crystal, ' + END,
+        'stone': 'seamless game ground texture of smooth wet cave limestone, ' + TOP + 'pale blue grey flowstone with fine cracks, ' + END},
+    'far': 'very wide panoramic view inside a gigantic underground crystal cavern, dark blue rock walls fading into mist, huge glowing cyan and violet crystal clusters, '
+           'countless stalactites hanging from the dark ceiling filling the top of the picture, stalagmites in an unbroken band along the bottom edge, horizon level across the '
+           'lower third, no sky, no path, no buildings, no people, no creatures, no foreground objects, '}
+VOLCANO = {
+    'ground': {
+        'grass': 'seamless game ground texture of cooled volcanic lava rock, ' + TOP + 'charcoal black basalt with rough plates and a few very thin faint orange glowing cracks, ' + END,
+        'dirt': 'seamless game ground texture of volcanic ash, ' + TOP + 'warm grey ash and fine dark cinders with small porous stones, ' + END,
+        'cliff': 'seamless game texture of a volcanic cliff, ' + FRONT + 'dark brown black basalt columns and layered rock with reddish edges, ' + END,
+        'stone': 'seamless game ground texture of obsidian rock, ' + TOP + 'dark glossy fractured obsidian and basalt slabs, ' + END},
+    'far': 'very wide panoramic view of a vast volcanic wasteland, several black volcanoes with glowing orange lava streams, smoke columns, dramatic dark red and orange sky with ash clouds '
+           'in the upper part of the picture, jagged black rocks in an unbroken band along the bottom edge, horizon level across the lower third, strong sense of depth, '
+           'no path, no buildings, no people, no creatures, no foreground objects, '}
+SNOW = {
+    'ground': {
+        'grass': 'seamless game ground texture of fresh deep snow, ' + TOP + 'soft white snow with gentle wind ripples and pale blue shadows, ' + END,
+        'dirt': 'seamless game ground texture of trampled snow path, ' + TOP + 'packed pale blue grey snow with small stones and bits of ice, ' + END,
+        'cliff': 'seamless game texture of an icy mountain cliff, ' + FRONT + 'blue grey rock with patches of snow on the ledges and pale blue ice, ' + END,
+        'stone': 'seamless game ground texture of a frozen lake surface, ' + TOP + 'clear pale blue ice with fine white cracks, ' + END},
+    'far': 'very wide panoramic view of vast snowy mountains, huge white jagged peaks and blue glaciers, clear cold pale blue sky with thin clouds in the upper part of the picture, '
+           'snow covered fir forest in an unbroken band along the bottom edge, horizon level across the lower third, strong sense of scale and depth, '
+           'no path, no buildings, no people, no creatures, no foreground objects, '}
+CRYPT = {
+    'ground': {
+        'grass': 'seamless game ground texture of an ancient crypt floor, ' + TOP + 'old cracked grey purple stone flagstones with dust and a little dark moss in the gaps, ' + END,
+        'dirt': 'seamless game ground texture of a worn crypt walkway, ' + TOP + 'smooth worn pale grey flagstones, thin gaps, dusty, ' + END,
+        'cliff': 'seamless game texture of an ancient underground stone wall, ' + FRONT + 'large old grey purple stone blocks with worn edges and cracks, ' + END,
+        'stone': 'seamless game texture of old weathered grey granite, ' + TOP + 'fine cracks, muted grey, ' + END},
+    'far': 'very wide panoramic view inside a gigantic dark underground crypt hall, endless rows of tall stone pillars and arches fading into purple mist, pale blue ghostly lights, '
+           'dark vaulted ceiling filling the top of the picture, old gravestones in an unbroken band along the bottom edge, horizon level across the lower third, '
+           'no sky, no path, no people, no creatures, no foreground objects, '}
+DESERT = {
+    'ground': {
+        'grass': 'seamless game ground texture of desert sand, ' + TOP + 'warm golden sand with soft wind ripples, a few tiny pebbles, ' + END,
+        'dirt': 'seamless game ground texture of dry cracked desert earth, ' + TOP + 'pale orange brown cracked clay with small stones, ' + END,
+        'cliff': 'seamless game texture of a desert canyon wall, ' + FRONT + 'horizontal layers of orange and red sandstone, weathered, ' + END,
+        'stone': 'seamless game ground texture of sandstone, ' + TOP + 'pale beige orange weathered sandstone with fine cracks, ' + END},
+    'far': 'very wide panoramic view of a vast desert wasteland, endless golden dunes and huge red sandstone mesas and arches fading into warm haze, deep blue hot sky with thin clouds '
+           'in the upper part of the picture, low dunes and rocks in an unbroken band along the bottom edge, horizon level across the lower third, strong sense of depth, '
+           'no path, no buildings, no people, no creatures, no foreground objects, '}
+RUINS = {
+    'ground': {
+        'grass': 'seamless game ground texture of an overgrown jungle temple floor, ' + TOP + 'old stone slabs almost covered by bright green moss and small ferns, ' + END,
+        'dirt': 'seamless game ground texture of an ancient temple walkway, ' + TOP + 'worn sandy beige carved stone tiles with thin moss in the gaps, ' + END,
+        'cliff': 'seamless game texture of an ancient temple wall, ' + FRONT + 'large weathered beige stone blocks with simple worn geometric carvings and moss, ' + END,
+        'stone': 'seamless game texture of old beige limestone, ' + TOP + 'weathered with fine cracks and moss spots, ' + END},
+    'far': 'very wide panoramic view of a lost ancient stone temple city in a jungle, stepped pyramids and broken pillars fading into golden green haze, bright morning sky with soft clouds '
+           'in the upper part of the picture, dense jungle in an unbroken band along the bottom edge, horizon level across the lower third, strong sense of depth, '
+           'no path, no people, no creatures, no foreground objects, '}
+STORM = {
+    'ground': {
+        'grass': 'seamless game ground texture of a windswept island meadow, ' + TOP + 'short dark blue green wet grass with small grey stones, ' + END,
+        'dirt': 'seamless game ground texture of wet grey island rock and gravel, ' + TOP + 'dark slate pebbles, damp, ' + END,
+        'cliff': 'seamless game texture of a sea cliff, ' + FRONT + 'dark blue grey slate rock with vertical cracks, wet, ' + END,
+        'stone': 'seamless game ground texture of wet slate rock, ' + TOP + 'dark grey blue with fine cracks, ' + END},
+    'far': 'very wide panoramic view above a vast sea of clouds in a thunderstorm, floating dark rocky islands and tall rock spires rising out of white and grey clouds, dramatic dark blue storm sky '
+           'with glowing gaps in the upper part of the picture, thick billowing clouds in an unbroken band along the bottom edge, horizon level across the lower third, strong sense of depth, '
+           'no lightning, no path, no buildings, no people, no creatures, no foreground objects, '}
+ABYSS = {
+    'ground': {
+        'grass': 'seamless game ground texture of a cursed valley floor, ' + TOP + 'dark purple brown soil with sickly violet moss and tiny pale fungi, ' + END,
+        'dirt': 'seamless game ground texture of dead earth, ' + TOP + 'dark grey brown dry soil with thin roots and small bone chips, ' + END,
+        'cliff': 'seamless game texture of an abyss cliff, ' + FRONT + 'dark purple grey jagged rock with thin violet mineral veins, ' + END,
+        'stone': 'seamless game ground texture of dark purple grey rock, ' + TOP + 'fine cracks, ' + END},
+    'far': 'very wide panoramic view of a gigantic dark abyss valley, jagged purple black cliffs and huge twisted dead trees fading into violet and sickly green poisonous mist, dim dark purple sky '
+           'in the upper part of the picture, low mist and dead bushes in an unbroken band along the bottom edge, horizon level across the lower third, strong sense of depth, '
+           'no path, no buildings, no people, no creatures, no foreground objects, '}
+PLACES = {'meadow': {'ground': GROUND, 'tree': TREE, 'bark': BARK, 'far': FAR}, 'forest': FOREST, 'swamp': SWAMP, 'shore': SHORE,
+          'cave': CAVE, 'volcano': VOLCANO, 'snow': SNOW, 'crypt': CRYPT,
+          'desert': DESERT, 'ruins': RUINS, 'storm': STORM, 'abyss': ABYSS}
 
 
 def call(path, body=None, timeout=60, kind='application/json'):
@@ -405,7 +482,7 @@ def main():
     jobs = {
         'ground': {k: (v, 1024, 1024) for k, v in words['ground'].items()},
         'far': {'far': (words['far'], 2048, 768)},
-        'tree': {**{k: (v + PLAIN_BACK, 1024, 1024) for k, v in words['tree'].items()}, 'bark': (words['bark'], 1024, 1024)},
+        'tree': {**{k: (v + PLAIN_BACK, 1024, 1024) for k, v in words.get('tree', {}).items()}, 'bark': (words.get('bark', BARK), 1024, 1024)},
     }[args.command]
     for name, (prompt, w, h) in jobs.items():
         rng = random.Random(f'{args.base}-{name}')

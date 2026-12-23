@@ -6,7 +6,7 @@ const rad = Math.PI / 180;
 const vec = values => new THREE.Vector3(...values);
 const loader = new GLTFLoader();
 
-function angleAt(keys, time) {
+export function angleAt(keys, time) {
   if (!keys?.length) return 0;
   const end = keys.findIndex(key => key[0] >= time);
   if (end < 0) return keys.at(-1)[1];

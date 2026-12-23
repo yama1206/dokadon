@@ -5,8 +5,12 @@ import {areaProgress} from './boss-battle.js?v=0.81.1';
 
 const COLORS = {rock:0x7d6f60, mud:0x6b4a2c, venom:0xa238e6, spore:0xb06ad0, rain:0xb06ad0, water:0x6fc4f0, tongue:0xff6f94, wind:0xe8f4ff,
   mudrush:0x6b4a2c, mudwave:0x6b4a2c, root:0x6a4c30, spike:0x8a7a68,
+  fire:0xff7a1e, firerush:0xff7a1e, lava:0xff5a14, ice:0xbfeeff, icerush:0xbfeeff, icicle:0xa8e2ff, crystal:0x6fe0ff, dark:0x8a4af0, darkrush:0x8a4af0, bone:0xd8ccb0,
   thunder:0xffe14a, thunderrush:0xffe14a, splash:0x6fc4f0, splashrush:0x6fc4f0, tsunami:0x6fc4f0};
-const SOUND = {slash:'swing1', tongue:'swing1', wind:'swing1', water:'swing1', rush:'roarS', mudrush:'roarS', thunderrush:'roarS', splashrush:'roarS', howl:'roar'};
+const SOUND = {slash:'swing1', tongue:'swing1', wind:'swing1', water:'swing1', rush:'roarS', mudrush:'roarS', thunderrush:'roarS', splashrush:'roarS', firerush:'roarS', icerush:'roarS', darkrush:'roarS', howl:'roar'};
+// 吹きつける物・地面から突き出す物・自分で光る物
+const BEAMS = new Set(['water', 'fire', 'ice', 'dark']), SPIKES = new Set(['root', 'spike', 'crystal', 'icicle', 'bone', 'lava']);
+const GLOWS = {fire:0xc83c00, lava:0xc83000, crystal:0x1a6a90, ice:0x2a6a88, icicle:0x1e5a78, dark:0x4a14a8};
 
 // 稲妻：z が 0→1 へのびるギザギザの帯を、十字に2枚
 function boltGeometry() {
@@ -35,7 +39,7 @@ export class BossEffects {
     this.items = []; this.areas = []; this.marks.clear();
   }
   mesh(geometry, color, opacity = 1) {
-    const mesh = new THREE.Mesh(geometry, new THREE.MeshToonMaterial({color, transparent:opacity < 1, opacity, depthWrite:opacity === 1}));
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshToonMaterial({color, emissive:GLOWS[this.fx] || 0, transparent:opacity < 1, opacity, depthWrite:opacity === 1}));
     mesh.visible = false; mesh.castShadow = opacity === 1;
     this.scene.add(mesh); this.items.push(mesh);
     return mesh;
@@ -72,10 +76,11 @@ export class BossEffects {
     this.clear(); this.id = attack?.id ?? null;
     if (!attack?.fx) return;
     const {fx} = attack, color = COLORS[fx] ?? 0xcbb896;
+    this.fx = fx;
     for (const area of attack.areas) {
       const entry = {area};
       if (area.shot) { entry.shot = this.mesh(this.ball, color); entry.shot.scale.setScalar(fx === 'rock' ? .62 : .42); }
-      if (fx === 'root' || fx === 'spike') entry.spikes = [0,1,2,3,4].map(i => {
+      if (SPIKES.has(fx) && area.kind === 'circle') entry.spikes = [0,1,2,3,4].map(i => {
         const mesh = this.mesh(this.cone, color), a = i*Math.PI*.5, r = i ? area.radius*.55 : 0;
         mesh.position.set(area.x+Math.sin(a)*r, 0, area.z+Math.cos(a)*r);
         mesh.rotation.set(i ? .35*Math.cos(a) : 0, 0, i ? -.35*Math.sin(a) : 0);
@@ -83,7 +88,7 @@ export class BossEffects {
         return mesh;
       });
       if (fx === 'thunder') entry.bolts = this.bolts(area.kind === 'ring' ? 12 : area.kind === 'lane' ? 3 : 2);
-      if (fx === 'water') entry.beam = this.mesh(this.tube, color, .8);
+      if (BEAMS.has(fx) && area.kind === 'lane' && !attack.areas.some((other, i) => i > 3 && other.from === area.from)) entry.beam = this.mesh(this.tube, color, .8);
       if (fx === 'tongue' && !this.areas.length) entry.tongue = [this.mesh(this.tongue, color), this.mesh(this.ball, color)];
       for (const mesh of entry.tongue || []) mesh.material.emissive.set(0x8a2c44);
       this.areas.push(entry);

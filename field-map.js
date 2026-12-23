@@ -1,6 +1,7 @@
 // ===== 歩き回れる広いマップの形 =====
 // もんだん（2D）の FIXED_MAPS と同じ並びのエリアと道を、3Dの広さに直したもの。見た目は field-meadow.js・field-forest.js・field-swamp.js・field-shore.js が作る。
 // 形は決まった種から作るので、いつも同じになる。座標は x が東、z が南。戦いの計算は高さ0の平らな地面のまま。
+import {WILD_MAPS} from './wild-stages.js?v=0.130.0';
 import {clamp, seeded} from './stage-kit.js?v=0.104.0';
 
 export const TILE = 2.2; // もんだんの1マスを何mにするか
@@ -8,7 +9,8 @@ const STEP = 2.5;        // 段1つ分の高さ（見た目だけ）
 
 // areas: x,y 中心 / rx,ry 広さ（マス） / up 高さの段。links: 道。rocks: [左上x,左上y,大きさ]。scatter: ばらまく岩と木
 const MAPS = {
-  1:{W:140, H:78, seed:101, trail:1.3, path:[4.8, 5.6], bend:5,
+  ...WILD_MAPS,
+  meadow:{W:140, H:78, seed:101, trail:1.3, path:[4.8, 5.6], bend:5,
     areas:[
       {x:10, y:40, rx:7, ry:6, up:1, kind:'start', name:'狩り場の入口'},
       {x:30, y:30, rx:12, ry:9, up:1, name:'丈の長い草原'},
@@ -28,7 +30,7 @@ const MAPS = {
     scatter:[{n:16, kind:'tree', areas:[1,2,3,4,5,7,8]}, {n:12, kind:'rock'}, {n:3, kind:'tree', areas:[6]}],
     tall:[[1,16],[4,10],[7,12],[2,4],[9,4]], flowers:[[3,8],[5,5],[8,3]],
     fire:[86,23], tents:[[81,19,.5],[91,19,-.5],[7,36.5,.9]], bones:[[83,27],[112,67],[108,70]]},
-  2:{W:136, H:80, seed:202, trail:1.2, path:[4.2, 5], bend:5,
+  forest:{W:136, H:80, seed:202, trail:1.2, path:[4.2, 5], bend:5,
     areas:[
       {x:9, y:62, rx:7, ry:6, up:1, kind:'start', name:'狩り場の入口'},
       {x:27, y:56, rx:11, ry:9, up:1, name:'森の小道'},
@@ -51,7 +53,7 @@ const MAPS = {
     tall:[[1,8],[2,10],[4,6],[7,8],[9,8],[10,4]], flowers:[[3,4],[7,4],[5,3]], caps:[[14,10],[19,14],[12,14],[33,56],[21,9],[98,71]],
     fire:[58,69], tents:[[53,64.5,.6],[6,58.5,.9]], bones:[[63,72],[97,66],[91,70]]},
   // 3と4は水に囲まれた平らなマップ（水面をまっすぐにするため、段は付けない）
-  3:{W:140, H:78, seed:303, trail:1.4, path:[4.2, 5], bend:4, water:[74, 88, 46], grass:[122, 122, 66],
+  swamp:{W:140, H:78, seed:303, trail:1.4, path:[4.2, 5], bend:4, water:[74, 88, 46], grass:[122, 122, 66],
     areas:[
       {x:10, y:20, rx:7, ry:6, up:0, kind:'start', name:'狩り場の入口'},
       {x:28, y:22, rx:10, ry:8, up:0, name:'葦原'},
@@ -70,7 +72,7 @@ const MAPS = {
     mud:[[[50,62],[58,66],[66,61]],[[80,44],[88,48]]],
     tall:[[1,14],[7,12],[4,6],[2,4],[9,4]], caps:[[12,61],[54,31],[9,66],[15,66],[87,72],[93,66],[50,38]],
     fire:[12.5,17.8], tents:[[7.2,16.8,.9]], bones:[[90,67],[86.5,71]]},
-  4:{W:138, H:74, seed:404, trail:1.3, path:[4.2, 5.2], bend:4, water:[74, 152, 180], grass:[128, 164, 84],
+  shore:{W:138, H:74, seed:404, trail:1.3, path:[4.2, 5.2], bend:4, water:[74, 152, 180], grass:[128, 164, 84],
     areas:[
       {x:10, y:38, rx:7, ry:6, up:0, kind:'start', name:'狩り場の入口'},
       {x:28, y:38, rx:10, ry:8, up:0, name:'浅瀬の原'},
@@ -100,7 +102,8 @@ function toSegment(x, z, a, b) {
   return Math.hypot(x-a.x-dx*t, z-a.z-dz*t);
 }
 // だ円の内側なら正、外なら負の、ふちまでのおよその距離
-function inOval(x, z, {x:cx, z:cz, rx, rz}) {
+function inOval(x, z, {x:cx, z:cz, rx, rz, box}) {
+  if (box) return Math.min(rx-Math.abs(x-cx), rz-Math.abs(z-cz)); // 四角い部屋
   const u = x-cx, v = z-cz, k0 = Math.hypot(u/rx, v/rz), k1 = Math.hypot(u/rx/rx, v/rz/rz);
   return k1 > 1e-6 ? -k0*(k0-1)/k1 : Math.min(rx, rz);
 }
@@ -121,7 +124,7 @@ export function createField(stage) {
   const map = MAPS[stage]; if (!map) return null;
   const random = seeded(map.seed), rnd = (a, b) => a+random()*(b-a);
   const X = tx => (tx-map.W/2)*TILE, Z = ty => (ty-map.H/2)*TILE, at = ([tx, ty]) => ({x:X(tx), z:Z(ty)});
-  const areas = map.areas.map((a, i) => ({i, x:X(a.x), z:Z(a.y), rx:a.rx*TILE, rz:a.ry*TILE, up:a.up, kind:a.kind || 'area', name:a.name}));
+  const areas = map.areas.map((a, i) => ({i, x:X(a.x), z:Z(a.y), rx:a.rx*TILE, rz:a.ry*TILE, up:a.up, kind:a.kind || 'area', name:a.name, box:map.rooms}));
   const [start] = areas, lair = areas.find(a => a.kind === 'lair');
   // 入口から近い順に番号を付ける
   const next = areas.map(() => []), order = [0];
@@ -130,17 +133,17 @@ export function createField(stage) {
   order.forEach((i, n) => { areas[i].n = n+1; areas[i].next = next[i]; });
 
   const roads = map.links.map(([i, j]) => { // 少し曲げた道
-    const a = areas[i], b = areas[j], len = Math.hypot(b.x-a.x, b.z-a.z), bend = rnd(-map.bend, map.bend)*TILE;
+    const a = areas[i], b = areas[j], len = Math.hypot(b.x-a.x, b.z-a.z), bend = map.bend ? rnd(-map.bend, map.bend)*TILE : 0;
     const wide = (i && j ? rnd(...map.path) : 3.6)*TILE, points = [];
     for (let k = 0; k <= 10; k++) { const t = k/10, o = Math.sin(t*Math.PI)*bend; points.push({x:a.x+(b.x-a.x)*t-(b.z-a.z)/len*o, z:a.z+(b.z-a.z)*t+(b.x-a.x)/len*o}); }
     return {points, wide};
   });
-  const brook = map.brook?.map(at), creek = map.creek && smooth(map.creek.map(at)), creekWide = (map.creekWide || 0)*TILE;
+  const brook = map.brook?.map(at), creek = map.creek && smooth(map.creek.map(at)), creek2 = map.creek2 && smooth(map.creek2.map(at)), toCreek = (x, z) => Math.min(toLine(x, z, creek), creek2 ? toLine(x, z, creek2) : 1e9), creekWide = (map.creekWide || 0)*TILE;
   // 橋：道と小川が交わる所。turn は渡る向き
   // 浅瀬（ford）も橋と同じように、川を歩いてわたれる幅だけ通す
   const bridges = [...(map.bridges || []), ...(map.fords || [])].map(([i, j]) => {
     const line = smooth(roads[map.links.findIndex(l => l[0] === i && l[1] === j)].points); let k = 1;
-    for (let n = 1; n < line.length-1; n++) if (toLine(line[n].x, line[n].z, creek) < toLine(line[k].x, line[k].z, creek)) k = n;
+    for (let n = 1; n < line.length-1; n++) if (toCreek(line[n].x, line[n].z) < toCreek(line[k].x, line[k].z)) k = n;
     return {x:line[k].x, z:line[k].z, turn:Math.atan2(line[k+1].x-line[k-1].x, line[k+1].z-line[k-1].z), ford:!!map.fords, wide:(map.bridgeWide || map.fordWide)*TILE, long:creekWide+3};
   });
 
@@ -154,9 +157,9 @@ export function createField(stage) {
     let d = -1e9, t = 1e9;
     for (const a of areas) d = Math.max(d, inOval(x, z, a));
     for (const road of roads) { const far = toLine(x, z, road.points); t = Math.min(t, far); d = Math.max(d, road.wide-far); }
-    open[k] = d+1.1*Math.sin(x*.21+z*.13)+.8*Math.sin(z*.33-x*.17+2)-.4; trail[k] = t; if (brook) stones[k] = toLine(x, z, brook);
+    open[k] = map.rooms ? d : d+1.1*Math.sin(x*.21+z*.13)+.8*Math.sin(z*.33-x*.17+2)-.4; trail[k] = t; if (brook) stones[k] = toLine(x, z, brook);
     if (creek) { // 小川で道を切り、橋の幅だけ通す
-      dry[k] = open[k]; stream[k] = toLine(x, z, creek); if (basin) stream[k] = Math.min(stream[k], creekWide-inOval(x, z, basin)); let cut = stream[k]-creekWide;
+      dry[k] = open[k]; stream[k] = toCreek(x, z); if (basin) stream[k] = Math.min(stream[k], creekWide-inOval(x, z, basin)); let cut = stream[k]-creekWide;
       if (cut < 12) for (const b of bridges) { const u = x-b.x, v = z-b.z, s = Math.sin(b.turn), c = Math.cos(b.turn); cut = Math.max(cut, Math.min(b.wide-Math.abs(u*c-v*s), b.long+4-Math.abs(u*s+v*c))); }
       open[k] = Math.min(open[k], cut);
     }

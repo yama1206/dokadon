@@ -1,5 +1,6 @@
 // ===== 鍛冶処：モンハンの加工屋のように、一覧・見た目・性能・素材を1つの画面で見て作る =====
 // 素材を一度も手に入れていないモンスターの装備は出さない（素材を使い切っても、記録が残るので消えない）。
+import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
 import {MOB_GEAR, skillText, equipment, allEquipment, armorRecipe, armorSlots, bosses, canForge, currentWeapon, equipArmor,
   equipWeapon, forge, materials, mobMaterials, progress, weaponTypes} from './progression.js?v=0.129.0';
 
@@ -13,8 +14,7 @@ const ICON = {
   head:svg('M12 2c5 0 8 4 8 9v7l-5 3v-7H9v7l-5-3v-7c0-5 3-9 8-9z'), body:svg('M7 3l5 2 5-2 5 4-3 5-2-1v10H7V11l-2 1-3-5z'), arm:svg('M6 3h9l1 9 4 3-2 5-6 2-5-4z'),
   waist:svg('M4 5h16v4l2 10-6 2-4-9-4 9-6-2L4 9z'), leg:svg('M7 2h8v12l6 4v4H7z'),
 };
-const BOSS = {meadow_bull:'暴角獣', boar:'轟牙の大猪', rhino:'草原の鎧犀', wolf:'古狼', stag_beetle:'大顎クワガタ', forest_rabbit:'跳ね兎',
-  giant_frog:'毒ガエル', swamp_croc:'沼喰いワニ', mushroom:'沼冠の菌王', turtle:'水瀑の大亀', thunderEel:'雷鳴の大鯰', aquarios:'蒼海竜アクアリオス'};
+const BOSS = {...BOSS_NAMES, meadow_bull:'暴角獣', stag_beetle:'大顎クワガタ', forest_rabbit:'跳ね兎'};
 const MOB = {cloth:'布', leather:'革', goblin:'ゴブリン', beast:'獣', beetle:'甲虫', frog:'カエル'};
 
 // 装備をモンスターごとにまとめる。signs：そのモンスターだけが落とす素材
@@ -24,7 +24,7 @@ for (const boss of Object.values(bosses)) for (const id of boss.materials) share
 for (const [id, boss] of Object.entries(bosses)) {
   const own = new Set([...boss.recipes.map(r => r.id), ...(boss.equipment || [])]);
   groups.push({id, name:BOSS[id] || boss.name || id, signs:boss.materials.filter(m => shared[m] === 1 && !mobMaterials.has(m)),
-    items:allEquipment.filter(item => own.has(item.id) || item.boss === id || item.modelSet === boss.set)});
+    items:allEquipment.filter(item => own.has(item.id) || item.boss === id || !item.boss && item.modelSet === boss.set)});
 }
 const placed = new Set(groups.flatMap(g => g.items.map(item => item.id)));
 for (const id of MOB_GEAR.flatMap(g => g.items)) {

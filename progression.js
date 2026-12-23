@@ -1,3 +1,7 @@
+import {BOSS_NAMES, BOSS_STATS} from './boss-names.js?v=0.130.0';
+import {STAGES, WORLD} from './world.js?v=0.130.0';
+import {addWorldGear, replaceMissing} from './world-gear.js?v=0.130.0';
+export {STAGES};
 import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 export const saveKey = 'kajutou3d_forge_v1';
 
@@ -15,6 +19,11 @@ const catfish = text => text.replace('雷電ウナギ', '雷鳴の大鯰').repla
 for (const table of [mondan.materials, gear.weapons, gear.armor, gear.extraMaterials, mondan.enemies]) {
   for (const item of Object.values(table || {})) for (const key of ['name', 'desc']) if (item[key]?.includes?.('鰻') || item[key]?.includes?.('雷電ウナギ')) item[key] = catfish(item[key]);
 }
+addWorldGear(WORLD, mondan, gear); // もんだんに無いモンスターの素材・ドロップ・装備を足す
+// ステージ5から先の大型獣：落とす素材は、表のうち装備づくりに使う物。防具の3Dの組は data/world.json の set
+const usedMaterials = new Set(Object.values(gear.recipes).flatMap(recipe => Object.keys(recipe.cost || {})));
+for (const [id, {set = id}] of Object.entries(BOSS_STATS)) catalog[id] ||= {set, recipes:[],
+  materials:Object.keys(mondan.dropTables[mondan.enemies[id].table]).filter(material => usedMaterials.has(material))};
 export const bosses = catalog;
 // 禍獣討伐録だけの素材は forge.json の大型獣の newMaterials に、落ちる確率・数は drops に書く
 export const materials = {...mondan.materials, ...gear.extraMaterials,
@@ -36,7 +45,7 @@ for (const [id, item] of Object.entries({...gear.weapons, ...gear.armor})) {
   const sourceRecipe = gear.recipes[gear.indexes.recipesByEquipment[id]?.[0]];
   const set = gear.indexes.armorSetsByPiece[id]?.[0] || (gear.armor[id] && id.startsWith('croc_') ? 'croc' : undefined);
   all.set(id, {id, name:item.name, slot:slots[item.slot] || item.slot, type:item.wtype,
-    attack:item.atk, crit:item.crit, defense:item.def, modelSet:modelSets[set],
+    attack:item.atk, crit:item.crit, defense:item.def, modelSet:item.look || modelSets[set],
     element:item.el?.k, boss:item.boss, skills:item.skills, cost:sourceRecipe?.cost ?? null});
 }
 for (const [id, recipe] of legacyRecipes) {
@@ -205,7 +214,7 @@ export const shopItems = {
 };
 export const huntRewardMoney = {meadow_bull:400, boar:420, rhino:480, wolf:600, stag_beetle:620,
   forest_rabbit:580, giant_frog:800, swamp_croc:840, mushroom:900,
-  turtle:1050, thunderEel:1000, aquarios:1100};
+  turtle:1050, thunderEel:1000, aquarios:1100, ...Object.fromEntries(Object.entries(BOSS_STATS).map(([id, boss]) => [id, boss.money]))};
 export function awardMoney(enemy) {
   const gain = huntRewardMoney[enemy] || 300;
   return change(state => { state.money += gain; return gain; });
@@ -247,20 +256,12 @@ export function ownedEquipment(state = progress()) {
 
 // ===== 狩場（順番に解放）と小型獣（もんだんの魔物） =====
 // 狩場は前の狩場の大型獣をすべて狩ると開く。テストモード（討伐所の題字を5回タップ）なら全部開く
-export const STAGES = [
-  {n:1, name:'草原', bosses:['meadow_bull','boar','rhino'],
-    mobs:['slime','field_rat','wild_boar']}, // ゴブリンとゴブリン弓兵は、いったん出さない（戻すときはここに足す）
-  {n:2, name:'緑風の森林', bosses:['wolf','stag_beetle','forest_rabbit'],
-    mobs:['forest_wolf','beetle','worker_bee']},
-  {n:3, name:'沼地', bosses:['giant_frog','swamp_croc','mushroom'],
-    mobs:['poison_frog','leech','spore_mushroom']},
-  {n:4, name:'蒼流の水辺', bosses:['turtle','thunderEel','aquarios'], mobs:['water_lizard','piranha','jellyfish','crab','eel']},
-];
+// 並びと中身は data/world.json の stages（ゴブリンとゴブリン弓兵は、いったん出さない。戻すときは meadow の mobs に足す）
 // 禍獣討伐録の小型獣ID → もんだんの魔物ID（キノコの小型獣だけ、大型獣の「沼冠の菌王」とIDが重なるので名前を変えている）
 const mobSource = {spore_mushroom:'mushroom'};
 const mondanId = id => mobSource[id] || id;
 const ownName = {slime:'スライム', eel:'雷電ウナギ'}; // 三面図が青いので「グリーン」を外した
-export const mobName = id => ownName[id] || mondan.enemies[mondanId(id)]?.name || id;
+export const mobName = id => ownName[id] || WORLD.mobs[id]?.name || mondan.enemies[mondanId(id)]?.name || id;
 export const stageOf = id => STAGES.find(stage => stage.bosses.includes(id) || stage.mobs.includes(id))?.n || 1;
 export function testMode() { try { return localStorage.getItem('kajutou_test') === '1'; } catch { return false; } }
 export function toggleTestMode() {
@@ -290,16 +291,19 @@ const mobQuestReward = {
   spore_mushroom:{money:300, mats:{poison_spore:2}},
   water_lizard:{money:360, mats:{water_scale:2}}, piranha:{money:360, mats:{piranha_tooth:2}}, jellyfish:{money:360, mats:{jelly_gel:2}},
   crab:{money:360, mats:{crab_shell:2}}, eel:{money:360, mats:{eel_sac:2}},
+  // ステージ5から先は data/world.json（stages の mobMoney と mobs の reward）
+  ...Object.fromEntries(STAGES.flatMap(stage => stage.mobs.filter(mob => WORLD.mobs[mob]).map(mob => [mob, {money:stage.mobMoney, mats:WORLD.mobs[mob].reward}]))),
 };
 export const MOB_QUESTS = Object.fromEntries(STAGES.flatMap(stage => stage.mobs.map(mob => ['min_'+mob, {
   id:'min_'+mob, stage:stage.n, mob, count:10, name:mobName(mob)+'の討伐',
   ...mobQuestReward[mob],
 }])));
 // 狩場の小型獣をまとめて退治（どの小型獣でも数える）
-const mixedReward = {1:{money:420, mats:{boar_hide:2, slime_gel:2}}, 2:{money:520, mats:{beast_hide:2, hard_shell:2}},
-  3:{money:520, mats:{toxic_gland:2, swamp_moss:2}}, 4:{money:640, mats:{water_scale:2, crab_shell:2}}};
+const mixedReward = {meadow:{money:420, mats:{boar_hide:2, slime_gel:2}}, forest:{money:520, mats:{beast_hide:2, hard_shell:2}},
+  swamp:{money:520, mats:{toxic_gland:2, swamp_moss:2}}, shore:{money:640, mats:{water_scale:2, crab_shell:2}},
+  ...Object.fromEntries(STAGES.filter(stage => stage.mix).map(stage => [stage.key, stage.mix]))};
 for (const stage of STAGES) if (stage.mobs.length) MOB_QUESTS['mix_'+stage.n] = {id:'mix_'+stage.n, stage:stage.n, mob:'any', count:10,
-  name:stage.name+'の小型獣退治', ...mixedReward[stage.n]};
+  name:stage.name+'の小型獣退治', ...mixedReward[stage.key]};
 export const mobQuestTarget = q => q.mob === 'any' ? STAGES[q.stage-1].name+'の小型獣' : mobName(q.mob);
 export const mobMaterials = new Set(STAGES.flatMap(stage => stage.mobs.flatMap(mob =>
   Object.keys(mondan.dropTables[mondan.enemies[mondanId(mob)].table] || {}))));
@@ -354,6 +358,9 @@ if (!STAGES.some(stage => stage.mobs.includes('goblin'))) for (const item of all
   for (const [id, quantity] of Object.entries(item.cost)) cost[standIn[id] || id] = (cost[standIn[id] || id] || 0)+quantity;
   item.cost = cost;
 }
+
+// まだ出てこないモンスターの素材を使うレシピは、同じ狩場の小型獣の素材に読みかえる
+replaceMissing({all, gear, mondan, bosses, STAGES, materials, WORLD, mondanId});
 
 // ===== 防具スキル（もんだんと同じ：ポイント10・15・20で1〜3段階） =====
 export const armorSkills = gear.armorSkills;

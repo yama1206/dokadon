@@ -5,6 +5,7 @@
 // keys があるものは共通の四つ足の骨の動き。ウサギ・クワガタとステージ4の3体は boss.json の clips に同じ名前の動きがある。
 
 import {keepPoint} from './arena.js?v=0.94.0';
+import {KITS, WORLD} from './world.js?v=0.130.0';
 
 const X = v => [v, 0, 0];
 const legs = (f, fl, b, bl) => ({fUL:X(f), fUR:X(f), fLL:X(fl), fLR:X(fl), bUL:X(b), bUR:X(b), bLL:X(bl), bLR:X(bl)});
@@ -67,6 +68,28 @@ const line = (n, step, radius, beat, gap) => c => ({areas:Array.from({length:n},
   c.circle(c.front(3.4+step*i), radius+.07*i, beat+gap*i, beat+gap*i+.24))});
 const wave = (outer, t0, t1) => c => ({areas:[c.ring(c.here, 1.6, outer, .45, t0, t1)]});
 const fan = (angles, length, radius, t0, t1) => c => ({areas:angles.map(a => c.lane(c.front(2, 0, a), c.front(length, 0, a), radius, t0, t1))});
+// 空から降る物を、標的のまわりへ次々に落とす
+const rain = (n, radius, beat, gap, spread = 6.5, sky = true) => c => ({areas:Array.from({length:n}, (_, i) => {
+  const a = i*2.4+c.random(), r = i%4 ? 2.5+c.random()*spread : 0, t = beat+i*gap;
+  return {...c.circle({x:c.target.x+Math.sin(a)*r, z:c.target.z+Math.cos(a)*r}, radius, t, t+.22), ...(sky ? {shot:{y:13, sky:true, flight:.7}} : {})};
+})});
+// 地面の下を通って、標的の足元から飛び出す：[もぐり終わり, 着いた時, 飛び出す時] の並び
+const burrow = (list, radius) => c => {
+  const path = [], areas = [];
+  let last = c.here;
+  list.forEach(([a, b, hit], i) => {
+    const s = i%2 ? 3.4 : -3.4, to = i ? c.near(i === list.length-1 ? 0 : s, i%2 ? 1 : -1) : c.target;
+    path.push({a, b, x0:last.x, z0:last.z, ...c.end(to), ease:true}); areas.push(c.circle(to, radius, hit, hit+.24)); last = to;
+  });
+  return {path, areas};
+};
+// 体のまわりへ何本も走る筋
+const star = (n, length, radius, t0, t1, first = 1.6) => c => ({areas:Array.from({length:n}, (_, i) => c.lane(c.front(first, 0, i*Math.PI*2/n), c.front(length, 0, i*Math.PI*2/n), radius, t0, t1))});
+// 吐きながら左右へ振る
+const sweeping = (length, radius, beat, gap = .11, wide = .2) => c => ({areas:[3,2,1,0,-1,-2,-3].map((k, i) => c.lane(c.front(2.6,0,k*wide), c.front(length,0,k*wide), radius, beat+i*gap, beat+gap*1.27+i*gap))});
+const twoHits = (ahead, side, radius, beat, gap) => c => ({path:[c.step(beat-.12,beat+.06,1), c.step(beat+gap-.12,beat+gap+.06,1.2)],
+  areas:[c.circle(c.front(ahead,side),radius,beat,beat+.2), c.circle(c.front(ahead+1.1,-side),radius,beat+gap,beat+gap+.2)]});
+const bite = (reach, radius, beat, stepIn = 2.2) => c => ({path:[c.step(beat-.14,beat+.02,stepIn)], areas:[c.lane(c.front(2.8),c.front(reach),radius,beat,beat+.26)]});
 const zig = c => {
   const n = Math.min(21, Math.max(12, c.d+5));
   return [c.front(n*.33, 2.6), c.front(n*.68, -2.6), c.front(n)];
@@ -291,7 +314,7 @@ export const MOVES = {
     {id:'waterBreath', label:'水流ブレス', near:6, far:23, w:4, ...front, damage:43, beat:1.1, active:.9, dur:2.6, fx:'water',
       shape:c => ({areas:[c.lane(c.front(3),c.front(22),1.2,1.1,2)]})},
     {id:'breathSweep', label:'なぎ払いブレス', near:3, far:14, w:3, ...front, damage:36, beat:1, active:.8, dur:2.6, fx:'water',
-      shape:c => ({areas:[3,2,1,0,-1,-2,-3].map((k, i) => c.lane(c.front(2.6,0,k*.2), c.front(14,0,k*.2), 1.15, 1+i*.11, 1.14+i*.11))})},
+      shape:sweeping(14, 1.15, 1)},
     {id:'waterBalls', label:'水弾三連', near:5, far:21, w:3, ...front, damage:33, beat:1.13, active:.76, dur:2.4, fx:'splash', shape:shots([[0,0],[-3,.5],[3,.5]], 1.75, 1.13, .28, 2.3)},
     {id:'tailSpin', label:'尾の回転なぎ払い', near:0, far:6.2, w:4, ...around, damage:37, beat:.62, active:.5, dur:1.8, fx:'slash', spin:[.5,1.15,1],
       shape:c => ({areas:[c.circle(c.here,4.9,.62,1.12)]})},
@@ -299,7 +322,74 @@ export const MOVES = {
     {id:'whirlRing', label:'渦の輪（転がって抜ける）', near:0, far:13, w:2, ...around, damage:37, beat:1.2, active:.95, dur:2.9, fx:'splash', shape:wave(12, 1.2, 2.15)},
     {id:'tsunami', label:'津波', rage:true, near:3, far:21, w:5, ...front, damage:46, beat:1.4, active:1.1, dur:3.2, fx:'tsunami', shape:fan([-.55,0,.55], 20, 1.9, 1.4, 2.5)},
   ],
+  // ----- ステージ5：晶石の大洞窟 -----
+  mole:[
+    old('stomp',0,6.4), old('butt',0,6.2), old('cprep',6,26,3),
+    {id:'digStrike', label:'地中からの突き上げ', near:4, far:26, w:5, ...around, damage:46, beat:2, active:.24, dur:3.2, fx:'quake', shape:burrow([[.9,1.7,2]], 3.1)},
+    {id:'clawPair', label:'両爪の引っかき', near:0, far:6.4, w:5, ...front, damage:34, beat:.7, active:.7, dur:1.9, fx:'slash', shape:twoHits(3.5, 1.1, 2.05, .7, .49)},
+    {id:'dirtToss', label:'土砂かけ', near:5, far:19, w:3, ...front, damage:32, beat:1.2, active:.5, dur:2, fx:'mud', shape:shots([[0,0],[-2.8,.4],[2.8,.4],[0,-2.4]], 1.6, 1.2, .1, 1)},
+    {id:'crystalLine', label:'水晶の突き上げ', near:6, far:24, w:4, ...front, damage:41, beat:1.15, active:1.14, dur:2.7, fx:'crystal', shape:line(7, 2.6, 1.45, 1.15, .15)},
+    {id:'quakeRing', label:'地響きの輪（転がって抜ける）', near:0, far:13, w:3, ...around, damage:38, beat:1.25, active:1, dur:2.9, fx:'wave', shape:wave(12, 1.25, 2.25)},
+    {id:'crystalBolt', label:'結晶の放電', near:4, far:17, w:3, ...front, damage:36, beat:1.15, active:.7, dur:2.5, fx:'thunder', shape:fan([-.42,0,.42], 16, 1.3, 1.15, 1.85)},
+    {id:'digChain', label:'連続もぐり突き', rage:true, near:3, far:26, w:6, ...around, damage:42, beat:1.7, active:2.84, dur:5.3, fx:'quake', shape:burrow([[.8,1.45,1.7],[2.25,2.75,3],[3.55,4.05,4.3]], 2.9)},
+  ],
+  centipede:[
+    old('stomp',0,6.8), old('butt',0,6.6), old('cprep',7,28,4),
+    {id:'poisonBite', label:'毒牙のかみつき', near:0, far:8.5, w:5, ...front, damage:40, beat:.86, active:.26, dur:1.9, fx:'slash', shape:bite(7.2, 1.45, .86)},
+    {id:'tailSweep', label:'長い尾のなぎ払い', near:0, far:7.5, w:4, ...around, damage:37, beat:.85, active:.6, dur:2.2, fx:'slash', spin:[.7,1.5,1], shape:c => ({areas:[c.circle(c.here,6.2,.85,1.45)]})},
+    {id:'coilCrush', label:'とぐろ締め', near:0, far:9, w:3, ...around, damage:42, beat:1.3, active:.9, dur:3, fx:'mudrush', spin:[1.1,2.3,2],
+      shape:c => { const to = c.toward(5); return {path:[{a:1.2,b:2.1,x0:c.here.x,z0:c.here.z,...c.end(to)}], areas:[c.lane(c.here,to,3.3,1.3,2.2)]}; }},
+    {id:'fireBalls', label:'炎弾三連', near:5, far:22, w:4, ...front, damage:35, beat:1.15, active:.76, dur:2.4, fx:'fire', shape:shots([[0,0],[-3,.5],[3,.5]], 1.75, 1.15, .28, 1.9)},
+    {id:'fireSweep', label:'なぎ払う炎', near:3, far:14, w:3, ...front, damage:36, beat:1.1, active:.8, dur:2.7, fx:'fire', shape:sweeping(13.5, 1.15, 1.1)},
+    {id:'zigzag', label:'蛇行突進', near:7, far:25, w:4, ...front, damage:39, beat:.9, active:1.5, dur:3.2, fx:'rush', shape:rush(zig, [[.9,1.4],[1.4,1.9],[1.9,2.4]], 1.7)},
+    {id:'fireRain', label:'炎の雨', rage:true, near:0, far:26, w:5, ...around, damage:36, beat:1.3, active:2.2, dur:4, fx:'fire', shape:rain(12, 1.7, 1.3, .18)},
+  ],
+  grados:[
+    old('stomp',0,7.2,4), old('butt',0,7), old('cprep',8,28,2),
+    {id:'armSwings', label:'岩腕の連打', near:0, far:7.5, w:5, ...front, damage:44, beat:1, active:1, dur:2.8, fx:'quake', shape:twoHits(3.9, 1.2, 2.5, 1, .6)},
+    {id:'armSpin', label:'岩腕の大回転', near:0, far:7.5, w:3, ...around, damage:46, beat:1.1, active:.9, dur:3, fx:'wind', spin:[1,2.1,2],
+      shape:c => { const to = c.toward(3); return {path:[{a:1.1,b:2,x0:c.here.x,z0:c.here.z,...c.end(to)}], areas:[c.lane(c.here,to,5,1.1,2)]}; }},
+    {id:'crystalLine', label:'石柱の列', near:6, far:25, w:4, ...front, damage:46, beat:1.35, active:1.14, dur:3, fx:'crystal', shape:line(7, 2.8, 1.65, 1.35, .15)},
+    {id:'rockThrow', label:'大岩投げ', near:7, far:26, w:4, ...front, damage:47, beat:1.6, active:.62, dur:2.9, fx:'rock', shape:shots([[0,0],[-3.8,.6],[3.8,.6]], 2.1, 1.6, .2, 3.6)},
+    {id:'crossRift', label:'十字の地割れ', near:0, far:16, w:3, ...around, damage:44, beat:1.4, active:.9, dur:3.1, fx:'quake', shape:star(4, 17, 1.45, 1.4, 2.3)},
+    {id:'cavernFall', label:'落石', near:3, far:26, w:3, ...around, damage:38, beat:1.4, active:1.7, dur:3.6, fx:'rock', shape:rain(9, 1.9, 1.4, .18)},
+    {id:'kingsWrath', label:'地底王の怒り（輪は転がって抜ける）', rage:true, near:0, far:24, w:6, ...around, damage:52, beat:1.9, active:1.7, dur:4.3, fx:'wave',
+      shape:c => { const to = c.beyond(c.target, -1.6); return {path:[{a:.68,b:1.9,x0:c.here.x,z0:c.here.z,...c.end(to),ease:true}], areas:[c.circle(c.target,3.8,1.9,2.12), c.ring(to,2.4,12,.45,2.1,2.9), c.ring(to,2.4,12,.45,2.8,3.6)]}; }},
+  ],
 };
+
+// ===== 技のひな形（data/move-kits.json）の当たる場所。s は体の大きさの倍率、t はひな形の時間 =====
+const KIT_SHAPES = {
+  claws:s => twoHits(3.5*s, 1.1*s, 2.05*s, .7, .49),
+  bite:s => bite(7*s, 1.45*s, .86),
+  toss:s => c => ({path:[c.step(.8, .98, 1.8)], areas:[c.lane(c.front(2.4), c.front(6.6*s), 1.6*s, .95, 1.25)]}),
+  spin:s => c => ({areas:[c.circle(c.here, 6*s, .95, 1.55)]}),
+  tail:s => c => ({areas:[c.circle(c.front(-4.2*s), 2.7*s, .85, 1.2)]}),
+  leap:s => dropOn(.52, 1.45, 3.5*s, 1.2),
+  pounce:s => flank(5.2, -1, [.2, .72], [1.1, 1.44], 1.75*s, 3.5),
+  zig:s => rush(zig, [[.9,1.4],[1.4,1.9],[1.9,2.4]], 1.75*s),
+  balls:() => shots([[0,0],[-3,.5],[3,.5]], 1.75, 1.2, .28, 2.2),
+  dig:() => shots([[0,0],[-2.8,.4],[2.8,.4],[0,-2.4]], 1.6, 1.2, .1, 1),
+  breath:() => fan([-.36,0,.36], 15.5, 1.3, 1.2, 1.9),
+  sweep:() => sweeping(13.5, 1.15, 1.1),
+  tongue:() => c => ({areas:[c.lane(c.front(2), c.front(12.5), .95, .95, 1.25)]}),
+  line:() => line(7, 2.7, 1.5, 1.25, .15),
+  ring:() => wave(12, 1.3, 2.3),
+  star:() => star(5, 16, 1.4, 1.4, 2.3),
+  gust:() => c => ({areas:[c.lane(c.front(2), c.front(14), 3, 1.2, 2.1)]}),
+  burrow:s => burrow([[.9,1.7,2]], 3.1*s),
+  rain:() => rain(12, 1.75, 1.4, .18),
+  wrath:s => c => { const to = c.beyond(c.target, -1.6); return {path:[{a:.68,b:1.9,x0:c.here.x,z0:c.here.z,...c.end(to),ease:true}],
+    areas:[c.circle(c.target,3.8*s,1.9,2.12), c.ring(to,2.4,12,.45,2.1,2.9), c.ring(to,2.4,12,.45,2.8,3.6)]}; },
+};
+// 表に moves がある大型獣：前からある3つの攻撃に、ひな形の技を足す
+for (const [boss, {moves, damage, size = 1, near = 6.4}] of Object.entries(WORLD.bosses)) if (moves) MOVES[boss] = [
+  old('stomp',0,near), old('butt',0,near), old('cprep',7,27,3),
+  ...moves.map(([kit, label, fx, more]) => {
+    const {motion, power, ...base} = KITS[kit];
+    return {id:kit, label, face:'front', ...base, damage:Math.round(damage*power), ...(fx ? {fx} : {}), shape:KIT_SHAPES[kit](size), ...more};
+  }),
+];
 
 export const moveOf = (boss, id) => {
   const move = MOVES[boss]?.find(entry => entry.id === id);

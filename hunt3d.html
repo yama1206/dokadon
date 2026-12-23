@@ -124,6 +124,7 @@ import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.94.0'
 import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.94.0';
 import {arena,hold} from './arena.js?v=0.94.0';
 import {BossEffects} from './boss-effects.js?v=0.90.1';
+import {BOSS_STATS} from './boss-names.js?v=0.130.0';
 import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.82.0';
 import {BossTelegraph} from './boss-telegraph.js?v=0.89.1';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
@@ -189,7 +190,7 @@ const chargeBoss={
  turtle:{height:2.56,hp:4400,windup:1.15,dashSpeed:11,damage:46},
  thunderEel:{height:1.65,hp:3900,windup:.9,dashSpeed:15,damage:40},
  aquarios:{height:2.77,hp:4200,windup:.95,dashSpeed:15,damage:42},
-}[huntBoss];
+}[huntBoss]||BOSS_STATS[huntBoss];
 const swampCroc=huntBoss==='swamp_croc';
 const mushroomBoss=huntBoss==='mushroom';
 const CAP_SLAM_RADIUS=4.45;
@@ -1641,7 +1642,7 @@ function skillFx(){const eq=H.equip||readHunterEquip(),key=JSON.stringify(eq);if
  return skillCache=fx}
 
 // ===== 小型獣（もんだんの小さな魔物）：狩場にいる群れと、討伐討伐依頼 =====
-let MOBS=null,mobKills=0,mobDone=false,mobRefill=0;
+let MOBS=null,MOB_DEFS={},mobKills=0,mobDone=false,mobRefill=0;
 const lootEls=[];
 function lootLine(text){const el=document.createElement('div');el.textContent=text;$('loot').append(el);lootEls.push(el);
  setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),700)},3200);while($('loot').children.length>5)$('loot').firstChild.remove()}
@@ -1662,11 +1663,11 @@ let mobGroup=0;
 // need：依頼で倒す相手は、場所がせまくても必ず出す
 function spawnPack(id,n,need=true){const {x,z,gap}=mobSpot(),g=++mobGroup;if(!need&&gap<PACK_GAP)return;for(let i=0;i<n;i++)MOBS.spawn(id,x+rnd(-2.2,2.2),z+rnd(-2.2,2.2),{group:g})}
 // ひとつの群れは多くても3体
-const packSize=id=>({field_rat:[2,3],goblin:[2,3],forest_wolf:[2,3],worker_bee:[2,3],slime:[2,3],leech:[2,3],poison_frog:[2,2],goblin_archer:[1,2],wild_boar:[1,2],water_lizard:[1,2],piranha:[2,3],jellyfish:[2,2]}[id]||[1,2]);
+const packSize=id=>MOB_DEFS[id]?.packSize||({field_rat:[2,3],goblin:[2,3],forest_wolf:[2,3],worker_bee:[2,3],slime:[2,3],leech:[2,3],poison_frog:[2,2],goblin_archer:[1,2],wild_boar:[1,2],water_lizard:[1,2],piranha:[2,3],jellyfish:[2,2]}[id]||[1,2]);
 const rndOf=list=>list[Math.floor(Math.random()*list.length)];
 const rollPack=id=>{const [a,b]=packSize(id);return a+Math.floor(Math.random()*(b-a+1))};
 async function initMobs(){
- const {createMobs}=await import('./mobs.js?v='+VER);
+ const mobKit=await import('./mobs.js?v='+VER),{createMobs}=mobKit;MOB_DEFS=mobKit.MOB_DEFS;
  MOBS=createMobs({T,scene,part,joint,SPH,CAP,taper,toon,V,rnd,clamp,wrapA,addFx,sfx,dust,shake,
   follow:online&&!authority,hunter:()=>H,hunters:party,
   // 仲間に当たった時は知らせを送り、よけたかどうかは仲間の画面で決める
@@ -1906,14 +1907,13 @@ function sfx(k){if(!AC)return;const t=AC.currentTime,out=AC.destination;
 // ===== 景色 =====
 // 狩場ごとの景色。ここにない狩場と、獣生態録・Studio はかんたんな草原（buildWorld）のまま。
 // もんだんの2Dマップと同じ並びの、歩き回れる広いマップ（field-*.js）
-const SCENERY={1:'./field-meadow.js',2:'./field-forest.js',3:'./field-swamp.js',4:'./field-shore.js'};
 let STAGE=null;
 let FIELD=null,FBOSS=null,FHUD=null;
 async function buildScenery(){
  const stage=mobQuest?.stage||stageOf(huntBoss);
- const file=!enemyView&&!bossInspect&&!globalThis.KAJUTOU_TRIAL&&!mockMode&&SCENERY[stage];
+ const file=!enemyView&&!bossInspect&&!globalThis.KAJUTOU_TRIAL&&!mockMode&&'./'+STAGES[stage-1].scene;
  const before=new Set(scene.children);
- if(file)try{STAGE=(await import(file+'?v='+VER)).buildStage({T,scene,lite:matchMedia('(pointer:coarse)').matches});
+ if(file)try{STAGE=(await import(file+'?v='+VER)).buildStage({T,scene,stage:STAGES[stage-1].key,lite:matchMedia('(pointer:coarse)').matches});
   if(STAGE.field){arena.field=FIELD=STAGE.field;const {createFieldHud}=await import('./field-hud.js?v='+VER);FHUD=createFieldHud({field:FIELD,hud:$('hud')});document.body.classList.add('field')}return}
  catch(error){console.error('景色を作れないため、草原を使います',error);for(const o of [...scene.children])if(!before.has(o))scene.remove(o)}
  buildWorld()}
@@ -2553,6 +2553,7 @@ if(!bb3&&selectedBoss){
    bb3.o.add(rig.root);
    if(rig.jaw)bb3.mouth=m=>{const open=mouthOpen(selectedBoss,m.act,m.t);rig.jaw.rotation.x=.75*open;rig.inside.setOpen(open)};
    if(rig.jaw)bb3.mouthPoint=()=>rig.jaw.localToWorld(V(0,0,.45));
+   else if(rig.nodes.has('jaw'))bb3.mouthPoint=()=>rig.point('jaw',[0,.05,.45]); // あごの骨を最初から持つモデル
    authoredBoss={project,rig};
   }
   $('name').textContent=project.name;

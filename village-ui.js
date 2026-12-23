@@ -1,11 +1,11 @@
 // ===== 村の画面（話しかける表示・討伐衆／鍛冶処／万屋の窓） =====
 import {STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon} from './progression.js?v=0.129.0';
+import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
 import {CHAPTER_ONE,storyProgress} from './story.mjs?v=0.126.0';
 import {padName} from './pad-nav.js?v=0.122.4';
 import {inputName, keyLabel, padLabel} from './controls.js?v=0.125.0';
 
-const BOSS_NAME={meadow_bull:'草原の暴角獣',boar:'轟牙の大猪',rhino:'草原の鎧犀',wolf:'古狼',stag_beetle:'古森の大顎クワガタ',forest_rabbit:'古森の跳ね兎',giant_frog:'毒ガエル',swamp_croc:'沼喰いワニ',mushroom:'沼冠の菌王',turtle:'水瀑の大亀',thunderEel:'雷鳴の大鯰',aquarios:'蒼海竜アクアリオス'};
-const QUESTS=STAGES.map(st=>[`狩場${st.n} · ${st.name}`,st.bosses.map(id=>[id,bosses[id]?.name||BOSS_NAME[id]||id]),st]);
+const QUESTS=STAGES.map(st=>[`狩場${st.n} · ${st.name}`,st.bosses.map(id=>[id,bosses[id]?.name||BOSS_NAMES[id]||id]),st]);
 
 const css=`
 #vprompt{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:9px 18px;background:linear-gradient(#2c1a10e8,#160c08f0);border:2px solid #c89a50;border-radius:8px;color:#f6e2b0;font:17px "Hiragino Mincho ProN","Yu Mincho",serif;white-space:nowrap;pointer-events:none;box-shadow:0 4px 16px #0008}

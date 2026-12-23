@@ -5,6 +5,8 @@ import {createSlimes} from './slime.js?v=0.81.1';
 import {hold} from './arena.js?v=0.94.0';
 import {createBeasts} from './mob-beasts.js?v=0.81.1';
 import {createShore} from './mob-shore.js?v=0.129.0';
+import {WORLD} from './world.js?v=0.130.0';
+import {createMobRigs} from './mob-rigs.js?v=0.130.0';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
   goblin_archer:  {hp:26, atk:10, def:1, look:'garcher', ai:'archer', spd:2.8, r:.42, h:1.15, range:14, wind:.85},
@@ -23,6 +25,8 @@ export const MOB_DEFS = {
   crab:           {hp:90, atk:17, def:8, look:'crab',    ai:'melee',  spd:1.8, r:.78, h:.9,  reach:1.5, wind:.75, guard:true, heavy:true},
   eel:            {hp:66, atk:18, def:2, look:'eel',     ai:'dash',   spd:4.4, r:.5,  h:.55, dash:14, reach:1.35, wind:.65},
   leech:          {hp:50, atk:14, def:0, look:'leech',   ai:'melee',  spd:2.4, r:.42, h:.45, reach:1.15, wind:.55, drain:true},
+  // ステージ5から先は data/world.json の mobs（体と動きは img/3d/mobs/<look>/）。shot：撃つ物の色と形、puff：まきちらす物の色
+  ...WORLD.mobs,
 };
 const HP_MULT = 5, ATK_MULT = 1.6;
 
@@ -327,7 +331,7 @@ export function createMobs(ctx) {
     });
   }
 
-  const slimes = createSlimes(ctx), beasts = createBeasts(ctx), shore = createShore(ctx);
+  const slimes = createSlimes(ctx), beasts = createBeasts(ctx), shore = createShore(ctx), rigs = createMobRigs(ctx);
   const BUILD = {
     rat:() => quad({len:.8, hip:.2, bw:.42, bh:.36, c:0x9a8a7a, c2:0xc8b8a8, hs:.36, sl:.18, snoutC:0xb8a898, nose:0xe0a0a0, ear:'round', earIn:0xe8a8a8, tail:'thin', tailC:0xd8a8a8, legR:.035, eye:0x200808, teeth:true}),
     boar:() => quad({len:1.15, hip:.36, bw:.62, bh:.58, c:0x6a4a34, c2:0x8a6a4a, hs:.5, sl:.26, snoutC:0x8a6a54, nose:0xd09080, ear:'point', tail:'stub', legR:.07, tusk:true, mane:0x3a2618, paw:0x2a1a12}),
@@ -338,13 +342,13 @@ export function createMobs(ctx) {
     shroom, frog, leech,
     ...Object.fromEntries(shore.names.map(name => [name, () => shore.build(name)])),
   };
-  const ANIM = {quad:animQuad, biped:animBiped, slime:slimes.animate, beast:beasts.animate, shore:shore.animate, bug:animBug, shroom:animShroom, frog:animFrog, leech:animLeech};
+  const ANIM = {quad:animQuad, biped:animBiped, slime:slimes.animate, beast:beasts.animate, shore:shore.animate, rig:rigs.animate, bug:animBug, shroom:animShroom, frog:animFrog, leech:animLeech};
 
   // ---------- 出現・動き ----------
   let serial = 0;
   function spawn(id, x, z, opts = {}) {
     const d = MOB_DEFS[id];
-    const rig = beasts.ready(d.look) ? beasts.build(d.look) : BUILD[d.look]();
+    const rig = rigs.ready(d.look) ? rigs.build(d.look) : beasts.ready(d.look) ? beasts.build(d.look) : (BUILD[d.look] || BUILD.slime)();
     rig.o.traverse(o => { if (o.isMesh) o.castShadow = true; });
     const scale = opts.scale || rnd(.92, 1.08);
     rig.o.scale.setScalar(scale);
@@ -376,7 +380,8 @@ export function createMobs(ctx) {
   function shoot(m, H) {
     const from = V(m.x+Math.sin(m.yaw)*.5, 1.0, m.z+Math.cos(m.yaw)*.5);
     const to = V(H.x, 1.0, H.z), dir = to.sub(from).normalize();
-    const mesh = new T.Mesh(new T.CylinderGeometry(.015, .03, .7, 5).rotateX(Math.PI/2), toon(0x8a6a40));
+    const {color = 0x8a6a40, ball = 0} = m.d.shot || {};
+    const mesh = ball ? new T.Mesh(new T.IcosahedronGeometry(ball, 1), new T.MeshBasicMaterial({color})) : new T.Mesh(new T.CylinderGeometry(.015, .03, .7, 5).rotateX(Math.PI/2), toon(color));
     mesh.position.copy(from); mesh.lookAt(from.clone().add(dir)); scene.add(mesh);
     shots.push({mesh, vel:dir.multiplyScalar(19), life:2.2, dmg:m.d.atk*ATK_MULT, from:m});
     ctx.sfx?.('swing');
@@ -384,7 +389,7 @@ export function createMobs(ctx) {
   // 狩人の一覧。共闘では部屋の全員（自分の端末にいない人へは ctx.hurt が知らせを送る）
   const hunters = H => ctx.hunters?.() || (H ? [H] : []);
   // 当たる場所にいる全員に当てる。1人でも当たれば true
-  const sporeColor = m => m.id === 'jellyfish' ? 0x9fd8ff : 0xc070b0;
+  const sporeColor = m => m.d.puff ?? (m.id === 'jellyfish' ? 0x9fd8ff : 0xc070b0);
   function hurtAll(m, H, dmg, kind, inside) {
     let hit = false;
     for (const p of hunters(H)) if (!p.dead && inside(p) && ctx.hurt(dmg, kind, p.x-m.x, p.z-m.z, m, p)) hit = true;
@@ -540,6 +545,7 @@ export function createMobs(ctx) {
         if (m.rig.kind === 'beast') beasts.die(m);
         const u = clamp(m.t/.35, 0, 1);
         if (m.rig.kind === 'shore') shore.die(m, dt);
+        else if (m.rig.kind === 'rig') rigs.die(m, dt);
         else if (m.rig.kind !== 'slime') m.o.rotation.z = m.fall*u*Math.PI/2*(m.rig.kind === 'shroom' ? .3 : 1);
         if (m.rig.kind === 'blob') m.o.scale.y = m.scale*Math.max(.15, 1-u*.8);
         if (m.t > 2.6) m.o.position.y = -(m.t-2.6)*.8;
@@ -671,6 +677,6 @@ export function createMobs(ctx) {
   }
   function alive(id) { return list.filter(m => !m.dead && (!id || m.id === id)).length; }
   // 出す雑魚の3Dモデルを先に読む
-  const load = ids => beasts.load([...new Set(ids.map(id => MOB_DEFS[id].look))]);
+  const load = ids => { const looks = [...new Set(ids.map(id => MOB_DEFS[id].look))]; return Promise.all([beasts.load(looks), rigs.load(looks.filter(look => !BUILD[look]))]); };
   return {pack, unpack, strike, load, spawn, update, spheres, damage, alive, list, byPart};
 }

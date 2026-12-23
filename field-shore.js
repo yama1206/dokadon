@@ -177,7 +177,7 @@ function plants(T, scene, tex, time, field, {height, dirt, bed, edge, lake, rock
 
 const FOG = 0xa4cfe0;
 export function buildStage({T, scene, lite = false}) {
-  const field = createField(4), form = shape(field), random = seeded(11), {falls} = form;
+  const field = createField('shore'), form = shape(field), random = seeded(11), {falls} = form;
   useLift(field.lift, field.liftGLSL); patchShaders(T);
   const time = {value:0}, tex = loadTextures(T, PICTURES), sky = buildSky(T, {file:DIR+'far.webp', repeat:2, bottom:-13, haze:[.40, .64, .75, .45]});
   scene.add(sky); scene.userData.sky = sky;

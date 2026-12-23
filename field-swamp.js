@@ -99,7 +99,7 @@ function plants(T, scene, tex, time, field, {height, dirt, pool}, lite) {
 
 const FOG = 0xa9b886;
 export function buildStage({T, scene, lite = false}) {
-  const field = createField(3), form = shape(field), random = seeded(9);
+  const field = createField('swamp'), form = shape(field), random = seeded(9);
   useLift(field.lift, field.liftGLSL); patchShaders(T);
   const time = {value:0}, tex = loadTextures(T, PICTURES), sky = buildSky(T, {file:DIR+'far.webp', repeat:2, bottom:-9.5, haze:[.48, .55, .36, .6]});
   scene.add(sky); scene.userData.sky = sky;

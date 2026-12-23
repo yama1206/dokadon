@@ -95,7 +95,7 @@ function plants(T, scene, tex, time, field, {height, dirt, bed}, lite) {
 }
 
 export function buildStage({T, scene, lite = false}) {
-  const field = createField(1), form = shape(field), {height} = form;
+  const field = createField('meadow'), form = shape(field), {height} = form;
   useLift(field.lift, field.liftGLSL); patchShaders(T);
   const time = {value:0}, tex = loadTextures(T, PICTURES), sky = buildSky(T, {file:DIR+'far.webp', repeat:2, bottom:-11, haze:[.50, .66, .72, .75]});
   scene.add(sky); scene.userData.sky = sky;

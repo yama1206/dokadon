@@ -32,7 +32,7 @@ export function bossAttackPlan(action,id,boss,player,native,charge,slamRadius) {
     radius,
   });
   const atPlayer=(radius,lateral=0)=>({kind:'circle',x:player.x+z*lateral,z:player.z-x*lateral,radius});
-  const authored=['stag_beetle','forest_rabbit','turtle','thunderEel','aquarios'].includes(id);
+  const authored=!['meadow_bull','boar','rhino','wolf','giant_frog','swamp_croc','mushroom'].includes(id); // 動きを boss.json に持つボス
   const plan=(windup,active,damage,areas,extra={})=>{
     const recovery=Math.max(.30,(native[action]?.dur||1.65)/speed-windup-active);
     return {attackId:action,label:LABELS[action],yaw:facing,animationSpeed:speed,kind:'down',windup,active,recovery,
