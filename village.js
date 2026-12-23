@@ -148,7 +148,7 @@ path(0,-40,0,-10,4.5);path(10,2,16,4,4);path(-10,2,-16,4,4);path(0,10,0,16,5);
 
 // ---------- 主な施設 ----------
 // 討伐衆討伐所（2階建て、正面に石段と掲示板とのぼり）
-const guild=building({x:0,z:22,w:15,d:9,h:3.3,rise:2.6,ov:1.3,base:1.1,upper:true,noren:'討伐所',norenColor:'#7a1e1e',sign:'討伐所'});
+const guild=building({x:0,z:22,w:15,d:9,h:3.3,rise:2.6,ov:1.3,base:1.1,upper:true,noren:' ',norenColor:'#7a1e1e',sign:'討伐所'});
 for(let k=0;k<4;k++){const hh=(k+1)*0.275;bx(root,6,hh,0.5,M.stone,[0,hh/2,17.3-0.25-(3-k)*0.5],null,1.2,0.015)}block(0,16.3,3.1,1.05,0);
 // 掲示板
 const board=new T.Group();board.position.set(-5.2,0,13.6);board.rotation.y=0.25;root.add(board);

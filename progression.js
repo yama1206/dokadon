@@ -296,7 +296,7 @@ export const MOB_QUESTS = Object.fromEntries(STAGES.flatMap(stage => stage.mobs.
 // 狩場の小型獣をまとめて退治（どの小型獣でも数える）
 const mixedReward = {1:{money:420, mats:{boar_hide:2, slime_gel:2}}, 2:{money:520, mats:{beast_hide:2, hard_shell:2}},
   3:{money:520, mats:{toxic_gland:2, swamp_moss:2}}};
-for (const stage of STAGES) if (stage.mobs.length) MOB_QUESTS['mix_'+stage.n] = {id:'mix_'+stage.n, stage:stage.n, mob:'any', count:15,
+for (const stage of STAGES) if (stage.mobs.length) MOB_QUESTS['mix_'+stage.n] = {id:'mix_'+stage.n, stage:stage.n, mob:'any', count:10,
   name:stage.name+'の小型獣退治', ...mixedReward[stage.n]};
 export const mobQuestTarget = q => q.mob === 'any' ? STAGES[q.stage-1].name+'の小型獣' : mobName(q.mob);
 export const mobMaterials = new Set(STAGES.flatMap(stage => stage.mobs.flatMap(mob =>

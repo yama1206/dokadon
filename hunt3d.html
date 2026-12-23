@@ -116,7 +116,7 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
- completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.125.0';
+ completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.126.0';
 import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.125.0';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.94.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.125.0';
@@ -127,18 +127,18 @@ import {BossEffects} from './boss-effects.js?v=0.90.1';
 import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.82.0';
 import {BossTelegraph} from './boss-telegraph.js?v=0.89.1';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import {backwardLegs} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.123.1';
-import { PALM, createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.123.0';
-import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.108.0';
+import {backwardLegs} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.126.0';
+import { PALM, createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.126.0';
+import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.126.0';
 import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.125.0';
-import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.125.0';
+import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.126.0';
 import {activePad,createPadNav,padDown,padStick,runPadNav} from './pad-nav.js?v=0.122.4';
-import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.121.7';
+import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.126.0';
 import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.119.10';
 import {facetGeometry,hornGeometry} from './lib/jsm/kajutou/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.125.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.126.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -386,6 +386,8 @@ const hp0=(o)=>Object.assign({uArmL:[0,0,0.12],uArmR:[0,0,-0.12],fArmL:[-0.2,0,0
 const STAND=hp0({uArmL:[.025,0,.14],uArmR:[.025,0,-.14],fArmL:[-.08,0,-.065],fArmR:[-.08,0,.065],handL:[.025,0,.015],handR:[.025,0,-.015]});
 const GUARD={spine:[0.06,-0.28,0],chest:[0.04,-0.12,0],head:[0,0.36,0],uArmR:[-0.55,0,-0.22],fArmR:[-0.95,0,0],handR:[0.95,0,0],uArmL:[-0.5,0,0.3],fArmL:[-1,0,0],
  thighL:[-0.18,0,0.08],shinL:[0.28,0,0],footL:[-0.08,0,0],thighR:[0.2,0,-0.1],shinR:[0.22,0,0],footR:[-0.15,0,0],_r:[-0.05,0,0]};
+// 弓は左手だけで持つので、右手は剣を握る形にせず、立ち姿と同じように下ろす
+if(ranged)for(const n of ['uArmR','fArmR','handR'])GUARD[n]=STAND[n];
 let HC={};
 function mkHunterClips(rig){const G=GUARD;
  HC.atk1=clip(rig,G,[[0,{}],
@@ -449,7 +451,7 @@ function mkHunterClips(rig){const G=GUARD;
    win:[m.win??m.dur*.7,m.dur],cancel:m.cancel??m.dur*.7,move:m.move||[],next:m.next||{},
    dmg:m.dmgs||[Math.round(100*weaponType.power*(m.dmg??1))],stop:weapon.type==='greatsword'?[.09,.04]:[ranged?.035:.055,.025],
    motion:m.motion,armor:m.armor,guardFrames:m.guardFrames,glow:m.glow,pierce:m.pierce,stun:m.stun,
-   reach:m.reach,arc:m.arc,repeat:m.repeat,demonOnly:m.demonOnly,
+   reach:m.reach,arc:m.arc,walk:m.walk,repeat:m.repeat,demonOnly:m.demonOnly,
   });
  }
  HC.hop=clip(rig,STAND,[[0,{}],[.1,{spine:[.2,0,0],thighL:[-.5,0,0],shinL:[.8,0,0],thighR:[-.3,0,0],shinR:[.6,0,0],_r:[-.08,0,0]},'out'],[.42,{}]],{move:[[0,.28,2.28,EASE.dodge]],ifr:[.02,.24]});
@@ -1030,9 +1032,12 @@ function hLoco(out,dt){
  const w=T.MathUtils.smoothstep(speed,0,.45),tm=performance.now()/1000;
  // 速く歩くほど歩幅を広げ、足と腕の回転が細かくなりすぎないようにする
  const reach=T.MathUtils.smoothstep(speed,.6,2.4),stride=(drawn?.95:1)*T.MathUtils.lerp(T.MathUtils.lerp(1.35,2.1,reach),2.65,run);
- H.ph=(H.ph+speed*dt/stride)%1;
+ // 弓で狙ったまま下がる時は、足を逆に送る
+ const back=ranged&&(H.aiming||H.stepping)&&H.wantDir!=null&&Math.cos(H.wantDir-H.yaw)<-.3;
+ H.ph=(H.ph+(back?-1:1)*speed*dt/stride+1)%1;
  const q=H.ph*Math.PI*2,s=Math.sin(q),c=Math.cos(q);
- const base=drawn?GUARD:(H.clothes?.idlePose||STAND);
+ const rest=H.clothes?.idlePose||STAND;
+ const base=drawn?(ranged?{...GUARD,uArmR:rest.uArmR,fArmR:rest.fArmR,handR:rest.handR}:GUARD):rest;
  const idle={...base,chest:[(base.chest?.[0]||0)+Math.sin(tm*2.2)*.012,base.chest?.[1]||0,0]};
  const drop=T.MathUtils.lerp(.045+.008*reach,.09,run)-T.MathUtils.lerp(.012+.010*reach,.012,run)*Math.cos(2*q);
  const swing=T.MathUtils.lerp(.34,.71,run),elbow=T.MathUtils.lerp(.18,1.02,run);
@@ -1042,8 +1047,10 @@ function hLoco(out,dt){
   fArmL:[-elbow-.18*run*Math.max(0,-s),0,0],fArmR:[-elbow-.18*run*Math.max(0,s),0,0],
   handL:[.035,0,0],handR:[.035,0,0]
  };
+ // 弓を持って歩く時は、あいている右手だけを、武器を持たない歩きと同じように振る
+ if(drawn&&ranged)Object.assign(mv,{uArmR:[-swing*s*.7,0,-.12],fArmR:[-elbow-.12*Math.max(0,s),0,0],handR:[.035,0,0]});
  // 手のひらを体の方へ向ける（立ち姿と同じ向き）
- if(!drawn&&H.clothes)for(const [side,sign] of [['L',1],['R',-1]]){mv['fArm'+side][1]=PALM.forearm*sign;mv['hand'+side][1]=PALM.hand*sign}
+ if(H.clothes)for(const [side,sign] of drawn?(ranged?[['R',-1]]:[]):[['L',1],['R',-1]]){mv['fArm'+side][1]=PALM.forearm*sign;mv['hand'+side][1]=PALM.hand*sign}
  // Solve two-bone leg pose from a continuous stance/swing ankle path.
  // Stance keeps the ankle at a constant height; swing adds clearance.
  const a=H.skinned?H.J.shinL.position.length():.44,b=H.skinned?H.J.footL.position.length():.43;
@@ -1081,6 +1088,7 @@ function hUpdate(dt,I){const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
  if(H.demon){H.st=Math.max(0,H.st-7*dt);H.stT=.3;if(H.st<=0||!H.drawn)H.demon=false}
  H.aiming=Boolean(MOVESET.aim&&I.l2Held&&!H.dead&&['loco','guard'].includes(H.act)||MOVESET.aim&&I.l2Held&&H.act.startsWith('atk'));
  H.focusMode=Boolean(!MOVESET.aim&&I.l2Held&&H.drawn&&!H.dead);
+ H.stepping=Boolean(HC[H.act]?.walk&&!H.dead&&H.motionAssets?.['bow-shoot']);
  H.guard=Boolean(MOVESET.r2==='guard'&&weaponType.guard&&I.r2Held&&H.act==='loco'&&H.st>=8&&!H.dead);
  // スタミナ
  H.stT-=dt;if(H.stT<=0&&H.act!=='roll')H.st=Math.min(100,H.st+28*dt);
@@ -1120,12 +1128,17 @@ function hUpdate(dt,I){const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
    if(id&&!H.drawn&&!ranged&&H.motionAssets?.[hunterMotionProfile(H).draw]){hStart('draw');H.queued=btn}
    else if(id)hStart('atk_'+id)}
   else if(I.sheathe){if(H.drawn){H.demon=false;hStart('sheathe')}else if(H.motionAssets?.[hunterMotionProfile(H).draw])hStart('draw')}return}
- H.spd=0;const t0=H.t;let rate=H.demon&&H.act.startsWith('atk')?1.15:H.act==='draw'&&H.queued?1.8:1;
+ // 弓は引いている間も歩ける
+ if(H.stepping){const mag=ang===null?0:Math.min(1,Math.hypot(I.mx,I.my));H.spd+=(2*mag-H.spd)*Math.min(1,dt*10);
+  if(ang!==null){H.x+=Math.sin(ang)*H.spd*dt;H.z+=Math.cos(ang)*H.spd*dt}
+  if(!H.hitDone)H.yaw=camYaw;
+ }else H.spd=0;
+ const t0=H.t;let rate=H.demon&&H.act.startsWith('atk')?1.15:H.act==='draw'&&H.queued?1.8:1;
  if(c&&c.hold!==undefined&&H.t>=c.hold&&H.chargeT>=0&&!H.released){ // ため：ボタンを押し続けると構えたままためる
   const levels=weaponType.charge?.levels||[.55,1.1];
   if(I[c.holdBtn+'Held']&&H.chargeT<(ranged?60:levels.at(-1)+.35)){H.t=c.hold;H.chargeT+=dt;const lv=Math.max(H.charge,levels.filter(time=>H.chargeT>=time).length);if(lv>H.charge){H.charge=lv;flashCharge(lv)}rate=0;if(ranged||H.aiming)H.yaw=camYaw}else{H.released=true;if(H.charge)sfx('swing'+Math.min(3,H.charge))}}
  if(rate)H.t+=dt*rate;
- if(H.act.startsWith('atk')&&H.t<0.12&&ang!==null&&!H.aiming&&!H.focusMode){H.yaw+=clamp(wrapA(ang-H.yaw),-8*dt,8*dt)}
+ if(H.act.startsWith('atk')&&H.t<0.12&&ang!==null&&!ranged&&!H.aiming&&!H.focusMode){H.yaw+=clamp(wrapA(ang-H.yaw),-8*dt,8*dt)}
  if(c?.move)for(const [a,b,dist,ease=EASE.sio] of c.move){const u0=clamp((t0-a)/(b-a),0,1),u1=clamp((H.t-a)/(b-a),0,1),d=(ease(u1)-ease(u0))*dist*(H.act.startsWith('atk')?1+H.charge*0.1:H.act==='hop'?H.hopSign:1);H.x+=Math.sin(H.yaw)*d;H.z+=Math.cos(H.yaw)*d}
  if(c?.hits){const i=c.hits.findIndex(w=>H.t>=w[0]&&H.t<=w[1]);if(i>=0&&i!==H.hitIdx){H.hitIdx=i;H.hitDone=false;if(i>0)sfx('swing0')}}
  if(H.act.startsWith('atk')&&H.drawAtk&&!H.inHand&&H.t>Math.min(.22,c.dur*.23))holdSword(true);
@@ -1138,7 +1151,7 @@ function hUpdate(dt,I){const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
  }
  if(H.act==='sheathe'){if(ang!==null){H.yaw+=clamp(wrapA(ang-H.yaw),-4*dt,4*dt);H.x+=Math.sin(H.yaw)*1.5*dt;H.z+=Math.cos(H.yaw)*1.5*dt}if(H.inHand&&H.t>c.swap){holdSword(false);H.drawn=false;sfx('sheathe')}}
  if(H.act==='down'||H.act==='hit'){H.x+=H.kbx*dt;H.z+=H.kbz*dt;const k=Math.exp(-dt*(H.act==='down'?3.5:8));H.kbx*=k;H.kbz*=k;if(H.act==='down'&&H.t>0.8&&H.t<1.5&&I.roll){hStart('roll');return}}
- if(c)sample(c,H.t,H.tmp);
+ if(H.stepping)hLoco(H.tmp,dt);else if(c)sample(c,H.t,H.tmp);
  blendOut(H,H.tmp,dt);
  if(H.act.startsWith('atk')){
   // 先行入力：技の途中で押したボタンを覚えておき、つなぎの時間になったら次の技へ
@@ -1632,11 +1645,20 @@ let MOBS=null,mobKills=0,mobDone=false,mobRefill=0;
 const lootEls=[];
 function lootLine(text){const el=document.createElement('div');el.textContent=text;$('loot').append(el);lootEls.push(el);
  setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),700)},3200);while($('loot').children.length>5)$('loot').firstChild.remove()}
-function mobSpot(minFromHunter=13){if(FIELD){const list=FIELD.areas.filter(a=>a.kind!=='start'&&Math.hypot(a.x-H.x,a.z-H.z)>24),p=FIELD.spotIn(rndOf(list),4);return [p.x,p.z]}for(let k=0;k<40;k++){const a=rnd(0,Math.PI*2),r=rnd(12,40),x=Math.cos(a)*r,z=Math.sin(a)*r;
-  if(Math.hypot(x-H.x,z-H.z)>minFromHunter&&Math.hypot(x-M.x,z-M.z)>8)return [x,z]}return [rnd(-30,30),rnd(10,35)]}
+// 群れどうしが重ならないよう、いくつか試して、ほかの小型獣からいちばん遠い場所を選ぶ
+const PACK_GAP=16;
+function mobSpot(){
+ const list=FIELD?.areas.filter(a=>a.kind!=='start'&&Math.hypot(a.x-H.x,a.z-H.z)>24);let best=null;
+ for(let k=0;k<40;k++){
+  let x,z;if(FIELD)({x,z}=FIELD.spotIn(rndOf(list),4));else{const a=rnd(0,Math.PI*2),r=rnd(12,40);x=Math.cos(a)*r;z=Math.sin(a)*r;if(Math.hypot(x-H.x,z-H.z)<13||Math.hypot(x-M.x,z-M.z)<8)continue}
+  const gap=Math.min(...MOBS.list.filter(m=>!m.dead).map(m=>Math.hypot(m.x-x,m.z-z)),99);
+  if(!best||gap>best.gap)best={x,z,gap};if(gap>PACK_GAP*1.6)break}
+ return best||{x:rnd(-30,30),z:rnd(10,35),gap:99}}
 let mobGroup=0;
-function spawnPack(id,n){const [x,z]=mobSpot(),g=++mobGroup;for(let i=0;i<n;i++)MOBS.spawn(id,x+rnd(-2.2,2.2),z+rnd(-2.2,2.2),{group:g})}
-const packSize=id=>({field_rat:[3,5],goblin:[2,3],forest_wolf:[2,3],worker_bee:[2,3],slime:[2,3],leech:[2,3],poison_frog:[2,2],goblin_archer:[1,2],wild_boar:[1,2]}[id]||[1,2]);
+// need：依頼で倒す相手は、場所がせまくても必ず出す
+function spawnPack(id,n,need=true){const {x,z,gap}=mobSpot(),g=++mobGroup;if(!need&&gap<PACK_GAP)return;for(let i=0;i<n;i++)MOBS.spawn(id,x+rnd(-2.2,2.2),z+rnd(-2.2,2.2),{group:g})}
+// ひとつの群れは多くても3体
+const packSize=id=>({field_rat:[2,3],goblin:[2,3],forest_wolf:[2,3],worker_bee:[2,3],slime:[2,3],leech:[2,3],poison_frog:[2,2],goblin_archer:[1,2],wild_boar:[1,2]}[id]||[1,2]);
 const rndOf=list=>list[Math.floor(Math.random()*list.length)];
 const rollPack=id=>{const [a,b]=packSize(id);return a+Math.floor(Math.random()*(b-a+1))};
 async function initMobs(){
@@ -1651,13 +1673,13 @@ async function initMobs(){
   else for(let i=0;i<3;i++)spawnPack(mobQuest.mob,Math.max(2,rollPack(mobQuest.mob)));
   const others=any?[]:stage.mobs.filter(id=>id!==mobQuest.mob);
   if(others.length)
-  for(let i=0;i<2;i++){const id=others[Math.floor(Math.random()*others.length)];spawnPack(id,rollPack(id))}
+  for(let i=0;i<2;i++){const id=others[Math.floor(Math.random()*others.length)];spawnPack(id,rollPack(id),false)}
   $('name').textContent=mobQuest.name;$('name').style.opacity=1;mobHud();
  }else{
   // 大型獣の狩場にも、その狩場の小型獣がところどころにいる
   const pool=[...stage.mobs].sort(()=>Math.random()-.5);
-  for(const id of pool.slice(0,4))spawnPack(id,rollPack(id));
-  if(FIELD&&pool.length)for(let i=0;i<7;i++)spawnPack(pool[i%pool.length],rollPack(pool[i%pool.length]));
+  for(const id of pool.slice(0,4))spawnPack(id,rollPack(id),false);
+  if(FIELD&&pool.length)for(let i=0;i<7;i++)spawnPack(pool[i%pool.length],rollPack(pool[i%pool.length]),false);
  }
 }
 function mobHud(){if(!mobQuest)return;$('mobq').style.display='block';$('mobq').textContent=`討伐 ${mobQuestTarget(mobQuest)}　${Math.min(mobKills,mobQuest.count)} / ${mobQuest.count}`}
@@ -1731,10 +1753,10 @@ function alternateAttack(c,spheres){
  H.hitDone=true;
  if(ranged)H.lastCharge=level;
  if(ranged){
-  const direction=V(Math.sin(H.yaw),0,Math.cos(H.yaw)), mesh=new T.Mesh(H.arrow||arrowGeometry,H.bladeMat);
-  mesh.position.copy(V(H.x,1.30,H.z).addScaledVector(direction,.47));
-  mesh.rotation.y=H.yaw;scene.add(mesh);
-  shots.push({mesh,direction,left:c.pierce?30:22,damage:c.dmg[0]*scale,level,stop:c.stop,pierce:c.pierce,struck:new Set()});
+  const {origin,direction}=bowLine(), mesh=new T.Mesh(H.arrow||arrowGeometry,H.bladeMat);
+  mesh.position.copy(origin);
+  mesh.rotation.set(-Math.asin(direction.y),Math.atan2(direction.x,direction.z),0,'YXZ');scene.add(mesh);
+  shots.push({mesh,direction,left:c.pierce?30:ARROW_RANGE,damage:c.dmg[0]*scale,level,stop:c.stop,pierce:c.pierce,struck:new Set()});
   return;
  }
  const forward=V(Math.sin(H.yaw),0,Math.cos(H.yaw)), origin=V(H.x,1.22,H.z);
@@ -1761,7 +1783,7 @@ function updateShots(dt){
   if(hit){dealWeaponHit(hit[0],hit[1],shot.damage,shot.level,shot.stop);shot.struck.add(hit[0])}
   start.addScaledVector(shot.direction,step);
   shot.left-=step;
-  if(hit&&!shot.pierce||shot.left<=0){scene.remove(shot.mesh);shots.splice(i,1)}
+  if(hit&&!shot.pierce||shot.left<=0||start.y<0){scene.remove(shot.mesh);shots.splice(i,1)}
  }
 }
 // 当たり判定の球：大型獣＋小型獣
@@ -1773,8 +1795,37 @@ function checkSwordHit(){const c=HC[H.act],w=c?.hits?c.hits[H.hitIdx]:c?.hit;if(
   for(const [nm,cp,r] of sph){const tst=(q)=>q&&q.distanceTo(cp)<r;let hit=tst(p);if(!hit&&pp){const mid=p.clone().lerp(pp,0.5);hit=tst(mid)}
    if(hit){H.hitDone=true;const lv=c.hold!==undefined?H.charge:0;
     dealWeaponHit(nm,p,c.dmg[Math.min(lv,c.dmg.length-1)],lv,c.stop);return}}}}
-// 弦から手が離れている時：矢を放った後と、長押しで引き始める前
-function bowLoose(){const c=HC[H.act];return Boolean(weaponType.bow&&c?.hit&&(H.t>=c.hit[0]||c.hold!==undefined&&H.t<c.hold))}
+// 弦から手が離れている時：矢を放った後
+function bowLoose(){const c=HC[H.act];return Boolean(weaponType.bow&&c?.hit&&H.t>=c.hit[0])}
+// ===== 弓の狙い：溜めている間と、狙うボタンの間は、カメラがすぐ後ろへ寄り、矢の飛ぶ先を細い線で見せる =====
+// aimW：寄り具合（0〜1）、aimPitch：狙っている時だけの上下の向き。始めは水平で、終わると元のカメラの高さへ戻る
+const ARROW_RANGE=22;let aimW=0,aimPitch=0,aimKeep=0,aimLine=null;
+const bowDrawing=()=>ranged&&!H.dead&&H.drawn&&(H.aiming||H.act==='atk_shot'&&!H.released&&H.chargeT>.1);
+const lookUp=d=>{if(aimKeep>0)aimPitch=clamp(aimPitch+d,-.6,.6);else camPitch=clamp(camPitch+d,.02,.95)};
+function rayBall(origin,direction,center,radius){const to=center.clone().sub(origin),along=to.dot(direction),miss=to.lengthSq()-along*along;return along<=0||miss>radius*radius?Infinity:Math.max(0,along-Math.sqrt(radius*radius-miss))}
+function arrowStop(origin,direction,far,balls){let end=direction.y<-1e-4?Math.min(far,origin.y/-direction.y):far,part=null;for(const [name,p,r] of balls){const d=rayBall(origin,direction,p,r);if(d<end){end=d;part=name}}return {end,part}}
+// 矢の出る所と向き。狙っている時は、画面の真ん中にある物へまっすぐ飛ばす
+function bowLine(balls=hitSpheres()){
+ const flat=V(Math.sin(camYaw),0,Math.cos(camYaw));
+ if(aimKeep<=0){const direction=V(Math.sin(H.yaw),0,Math.cos(H.yaw));return {origin:V(H.x,1.30,H.z).addScaledVector(direction,.47),direction}}
+ const origin=V(H.x,1.42,H.z).addScaledVector(flat,.47),look=flat.multiplyScalar(Math.cos(aimPitch)).setY(-Math.sin(aimPitch)),eye=aimPoint().setY(aimPoint().y+.35);
+ const {end}=arrowStop(eye,look,ARROW_RANGE,balls);
+ return {origin,direction:eye.addScaledVector(look,Math.max(2.5,end)).sub(origin).normalize()}}
+const aimPoint=()=>V(H.x-Math.cos(camYaw)*.55,1.52,H.z+Math.sin(camYaw)*.55);
+function updAim(dt){
+ if(!ranged||VILLAGE)return;
+ const on=bowDrawing();if(on){if(aimKeep<=0)aimPitch=0;aimKeep=.45}else aimKeep=Math.max(0,aimKeep-dt); // 続けて射る時に、カメラが行ったり来たりしないよう少し待つ
+ if(H.dead||H.act==='roll')aimKeep=0;
+ aimW+=((aimKeep>0?1:0)-aimW)*Math.min(1,dt*10);if(aimW<.002)aimW=0;
+ if(!aimLine){
+  const mat=color=>new T.MeshBasicMaterial({color,transparent:true,opacity:.75,depthWrite:false,fog:false});
+  const line=new T.Mesh(new T.CylinderGeometry(.03,.005,1,6,32,true).translate(0,.5,0).rotateX(Math.PI/2),mat(0xfff4c8)),dot=new T.Mesh(new T.SphereGeometry(1,12,8),mat(0xfff4c8));
+  dot.material.depthTest=false;dot.renderOrder=6;line.frustumCulled=dot.frustumCulled=false;scene.add(line,dot);aimLine={line,dot}}
+ const {line,dot}=aimLine;line.visible=dot.visible=on;if(!on)return;
+ const balls=hitSpheres(),{origin,direction}=bowLine(balls),{end,part}=arrowStop(origin,direction,ARROW_RANGE,balls);
+ line.position.copy(origin);line.rotation.set(-Math.asin(direction.y),Math.atan2(direction.x,direction.z),0,'YXZ');line.scale.set(1,1,Math.max(.1,end));
+ dot.position.copy(origin).addScaledVector(direction,end);dot.scale.setScalar(.035+.006*end);
+ for(const m of [line,dot])m.material.color.setHex(part?0xff5a3c:0xfff4c8)}
 function recordTip(){const sw=H.sword,o={};for(let z=0.3;z<=1.75;z+=0.18)o[Math.round(z*10)]=sw.localToWorld(V(0,0,z));H.prevTip=o}
 
 // ---------- 演出（粒・輪・剣の軌跡） ----------
@@ -1899,7 +1950,7 @@ function readInput(dt=1/60){let mx=keyHeld('right')-keyHeld('left'),my=keyHeld('
  const gp=activePad();
  if(gp){const b=i=>i!=null&&padDown(gp,i),bp=i=>b(i)&&!padPrev[i],on=a=>b(PAD[a]),hit=a=>bp(PAD[a]),[lx,ly]=padStick(gp,0),[rx,ry]=padStick(gp,1);
   mx+=lx;my-=ly;if(OPTIONS.dpadMove){mx+=b(15)-b(14);my+=b(12)-b(13)}
-  if(!paused&&!controlsBox()&&!cloudBox()){camYawV-=rx*2.6;camPitch=clamp(camPitch+ry*1.2*dt,.02,.95)}
+  if(!paused&&!controlsBox()&&!cloudBox()){camYawV-=rx*2.6;lookUp(ry*1.2*dt)}
   if(hit('run'))padRun=true;
   // 道具を選ぶボタンを押している間は、○で次、□で前（攻撃も道具の使用もしない）
   if(on('bar')&&!VILLAGE){bar=true;next+=hit('cir')-hit('item')}
@@ -1933,18 +1984,21 @@ addEventListener('blur',()=>{for(const c in K)K[c]=false});
 // コントローラーが切れたら、タッチのボタンを戻してメニューを出す
 addEventListener('gamepaddisconnected',()=>{padPrev={};padRun=false;if(DEV!=='pad'||activePad())return;
  DEV=matchMedia('(pointer:coarse)').matches?'touch':'key';if(DEV==='touch')$('tc').classList.add('on');if(!paused&&!VUI?.busy())pause(true,'menu')});
-addEventListener('mousemove',e=>{if(document.pointerLockElement!==cv)return;camYaw-=e.movementX*.0032;camPitch=clamp(camPitch+e.movementY*.0024,0.02,0.95)});
+addEventListener('mousemove',e=>{if(document.pointerLockElement!==cv)return;camYaw-=e.movementX*.0032;lookUp(e.movementY*.0024)});
 // 画面をなぞってカメラ（タッチはなぞる向きと逆に回す）
 {let drag=null;const tilt=e=>{const {x,y,r}=TOUCH.stick,dx=e.clientX-x,dy=e.clientY-y,l=Math.hypot(dx,dy),m=Math.min(1,l/(r*.75));TOUCH.sx=l?dx/l*m:0;TOUCH.sy=l?dy/l*m:0;$('stk').firstChild.style.transform=`translate(${TOUCH.sx*r*.6}px,${TOUCH.sy*r*.6}px)`};
  cv.addEventListener('pointerdown',e=>{if(bossInspect||enemyView)return;audio();if(e.pointerType==='mouse'&&cv.requestPointerLock&&!window.HUNT_MANUAL){if(document.pointerLockElement!==cv){try{cv.requestPointerLock()}catch{}}return}if(e.pointerType==='touch'){DEV='touch';$('tc').classList.add('on');const s=$('stk').getBoundingClientRect(),x=s.left+s.width/2,y=s.top+s.height/2;if(!TOUCH.stick&&Math.hypot(e.clientX-x,e.clientY-y)<s.width*.85){TOUCH.stick={id:e.pointerId,x,y,r:s.width/2};tilt(e);return}}
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,k:e.pointerType==='mouse'?1:-1}});
  cv.addEventListener('pointermove',e=>{if(TOUCH.stick&&e.pointerId===TOUCH.stick.id){tilt(e);return}
-  if(drag&&e.pointerId===drag.id){camYaw+=(e.clientX-drag.x)*0.006*drag.k;camPitch=clamp(camPitch+(e.clientY-drag.y)*0.004,0.02,0.95);drag.x=e.clientX;drag.y=e.clientY}});
+  if(drag&&e.pointerId===drag.id){camYaw+=(e.clientX-drag.x)*0.006*drag.k;lookUp((e.clientY-drag.y)*0.004);drag.x=e.clientX;drag.y=e.clientY}});
  const up=e=>{if(TOUCH.stick&&e.pointerId===TOUCH.stick.id){TOUCH.stick=null;TOUCH.sx=TOUCH.sy=0;$('stk').firstChild.style.transform=''}if(drag&&e.pointerId===drag.id)drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
 // 位置と大きさは --u（ボタン1つ分）で決める。右下のはしから、左へ r、上へ b
 function mkBtn(label,r,b,size,down,upf,big){const el=document.createElement('div');el.className='tb'+(big?' big':'');el.textContent=label;if(label.length>3&&!big)el.style.fontSize='calc(var(--u)*.2)';Object.assign(el.style,{right:`calc(var(--r) + var(--u)*${r})`,bottom:`calc(var(--b) + var(--u)*${b})`,width:`calc(var(--u)*${size})`,height:`calc(var(--u)*${size})`});
- const up=()=>{el.classList.remove('down');upf?.()};
- el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch{}audio();DEV='touch';el.classList.add('down');down()});el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);$('tc').appendChild(el)}
+ let at=null;const up=()=>{at=null;el.classList.remove('down');upf?.()};
+ el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch{}audio();DEV='touch';el.classList.add('down');at={x:e.clientX,y:e.clientY};down()});
+ // 弓の攻撃ボタンは、押したまま指を動かすと狙いも動かせる
+ if(big&&ranged&&!VILLAGE)el.addEventListener('pointermove',e=>{if(!at)return;camYaw-=(e.clientX-at.x)*.006;lookUp((e.clientY-at.y)*.004);at={x:e.clientX,y:e.clientY}});
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);$('tc').appendChild(el)}
 if(VILLAGE){mkBtn('話す\n調べる',0,0,1.6,()=>TOUCH.roll=true,null,true);mkBtn('走る',1.75,0,1,()=>{TOUCH.run=true},()=>{TOUCH.run=false})}else{
  const shield=MOVESET.r2==='guard',[one,two,three]=moveNames(weapon.type);
  mkBtn('攻撃',0,0,1.6,()=>{TOUCH.tri=true;TOUCH.triP=true},()=>{TOUCH.tri=false},true);
@@ -1953,9 +2007,9 @@ if(VILLAGE){mkBtn('話す\n調べる',0,0,1.6,()=>TOUCH.roll=true,null,true);mkB
  else mkBtn(MOVESET.aim?'狙う':'構え',2.8,0,1,()=>{TOUCH.aim=true},()=>{TOUCH.aim=false});
  if(two!==one)mkBtn(two,1.7,1.1,1,()=>{TOUCH.cir=true;TOUCH.cirP=true},()=>{TOUCH.cir=false});
  mkBtn('回復',2.8,1.1,1,()=>TOUCH.item=true);
- if(shield)mkBtn(three,0,1.7,1.1,()=>TOUCH.bothP=true);
- else mkBtn({dual:'鬼人化',tachi:'気刃',hammer:'溜め',bow:'射撃'}[weapon.type]||'技',0,1.7,1.1,()=>{TOUCH.r2=true;TOUCH.r2P=true},()=>{TOUCH.r2=false});
- if(!shield&&three)mkBtn(three,1.2,2.2,.9,()=>TOUCH.bothP=true);
+ if(shield||ranged)mkBtn(three,0,1.7,1.1,()=>TOUCH.bothP=true);
+ else mkBtn({dual:'鬼人化',tachi:'気刃',hammer:'溜め'}[weapon.type]||'技',0,1.7,1.1,()=>{TOUCH.r2=true;TOUCH.r2P=true},()=>{TOUCH.r2=false});
+ if(!shield&&!ranged&&three)mkBtn(three,1.2,2.2,.9,()=>TOUCH.bothP=true);
  mkBtn('納刀',0,2.9,.85,()=>TOUCH.sh=true);mkBtn('注目',2.8,2.2,.8,()=>TOUCH.fo=true);}
 let paused=false;const controls=()=>VILLAGE?VUI?.help(DEV)||'':controlHelp(weapon.type,DEV,a=>inputName(a,DEV));
 function pause(on,by=''){
@@ -1975,9 +2029,10 @@ $('cam-far').value=camFar*100;$('cam-far-text').textContent=cameraText(Math.roun
 $('cam-far').oninput=()=>{const v=Number($('cam-far').value),k=v/100;camDist*=k/camFar;camFar=k;camShow=performance.now()+2500;$('cam-far-text').textContent=cameraText(v);try{saveCamera(v)}catch{}};
 function updCam(dt){camYaw+=camYawV*dt;camYawV=0;
  if(I.focus&&!M.dead)camAim=Math.atan2(M.x-H.x,M.z-H.z);if(camAim!==null){const d=wrapA(camAim-camYaw);camYaw+=d*Math.min(1,dt*8);if(Math.abs(d)<0.02)camAim=null}
- const aim=H.aiming&&H.drawn,rx=Math.cos(camYaw),rz=-Math.sin(camYaw);
- const tgt=aim?V(H.x+rx*-.62,1.62,H.z+rz*-.62):V(H.x,1.45,H.z);camT.lerp(tgt,Math.min(1,dt*9));const near=Math.hypot(M.x-H.x,M.z-H.z)<26&&!M.dead;camDist+=((aim?3.1:(near?7.8:6.3)*camFar)-camDist)*Math.min(1,dt*(aim?8:2));
- const cp=Math.cos(camPitch),sp=Math.sin(camPitch);cam.position.set(camT.x-Math.sin(camYaw)*camDist*cp,camT.y+camDist*sp+0.6,camT.z-Math.cos(camYaw)*camDist*cp);
+ updAim(dt);
+ const aim=aimKeep>0;
+ const tgt=aim?aimPoint():V(H.x,1.45,H.z);camT.lerp(tgt,Math.min(1,dt*(aim?14:9)));const near=Math.hypot(M.x-H.x,M.z-H.z)<26&&!M.dead;camDist+=((aim?1.9:(near?7.8:6.3)*camFar)-camDist)*Math.min(1,dt*(aim?8:2));
+ const pitch=T.MathUtils.lerp(camPitch,aimPitch,aimW),cp=Math.cos(pitch),sp=Math.sin(pitch);cam.position.set(camT.x-Math.sin(camYaw)*camDist*cp,camT.y+camDist*sp+0.6-.25*aimW,camT.z-Math.cos(camYaw)*camDist*cp);
  if(cam.position.y<0.5)cam.position.y=0.5;
  if(shakeA>0.001){cam.position.x+=rnd(-1,1)*shakeA*0.4;cam.position.y+=rnd(-1,1)*shakeA*0.4;shakeA*=Math.exp(-dt*9)}
  cam.lookAt(camT.x,camT.y+0.35,camT.z);
@@ -2033,7 +2088,7 @@ async function loadRemoteBody(model,id,look,key){
  const data=model.userData;
  data.loading=true;data.lookKey=key;
  try{
-  const [mate,{animate}]=await Promise.all([dressRemoteHunter(look,id),import('./lib/jsm/kajutou/wardrobe-motion.js?v=0.123.1')]);
+  const [mate,{animate}]=await Promise.all([dressRemoteHunter(look,id),import('./lib/jsm/kajutou/wardrobe-motion.js?v=0.126.0')]);
   if(remoteHunters.get(id)!==model){mate.dispose();return}
   data.mate?.dispose();data.mate=mate;model.add(mate.o);
   model.children[0].visible=false;
@@ -2314,7 +2369,7 @@ function step(dt){const menu=paused||VUI?.busy()||cloudBox();readInput(dt);NAV.u
  H.o.position.set(H.x,0,H.z);H.o.rotation.y=H.yaw;applyPose(H,H.pose);
  H.body.quaternion.identity();
  const authoredHunter=H.motionPlayer.apply(H,I,H.motionAssets||{},HC,adt);
- if(H.clothes&&H.act==='loco'&&!H.dead&&H.drawn&&(H.guard||H.aiming||H.focusMode)&&H.spd>.15&&
+ if(H.clothes&&!ranged&&H.act==='loco'&&!H.dead&&H.drawn&&(H.guard||H.focusMode)&&H.spd>.15&&
     H.wantDir!=null&&Math.cos(H.wantDir-H.yaw)<-.5)backwardLegs(H.J,H.ph*2*Math.PI);
  H.clothes?.update(adt,{speed:H.spd,yaw:H.yaw,lift:H.body.position.y,attack:H.act==='loco'?0:1},H.o.position.distanceTo(cam.position));
  H.o.updateMatrixWorld(true);alignGrip(H,weapon,authoredHunter,adt);poseGear(H,H.inHand,bowLoose());

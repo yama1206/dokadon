@@ -511,7 +511,7 @@ export function createMobs(ctx) {
     }
   }
   function aggroGroup(m) {
-    for (const o of list) if (!o.dead && !o.aggro && (o === m || (o.group != null && o.group === m.group) || Math.hypot(o.x-m.x, o.z-m.z) < 7)) {
+    for (const o of list) if (!o.dead && !o.aggro && (o === m || (o.group != null ? o.group === m.group : Math.hypot(o.x-m.x, o.z-m.z) < 7))) {
       o.aggro = true; if (o.state === 'idle') begin(o, 'chase');
     }
   }

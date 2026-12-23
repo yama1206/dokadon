@@ -1,6 +1,6 @@
 import {MOB_GEAR, mobMaterials, skillText, stageOpen, equipment, allEquipment, armorRecipe, armorSlots, bosses, canForge, currentWeapon, equipArmor,
   equipWeapon, forge, materials, materialText, progress, starterWeapon,
-  weaponTypes} from './progression.js?v=0.125.0';
+  weaponTypes} from './progression.js?v=0.126.0';
 
 const panel = document.getElementById('forge');
 const select = document.getElementById('forge-boss');
