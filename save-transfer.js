@@ -1,5 +1,5 @@
 // ===== セーブデータの引き継ぎ：2台を直接つないで送る（8けたの番号）か、ファイルで移す。どこのサーバーにも保存しない =====
-import {peerLibrary, opening} from './peer-battle.js?v=0.125.0';
+import {peerLibrary, opening} from './peer-battle.js?v=0.128.0';
 import {progress, savedHunter, saveKey} from './progression.js?v=0.126.0';
 import {APPEARANCE_KEY, normalizeAppearance, readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 

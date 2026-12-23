@@ -333,6 +333,7 @@ export function createMobs(ctx) {
   const ANIM = {quad:animQuad, biped:animBiped, slime:slimes.animate, beast:beasts.animate, bug:animBug, shroom:animShroom, frog:animFrog, leech:animLeech};
 
   // ---------- 出現・動き ----------
+  let serial = 0;
   function spawn(id, x, z, opts = {}) {
     const d = MOB_DEFS[id];
     const rig = beasts.ready(d.look) ? beasts.build(d.look) : BUILD[d.look]();
@@ -340,7 +341,7 @@ export function createMobs(ctx) {
     const scale = opts.scale || rnd(.92, 1.08);
     rig.o.scale.setScalar(scale);
     scene.add(rig.o);
-    const m = {id, d, rig, J:rig.J, o:rig.o, x, z, yaw:opts.yaw ?? rnd(0, Math.PI*2), hx:x, hz:z, scale,
+    const m = {uid:++serial, id, d, rig, J:rig.J, o:rig.o, x, z, yaw:opts.yaw ?? rnd(0, Math.PI*2), hx:x, hz:z, scale,
       hp:d.hp*HP_MULT, maxHp:d.hp*HP_MULT, state:'idle', t:0, idle:rnd(0, 9), ph:rnd(0, 6), aggro:false, cd:rnd(.5, 1.5), alt:d.fly || 0, fallV:0, nap:Math.random() < .5, side:Math.random() < .5 ? 1 : -1,
       moving:false, speedNow:0, wx:x, wz:z, wait:rnd(0, 2), group:opts.group, dead:false, hitT:0};
     list.push(m);
@@ -372,9 +373,13 @@ export function createMobs(ctx) {
     shots.push({mesh, vel:dir.multiplyScalar(19), life:2.2, dmg:m.d.atk*ATK_MULT, from:m});
     ctx.sfx?.('swing');
   }
-  function hurtHunter(m, dmg, kind) {
-    const H = ctx.hunter();
-    return ctx.hurt(dmg, kind, H.x-m.x, H.z-m.z, m);
+  // 狩人の一覧。共闘では部屋の全員（自分の端末にいない人へは ctx.hurt が知らせを送る）
+  const hunters = H => ctx.hunters?.() || (H ? [H] : []);
+  // 当たる場所にいる全員に当てる。1人でも当たれば true
+  function hurtAll(m, H, dmg, kind, inside) {
+    let hit = false;
+    for (const p of hunters(H)) if (!p.dead && inside(p) && ctx.hurt(dmg, kind, p.x-m.x, p.z-m.z, m, p)) hit = true;
+    return hit;
   }
   function inFront(m, H, reach, cos = .45) {
     const dx = H.x-m.x, dz = H.z-m.z, d = Math.hypot(dx, dz);
@@ -464,9 +469,9 @@ export function createMobs(ctx) {
       case 'dash': {
         const dur = d.hop ? .6 : .7;
         walk(d.dash, m.dashYaw); m.moving = !d.hop;
-        if (!m.hitDone && dist < (d.r+.55)*m.scale) {
-          m.hitDone = true;
-          hurtHunter(m, d.atk*ATK_MULT*1.25, d.hop ? 'hit' : 'down');
+        if (!m.hitDone) {
+          const near = p => Math.hypot(p.x-m.x, p.z-m.z) < (d.r+.55)*m.scale;
+          if (hunters(H).some(p => !p.dead && near(p))) { m.hitDone = true; hurtAll(m, H, d.atk*ATK_MULT*1.25, d.hop ? 'hit' : 'down', near); }
         }
         if (m.t > dur) { m.side = Math.random() < .5 ? 1 : -1; begin(m, 'recover'); if (d.hop) ctx.dust?.(V(m.x, 0, m.z), 5, .6); }
         return;
@@ -483,7 +488,7 @@ export function createMobs(ctx) {
           if (u >= 1 && !m.hitDone) {
             m.hitDone = true; ctx.dust?.(V(m.x, 0, m.z), 10, d.slam*.5); ctx.shake?.(.12);
             if (m.rig.kind === 'slime') puff(m.x, .15, m.z, 0x8fe0ec, 8, .7);
-            if (Math.hypot(H.x-m.x, H.z-m.z) < d.slam*m.scale+.35) hurtHunter(m, d.atk*ATK_MULT, 'hit');
+            hurtAll(m, H, d.atk*ATK_MULT, 'hit', p => Math.hypot(p.x-m.x, p.z-m.z) < d.slam*m.scale+.35);
           }
           if (m.t > .75) { begin(m, 'recover'); }
           return;
@@ -491,7 +496,7 @@ export function createMobs(ctx) {
         if (d.ai === 'spore') {
           if (!m.hitDone) {
             m.hitDone = true; puff(m.x, .5, m.z, 0xc070b0, 16, 1.6);
-            if (dist < d.cloud+.3) hurtHunter(m, d.atk*ATK_MULT, 'hit');
+            hurtAll(m, H, d.atk*ATK_MULT, 'hit', p => Math.hypot(p.x-m.x, p.z-m.z) < d.cloud+.3);
           }
           if (m.t > .6) { begin(m, 'recover'); }
           return;
@@ -500,10 +505,8 @@ export function createMobs(ctx) {
         if (m.t < .18 && d.spd > 0) walk(2.4*m.scale);
         if (!m.hitDone && m.t > .08) {
           m.hitDone = true;
-          if (inFront(m, H, d.reach)) {
-            const hit = hurtHunter(m, d.atk*ATK_MULT, 'hit');
-            if (hit && d.drain) { m.hp = Math.min(m.maxHp, m.hp+d.atk*2); ctx.healText?.(V(m.x, d.h, m.z), d.atk*2); }
-          }
+          const hit = hurtAll(m, H, d.atk*ATK_MULT, 'hit', p => inFront(m, p, d.reach));
+          if (hit && d.drain) { m.hp = Math.min(m.maxHp, m.hp+d.atk*2); ctx.healText?.(V(m.x, d.h, m.z), d.atk*2); }
         }
         if (m.t > .45) { begin(m, 'recover'); }
         return;
@@ -532,7 +535,12 @@ export function createMobs(ctx) {
         if (m.t > 4) { scene.remove(m.o); m.rig.dispose?.(); list.splice(i, 1); }
         continue;
       }
-      if (H) think(m, H, dt);
+      if (ctx.follow) follow(m, dt);
+      else if (H) {
+        // いちばん近い狩人をねらう
+        const live = hunters(H).filter(p => !p.dead);
+        think(m, live.length > 1 ? live.reduce((a, b) => Math.hypot(a.x-m.x, a.z-m.z) <= Math.hypot(b.x-m.x, b.z-m.z) ? a : b) : live[0] || H, dt);
+      }
       if (m.d.fly) fly(m, dt);
       ANIM[m.rig.kind](m, dt);
     }
@@ -560,8 +568,8 @@ export function createMobs(ctx) {
       const s = shots[i];
       s.mesh.position.addScaledVector(s.vel, dt); s.life -= dt;
       const p = s.mesh.position;
-      if (H && !H.dead && Math.hypot(p.x-H.x, p.z-H.z) < .55 && p.y > .1 && p.y < 2.1) {
-        ctx.hurt(s.dmg, 'hit', s.vel.x, s.vel.z, s.from);
+      for (const h of hunters(H)) if (s.life > 0 && !h.dead && Math.hypot(p.x-h.x, p.z-h.z) < .55 && p.y > .1 && p.y < 2.1) {
+        if (!ctx.follow) ctx.hurt(s.dmg, 'hit', s.vel.x, s.vel.z, s.from, h);
         s.life = 0;
       }
       if (s.life <= 0 || p.y < 0) {
@@ -590,8 +598,8 @@ export function createMobs(ctx) {
   }
   function byPart(name) { return list[Number(name.slice(4))]; }
   // 戻り値：実際のダメージ（はじかれたら小さくなる）。倒したら onKill を呼ぶ
-  function damage(name, amount, from) {
-    const m = byPart(name);
+  function damage(name, amount, from) { return strike(byPart(name), amount, from); }
+  function strike(m, amount, from) {
     if (!m || m.dead) return null;
     let dmg = amount*Math.max(.5, 1-m.d.def*.04);
     let guarded = false;
@@ -600,6 +608,7 @@ export function createMobs(ctx) {
       if ((fx*Math.sin(m.yaw)+fz*Math.cos(m.yaw))/d > Math.cos(70*Math.PI/180)) { dmg *= .4; guarded = true; }
     }
     dmg = Math.max(1, Math.round(dmg));
+    if (ctx.follow) { ctx.strike(m, amount, from); return {dmg, guarded, killed:false, m}; } // 体力を減らすのはホスト
     m.hp -= dmg;
     if (!m.aggro) aggroGroup(m);
     if (m.hp <= 0) {
@@ -614,8 +623,43 @@ export function createMobs(ctx) {
     }
     return {dmg, guarded, killed:false, m};
   }
+  // ---------- 共闘：ホストが動かし、仲間の画面は送られた様子をなぞる ----------
+  const STATES = ['idle', 'hit', 'chase', 'recover', 'wind', 'dash', 'strike'], IDS = Object.keys(MOB_DEFS), r2 = n => Math.round(n*100)/100;
+  const pack = () => list.map(m => [m.uid, IDS.indexOf(m.id), r2(m.x), r2(m.z), r2(wrapA(m.yaw)), Math.ceil(m.hp), m.dead ? -1 : STATES.indexOf(m.state), r2(m.t),
+    (m.moving ? 1 : 0)+(m.aggro ? 2 : 0)+(m.dashMode ? 4 : 0)+(m.nap ? 8 : 0), r2(m.speedNow || 0), r2(m.tx || 0), r2(m.tz || 0), r2(m.scale)]);
+  function unpack(rows) {
+    const seen = new Set();
+    for (const row of rows) {
+      if (!Array.isArray(row) || row.length !== 13 || !row.every(Number.isFinite) || !IDS[row[1]]) continue;
+      const [uid, id, x, z, yaw, hp, s, t, bits, speed, tx, tz, scale] = row;
+      seen.add(uid);
+      let m = list.find(o => o.uid === uid);
+      if (!m) { if (s < 0) continue; m = spawn(IDS[id], x, z, {scale}); m.uid = uid; m.yaw = yaw; }
+      if (m.dead) continue;
+      m.net = {x, z, yaw}; m.hp = hp; m.aggro = Boolean(bits & 2); m.dashMode = Boolean(bits & 4); m.nap = Boolean(bits & 8); m.tx = tx; m.tz = tz;
+      if (s < 0) { m.dead = true; m.t = 0; m.fall = Math.random() < .5 ? 1 : -1; if (m.mark) m.mark.life = 0; ctx.onKill?.(m); continue; }
+      const state = STATES[s] || 'idle';
+      if (state !== m.state || t < m.t-.25) {
+        m.state = state; m.t = t; m.hitDone = false;
+        if (state === 'wind' && m.d.ai === 'hop') m.mark = mark(tx, tz, m.d.slam*m.scale, Math.max(.1, m.d.wind+.55-t), true);
+        if (state === 'wind' && m.d.ai === 'spore') m.mark = mark(x, z, m.d.cloud, Math.max(.1, m.d.wind+.2-t), true);
+        if (state === 'hit' && m.mark) m.mark.life = 0;
+      }
+      m.moving = Boolean(bits & 1); m.speedNow = speed;
+    }
+    for (let i = list.length-1; i >= 0; i--) if (!list[i].dead && !seen.has(list[i].uid)) { scene.remove(list[i].o); list[i].rig.dispose?.(); if (list[i].mark) list[i].mark.life = 0; list.splice(i, 1); }
+  }
+  function follow(m, dt) {
+    m.t += dt; if (!m.net) return;
+    const far = Math.hypot(m.net.x-m.x, m.net.z-m.z), k = far > 6 ? 1 : 1-Math.exp(-dt*(m.state === 'dash' ? 18 : 11));
+    m.x += (m.net.x-m.x)*k; m.z += (m.net.z-m.z)*k; m.yaw += wrapA(m.net.yaw-m.yaw)*k;
+    if (m.state !== 'strike' || m.hitDone) return;
+    if (m.d.ai === 'archer') { m.hitDone = true; shoot(m, {x:m.x+Math.sin(m.yaw)*8, z:m.z+Math.cos(m.yaw)*8}); }
+    else if (m.d.ai === 'spore') { m.hitDone = true; puff(m.x, .5, m.z, 0xc070b0, 16, 1.6); }
+    else if (m.d.ai === 'hop' && m.t >= .5) { m.hitDone = true; ctx.dust?.(V(m.x, 0, m.z), 10, m.d.slam*.5); if (m.rig.kind === 'slime') puff(m.x, .15, m.z, 0x8fe0ec, 8, .7); }
+  }
   function alive(id) { return list.filter(m => !m.dead && (!id || m.id === id)).length; }
   // 出す雑魚の3Dモデルを先に読む
   const load = ids => beasts.load([...new Set(ids.map(id => MOB_DEFS[id].look))]);
-  return {load, spawn, update, spheres, damage, alive, list, byPart};
+  return {pack, unpack, strike, load, spawn, update, spheres, damage, alive, list, byPart};
 }

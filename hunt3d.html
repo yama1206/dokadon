@@ -131,14 +131,14 @@ import {backwardLegs} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.126.0';
 import { PALM, createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.126.0';
 import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.126.0';
 import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.125.0';
-import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.126.0';
+import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.128.0';
 import {activePad,createPadNav,padDown,padStick,runPadNav} from './pad-nav.js?v=0.122.4';
 import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.127.0';
 import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.119.10';
 import {facetGeometry,hornGeometry} from './lib/jsm/kajutou/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.127.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.128.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -174,7 +174,7 @@ if(online){
  }
 }
 // 小型獣の討伐討伐依頼（?quest=min_xxx）：大型獣は出さず、小型獣を決まった数だけ倒す
-const mobQuest=!online&&!mockMode&&!VILLAGE?MOB_QUESTS[params.get('quest')]:null;
+const mobQuest=online?MOB_QUESTS[room.bossId]||null:!mockMode&&!VILLAGE?MOB_QUESTS[params.get('quest')]:null;
 const requestedBoss=room?.bossId||params.get('enemy');
 const selectedBoss=requestedBoss!=='meadow_bull'&&Object.hasOwn(bosses,requestedBoss)?requestedBoss:'';
 const huntBoss=selectedBoss||'meadow_bull';
@@ -1647,8 +1647,12 @@ function lootLine(text){const el=document.createElement('div');el.textContent=te
  setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),700)},3200);while($('loot').children.length>5)$('loot').firstChild.remove()}
 // 群れどうしが重ならないよう、いくつか試して、ほかの小型獣からいちばん遠い場所を選ぶ
 const PACK_GAP=16;
+// 共闘：雑魚はホストが動かし、倒す数は人数で少しずつ増える（ひとり10体、1人増えるごとに+3体）
+const party=()=>online&&authority?[...authority.players.values()].map(p=>p.id===transport.id?H:p):[H];
+let mobNeed=mobQuest?.count||0,mobClock=0;
 function mobSpot(){
- const list=FIELD?.areas.filter(a=>a.kind!=='start'&&Math.hypot(a.x-H.x,a.z-H.z)>24);let best=null;
+ const far=r=>a=>party().every(p=>Math.hypot(a.x-p.x,a.z-p.z)>r),all=FIELD?.areas.filter(a=>a.kind!=='start');
+ const list=all&&[24,12,-1].map(r=>all.filter(far(r))).find(l=>l.length);let best=null;
  for(let k=0;k<40;k++){
   let x,z;if(FIELD)({x,z}=FIELD.spotIn(rndOf(list),4));else{const a=rnd(0,Math.PI*2),r=rnd(12,40);x=Math.cos(a)*r;z=Math.sin(a)*r;if(Math.hypot(x-H.x,z-H.z)<13||Math.hypot(x-M.x,z-M.z)<8)continue}
   const gap=Math.min(...MOBS.list.filter(m=>!m.dead).map(m=>Math.hypot(m.x-x,m.z-z)),99);
@@ -1664,9 +1668,13 @@ const rollPack=id=>{const [a,b]=packSize(id);return a+Math.floor(Math.random()*(
 async function initMobs(){
  const {createMobs}=await import('./mobs.js?v='+VER);
  MOBS=createMobs({T,scene,part,joint,SPH,CAP,taper,toon,V,rnd,clamp,wrapA,addFx,sfx,dust,shake,
-  hunter:()=>H,hurt:(dmg,kind,fx,fz)=>!H.dead&&hDamage(dmg,kind,fx,fz),
+  follow:online&&!authority,hunter:()=>H,hunters:party,
+  // 仲間に当たった時は知らせを送り、よけたかどうかは仲間の画面で決める
+  hurt:(dmg,kind,fx,fz,m,p)=>{if(p&&p!==H){transport.send({type:'mob-hit',to:p.id,dmg,kind,fx,fz});return true}return !H.dead&&hDamage(dmg,kind,fx,fz)},
+  strike:(m,damage,from)=>transport.send({type:'mob-strike',uid:m.uid,damage,x:from?.x??H.x,z:from?.z??H.z}),
   healText:(p,n)=>dmgNum(p,'+'+n,false,'h'),onKill:mobKilled});
  const stage=STAGES[(mobQuest?mobQuest.stage:stageOf(huntBoss))-1];await MOBS.load(stage.mobs);
+ if(online){transport.onMessage(mobMessage);$('name').textContent=mobQuest.name;$('name').style.opacity=1;mobHud();if(!authority){mobReady=true;return}}
  if(mobQuest){
   const any=mobQuest.mob==='any';
   if(any)for(const id of [...stage.mobs].sort(()=>Math.random()-.5))spawnPack(id,rollPack(id));
@@ -1682,10 +1690,31 @@ async function initMobs(){
   if(FIELD&&pool.length)for(let i=0;i<7;i++)spawnPack(pool[i%pool.length],rollPack(pool[i%pool.length]),false);
  }
 }
-function mobHud(){if(!mobQuest)return;$('mobq').style.display='block';$('mobq').textContent=`討伐 ${mobQuestTarget(mobQuest)}　${Math.min(mobKills,mobQuest.count)} / ${mobQuest.count}`}
+function mobHud(){if(!mobQuest)return;$('mobq').style.display='block';$('mobq').textContent=`討伐 ${mobQuestTarget(mobQuest)}　${Math.min(mobKills,mobNeed)} / ${mobNeed}`}
+let mobReady=false;
+function mobMessage(from,m){
+ if(!m||typeof m!=='object')return;
+ if(authority){
+  const p=authority.players.get(from);
+  if(m.type==='mob-strike'&&p&&!p.dead&&[m.damage,m.x,m.z].every(Number.isFinite)&&m.damage>0&&m.damage<=1200){
+   const mob=MOBS.list.find(o=>o.uid===m.uid);if(mob&&Math.hypot(mob.x-p.x,mob.z-p.z)<34)MOBS.strike(mob,m.damage,{x:m.x,z:m.z})}
+  return}
+ if(from!=='p1')return;
+ if(m.type==='mob-hit'&&m.to===transport.id&&[m.dmg,m.fx,m.fz].every(Number.isFinite)&&['hit','down'].includes(m.kind)){if(!H.dead)hDamage(clamp(m.dmg,0,120),m.kind,m.fx,m.fz)}
+ else if(m.type==='mobs'&&mobReady&&Array.isArray(m.list)&&[m.kills,m.need].every(Number.isSafeInteger)){
+  MOBS.unpack(m.list);if(m.kills!==mobKills||m.need!==mobNeed){mobKills=m.kills;mobNeed=m.need;mobHud()}
+  if(m.done&&!mobDone)void finishMobQuest()}
+}
+// ホスト：必要な数を今の人数に合わせ、雑魚の様子を1秒に10回送る
+function mobSync(dt){
+ const need=mobDone?mobNeed:mobQuest.count+3*Math.max(0,authority.players.size-1);
+ if(need!==mobNeed){mobNeed=need;mobHud()}
+ if(!mobDone&&mobKills>=mobNeed)void finishMobQuest();
+ mobClock+=dt;if(mobClock<.1)return;mobClock=0;
+ transport.send({type:'mobs',kills:mobKills,need:mobNeed,done:mobDone,list:MOBS.pack()},mobDone?undefined:{latestOnly:true})}
 async function mobKilled(m){
  sfx('roarS');
- if(mobQuest&&(mobQuest.mob==='any'||m.id===mobQuest.mob)&&!mobDone){mobKills++;mobHud();if(mobKills>=mobQuest.count)void finishMobQuest()}
+ if(mobQuest&&(mobQuest.mob==='any'||m.id===mobQuest.mob)&&!mobDone&&(!online||authority)){mobKills++;mobHud();if(mobKills>=mobNeed)void finishMobQuest()}
  if(previewGear)return;
  try{const got=await awardMob(m.id,skillFx().rare||0);const t=materialText(got);if(t)lootLine(t+' を手に入れた')}catch(error){console.error(error)}
 }
@@ -1694,7 +1723,7 @@ function mobQuestStep(dt){
  mobRefill-=dt;if(mobRefill>0)return;mobRefill=3;
  const any=mobQuest.mob==='any',alive=MOBS.alive(any?undefined:mobQuest.mob);
  const id=any?rndOf(STAGES[mobQuest.stage-1].mobs):mobQuest.mob;
- if(alive<(any?6:3)&&mobKills+alive<mobQuest.count)spawnPack(id,Math.min(Math.max(2,rollPack(id)),mobQuest.count-mobKills-alive));
+ if(alive<(any?6:3)+2*(party().length-1)&&mobKills+alive<mobNeed)spawnPack(id,Math.min(Math.max(2,rollPack(id)),mobNeed-mobKills-alive));
 }
 async function finishMobQuest(){
  mobDone=true;let reward='';
@@ -2169,7 +2198,7 @@ function presentSnapshot(frame){
   const side=(Number(transport.id.slice(1))-1)*1.35;H.x+=Math.cos(H.yaw)*side;H.z-=Math.sin(H.yaw)*side;if(!VILLAGE)hold(H,48,.5);
   setAct(H,'loco',.01);
  }
- if(boss.dead&&!guestAwarded){
+ if(boss.dead&&!guestAwarded&&!mobQuest){
   guestAwarded=true;
   void finishHunt();
  }
@@ -2178,7 +2207,7 @@ function presentSnapshot(frame){
  M.pose.set(boss.pose);
  visualFrames.push(frame,performance.now());
 }
-let guestAwarded=false;
+let guestAwarded=Boolean(mobQuest);
 
 function initBattleSync(){
  if(room)transport=room.transport;
@@ -2346,7 +2375,7 @@ function step(dt){const menu=paused||VUI?.busy()||cloudBox();readInput(dt);NAV.u
   authority.updatePlayer(transport.id,localPlayerState());
   authority.step(adt);mUpdate(adt);
  }
- if(MOBS){MOBS.update(adt,H);mobQuestStep(dt);
+ if(MOBS){MOBS.update(adt,H);if(!online||authority)mobQuestStep(dt);if(online&&authority)mobSync(dt);
   // 広いマップでは、遠くと後ろの小型獣は描かない
   if(FIELD)for(const m of MOBS.list){const dx=m.x-cam.position.x,dz=m.z-cam.position.z,d=Math.hypot(dx,dz);m.o.visible=d<12||d<75&&dx*Math.sin(camYaw)+dz*Math.cos(camYaw)>0}}
  if(!H.dead&&skillFx().regen&&H.hp<H.maxHp)H.hp=Math.min(H.maxHp,H.hp+skillFx().regen*dt);
@@ -2576,7 +2605,7 @@ if(VILLAGE){M.o.visible=false;M.dead=true;M.x=999;M.z=999;$('pzr').hidden=true;$
  const at=VIL.spots.find(s=>s.id===params.get('village')&&s.spawn)||VIL.spots.find(s=>s.id==='gate');const [sx,sz,sy]=at.spawn;H.x=sx;H.z=sz;H.yaw=sy;camYaw=sy}
 else initBattleSync();
 if(mobQuest){M.o.visible=false;M.dead=true;M.deadT=-1e9;M.x=999;M.z=999;$('pzr').hidden=true}
-if(!VILLAGE&&!online&&!mockMode&&!bossInspect)try{await initMobs()}catch(error){console.error('小型獣を出せませんでした',error)}
+if(!VILLAGE&&(!online||mobQuest)&&!mockMode&&!bossInspect)try{await initMobs()}catch(error){console.error('小型獣を出せませんでした',error)}
 if(VILLAGE&&/^(l?host|l?guest)$/.test(params.get('room')||'')&&/^[0-9]{6}$/.test(params.get('code')||''))VNET.resume(params.get('room'),params.get('code'));
 H.potions=progress().items.potion||0;
 // クラウド保存：狩りの間は送るだけ。ほかの端末で進んでいた時に聞くのは、村にいる時
