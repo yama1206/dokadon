@@ -11,8 +11,8 @@ async function load(path) {
   return response.json();
 }
 
-const [catalog, mondan, gear] = await Promise.all([
-  load('./data/forge.json'), load('./data/mondan-materials.json'), load('./data/mondan-equipment.json'),
+const [catalog, mondan, gear, wardrobe] = await Promise.all([
+  load('./data/forge.json'), load('./data/mondan-materials.json'), load('./data/mondan-equipment.json'), load('./img/3d/wardrobe/catalog.json'),
 ]);
 // もんだんの「雷鳴の大鰻」は、禍獣討伐録ではデンキナマズ。セーブが壊れないよう ID はそのままにして、名前だけ変える
 const catfish = text => text.replace('雷電ウナギ', '雷鳴の大鯰').replace('大鰻', '大鯰').replace('雷鰻', '雷鯰');
@@ -35,7 +35,7 @@ const modelSets = {
   rhino:'rhino', hydra:'hydra', venom:'venom_king', turtle:'turtle', eel:'thunder_eel',
   aqua:'sea_dragon', centi:'centipede', grados:'crystal_king', mole:'mole', felg:'felgnas',
   serpent:'crimson_serpent', dragon:'volcano_dragon', wyv:'frost_wyvern',
-  croc:'swamp_croc',
+  croc:'swamp_croc', ape:'ice_ape', mammoth:'eternal_beast', onry:'yomi_samurai', abyss:'abyss_spider',
 };
 const legacyRecipes = new Map(Object.values(bosses).flatMap(boss =>
   boss.recipes.map(recipe => [recipe.id, {...recipe, modelSet:boss.set}])));
@@ -70,6 +70,9 @@ const retired = new Map([['starter', ironWeapons.greatsword],
 const available = new Map([...all, ...[...retired].map(([old, id]) => [old, all.get(id)])]);
 export const allEquipment = [...all.values()];
 export const equipment = id => available.get(id);
+
+// 着た時の3Dの組。まだ3Dが無い組は、data/world.json の standIn にある似た組で代わりをする（3Dを足せば自動でそちらになる）。組が決まっていない防具は革の見た目
+export const wearSet = item => { let set = item?.modelSet; for (let n = 0; set && !wardrobe.sets[set] && n < 3; n++) set = WORLD.standIn[set]; return set || (item ? 'leather' : 'none'); };
 
 export function armorRecipe(id, slot) {
   const item = available.get(id);

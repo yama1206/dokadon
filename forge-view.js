@@ -1,9 +1,9 @@
 // ===== 鍛冶処の見た目：選んだ武器はそのまま、防具は今の装備に重ねて着せて回す =====
 import * as T from 'three';
-import {armorRecipe, armorSlots} from './progression.js?v=0.129.0';
+import {armorRecipe, armorSlots, wearSet} from './progression.js?v=0.130.0';
 import {readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {catalog, newCharacter} from './lib/jsm/kajutou/wardrobe.js?v=0.123.0';
-import {loadWeaponModel} from './lib/jsm/kajutou/weapon-models.js?v=0.119.10';
+import {loadWeaponModel} from './lib/jsm/kajutou/weapon-models.js?v=0.130.0';
 
 export function forgeView(canvas, note) {
   const renderer = new T.WebGLRenderer({canvas, alpha:true, antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
@@ -31,7 +31,7 @@ export function forgeView(canvas, note) {
         clear(); note.textContent = model ? '' : 'この武器の見た目は、まだありません'; if (model) weapon(model, item.type); spin = 0;
       } else {
         const sets = await catalog(), look = readAppearance(); if (mine !== serial || closed) return;
-        const wear = Object.fromEntries(Object.keys(armorSlots).map(slot => [slot, (slot === item.slot ? item : armorRecipe(state.armor[slot], slot))?.modelSet || 'none']));
+        const wear = Object.fromEntries(Object.keys(armorSlots).map(slot => [slot, wearSet(slot === item.slot ? item : armorRecipe(state.armor[slot], slot))]));
         const r = newCharacter(sets, look.sex);
         try { await r.clothes.dress(wear, {appearance:look}); } catch (error) { drop(r); throw error; }
         if (mine !== serial || closed) { drop(r); return; }

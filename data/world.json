@@ -1,4 +1,5 @@
 {
+  "standIn": {"mole": "rhino", "centipede": "stag_beetle", "crystal_king": "turtle", "felgnas": "bull", "crimson_serpent": "swamp_croc", "volcano_dragon": "sea_dragon", "frost_wyvern": "wolf", "ice_ape": "boar", "eternal_beast": "bull", "yomi_samurai": "stag_beetle", "abyss_spider": "thunder_eel", "bone_dragon": "rhino", "hydra": "swamp_croc", "venom_king": "swamp_frog"},
  "_": "ステージとモンスターの表。stages の並び順がそのまま狩場の番号になる（入れ替えるだけで順番が変わる）。足し方は docs/hunter-3d/ADD_CONTENT.md。直したら python tools/check-world.py で点検する",
  "stages": [
   {"key": "meadow", "name": "草原", "scene": "field-meadow.js", "bosses": ["meadow_bull", "boar", "rhino"], "mobs": ["slime", "field_rat", "wild_boar"]},

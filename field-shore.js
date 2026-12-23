@@ -4,7 +4,7 @@ import {buildSky, buildWater, bushShape, farTree, floating, foliageMaterial, gro
   rockGeometry, scatter, seeThrough, seeded, steepness, step, treePicture, useLift} from './stage-kit.js?v=0.104.0';
 import {DIR, IRIS, LAKE, LOOK, PICTURES, TREE, ivyCurtain, willow} from './stage-shore.js?v=0.104.0';
 import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, pillarGeometry, tentGeometry} from './field-kit.js?v=0.104.0';
-import {TILE, createField} from './field-map.js?v=0.104.0';
+import {TILE, createField} from './field-map.js?v=0.130.0';
 
 const WATER = -.24, TOP = 15, BED = -1.7;              // 水面、滝の上、川底の高さ
 const FALLS = [[75, 11], [69.6, 3.6], [80.2, 4.6]];    // 滝の場所（マス）と幅（m）

@@ -11,7 +11,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 #hp{top:14px;width:260px;height:12px}#hp i{background:linear-gradient(#8ff08a,#2f9a35)}
 #hp b{display:block;position:absolute;inset:0;background:#e04030;width:0}
 #st{top:34px;width:200px;height:7px}#st i{background:linear-gradient(#ffe27a,#d8a020)}
-#name{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:20px;letter-spacing:.25em;opacity:0;transition:opacity .8s}
+#name{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:20px;letter-spacing:.12em;white-space:nowrap;opacity:0;transition:opacity .8s}
 #msg{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);font-size:46px;font-weight:bold;letter-spacing:.15em;color:#ffe9a8;opacity:0;transition:opacity .6s;white-space:nowrap;text-shadow:0 2px 8px #000,0 0 20px #a04010}
 #sub{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);font-size:18px;opacity:0;transition:opacity .6s;white-space:nowrap}
 #help[hidden]{display:none}#help{max-width:calc(100% - 300px);position:absolute;left:calc(env(safe-area-inset-left,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);font-size:13px;opacity:.85;line-height:1.55}
@@ -115,15 +115,15 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 <script type="module">
 import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
- currentWeapon, equipment, weaponTypes, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
- completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.129.0';
+ currentWeapon, equipment, weaponTypes, wearSet, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
+ completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.130.0';
 import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.125.0';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.94.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.125.0';
-import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.94.0';
-import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.94.0';
+import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.130.0';
+import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.130.0';
 import {arena,hold} from './arena.js?v=0.94.0';
-import {BossEffects} from './boss-effects.js?v=0.90.1';
+import {BossEffects} from './boss-effects.js?v=0.130.0';
 import {BOSS_STATS} from './boss-names.js?v=0.130.0';
 import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.82.0';
 import {BossTelegraph} from './boss-telegraph.js?v=0.89.1';
@@ -132,14 +132,14 @@ import {backwardLegs} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.126.0';
 import { PALM, createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.126.0';
 import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.126.0';
 import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.125.0';
-import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.129.0';
+import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.130.0';
 import {activePad,createPadNav,padDown,padStick,runPadNav} from './pad-nav.js?v=0.122.4';
-import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.127.0';
-import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.119.10';
+import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.130.0';
+import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.130.0';
 import {facetGeometry,hornGeometry} from './lib/jsm/kajutou/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.129.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.130.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -823,7 +823,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  if(!STUDIO_FIT){
   const api=await import('./lib/jsm/kajutou/wardrobe.js?v=0.123.0');
   const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
-  const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,armorRecipe(next[k],k)?.modelSet||'none'])),{appearance});
+  const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,wearSet(armorRecipe(next[k],k))])),{appearance});
   try{
    try{await dress(equip)}catch(error){
     console.warn('防具の3Dモデルを読み込めないため、防具なしで表示します',error);
@@ -1908,13 +1908,13 @@ function sfx(k){if(!AC)return;const t=AC.currentTime,out=AC.destination;
 // 狩場ごとの景色。ここにない狩場と、獣生態録・Studio はかんたんな草原（buildWorld）のまま。
 // もんだんの2Dマップと同じ並びの、歩き回れる広いマップ（field-*.js）
 let STAGE=null;
-let FIELD=null,FBOSS=null,FHUD=null;
+let FIELD=null,FBOSS=null,FHUD=null,HAZARD=null;
 async function buildScenery(){
  const stage=mobQuest?.stage||stageOf(huntBoss);
  const file=!enemyView&&!bossInspect&&!globalThis.KAJUTOU_TRIAL&&!mockMode&&'./'+STAGES[stage-1].scene;
  const before=new Set(scene.children);
  if(file)try{STAGE=(await import(file+'?v='+VER)).buildStage({T,scene,stage:STAGES[stage-1].key,lite:matchMedia('(pointer:coarse)').matches});
-  if(STAGE.field){arena.field=FIELD=STAGE.field;const {createFieldHud}=await import('./field-hud.js?v='+VER);FHUD=createFieldHud({field:FIELD,hud:$('hud')});document.body.classList.add('field')}return}
+  if(STAGE.field){arena.field=FIELD=STAGE.field;const {createFieldHud}=await import('./field-hud.js?v='+VER);FHUD=createFieldHud({field:FIELD,hud:$('hud')});if(FIELD.map.hazards)HAZARD=(await import('./field-hazards.js?v='+VER)).createHazards({T,scene,field:FIELD,hit:hDamage,shake,sfx,dust,hud:$('hud')});document.body.classList.add('field')}return}
  catch(error){console.error('景色を作れないため、草原を使います',error);for(const o of [...scene.children])if(!before.has(o))scene.remove(o)}
  buildWorld()}
 // 起伏は見た目だけ。画面に重ねる文字も同じだけ持ち上げる
@@ -2378,6 +2378,7 @@ function step(dt){const menu=paused||VUI?.busy()||cloudBox();readInput(dt);NAV.u
  if(MOBS){MOBS.update(adt,H);if(!online||authority)mobQuestStep(dt);if(online&&authority)mobSync(dt);
   // 広いマップでは、遠くと後ろの小型獣は描かない
   if(FIELD)for(const m of MOBS.list){const dx=m.x-cam.position.x,dz=m.z-cam.position.z,d=Math.hypot(dx,dz);m.o.visible=d<12||d<75&&dx*Math.sin(camYaw)+dz*Math.cos(camYaw)>0}}
+ HAZARD?.update(adt,H,!(mobQuest?mobDone:M.dead));
  if(!H.dead&&skillFx().regen&&H.hp<H.maxHp)H.hp=Math.min(H.maxHp,H.hp+skillFx().regen*dt);
  const holding=HC[H.act]?.hold!==undefined;
  if(!holding&&H.charge){H.charge=0;H.bladeMat.emissive.set(0)}

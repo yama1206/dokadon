@@ -12,7 +12,7 @@ export function addWorldGear(world, mondan, gear) {
   // gear：series 名前の頭、look 防具の3Dの組（専用の3Dができるまでの代わり）、attack・defense、weapons 作れる武器
   for (const [boss, {series, look, attack, defense, element, skills, mobMaterial, weapons}] of Object.entries(world.gear)) {
     const [common, second, rare] = Object.keys(world.drops[boss]), stage = world.stages.findIndex(s => s.bosses.includes(boss))+1, names = Object.keys(skills);
-    for (const type of weapons) put(`w_${boss}_${type}`, {name:series+'の'+TYPE[type], slot:'weapon', wtype:type, atk:type === 'greatsword' ? Math.round(attack*.8) : attack, crit:type === 'dual' || type === 'tachi' ? 15 : 8,
+    for (const type of weapons.split(' ')) put(`w_${boss}_${type}`, {name:series+'の'+TYPE[type], slot:'weapon', wtype:type, atk:type === 'greatsword' ? Math.round(attack*.8) : attack, crit:type === 'dual' || type === 'tachi' ? 15 : 8,
       boss, ...(element ? {el:{k:element, v:14}} : {})}, {[second]:4, [rare]:2, [mobMaterial]:3}, stage);
     PARTS.forEach(([slot, key, part, [a, b]], i) => put(`w_${boss}_${key}`, {name:series+'の'+part, slot, def:defense, boss, look, skills:i%2 ? {[names[1]]:skills[names[1]]+2, [names[0]]:2} : {...skills}},
       {[common]:a, [second]:b, [mobMaterial]:2}, stage));

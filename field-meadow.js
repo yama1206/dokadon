@@ -4,7 +4,7 @@ import {buildSky, bushShape, farTree, foliageMaterial, growGrass, lightUp, loadT
   rockGeometry, scatter, seeThrough, seeded, steepness, step, treePicture, useLift} from './stage-kit.js?v=0.104.0';
 import {BUSH, DIR, FIR, OAK, PICTURES, broadTree, firTree} from './stage-meadow.js?v=0.104.0';
 import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, tentGeometry} from './field-kit.js?v=0.104.0';
-import {createField} from './field-map.js?v=0.104.0';
+import {createField} from './field-map.js?v=0.130.0';
 
 function shape(field) {
   const {land} = field;

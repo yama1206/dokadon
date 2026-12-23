@@ -4,7 +4,7 @@ import {buildSky, buildWater, bushShape, farTree, floating, foliageMaterial, gro
   rockGeometry, scatter, seeThrough, seeded, step, treePicture, tubes, useLift} from './stage-kit.js?v=0.104.0';
 import {BOG, DIR, LOOK, MANGROVE, PICTURES, REED, deadTree, mangrove, mushroomGroup} from './stage-swamp.js?v=0.104.0';
 import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, tentGeometry} from './field-kit.js?v=0.104.0';
-import {TILE, createField} from './field-map.js?v=0.104.0';
+import {TILE, createField} from './field-map.js?v=0.130.0';
 
 const WATER = -.24; // 水面の高さ
 

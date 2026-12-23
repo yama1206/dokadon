@@ -14,6 +14,7 @@ sys.path.insert(0, str(HERE)); sys.dont_write_bytecode = True
 
 
 def main():
+    if {'-h', '--help'} & set(sys.argv): print(__doc__); return
     args = sys.argv[1:]; only = '--clips' in args; names = [a for a in args if not a.startswith('-')]; known = []
     for file in sorted(HERE.glob('stage*.py')):
         for build in importlib.import_module(file.stem).BOSSES:

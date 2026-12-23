@@ -4,7 +4,7 @@ import {buildSky, bushShape, farTree, floating, foliageMaterial, growGrass, ligh
   rockGeometry, scatter, seeThrough, seeded, steepness, step, treePicture, useLift} from './stage-kit.js?v=0.104.0';
 import {DIR, FERN, GIANT, LOOK, PICTURES, giantTree, logShape, mushroomShape, sunbeams} from './stage-forest.js?v=0.104.0';
 import {block, bonesGeometry, buildGround, campFire, fieldStage, finder, pillarGeometry, tentGeometry} from './field-kit.js?v=0.104.0';
-import {TILE, createField} from './field-map.js?v=0.104.0';
+import {TILE, createField} from './field-map.js?v=0.130.0';
 
 const WATER = -1.15, BED = 2.1; // 小川の水面の高さと、川底の深さ
 
