@@ -2,8 +2,8 @@
 import {STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon} from './progression.js?v=0.130.0';
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
 import {CHAPTER_ONE,storyProgress} from './story.mjs?v=0.126.0';
-import {padName} from './pad-nav.js?v=0.122.4';
-import {inputName, keyLabel, padLabel} from './controls.js?v=0.125.0';
+import {padName} from './pad-nav.js?v=0.130.5';
+import {inputName, keyLabel, padLabel} from './controls.js?v=0.130.5';
 
 const QUESTS=STAGES.map(st=>[`狩場${st.n} · ${st.name}`,st.bosses.map(id=>[id,bosses[id]?.name||BOSS_NAMES[id]||id]),st]);
 

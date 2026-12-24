@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="./no-zoom.js?v=0.104.0"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/title/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="禍獣討伐録"><meta name="theme-color" content="#171c16">
+<title>禍獣討伐録</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000}
+body{position:fixed;inset:0;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<script>
+// ゲームの画面を中に入れる外枠。
+// ブラウザーは、ページが替わるたびに、ボタンを1回押すまでコントローラーをページに見せない。
+// 里と狩りの行き来で外枠は替わらないので、中の画面は外枠を通して、着いてすぐコントローラーを読める（pad-nav.js）。
+// 中のページは # の後ろに書く。例 play.html#hunt3d.html?village
+{
+  const PAGE = /^[a-z0-9-]+\.html(\?[^#]*)?$/, asked = location.hash.slice(1);
+  window.kajutouShell = true;
+  try { navigator.getGamepads?.(); } catch {}
+  const frame = document.createElement('iframe'); frame.title = '禍獣討伐録';
+  frame.allow = 'gamepad; fullscreen; autoplay; screen-wake-lock; clipboard-write; web-share';
+  frame.src = PAGE.test(asked) && !asked.startsWith('play.html') ? asked : 'start-menu.html';
+  // 読み直した時に同じ画面へ戻れるよう、中のページをアドレスに書いておく
+  const mark = () => {
+    try {
+      const at = frame.contentWindow.location, page = at.pathname.split('/').pop() || 'index.html';
+      if (at.origin === location.origin && location.hash !== '#' + page + at.search) history.replaceState(history.state, '', '#' + page + at.search);
+    } catch {}
+  };
+  // キーボードが中の画面に届くようにする
+  const focus = () => frame.contentWindow?.focus();
+  frame.addEventListener('load', () => { mark(); focus(); }); addEventListener('focus', focus); setInterval(mark, 1000);
+  document.body.append(frame);
+}
+</script>
+</body>
+</html>

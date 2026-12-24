@@ -5,6 +5,12 @@ const NAMES = {
   switch:['B','A','Y','X','L','R','ZL','ZR','−','+','L押しこみ','R押しこみ','十字↑','十字↓','十字←','十字→','HOME','キャプチャー'],
   xbox:['A','B','X','Y','LB','RB','LT','RT','BACK','START','L押しこみ','R押しこみ','十字↑','十字↓','十字←','十字→','Xbox','共有'],
 };
+// 外枠（play.html）の中で開いている時は、外枠からコントローラーを読む。画面が替わっても、ボタンを押し直さずに効く
+let shell = null;
+try { if (parent !== window && parent.kajutouShell) shell = parent; } catch {}
+export const inShell = Boolean(shell);
+// ゲームへ入る時の行き先。タッチだけで遊ぶ時は、外枠を使わない（画面のふちまで使うため）
+export const playURL = url => inShell || location.pathname.includes('/trial/') || matchMedia('(pointer:coarse)').matches && !activePad() ? url : 'play.html#' + url;
 let last = null;
 const connectedPads = new Map();
 window.addEventListener('gamepadconnected', ({gamepad}) => {
@@ -17,7 +23,8 @@ window.addEventListener('gamepaddisconnected', ({gamepad}) => {
 const pressed = button => typeof button === 'number' ? button > .35 : button?.pressed || button?.value > .35;
 export function activePad() {
   let slots;
-  try { slots = (navigator.getGamepads || navigator.webkitGetGamepads)?.call(navigator); } catch {}
+  const from = shell?.navigator || navigator;
+  try { slots = (from.getGamepads || from.webkitGetGamepads)?.call(from); } catch {}
   const pads = Array.from(slots ?? connectedPads.values()).filter(p => p && p.connected !== false);
   // スマホ内蔵センサーの傾きより、実際に押されたボタンを優先する。
   const controllers = pads.filter(p => p.buttons.length);

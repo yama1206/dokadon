@@ -131,15 +131,15 @@ import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
 import {backwardLegs} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.130.2';
 import { PALM, createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.130.2';
 import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.126.0';
-import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.125.0';
+import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.130.5';
 import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.130.0';
-import {activePad,createPadNav,padDown,padStick,runPadNav} from './pad-nav.js?v=0.122.4';
+import {activePad,createPadNav,inShell,padDown,padStick,runPadNav} from './pad-nav.js?v=0.130.5';
 import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.130.0';
 import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.130.0';
 import {facetGeometry,hornGeometry} from './lib/jsm/kajutou/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.130.4',$=id=>document.getElementById(id);
+const T=THREE,VER='0.130.5',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -1957,7 +1957,7 @@ function buildWorld(){
 const K={},I={mx:0,my:0,dx:0,dz:0,atk:false,atkHeld:false,tri:false,cir:false,both:false,r2:false,triHeld:false,cirHeld:false,r2Held:false,l2Held:false,r1Held:false,roll:false,sheathe:false,focus:false,guard:false};let camYaw=0,camYawV=0,camPitch=0.3,DEV='key';
 addEventListener('keydown',e=>{if(e.code==='AltLeft'||e.code==='AltRight')e.preventDefault();if(!K[e.code])K['p'+e.code]=true;K[e.code]=true;audio();DEV='key';if(e.code==='Escape'){if(VUI?.busy())return;if(equipView){if(!equipView.busy)showEquipSlots(equipView.key)}else pause(!paused)}});addEventListener('keyup',e=>{K[e.code]=false});
 const prs=c=>{const v=K['p'+c];K['p'+c]=false;return v};
-let padPrev={},padRun=false,atkBuf=null;const TOUCH={stick:null,sx:0,sy:0,tri:false,triP:false,cir:false,cirP:false,r2:false,r2P:false,aim:false,bothP:false,roll:false,sh:false,fo:false};
+let padPrev=null,padRun=false,atkBuf=null;const TOUCH={stick:null,sx:0,sy:0,tri:false,triP:false,cir:false,cirP:false,r2:false,r2P:false,aim:false,bothP:false,roll:false,sh:false,fo:false};
 // △と○を同時押し（0.06秒以内）なら△+○の技。同時押しの技がある武器だけ、単押しをほんの少し待つ
 function attackPress(tri,cir,dt){
  if(tri&&cir){atkBuf=null;return 'both'}
@@ -1977,6 +1977,8 @@ function readInput(dt=1/60){let mx=keyHeld('right')-keyHeld('left'),my=keyHeld('
  if(keyHit('run'))padRun=true;
  for(const a in KEYS)for(const c of KEYS[a])K['p'+c]=false;
  const gp=activePad();
+ // 前の画面から押したままのボタンは、はなすまで使わない
+ if(!padPrev){padPrev={};if(gp)for(let i=0;i<Math.max(18,gp.buttons.length);i++)padPrev[i]=padDown(gp,i)}
  if(gp){const b=i=>i!=null&&padDown(gp,i),bp=i=>b(i)&&!padPrev[i],on=a=>b(PAD[a]),hit=a=>bp(PAD[a]),[lx,ly]=padStick(gp,0),[rx,ry]=padStick(gp,1);
   mx+=lx;my-=ly;if(OPTIONS.dpadMove){mx+=b(15)-b(14);my+=b(12)-b(13)}
   if(!paused&&!controlsBox()&&!cloudBox()){camYawV-=rx*2.6;lookUp(ry*1.2*dt)}
@@ -2611,7 +2613,7 @@ if(!VILLAGE&&(!online||mobQuest)&&!mockMode&&!bossInspect)try{await initMobs()}c
 if(VILLAGE&&/^(l?host|l?guest)$/.test(params.get('room')||'')&&/^[0-9]{6}$/.test(params.get('code')||''))VNET.resume(params.get('room'),params.get('code'));
 H.potions=progress().items.potion||0;
 // クラウド保存：狩りの間は送るだけ。ほかの端末で進んでいた時に聞くのは、村にいる時
-if(top===self&&!mockMode&&!trialBossId)startCloud({ask:()=>VILLAGE&&!paused&&!VUI?.busy(),applied:()=>location.reload()});
+if((top===self||inShell)&&!mockMode&&!trialBossId)startCloud({ask:()=>VILLAGE&&!paused&&!VUI?.busy(),applied:()=>location.reload()});
 $('ver').textContent=(previewGear?'試用：'+previewGear.name:weapon.name)+'　ver '+VER;$('ld').style.display='none';
 setAct(H,'loco',0.01);
 window.HUNT={get VNET(){return VNET},get MOBS(){return MOBS},skillFx,get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,get STAGE(){return STAGE},get FIELD(){return FIELD},get FBOSS(){return FBOSS},render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};

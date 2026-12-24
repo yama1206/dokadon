@@ -3,13 +3,13 @@ import {hairAdjustEditor} from './lib/jsm/kajutou/hair-adjust.js?v=0.119.11';
 import {progress, savedHunter, saveHunter} from './progression.js?v=0.130.0';
 import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance, hairColorHex, parseHairColor, recommendedHairColor} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.125.0';
-import {runPadNav} from './pad-nav.js?v=0.122.4';
+import {playURL, runPadNav} from './pad-nav.js?v=0.130.5';
 import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.130.0';
 import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.130.0';
-import {closeControls, controlsBox, openControls} from './controls.js?v=0.125.0';
+import {closeControls, controlsBox, openControls} from './controls.js?v=0.130.5';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.130.4';
+const home='hunt3d.html?village&v=0.130.5';
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){
@@ -101,7 +101,7 @@ $('new').onclick=()=>setup('new');
 $('continue').onclick=async()=>{
  // ほかの端末で進んだ分を、先に読みこむ（つながらない時は待たない）
  if(cloudInfo()){$('continue').disabled=true;notice('クラウドを確かめています…');await Promise.race([cloudReady,new Promise(r=>setTimeout(r,5000))]);$('continue').disabled=false;notice('');if(cloudBox())return}
- if(progress().hunterName)location.href=home;else setup('continue')};
+ if(progress().hunterName)location.href=playURL(home);else setup('continue')};
 $('settings-open').onclick=()=>{refreshMenu();$('quality').value=readGraphics();$('camera').value=readCamera();$('camera-text').textContent=cameraText(readCamera());panel('settings')};
 $('edit').onclick=()=>setup('edit');
 $('keys').onclick=()=>openControls();
@@ -208,7 +208,7 @@ $('hunter-form').onsubmit=async e=>{
  try{
   await saveHunter({name,look:draft,newGame:mode==='new',expectedSave,confirmed:$('replace-save').checked});
   if(mode==='edit'){revision++;display?.cancel();refreshMenu();panel('settings');notice('名前と外見を保存しました。')}
-  else location.href=home;
+  else location.href=playURL(home);
  }catch(e){notice(e.message||'保存できませんでした。')}finally{$('enter').disabled=false}
 };
 refreshMenu();
