@@ -2,11 +2,11 @@
 // 素材を一度も手に入れていないモンスターの装備は出さない（素材を使い切っても、記録が残るので消えない）。
 import {sfx} from './sound.js?v=0.131.0';
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
-import {MOB_GEAR, skillText, equipment, allEquipment, armorRecipe, armorSlots, bosses, canForge, currentWeapon, equipArmor,
-  equipWeapon, forge, materials, mobMaterials, progress, weaponTypes} from './progression.js?v=0.133.0';
+import {MOB_GEAR, armorEffectRows, setBonuses, skillText, equipment, allEquipment, armorRecipe, armorSlots, bosses, canForge, currentWeapon, equipArmor,
+  equipWeapon, forge, materials, mobMaterials, progress, weaponTypes} from './progression.js?v=0.134.0';
 
-import {AILMENTS} from './status-effects.js?v=0.133.0';
-import {HIT_TYPES, hitType} from './boss-parts.js?v=0.133.0';
+import {AILMENTS} from './status-effects.js?v=0.134.0';
+import {HIT_TYPES, hitType} from './boss-parts.js?v=0.134.0';
 
 // 武器の状態異常の名前（なければ空）
 const ailment = item => item?.status ? AILMENTS[item.status.k].name : '';
@@ -83,6 +83,7 @@ const CSS = `
 #smithy .up{color:#8fd0ff}#smithy .down{color:#ff9a80}
 #smithy h4{margin:0;font-size:13px;color:#d7b87c;font-weight:normal;border-bottom:1px solid #4a3622}
 #smithy .mats{list-style:none;margin:0;padding:0;font-size:14px}#smithy .mats li{display:flex;justify-content:space-between;padding:2px 0}#smithy .mats .no{color:#ff9a80}
+#smithy .fx{list-style:none;margin:0;padding:0;font-size:13px;color:#a89478;display:grid;gap:3px}#smithy .fx .on{color:#b9f09a}#smithy .fx small{display:block;color:#cfb486;font-size:12px}
 #smithy .act{display:flex;gap:8px;position:sticky;bottom:-8px;background:#0f0905;padding:6px 0}#smithy .act button{flex:1;font-size:17px;background:linear-gradient(#8a5524,#54300f);border-color:#ffe3a4}#smithy .act button:disabled{background:#2a1a10;border-color:#5a4028}
 #smithy .act a{font-size:13px;min-height:40px}
 #smithy .say{margin:0;min-height:1.3em;font-size:14px;color:#ffdf9c}
@@ -125,6 +126,9 @@ function compare(label, now, next, unit = '') {
   const gap = next-now;
   return `<dt>${label}</dt><dd>${now}${unit} ▶ <span class="${gap > 0 ? 'up' : gap < 0 ? 'down' : ''}">${next}${unit}${gap ? `（${gap > 0 ? '+' : ''}${gap}）` : ''}</span></dd>`;
 }
+// シリーズ効果の説明
+const seriesText = item => setBonuses({[item.slot]:item.id}).flatMap(set => set.steps.map(step => `<dt>${step.need}部位の効果</dt><dd>${esc(step.text)}</dd>`)).join('');
+const effectsHTML = armor => { const rows = armorEffectRows(armor); return rows.length ? `<ul class="fx">${rows.map(([name, text, on]) => `<li class="${on ? 'on' : ''}">${esc(name)}<small>${esc(text)}</small></li>`).join('')}</ul>` : '<p class="fx">なし</p>'; };
 function drawInfo(state, look = true) {
   const box = root.querySelector('.info'), item = chosen && equipment(chosen);
   root.querySelectorAll('[data-item]').forEach(b => b.classList.toggle('sel', b.dataset.item === chosen));
@@ -135,8 +139,9 @@ function drawInfo(state, look = true) {
   let html = '<h4>性能（今の装備 ▶ これ）</h4><dl>';
   if (isWeapon) html += compare('攻撃', now?.attack || 0, item.attack || 0)+compare('会心率', now?.crit || 0, item.crit || 0, '%')
     +`<dt>攻撃の種類</dt><dd>${HIT_TYPES[hitType(item.type)]}</dd><dt>状態異常</dt><dd>${ailment(now) || 'なし'} ▶ ${item.status ? `<span style="color:${AILMENTS[item.status.k].css}">${ailment(item)} ${item.status.n}</span>` : 'なし'}</dd>`;
-  else html += compare('防御', now?.defense || 0, item.defense || 0)+`<dt>スキル</dt><dd>${esc(skillText(item.skills) || 'なし')}</dd>`;
+  else html += compare('防御', now?.defense || 0, item.defense || 0)+`<dt>スキル</dt><dd>${esc(skillText(item.skills) || 'なし')}</dd>`+seriesText(item);
   html += '</dl>';
+  if (!isWeapon) html += '<h4>これを着けた時のスキル</h4>'+effectsHTML({...state.armor, [item.slot]:item.id});
   if (!owned) html += '<h4>必要な素材</h4><ul class="mats">'+Object.entries(item.cost).map(([id, n]) => {
     const have = state.materials[id] || 0;
     return `<li class="${have < n ? 'no' : ''}"><span>${met(state, id) ? esc(materials[id].name) : '？？？（まだ見つけていない素材）'}</span><span>${have}／${n}</span></li>`;
@@ -187,7 +192,7 @@ export function mount(host) {
   root.addEventListener('focusin', event => { const id = event.target.dataset?.item; if (id) select(id); });
   kind = currentWeapon(progress()).type || 'greatsword'; chosen = null; only = false;
   setKind(kind); rowOf(chosen)?.focus({preventScroll:true});
-  import('./forge-view.js?v=0.133.0').then(({forgeView}) => {
+  import('./forge-view.js?v=0.134.0').then(({forgeView}) => {
     if (mine !== serial || !root) return;
     view = forgeView(root.querySelector('.look canvas'), root.querySelector('.look i')); if (chosen) view.show(equipment(chosen), progress());
   }).catch(error => console.warn('見た目を出せません', error));
