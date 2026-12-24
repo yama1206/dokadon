@@ -32,7 +32,7 @@ export function createHitArea({scene, shape}) {
   const sweep = sheet({lines:{value:lines}, count:{value:0}}, `#define BLADE ${BLADE}\n`+COLOR+`uniform vec4 lines[${MAX}];uniform int count;
     void main(){float near=99.;for(int i=0;i<${MAX};i++){if(i>=count)break;vec2 a=lines[i].xy,b=lines[i].zw-a,p=vGround-a;near=min(near,length(p-b*clamp(dot(p,b)/max(dot(b,b),1e-5),0.,1.)));}paint(BLADE-near);}`);
   scene.add(wedge, sweep);
-  let shown = 0, glow = 0, count = 0, act = null, enabled = true, bladeBefore = null;
+  let shown = 0, glow = 0, count = 0, act = null, swept = false, enabled = true, bladeBefore = null;
   function clear() { shown = glow = count = 0; act = bladeBefore = null; wedge.visible = sweep.visible = false; }
   function push(a, b) { if (count === MAX) { lines.push(lines.shift()); count--; } lines[count++].set(a.x, a.z, b.x, b.z); }
   return {
@@ -56,13 +56,14 @@ export function createHitArea({scene, shape}) {
           push(...blade); bladeBefore = blade.map(p => p.clone());
         } else { act = null; bladeBefore = null; }
       }
+      if (inside || near) swept = Boolean(blade); // 消えていく間は、前の攻撃の形のまま
       const goal = inside ? 1 : near ? .5 : 0;
       shown = goal > shown ? Math.min(goal, shown+dt*14) : Math.max(goal, shown-dt*3.2);
       glow = Math.max(0, glow-dt);
-      const mesh = blade ? sweep : wedge; mesh.visible = shown > .01 && (!blade || count > 0);
+      const mesh = swept ? sweep : wedge; (swept ? wedge : sweep).visible = false; mesh.visible = shown > .01 && (!swept || count > 0);
       if (!mesh.visible) return;
       const u = mesh.material.uniforms; u.alpha.value = shown; u.color.value.copy(glow > 0 ? HIT : READY);
-      if (blade) {
+      if (swept) {
         u.count.value = count;
         let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
         for (const l of lines.slice(0, count)) { x0 = Math.min(x0, l.x, l.z); x1 = Math.max(x1, l.x, l.z); z0 = Math.min(z0, l.y, l.w); z1 = Math.max(z1, l.y, l.w); }

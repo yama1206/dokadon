@@ -124,7 +124,7 @@ import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, eq
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.130.0';
 import {cameraText,readCamera,readGraphics,readHitArea,saveCamera,saveHitArea} from './game-settings.js?v=0.132.0';
 import {createHitEffects,surfacePoint} from './hit-effects.js?v=0.132.0';
-import {createHitArea} from './hit-area.js?v=0.132.0';
+import {createHitArea} from './hit-area.js?v=0.132.1';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.94.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.125.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.130.0';
@@ -139,7 +139,7 @@ import {BossTelegraph} from './boss-telegraph.js?v=0.89.1';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
 import {backwardLegs} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.130.2';
 import { PALM, createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.130.2';
-import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.126.0';
+import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.132.1';
 import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.125.0';
 import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.130.0';
 import {activePad,createPadNav,padDown,padStick,runPadNav} from './pad-nav.js?v=0.122.4';
@@ -148,7 +148,7 @@ import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-mod
 import {facetGeometry,hornGeometry} from './lib/jsm/kajutou/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.132.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.132.1',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -461,7 +461,7 @@ function mkHunterClips(rig){const G=GUARD;
    win:[m.win??m.dur*.7,m.dur],cancel:m.cancel??m.dur*.7,move:m.move||[],next:m.next||{},
    dmg:m.dmgs||[Math.round(100*weaponType.power*(m.dmg??1))],stop:weapon.type==='greatsword'?[.09,.04]:[ranged?.035:.055,.025],
    motion:m.motion,armor:m.armor,guardFrames:m.guardFrames,glow:m.glow,pierce:m.pierce,stun:m.stun,
-   reach:m.reach,arc:m.arc,walk:m.walk,repeat:m.repeat,demonOnly:m.demonOnly,
+   reach:m.reach,arc:m.arc,body:m.body,walk:m.walk,repeat:m.repeat,demonOnly:m.demonOnly,
   });
  }
  HC.hop=clip(rig,STAND,[[0,{}],[.1,{spine:[.2,0,0],thighL:[-.5,0,0],shinL:[.8,0,0],thighR:[-.3,0,0],shinR:[.6,0,0],_r:[-.08,0,0]},'out'],[.42,{}]],{move:[[0,.28,2.28,EASE.dodge]],ifr:[.02,.24]});
@@ -1762,7 +1762,7 @@ const arrowGeometry=new T.ConeGeometry(.04,.37,5).rotateX(Math.PI/2);
 const HITFX=VILLAGE||enemyView?null:createHitEffects({addFx,cam,weapon:weapon.type});
 const meleeReach=c=>({reach:weaponType.range/47*(c.reach||1),width:Math.min(Math.PI,weaponType.arc/2*(c.arc||1))});
 const HITAREA=VILLAGE||enemyView?null:createHitArea({scene,shape:meleeReach});if(HITAREA)HITAREA.enabled=readHitArea();
-function updHitArea(dt){if(ranged)return;HITAREA?.update(dt,H,HC[H.act],weapon.type==='greatsword'?[H.sword.localToWorld(V(0,0,.3)),H.sword.localToWorld(V(0,0,1.75))]:null)}
+function updHitArea(dt){if(ranged)return;HITAREA?.update(dt,H,HC[H.act],weapon.type==='greatsword'&&!HC[H.act]?.body?[H.sword.localToWorld(V(0,0,.3)),H.sword.localToWorld(V(0,0,1.75))]:null)}
 function hitSound(guarded,level,at){if(guarded)sfx('guard',{at});else{if(ranged)sfx('arrowHit',{at});if(!ranged||level>=2)sfx(level>=2?'hitBig':'hit',{at,gain:ranged?.7:1})}}
 function dealWeaponHit(part,point,base,level,stop){
  const weak=part==='head',cur=HC[H.act];
@@ -1777,7 +1777,7 @@ function dealWeaponHit(part,point,base,level,stop){
   const res=MOBS?.damage(part,damage,H);if(!res)return;
   if(weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
   hitStop=(stop[0]+stop[1]*level)*(res.killed?1.3:.9);shake(.05+.03*level+(res.killed?.04:0));HITAREA?.struck();
-  HITFX?.hit({point,from:V(H.x,1.2,H.z),level,critical,guarded:res.guarded,killed:res.killed,blunt:H.act==='atk_bash',root:res.m.o});
+  HITFX?.hit({point,from:V(H.x,1.2,H.z),level,critical,guarded:res.guarded,killed:res.killed,blunt:H.act==='atk_bash'||cur?.body,root:res.m.o});
   dmgNum(point,res.dmg,false,res.guarded?'g':critical?'hit c':'hit');hitSound(res.guarded,level,point);return
  }
  if(weak&&weaponType.stun)M.headDmg+=weaponType.stun.base*(weaponType.charge?.stunMult[level-1]||1)*4;
@@ -1785,7 +1785,7 @@ function dealWeaponHit(part,point,base,level,stop){
  if(weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
  hitStop=stop[0]+stop[1]*level;
  shake(.08+.06*level);HITAREA?.struck();
- HITFX?.hit({point,from:V(H.x,1.2,H.z),level,weak,critical,killed:M.dead,blunt:H.act==='atk_bash',root:M.o,big:true});
+ HITFX?.hit({point,from:V(H.x,1.2,H.z),level,weak,critical,killed:M.dead,blunt:H.act==='atk_bash'||cur?.body,root:M.o,big:true});
  dmgNum(point,damage,weak,critical?'hit c':'hit');hitSound(false,level,point);
 }
 function alternateAttack(c,spheres){
@@ -1837,7 +1837,7 @@ function updateShots(dt){
 function hitSpheres(){const out=M.dead?[]:mSpheres();if(MOBS)out.push(...MOBS.spheres());return out}
 function checkSwordHit(){const c=HC[H.act],w=c?.hits?c.hits[H.hitIdx]:c?.hit;if(!w||H.hitDone||!H.inHand)return;if(H.t<w[0]||H.t>w[1])return;
  const sw=H.sword,sph=hitSpheres();if(!sph.length)return;
- if(weapon.type!=='greatsword'){alternateAttack(c,sph);return}
+ if(weapon.type!=='greatsword'||c.body){alternateAttack(c,sph);return}
  for(let z=0.3;z<=1.75;z+=0.18){const p=sw.localToWorld(V(0,0,z)),pp=H.prevTip?H.prevTip[Math.round(z*10)]:null;
   for(const [nm,cp,r] of sph){const tst=(q)=>q&&q.distanceTo(cp)<r;let hit=tst(p);if(!hit&&pp){const mid=p.clone().lerp(pp,0.5);hit=tst(mid)}
    if(hit){H.hitDone=true;const lv=c.hold!==undefined?H.charge:0;
