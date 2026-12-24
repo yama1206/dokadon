@@ -1,0 +1,55 @@
+"""fit.py SET ... : SET/part.npz + tex.jpg -> SET-male|female near GLB in the wardrobe's bind space"""
+import sys,numpy as np,trimesh,json
+from PIL import Image
+from pathlib import Path
+from scipy import ndimage as nd
+B=json.load(open('boxes.json'));I=lambda x,t:np.interp(x,*zip(*t))
+# where the hunter's legs stand: height -> centre x, centre z of the shin
+LX=dict(m=[(0,.212),(.2,.2),(.4,.178),(.58,.162),(.7,.142)],f=[(0,.186),(.2,.172),(.4,.157),(.58,.139),(.7,.129)])
+LZ=dict(m=[(.1,-.06),(.3,-.062),(.45,-.048),(.6,0),(.7,.012)],f=[(.1,-.06),(.3,-.065),(.45,-.055),(.6,-.014),(.7,0)])
+# per set changes: head=(height, centre y, centre z), others = factors on the usual size
+O=json.load(open('fit.json')) if Path('fit.json').exists() else {}
+def prof(y,v,q,n=24):  # percentile of v over height, smoothed
+  e=np.linspace(0,1,n+1);c=(e[1:]+e[:-1])/2;r=np.array([np.percentile(v[(y>=a-.03)&(y<=b+.03)],q) if ((y>=a-.03)&(y<=b+.03)).sum()>5 else np.nan for a,b in zip(e[:-1],e[1:])]);g=~np.isnan(r);return c,nd.gaussian_filter1d(np.interp(c,c[g],r[g]),1.2)
+def place(s,p,V,x):
+  o=O.get(s,{});o={**o.get(p,{}),**o.get(p+'_'+x,{})};V=V.copy();lo,hi=V.min(0),V.max(0);H=hi[1]-lo[1];t=(V[:,1]-lo[1])/H;male=x=='m'
+  X=V[:,0]-(0 if p in('head','body','waist') else (lo[0]+hi[0])/2);Z=V[:,2]-(lo[2]+hi[2])/2
+  if p=='head':
+    b=B[s]['parts']['head']['fit']['bounds'];h=o.get('h',b[1])*(1 if male else .97);k=h/H
+    return np.stack([X*k*o.get('kx',1),o.get('y',b[4])+(t-.5)*h,Z*k*o.get('kz',1)+o.get('z',b[5])],1)
+  if p=='body':
+    top,bot=o.get('top',1.665),o.get('bot',1.055);k=(top-bot)/H;w=o.get('w',.30 if male else .285)/np.percentile(abs(X),99.8);d=o.get('d',.335)/(hi[2]-lo[2])
+    tz=I(t,[(0,.0),(.5,.012 if male else .02),(1,-.01)]);wx=X*w*I(t,[(0,1),(.3,1 if male else .93),(.6,1),(1,1)])
+    return np.stack([wx,bot+t*(top-bot),Z*d+tz+o.get('z',0)],1)
+  if p=='waist':
+    top,h=o.get('top',1.12),o.get('h',.46);c,wx=prof(t,abs(X),97);_,zf=prof(t,Z,98);_,zb=prof(t,Z,2)
+    T=o.get('belt',.186 if male else .183);W=o.get('w',.285 if male else .28);D=o.get('d',.205);r=np.clip((c)/1,0,1)
+    kx=np.interp(t,[0,1],[W/wx[:12].max(),T/wx[-2:].mean()]);dz=(zf-zb)/2;kz=np.interp(t,[0,1],[D/dz[:12].max(),.155/dz[-2:].mean()]);mid=np.interp(t,c,(zf+zb)/2)
+    m=np.interp(t,[0,.8,1],[(zf+zb)[:12].mean()/2,(zf+zb)[-3:].mean()/2,(zf+zb)[-3:].mean()/2])
+    return np.stack([X*kx,top-(1-t)*h,(Z-m)*kz+np.interp(t,[0,1],[-.005,0])],1)
+  if p=='leg':
+    h=o.get('h',.645 if male else .62);y=t*h;c,xa=prof(t,X,96);_,xb=prof(t,X,4);cx=np.interp(t,c,(xa+xb)/2)
+    w=o.get('w',.108 if male else .10)/((xa-xb)[8:20].mean()/2);sh=t>.3;zlo=np.percentile(Z[sh&(t<.75)],3);zhi=np.percentile(Z[sh&(t<.75)],97);kz=o.get('d',.092 if male else .087)/((zhi-zlo)/2);zc=(zlo+zhi)/2
+    foot=.31 if male else .285;kf=foot/(hi[2]-lo[2]);kzz=np.interp(t,[0,.16,.34],[kf,kf,kz]);off=np.interp(t,[0,.16,.34],[-(Z.min()*kf)-.145,-(Z.min()*kf)-.145,0]);cen=np.where(t<.34,np.interp(t,[.16,.34],[0,1]),1)
+    z=(Z-zc*cen)*kzz+off*(1-cen)+I(y,LZ[x])*cen
+    return np.stack([(X-cx*.7)*w+I(y,LX[x])+.004,y,z],1)
+  a0,a1=(.178,.452) if p=='upperArm' else (.418,.95 if male else .945);a=a0+(1-t)*(a1-a0);k=(a1-a0)/H
+  if p=='upperArm':
+    k*=o.get('k',.95 if male else .88);return np.stack([a,(1.556 if male else 1.553)+X*k+o.get('y',0),Z*k+(-.048 if male else -.036)],1)
+  c,xa=prof(t,X,97);_,xb=prof(t,X,3);_,za=prof(t,Z,97);_,zb=prof(t,Z,3)
+  kx=o.get('w',.078 if male else .070)/((xa-xb)/2).max();kz=o.get('d',.066 if male else .060)/((za-zb)[8:]/2).max();cx=np.interp(t,c,(xa+xb)/2);cz=np.interp(t,c,(za+zb)/2)
+  return np.stack([a,(1.55 if male else 1.55)+(Z-cz*.8)*kz,-(X-cx*.7)*kx+I(a,[(.42,-.05),(.6,-.054),(.7,-.045),(.95,-.045)])+(0 if male else .012)],1)
+def build(s,x):
+  d=np.load(f'{s}/part.npz');im=Image.open(f'{s}/tex.jpg');M=trimesh.visual.material.PBRMaterial(baseColorTexture=im,metallicFactor=.04,roughnessFactor=.8,doubleSided=True);sc=trimesh.Scene()
+  for p in 'head body waist upperArm arm leg'.split():
+    V=place(s,p,d[p+'_V'].astype(float),x);F=d[p+'_F'];UV=d[p+'_UV']
+    for side,n in ((1,p+'L'),(-1,p+'R')) if p in('upperArm','arm','leg') else ((1,p),):
+      v=V*[side,1,1];f=F if side>0 else F[:,::-1];_,inv=np.unique(np.round(v*20000),axis=0,return_inverse=True);inv=inv.ravel()
+      fn=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])
+      if side>0 and (fn*(v[f].mean(1)-v.mean(0))).sum()<0:f=f[:,::-1];fn=-fn;print('flip',n)
+      A=np.zeros((inv.max()+1,3));[np.add.at(A,inv[f[:,j]],fn) for j in range(3)];N=(A/np.maximum(np.linalg.norm(A,axis=1,keepdims=True),1e-12))[inv]
+      sc.add_geometry(trimesh.Trimesh(v+[.004,-.98,0],f,vertex_normals=N,visual=trimesh.visual.TextureVisuals(uv=UV,material=M),process=False),geom_name=n,node_name=n)
+  sc.export(f'{s}/near-{dict(m="male",f="female")[x]}.glb')
+if __name__=='__main__':
+  for s in sys.argv[1:]:
+    for x in 'mf':build(s,x)

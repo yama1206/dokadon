@@ -1,0 +1,28 @@
+"""install.py SET ... : copy near models into the wardrobe, bake the distant ones, add catalog entries"""
+import sys,json,shutil,subprocess
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+R=Path('../..');W=R/'img/3d/wardrobe';BL='C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
+LABEL=dict(mole='土竜',centipede='百足',crystal_king='地底王',felgnas='熔鉄の魔獣',crimson_serpent='紅蓮蛇',volcano_dragon='炎獄竜',ice_ape='氷嶺の剛猿',yomi_samurai='怨霊武者',abyss_spider='冥府蜘蛛',frost_wyvern='永冬竜')
+def slots():return dict(head=dict(parts=['head'],hide=['hair','face'],rigid='head'),
+ body=dict(parts=['body'],hide=['chest','belly'],hideWith=dict(belly='waist'),shoulderPlates=1.1),
+ arm=dict(parts=['upperArmL','upperArmR','armL','armR'],hide=['upperArm','forearm','hand'],hideWith=dict(upperArm='body')),
+ waist=dict(parts=['waist'],hide=['hips'],spring='skirt'),leg=dict(parts=['legL','legR'],hide=['shin','foot']))
+def far(a):
+  s,x=a;r=subprocess.run([BL,'-b','--factory-startup','--python-exit-code','1','-P',str(R/'tools/bake-far-lod.py'),'--',str(W/f'{s}-{x}-near.glb'),str(W/f'{s}-{x}-far.glb'),'far.json'],capture_output=True,text=True,encoding='utf8',errors='replace');return s,x,r.returncode,[l for l in (r.stdout+r.stderr).splitlines() if l.startswith('total') or 'rror' in l][-3:]
+if __name__=='__main__':
+  A=[a for a in sys.argv[1:] if a[0]!='-'];f=W/'catalog.json';raw=f.read_text('utf8');c=json.loads(raw)
+  for s in A:
+    e={x:dict(label=LABEL[s],near=f'{s}-{x}-near.glb',far=f'{s}-{x}-far.glb',slots=slots()) for x in('female','male')}
+    for x in('female','male'):shutil.copy(f'{s}/near-{x}.glb',W/f'{s}-{x}-near.glb')
+    if s in c['sets']:continue
+    d=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':'))   # keep the file's own layout: one line per slot
+    body=',\n'.join(f'      "{x}": {{\n        "label": {d(v["label"])},\n        "near": {d(v["near"])},\n        "far": {d(v["far"])},\n        "slots": {{\n'+',\n'.join(f'          "{k}": {d(o)}' for k,o in v['slots'].items())+'\n        }\n      }' for x,v in e.items())
+    i=raw.rstrip().rindex('}');i=raw.rindex('}',0,i);i=raw.rindex('}',0,i)+1;raw=raw[:i]+f',\n    "{s}": {{\n{body}\n    }}'+raw[i:];c=json.loads(raw)
+  f.write_text(raw,'utf8',newline='\n')
+  if '--nofar' in sys.argv:
+    for s in A:
+      for x in('female','male'):shutil.copy(W/f'{s}-{x}-near.glb',W/f'{s}-{x}-far.glb')
+  else:
+    with ThreadPoolExecutor(4) as ex:
+      for r in ex.map(far,[(s,x) for s in A for x in('male','female')]):print(*r,flush=True)
