@@ -1,6 +1,8 @@
 import {BOSS_NAMES, BOSS_STATS} from './boss-names.js?v=0.130.0';
 import {STAGES, WORLD} from './world.js?v=0.130.0';
 import {addWorldGear, replaceMissing} from './world-gear.js?v=0.130.0';
+import {WEAPON_AILMENT} from './status-effects.js?v=0.133.0';
+import {breakable} from './boss-parts.js?v=0.133.0';
 export {STAGES};
 import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 export const saveKey = 'kajutou3d_forge_v1';
@@ -46,7 +48,7 @@ for (const [id, item] of Object.entries({...gear.weapons, ...gear.armor})) {
   const set = gear.indexes.armorSetsByPiece[id]?.[0] || (gear.armor[id] && id.startsWith('croc_') ? 'croc' : undefined);
   all.set(id, {id, name:item.name, slot:slots[item.slot] || item.slot, type:item.wtype,
     attack:item.atk, crit:item.crit, defense:item.def, modelSet:item.look || modelSets[set],
-    element:item.el?.k, boss:item.boss, skills:item.skills, cost:sourceRecipe?.cost ?? null});
+    element:item.el?.k, boss:item.boss, ...(item.st ? {status:{k:WEAPON_AILMENT[item.st.k], n:item.st.buildup}} : {}), skills:item.skills, cost:sourceRecipe?.cost ?? null});
 }
 for (const [id, recipe] of legacyRecipes) {
   all.set(id, {...all.get(id), ...recipe, type:recipe.slot === 'weapon' ? 'greatsword' : undefined});
@@ -59,6 +61,29 @@ const clothSeries = [
 ];
 for (const [id, name, slot, defense, cost] of clothSeries) all.set(id, {...all.get(id), id, name, slot, defense, cost, modelSet:'cloth'});
 for (const id of ['leather_cap','leather_vest','leather_gloves','leather_belt','leather_boots']) all.get(id).modelSet = 'leather';
+// ===== 状態異常の武器（たまりやすさ n は試しの数値。docs/GAME_DESIGN.md の7） =====
+// もんだんのデータに状態異常がない武器は、元の獣に合わせて決める
+const bossAilment = {boar:['mud',8], wolf:['bleed',12], stag_beetle:['soft',12], turtle:['mud',12], aquarios:['chill',12], thunderEel:['para',12],
+  mole:['bleed',12], grados:['soft',14], volcano_dragon:['burn',16], felgnas:['burn',14], crimson_serpent:['burn',14], fire_griffon:['burn',14], fire_phoenix:['burn',14],
+  ice_ape:['chill',14], ice_bear:['chill',14], ice_deer:['chill',14], frost_wyvern:['chill',15], frost_cat:['chill',14], eternal_beast:['chill',14],
+  yomi_samurai:['bleed',14], black_wolf:['bleed',14], bone_dragon:['dark',14], headless_knight:['dark',14], giant_scorpion:['poison',18], sidewinder:['para',14], marlin:['para',14],
+  cassowary:['bleed',14], wolverine:['bleed',14], manta:['chill',14], anteater:['soft',14], musk_ox:['dark',14]};
+const itemAilment = {beast_lance:['bleed',8], beast_db:['bleed',8], croc_tachi:['mud',14], frog_lance:['poison',12]};
+// 禍獣討伐録だけの武器：[id の頭, 名前, 状態異常, たまりやすさ, 攻撃, 素材, 種類, 大型獣]
+const kinds = {sword:['sword','剣',8], greatsword:['gs','大剣',4], tachi:['tachi','太刀',10], dual:['dual','双剣',12], hammer:['hammer','槌',2], lance:['lance','槍',8], bow:['bow','弓',10]};
+for (const [key, label, k, n, attack, cost, types, boss] of [
+  ['bee','蜂針の','poison',10,17,{poison_spore:4, hard_shell:2},Object.keys(kinds)],
+  ['beetle','甲虫の','soft',11,18,{hard_shell:5, slime_gel:2},['greatsword','hammer']],
+  ['shroom','菌王の','sleep',13,25,{king_cap:4, king_core:2, poison_spore:3},Object.keys(kinds),'mushroom'],
+]) for (const type of types) {
+  const [tail, word, crit] = kinds[type], id = key+'_'+tail;
+  all.set(id, {id, name:label+word, slot:'weapon', type, attack, crit, status:{k, n}, cost, ...(boss ? {boss} : {})});
+}
+for (const item of all.values()) {
+  const own = item.slot === 'weapon' && (itemAilment[item.id] || !item.status && bossAilment[item.boss]);
+  if (own) item.status = {k:own[0], n:own[1]};
+}
+
 // 鉄の武器は最初から全種類持っている（作らなくてよい）
 const ironWeapons = {sword:'iron_sword', greatsword:'iron_gs', tachi:'iron_tachi', dual:'iron_db',
   hammer:'iron_hammer', lance:'iron_lance', bow:'iron_bow'};
@@ -152,7 +177,8 @@ export function materialText(items) {
   return Object.entries(items).map(([id, quantity]) => `${materials[id].name} ×${quantity}`).join('、');
 }
 
-export function awardHunt(enemy, random = Math.random) {
+// broken：壊した部位のid。壊すと、その部位の素材が必ず1つ（半々で2つ）増える
+export function awardHunt(enemy, broken = [], random = Math.random) {
   const boss = bosses[enemy];
   const table = {...mondan.dropTables[mondan.enemies[enemy].table], ...boss.drops};
   return change(state => {
@@ -168,6 +194,12 @@ export function awardHunt(enemy, random = Math.random) {
     if (guaranteed && !gained[guaranteed]) {
       gained[guaranteed] = table[guaranteed][1];
       state.materials[guaranteed] = (state.materials[guaranteed] || 0) + gained[guaranteed];
+    }
+    for (const id of new Set(broken)) {
+      const part = breakable(enemy, id); if (!materials[part?.mat]) continue;
+      const quantity = 1 + (random() < .5);
+      gained[part.mat] = (gained[part.mat] || 0) + quantity;
+      state.materials[part.mat] = (state.materials[part.mat] || 0) + quantity;
     }
     return gained;
   });
@@ -341,7 +373,8 @@ export const MOB_GEAR = [
   {stage:1, name:'草原の小型獣素材', items:['cloth_cap','cloth','cloth_gloves','cloth_belt','cloth_boots','goblin_cap','goblin_vest','goblin_gloves','goblin_belt','goblin_boots',
     'leather_cap','leather_vest','leather_gloves','leather_belt','leather_boots','goblin_bow','hunter_sword']},
   {stage:2, name:'森林の小型獣素材', items:['beast_hood','beast_vest','beast_gloves','beast_belt','beast_boots',
-    'beetle_helm','beetle_vambrace','beetle_greaves','beast_lance','beast_db']},
+    'beetle_helm','beetle_vambrace','beetle_greaves','beast_lance','beast_db','beetle_gs','beetle_hammer',
+    'bee_sword','bee_gs','bee_tachi','bee_dual','bee_hammer','bee_lance','bee_bow']},
   {stage:3, name:'沼地の小型獣素材', items:['frog_hood','frog_vest','frog_gloves','frog_belt','frog_boots',
     'frog_lance']},
 ];

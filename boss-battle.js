@@ -73,7 +73,7 @@ export class BossAuthority {
         this.updatePlayer(from,p);
       }
       if(message?.type==='strike'){
-        if(!this.players.has(from) || !Number.isFinite(message.damage) || message.damage<=0 || message.damage>1200) return;
+        if(!this.players.has(from) || !Number.isFinite(message.damage) || message.damage<=0 || message.damage>2500) return;
         if(this.clock-(this.strikeTimes.get(from)??-Infinity)<.16)return;
         if(onStrike(from,message))this.strikeTimes.set(from,this.clock);
       }
@@ -84,7 +84,7 @@ export class BossAuthority {
   updatePlayer(id,player) {
     if(!player||![player.x,player.z,player.hp,player.yaw].every(Number.isFinite))return;
     this.players.set(id,{id,x:clamp(player.x,-this.limit,this.limit),z:clamp(player.z,-this.limit,this.limit),hp:clamp(player.hp,0,150),
-      yaw:player.yaw,dead:player.hp<=0,...(validPose(player.pose)?{pose:player.pose}:{})});
+      yaw:player.yaw,dead:player.hp<=0,...(Number.isInteger(player.ail)&&player.ail>0&&player.ail<1024?{ail:player.ail}:{}),...(validPose(player.pose)?{pose:player.pose}:{})});
   }
 
   target(x,z,locked=true) {

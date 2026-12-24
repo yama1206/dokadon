@@ -6,6 +6,7 @@ import {hold} from './arena.js?v=0.94.0';
 import {createBeasts} from './mob-beasts.js?v=0.81.1';
 import {createShore} from './mob-shore.js?v=0.129.0';
 import {WORLD} from './world.js?v=0.130.0';
+import {Ailments, BEAST_DRAIN, MOB_RULE, fromBits, validBits} from './status-effects.js?v=0.133.0';
 import {createMobRigs} from './mob-rigs.js?v=0.130.0';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
@@ -355,7 +356,8 @@ export function createMobs(ctx) {
     scene.add(rig.o);
     const m = {uid:++serial, id, d, rig, J:rig.J, o:rig.o, x, z, yaw:opts.yaw ?? rnd(0, Math.PI*2), hx:x, hz:z, scale,
       hp:d.hp*HP_MULT, maxHp:d.hp*HP_MULT, state:'idle', t:0, idle:rnd(0, 9), ph:rnd(0, 6), aggro:false, cd:rnd(.5, 1.5), alt:d.fly || 0, fallV:0, nap:Math.random() < .5, side:Math.random() < .5 ? 1 : -1,
-      moving:false, speedNow:0, wx:x, wz:z, wait:rnd(0, 2), group:opts.group, dead:false, hitT:0};
+      moving:false, speedNow:0, wx:x, wz:z, wait:rnd(0, 2), group:opts.group, dead:false, hitT:0,
+      ail:ctx.follow ? null : new Ailments(MOB_RULE), ailBits:0, ailTick:0};
     list.push(m);
     place(m);
     return m;
@@ -556,7 +558,10 @@ export function createMobs(ctx) {
       else if (H) {
         // いちばん近い狩人をねらう
         const live = hunters(H).filter(p => !p.dead);
-        think(m, live.length > 1 ? live.reduce((a, b) => Math.hypot(a.x-m.x, a.z-m.z) <= Math.hypot(b.x-m.x, b.z-m.z) ? a : b) : live[0] || H, dt);
+        const slow = suffer(m, dt); if (m.dead) continue;
+        if (!slow) { m.moving = false; m.speedNow = 0; }
+        else if (m.ail.on('dark')) think(m, {x:m.x+99, z:m.z, dead:true}, dt*slow); // 目がくらんで、狩人を見失う
+        else think(m, live.length > 1 ? live.reduce((a, b) => Math.hypot(a.x-m.x, a.z-m.z) <= Math.hypot(b.x-m.x, b.z-m.z) ? a : b) : live[0] || H, dt*slow);
       }
       if (m.d.fly) fly(m, dt);
       ANIM[m.rig.kind](m, dt);
@@ -601,6 +606,23 @@ export function createMobs(ctx) {
   }
 
   // ハンターの攻撃が当たる球（名前 'mob:番号'）
+  // 状態異常：体力を減らし、動きの速さ（0＝動けない）を返す。計算はホストだけ
+  function suffer(m, dt) {
+    const a = m.ail; a.update(dt); m.ailBits = a.bits; if (!m.ailBits) return 1;
+    if ((m.ailTick += dt) >= 1) {
+      m.ailTick -= 1; let n = 0;
+      for (const key in BEAST_DRAIN) if (a.on(key)) n += m.maxHp*BEAST_DRAIN[key]*5/a.rule.time[key]*(key === 'bleed' && !m.moving ? .5 : 1);
+      if (n && (m.hp -= Math.max(1, Math.round(n))) <= 0) { die(m); return 0; }
+    }
+    if (a.held()) { if (m.state !== 'hit') begin(m, 'hit'); m.t = .1; if (m.mark) m.mark.life = 0; return 0; }
+    return (a.on('chill') ? .6 : 1)*(a.on('mud') ? .55 : 1);
+  }
+  const ailing = m => m.ailBits ? fromBits(m.ailBits) : [];
+  function die(m) {
+    m.dead = true; m.t = 0; m.fall = Math.random() < .5 ? 1 : -1;
+    if (m.mark) m.mark.life = 0;
+    ctx.onKill?.(m);
+  }
   function spheres() {
     // 小さな相手にも当てやすいよう、体の上にもう1つ球を重ねる（同じ相手には1回だけ当たる）
     const out = [];
@@ -615,25 +637,29 @@ export function createMobs(ctx) {
   }
   function byPart(name) { return list[Number(name.slice(4))]; }
   // 戻り値：実際のダメージ（はじかれたら小さくなる）。倒したら onKill を呼ぶ
-  function damage(name, amount, from) { return strike(byPart(name), amount, from); }
-  function strike(m, amount, from) {
+  function damage(name, amount, from, info) { return strike(byPart(name), amount, from, info); }
+  // info：{type 斬・打・刺, stun, ail, ailN}。打撃は、守りの上からでも通りやすい
+  function strike(m, amount, from, info = {}) {
     if (!m || m.dead) return null;
     let dmg = amount*Math.max(.5, 1-m.d.def*.04);
     let guarded = false;
     if (m.d.guard && from) {
       const fx = from.x-m.x, fz = from.z-m.z, d = Math.hypot(fx, fz) || 1;
-      if ((fx*Math.sin(m.yaw)+fz*Math.cos(m.yaw))/d > Math.cos(70*Math.PI/180)) { dmg *= .4; guarded = true; }
+      if ((fx*Math.sin(m.yaw)+fz*Math.cos(m.yaw))/d > Math.cos(70*Math.PI/180)) { dmg *= info.type === 'blunt' ? .7 : .4; guarded = true; }
     }
+    const has = fromBits(m.ailBits); if (has.includes('sleep')) dmg *= 2; if (has.includes('soft')) dmg *= 1.25;
     dmg = Math.max(1, Math.round(dmg));
-    if (ctx.follow) { ctx.strike(m, amount, from); return {dmg, guarded, killed:false, m}; } // 体力を減らすのはホスト
+    if (ctx.follow) { ctx.strike(m, amount, from, info); return {dmg, guarded, killed:false, m}; } // 体力を減らすのはホスト
     m.hp -= dmg;
     if (!m.aggro) aggroGroup(m);
     if (m.hp <= 0) {
-      m.dead = true; m.t = 0; m.fall = Math.random() < .5 ? 1 : -1;
-      if (m.mark) { m.mark.life = 0; }
-      ctx.onKill?.(m);
+      die(m);
       return {dmg, guarded, killed:true, m};
     }
+    m.ail.clear('sleep');
+    if (info.stun && !guarded) m.ail.add('stun', info.stun);
+    if (info.ail) m.ail.add(info.ail, info.ailN*(guarded ? .4 : 1));
+    m.ailBits = m.ail.bits;
     if (!m.d.heavy || amount > m.maxHp*.35) {
       if (m.state !== 'dash') { begin(m, 'hit'); if (m.mark) m.mark.life = 0; }
       if (from && m.d.spd > 0) { const fx = m.x-from.x, fz = m.z-from.z, d = Math.hypot(fx, fz) || 1; m.x += fx/d*.35; m.z += fz/d*.35; }
@@ -643,17 +669,17 @@ export function createMobs(ctx) {
   // ---------- 共闘：ホストが動かし、仲間の画面は送られた様子をなぞる ----------
   const STATES = ['idle', 'hit', 'chase', 'recover', 'wind', 'dash', 'strike'], IDS = Object.keys(MOB_DEFS), r2 = n => Math.round(n*100)/100;
   const pack = () => list.map(m => [m.uid, IDS.indexOf(m.id), r2(m.x), r2(m.z), r2(wrapA(m.yaw)), Math.ceil(m.hp), m.dead ? -1 : STATES.indexOf(m.state), r2(m.t),
-    (m.moving ? 1 : 0)+(m.aggro ? 2 : 0)+(m.dashMode ? 4 : 0)+(m.nap ? 8 : 0), r2(m.speedNow || 0), r2(m.tx || 0), r2(m.tz || 0), r2(m.scale)]);
+    (m.moving ? 1 : 0)+(m.aggro ? 2 : 0)+(m.dashMode ? 4 : 0)+(m.nap ? 8 : 0), r2(m.speedNow || 0), r2(m.tx || 0), r2(m.tz || 0), r2(m.scale), m.ailBits]);
   function unpack(rows) {
     const seen = new Set();
     for (const row of rows) {
-      if (!Array.isArray(row) || row.length !== 13 || !row.every(Number.isFinite) || !IDS[row[1]]) continue;
-      const [uid, id, x, z, yaw, hp, s, t, bits, speed, tx, tz, scale] = row;
+      if (!Array.isArray(row) || row.length !== 14 || !validBits(row[13]) || !row.every(Number.isFinite) || !IDS[row[1]]) continue;
+      const [uid, id, x, z, yaw, hp, s, t, bits, speed, tx, tz, scale, ail] = row;
       seen.add(uid);
       let m = list.find(o => o.uid === uid);
       if (!m) { if (s < 0) continue; m = spawn(IDS[id], x, z, {scale}); m.uid = uid; m.yaw = yaw; }
       if (m.dead) continue;
-      m.net = {x, z, yaw}; m.hp = hp; m.aggro = Boolean(bits & 2); m.dashMode = Boolean(bits & 4); m.nap = Boolean(bits & 8); m.tx = tx; m.tz = tz;
+      m.net = {x, z, yaw}; m.hp = hp; m.ailBits = ail; m.aggro = Boolean(bits & 2); m.dashMode = Boolean(bits & 4); m.nap = Boolean(bits & 8); m.tx = tx; m.tz = tz;
       if (s < 0) { m.dead = true; m.t = 0; m.fall = Math.random() < .5 ? 1 : -1; if (m.mark) m.mark.life = 0; ctx.onKill?.(m); continue; }
       const state = STATES[s] || 'idle';
       if (state !== m.state || t < m.t-.25) {
@@ -678,5 +704,5 @@ export function createMobs(ctx) {
   function alive(id) { return list.filter(m => !m.dead && (!id || m.id === id)).length; }
   // 出す雑魚の3Dモデルを先に読む
   const load = ids => { const looks = [...new Set(ids.map(id => MOB_DEFS[id].look))]; return Promise.all([beasts.load(looks), rigs.load(looks.filter(look => !BUILD[look]))]); };
-  return {pack, unpack, strike, load, spawn, update, spheres, damage, alive, list, byPart};
+  return {pack, unpack, strike, load, spawn, update, spheres, damage, alive, list, byPart, ailing};
 }

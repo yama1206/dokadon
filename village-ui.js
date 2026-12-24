@@ -1,10 +1,11 @@
 // ===== 村の画面（話しかける表示・討伐衆／鍛冶処／万屋の窓） =====
-import {STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon} from './progression.js?v=0.130.0';
+import {AILMENTS} from './status-effects.js?v=0.133.0';
+import {STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon} from './progression.js?v=0.133.0';
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
 import {CHAPTER_ONE,storyProgress} from './story.mjs?v=0.126.0';
-import {padName} from './pad-nav.js?v=0.132.2';
+import {padName} from './pad-nav.js?v=0.133.0';
 import {sfx} from './sound.js?v=0.131.0';
-import {inputName, keyLabel, padLabel} from './controls.js?v=0.132.2';
+import {inputName, keyLabel, padLabel} from './controls.js?v=0.133.0';
 
 const QUESTS=STAGES.map(st=>[`狩場${st.n} · ${st.name}`,st.bosses.map(id=>[id,bosses[id]?.name||BOSS_NAMES[id]||id]),st]);
 
@@ -123,7 +124,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
    html+=`<div class="row"><strong>${it.name}</strong><small>道具袋 ${p}/${it.max}　道具蔵 ${b}</small><span class="btns" style="grid-area:1/2/3/3;display:flex;gap:6px"><button type="button" data-in="${id}" ${b&&p<it.max?'':'disabled'}>持っていく</button><button type="button" data-out="${id}" ${p?'':'disabled'}>しまう</button></span></div>`}
   html+=`<p class="msg" role="status">${msg}</p></div>`;
   show(html+foot('狩りに持っていけるのは道具袋の中の道具だけです'),'道具蔵',`所持金 ${s.money}文`);
-  box.querySelector('[data-wep]').onclick=()=>pick('武器を選ぶ',wopts.map(w=>[w.id,w.name+(w.attack?`（攻撃 +${w.attack}）`:'')]),cw.id,async id=>{await equipWeapon(id);sfx('wear');say('武器を替えました');reloadAt('box')});
+  box.querySelector('[data-wep]').onclick=()=>pick('武器を選ぶ',wopts.map(w=>[w.id,w.name+(w.attack?`（攻撃 +${w.attack}${w.status?'・'+AILMENTS[w.status.k].name:''}）`:'')]),cw.id,async id=>{await equipWeapon(id);sfx('wear');say('武器を替えました');reloadAt('box')});
   box.querySelectorAll('[data-arm]').forEach(b=>b.onclick=()=>{const slot=b.dataset.arm,cur=armorRecipe(s.armor[slot],slot);
    pick(armorSlots[slot]+'の防具を選ぶ',[['none','なし'],...owned.filter(i=>i.slot===slot).map(i=>[i.id,i.name+(i.defense?`（防御 ${i.defense}）`:'')])],s.crafted[cur?.id]?cur.id:'none',
     async id=>{await applyArmor(slot,id);sfx('wear');itembox('防具を替えました。')})});
