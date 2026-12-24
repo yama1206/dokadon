@@ -2,14 +2,16 @@ import {faceAdjustEditor} from './lib/jsm/kajutou/face-adjust.js?v=face-edit-1';
 import {hairAdjustEditor} from './lib/jsm/kajutou/hair-adjust.js?v=0.119.11';
 import {progress, savedHunter, saveHunter} from './progression.js?v=0.130.0';
 import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance, hairColorHex, parseHairColor, recommendedHairColor} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
-import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.125.0';
+import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.131.0';
+import {menuSounds, song, startAudio, volumeInputs} from './sound.js?v=0.131.0';
 import {runPadNav} from './pad-nav.js?v=0.122.4';
 import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.130.0';
 import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.130.0';
 import {closeControls, controlsBox, openControls} from './controls.js?v=0.125.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.130.4';
+const home='hunt3d.html?village&v=0.131.0';
+startAudio();menuSounds();song('sakuya');volumeInputs($('settings'));
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
 function panel(id){

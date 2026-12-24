@@ -30,7 +30,7 @@ export function createHazards({T, scene, field, hit, shake, sfx, dust, hud}) {
   const rockShape = new T.IcosahedronGeometry(1, 1), p = rockShape.attributes.position; for (let i = 0; i < p.count; i++) { const k = .82+.3*Math.abs(Math.sin(p.getX(i)*5+p.getY(i)*7+p.getZ(i)*3)); p.setXYZ(i, p.getX(i)*k, p.getY(i)*k, p.getZ(i)*k); } rockShape.computeVertexNormals();
   const stone = new T.MeshLambertMaterial({color:0x9a8468, flatShading:true}), brick = new T.MeshLambertMaterial({color:0xa99b78, flatShading:true});
   function drop(x, z, r, damage, geometry, material, wait = 1.35) { // 上から落ちて、しばらく残る
-    let o = null; warn(x, z, r, wait, 0xff5a2a, () => { sfx('stomp'); if (near(x, z, 16)) shake(.35); dust({x, y:.1, z}, 12, r*.55); if (near(x, z, r+.3)) hit(38, 'down', H.x-x, H.z-z); });
+    let o = null; warn(x, z, r, wait, 0xff5a2a, () => { sfx('fireBurst', {at:{x, z}, wide:true}); if (near(x, z, 16)) shake(.35); dust({x, y:.1, z}, 12, r*.55); if (near(x, z, r+.3)) hit(38, 'down', H.x-x, H.z-z); });
     let t = 0; tasks.push(dt => { t += dt; if (!o) { o = new T.Mesh(geometry, material); o.castShadow = true; o.rotation.set(rnd(0, 6), rnd(0, 6), 0); scene.add(o); }
       const k = clamp((t-wait+.55)/.55, 0, 1), end = clamp((t-wait-1.1)/.6, 0, 1); o.scale.setScalar(r*.62*(1-end)); o.position.set(x, 14*(1-k*k)+r*.35, z); if (k < 1) o.rotation.x += dt*5; o.visible = k > 0; if (end < 1) return true; scene.remove(o); return false; });
   }
@@ -57,9 +57,9 @@ export function createHazards({T, scene, field, hit, shake, sfx, dust, hud}) {
       const tex = picture(256, (g, s) => { g.translate(s/2, s/2); g.strokeStyle = 'rgba(24,16,14,.7)'; for (let i = 0; i < 11; i++) { let a = i/11*TAU, r = 6; g.beginPath(); g.moveTo(0, 0); while (r < s*.46) { r += 14; a += Math.sin(i*7+r)*.22; g.lineTo(Math.cos(a)*r, Math.sin(a)*r); } g.lineWidth = 1.5+(i%3)*.8; g.stroke(); } for (const r of [.2, .34]) { g.beginPath(); for (let i = 0; i <= 11; i++) { const a = i/11*TAU, q = s*(r+.03*Math.sin(i*5)); g.lineTo(Math.cos(a)*q, Math.sin(a)*q); } g.lineWidth = 1.6; g.stroke(); } });
       const list = places(h, (x, z) => { const crack = put(disc(h.r, 0xffffff, .9), x, z), hole = put(disc(h.r*.94, 0x060409, .96), x, z, .08); crack.material.map = tex; hole.visible = false; return {x, z, crack, hole, t:-1, tick:0}; });
       return dt => { for (const o of list) {
-        if (o.t < 0) { if (near(o.x, o.z, h.r*.85) && !free()) { o.t = 0; sfx('step'); tell('足場が崩れる！　すぐに離れよう'); } continue; }
+        if (o.t < 0) { if (near(o.x, o.z, h.r*.85) && !free()) { o.t = 0; sfx('scrape', {at:o}); tell('足場が崩れる！　すぐに離れよう'); } continue; }
         const was = o.t; o.t += dt; if (o.t < 1) { o.crack.position.x = o.x+rnd(-.05, .05); if (near(o.x, o.z, h.r)) shake(.06); }
-        else if (was < 1) { o.hole.visible = true; sfx('stomp'); dust({x:o.x, y:.1, z:o.z}, 14, h.r*.4); if (near(o.x, o.z, h.r)) hit(30, 'down', H.x-o.x, H.z-o.z); }
+        else if (was < 1) { o.hole.visible = true; sfx('stomp', {at:o}); dust({x:o.x, y:.1, z:o.z}, 14, h.r*.4); if (near(o.x, o.z, h.r)) hit(30, 'down', H.x-o.x, H.z-o.z); }
         else if (o.t < 9) { if (near(o.x, o.z, h.r*.8) && !free() && (o.tick -= dt) <= 0) { o.tick = 1; hit(6, 'poison'); } }
         else { o.hole.visible = false; o.t = -1; } if (o.t > 1) o.hole.scale.setScalar(clamp((o.t-1)*4, .02, 1)*clamp((9-o.t)*2, .02, 1)); } };
     },
@@ -67,8 +67,8 @@ export function createHazards({T, scene, field, hit, shake, sfx, dust, hud}) {
       const spike = new T.MeshLambertMaterial({color:0xb8b0a0, flatShading:true}), cone = new T.ConeGeometry(.13, 1.5, 5).translate(0, .75, 0);
       const list = places(h, (x, z) => { const plate = put(disc(h.r*.7, 0x3a2c1c, .3), x, z), o = new T.Group(); for (let i = 0; i < 12; i++) { const a = i*2.4, r = Math.sqrt(i/12)*h.r*.9, m = new T.Mesh(cone, spike); m.position.set(Math.cos(a)*r, 0, Math.sin(a)*r); o.add(m); } o.position.set(x, 0, z); o.scale.y = .01; o.visible = false; scene.add(o); return {x, z, plate, o, t:-1}; });
       return dt => { for (const o of list) {
-        if (o.t < 0) { if (near(o.x, o.z, h.r*.6)) { o.t = 0; sfx('sheathe'); tell('隠し罠を踏んだ！'); } continue; }
-        const was = o.t; o.t += dt; if (was < .5 && o.t >= .5) { o.o.visible = true; sfx('swing1'); if (near(o.x, o.z, h.r)) hit(32, 'hit', H.x-o.x, H.z-o.z); }
+        if (o.t < 0) { if (near(o.x, o.z, h.r*.6)) { o.t = 0; sfx('deny'); tell('隠し罠を踏んだ！'); } continue; }
+        const was = o.t; o.t += dt; if (was < .5 && o.t >= .5) { o.o.visible = true; sfx('boneBurst', {at:o}); if (near(o.x, o.z, h.r)) hit(32, 'hit', H.x-o.x, H.z-o.z); }
         o.o.scale.y = clamp((o.t-.5)*12, .01, 1)*clamp((3-o.t)*2, .01, 1); if (o.t > 3) o.o.visible = false; if (o.t > 11) o.t = -1; } };
     },
     wall(h) { // 石壁の落下：近くを通っている時に、柱や壁が崩れてくる
@@ -80,7 +80,7 @@ export function createHazards({T, scene, field, hit, shake, sfx, dust, hud}) {
       for (let i = 0; i < 3; i++) { const x = H.x+(i ? rnd(-7, 7) : 0), z = H.z+(i ? rnd(-7, 7) : 0); if (field.land(x, z) < 0) continue;
         warn(x, z, 1.9, 1.15+i*.25, 0x8ad8ff, () => { const pts = []; let px = x, pz = z; for (let y = 0; y <= 26; y += 2) { pts.push(new T.Vector3(px, y, pz)); px += rnd(-.9, .9); pz += rnd(-.9, .9); } const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts, false, 'catmullrom', .1), 26, .13, 5), new T.MeshBasicMaterial({color:0xe8f8ff, transparent:true, fog:false})); scene.add(m); const sun = scene.userData.sun, power = sun?.userData.power ?? sun?.intensity; if (sun) sun.userData.power = power;
           let t = 0; tasks.push(dt => { t += dt; m.material.opacity = clamp(1-t*4, 0, 1)*(Math.sin(t*90) > -.4 ? 1 : .3); if (sun) sun.intensity = power*(1+2.2*clamp(1-t*5, 0, 1)); if (t < .3) return true; scene.remove(m); m.geometry.dispose(); m.material.dispose(); if (sun) sun.intensity = power; return false; });
-          sfx('stomp'); if (near(x, z, 14)) shake(.3); if (near(x, z, 2)) hit(42, 'down', H.x-x, H.z-z); }); } tell('落雷が来る！　光る円から離れよう'); }),
+          sfx('thunder', {at:{x, z}, wide:true}); if (near(x, z, 14)) shake(.3); if (near(x, z, 2)) hit(42, 'down', H.x-x, H.z-z); }); } tell('落雷が来る！　光る円から離れよう'); }),
     miasma(h) { // 瘴気だまり：中にいる間、じわじわ体力が減る
       const tex = picture(256, (g, s) => { const f = g.createRadialGradient(s/2, s/2, 6, s/2, s/2, s/2); f.addColorStop(0, 'rgba(150,255,110,.75)'); f.addColorStop(.6, 'rgba(110,60,170,.6)'); f.addColorStop(1, 'rgba(70,30,110,0)'); g.fillStyle = f; g.fillRect(0, 0, s, s); for (let i = 0; i < 40; i++) { const a = i*2.4, r = Math.sqrt(i/40)*s*.4; g.beginPath(); g.arc(s/2+Math.cos(a)*r, s/2+Math.sin(a)*r, 3+(i*7)%9, 0, TAU); g.fillStyle = 'rgba(200,255,150,.22)'; g.fill(); } });
       const puff = picture(64, (g, s) => { const f = g.createRadialGradient(s/2, s/2, 2, s/2, s/2, s/2); f.addColorStop(0, 'rgba(150,230,120,.5)'); f.addColorStop(1, 'rgba(110,60,170,0)'); g.fillStyle = f; g.fillRect(0, 0, s, s); });

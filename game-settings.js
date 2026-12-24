@@ -8,3 +8,7 @@ export const CAMERA={min:60,max:160,step:10};
 export function readCamera(){try{const v=Number(localStorage.getItem(cameraKey)||100);return v>=CAMERA.min&&v<=CAMERA.max?v:100}catch{return 100}}
 export function saveCamera(value){localStorage.setItem(cameraKey,String(value))}
 export const cameraText=v=>v+'％'+(v<100?'（近い）':v>100?'（遠い）':'（標準）');
+// 音の大きさ（％）
+const soundKey='kajutou3d_sound_v1',percent=(v,normal)=>Number.isInteger(v)&&v>=0&&v<=100?v:normal;
+export function readSound(){let v={};try{v=JSON.parse(localStorage.getItem(soundKey))||{}}catch{}return {bgm:percent(v.bgm,60),sfx:percent(v.sfx,80)}}
+export function saveSound({bgm,sfx}){try{localStorage.setItem(soundKey,JSON.stringify({bgm,sfx}))}catch{}}

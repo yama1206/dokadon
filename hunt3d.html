@@ -66,12 +66,13 @@ body:has(#tc.on) #ver{right:auto;left:50%;transform:translateX(-50%);bottom:2px}
 .eq-status{margin:0;color:#ffceaa;font-size:13px}
 .eq-status:empty{display:none}
 #cam-far-control{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#cam-far{flex:1 1 120px;min-height:36px;accent-color:#d8a850}#cam-far-text{min-width:7.5em}
+.volumes{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) 4em;align-items:center;gap:4px 10px}.volumes input{min-width:0;min-height:36px;accent-color:#d8a850}
 #pause-actions{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #896338;padding-top:10px}
 #pause-actions button,.eq-back{padding-inline:12px}
 #weapon-look{min-height:42px;padding-inline:8px;background:#2a1a10;color:#f0d8a0;border:1px solid #967047;border-radius:4px;font:inherit}
 .eq-back{align-self:flex-start}
 #room-info,#pause-help{flex:none;margin:0;padding:8px 10px;border:1px solid #896338;border-radius:4px;background:#160c08;font-size:13px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
-#pause-help{color:#e6c792}#room-info[hidden]{display:none}
+#pause-help{color:#e6c792}#song-credit{flex:none;margin:0;font-size:12px;color:#c9ad80}#song-credit a{color:inherit}#room-info[hidden]{display:none}
 #pause-panel{overflow-y:auto}
 @media(max-width:650px){
  #pz{background:#0008}
@@ -100,8 +101,9 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
  <label id="weapon-look-control" hidden>武器の見た目 <select id="weapon-look"></select></label>
  <label id="shield-look-control" hidden><input id="shield-look" type="checkbox">左手に盾を装備</label>
  <label id="cam-far-control">カメラの距離 <input id="cam-far" type="range" min="60" max="160" step="10"><output id="cam-far-text" for="cam-far"></output></label>
+ <div class="volumes"><label for="vol-bgm">BGM</label><input id="vol-bgm" type="range" data-sound="bgm"><output for="vol-bgm"></output><label for="vol-sfx">効果音</label><input id="vol-sfx" type="range" data-sound="sfx"><output for="vol-sfx"></output></div>
  <div id="pause-actions"><button id="pzc">続ける</button><button id="pzk" type="button">操作の設定</button><button id="pzr">はじめから</button><button id="pzv">里へ帰還</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具目録</button><button id="pzweapon" type="button">武器目録</button></div>
- <p id="pause-help"></p>
+ <p id="pause-help"></p><p id="song-credit">音楽：<a href="https://peritune.com/" target="_blank" rel="noopener" data-se="none">PeriTune</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener" data-se="none">CC BY 4.0</a>）</p>
 </section></div>
 <div id="attack-warning" style="position:fixed;top:73px;left:50%;transform:translateX(-50%);z-index:5;background:#590f17e8;color:#fff3d6;padding:7px 13px;border-radius:5px;pointer-events:none" hidden></div>
 <section id="boss-inspect" hidden aria-label="大型獣の動きを確認">
@@ -117,13 +119,15 @@ import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, wearSet, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.130.0';
-import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.125.0';
+import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.131.0';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.94.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.125.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.130.0';
 import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.130.0';
 import {arena,hold} from './arena.js?v=0.94.0';
-import {BossEffects} from './boss-effects.js?v=0.130.0';
+import {BossEffects} from './boss-effects.js?v=0.131.0';
+import {audio,loadSounds,menuSounds,sfx,song,soundState,startAudio,volumeInputs} from './sound.js?v=0.131.0';
+import {createListener} from './listen.js?v=0.131.0';
 import {BOSS_STATS} from './boss-names.js?v=0.130.0';
 import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.82.0';
 import {BossTelegraph} from './boss-telegraph.js?v=0.89.1';
@@ -139,7 +143,7 @@ import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-mod
 import {facetGeometry,hornGeometry} from './lib/jsm/kajutou/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.130.4',$=id=>document.getElementById(id);
+const T=THREE,VER='0.131.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -1071,10 +1075,9 @@ function hLoco(out,dt){
 }
 function pressedBtn(I){return I.both?'both':I.tri?'tri':I.cir?'cir':I.r2?'r2':null}
 function pickMove(map,btn){let id=map?.[btn];if(id&&HC['atk_'+id]?.demonOnly&&!H.demon)id=map.tri;return id&&HC['atk_'+id]?id:null}
-function toggleDemon(){if(H.demon){H.demon=false;sfx('sheathe')}else if(H.st>10)hStart('atk_demon')}
+function toggleDemon(){if(H.demon)H.demon=false;else if(H.st>10)hStart('atk_demon')}
 function hStart(a){const fromAtk=H.act.startsWith('atk');setAct(H,a,a==='roll'||a==='hop'?0.06:a.startsWith('atk')?(fromAtk?0.07:0.1):0.12);H.hitIdx=-1;
  if(a.startsWith('atk')){const c=HC[a];H.charge=0;H.chargeT=0;H.released=false;H.drawAtk=!H.drawn;H.drawn=true;H.trail.length=0;H.queued=null;H.countered=false;
-  if(c.hit)sfx('swing0');
   if(H.chargeCarry&&c.hold!==undefined){H.charge=H.chargeCarry;flashCharge(H.charge)}H.chargeCarry=0;
   if(H.aiming||H.focusMode||ranged)H.yaw=camYaw;
  }
@@ -1137,20 +1140,20 @@ function hUpdate(dt,I){const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
  const t0=H.t;let rate=H.demon&&H.act.startsWith('atk')?1.15:H.act==='draw'&&H.queued?1.8:1;
  if(c&&c.hold!==undefined&&H.t>=c.hold&&H.chargeT>=0&&!H.released){ // ため：ボタンを押し続けると構えたままためる
   const levels=weaponType.charge?.levels||[.55,1.1];
-  if(I[c.holdBtn+'Held']&&H.chargeT<(ranged?60:levels.at(-1)+.35)){H.t=c.hold;H.chargeT+=dt;const lv=Math.max(H.charge,levels.filter(time=>H.chargeT>=time).length);if(lv>H.charge){H.charge=lv;flashCharge(lv)}rate=0;if(ranged||H.aiming)H.yaw=camYaw}else{H.released=true;if(H.charge)sfx('swing'+Math.min(3,H.charge))}}
+  if(I[c.holdBtn+'Held']&&H.chargeT<(ranged?60:levels.at(-1)+.35)){H.t=c.hold;H.chargeT+=dt;const lv=Math.max(H.charge,levels.filter(time=>H.chargeT>=time).length);if(lv>H.charge){H.charge=lv;flashCharge(lv)}rate=0;if(ranged||H.aiming)H.yaw=camYaw}else{H.released=true}}
  if(rate)H.t+=dt*rate;
  if(H.act.startsWith('atk')&&H.t<0.12&&ang!==null&&!ranged&&!H.aiming&&!H.focusMode){H.yaw+=clamp(wrapA(ang-H.yaw),-8*dt,8*dt)}
  if(c?.move)for(const [a,b,dist,ease=EASE.sio] of c.move){const u0=clamp((t0-a)/(b-a),0,1),u1=clamp((H.t-a)/(b-a),0,1),d=(ease(u1)-ease(u0))*dist*(H.act.startsWith('atk')?1+H.charge*0.1:H.act==='hop'?H.hopSign:1);H.x+=Math.sin(H.yaw)*d;H.z+=Math.cos(H.yaw)*d}
- if(c?.hits){const i=c.hits.findIndex(w=>H.t>=w[0]&&H.t<=w[1]);if(i>=0&&i!==H.hitIdx){H.hitIdx=i;H.hitDone=false;if(i>0)sfx('swing0')}}
+ if(c?.hits){const i=c.hits.findIndex(w=>H.t>=w[0]&&H.t<=w[1]);if(i>=0&&i!==H.hitIdx){H.hitIdx=i;H.hitDone=false}}
  if(H.act.startsWith('atk')&&H.drawAtk&&!H.inHand&&H.t>Math.min(.22,c.dur*.23))holdSword(true);
- if(H.act==='atk_demon'&&!H.demon&&H.t>=c.dur*.6){H.demon=true;sfx('charge2')}
+ if(H.act==='atk_demon'&&!H.demon&&H.t>=c.dur*.6){H.demon=true}
  if(H.act==='draw'){
   const btn=pressedBtn(I);if(btn)H.queued=btn;
   if(!H.inHand&&H.t>=c.swap){holdSword(true);H.drawn=true}
   // 抜刀攻撃は、剣を振りかぶったところで技へつなぐ（遅くならないように）
   if(H.t>=c.dur*(H.queued?.7:1)&&H.queued){const id=pickMove(MOVESET.start,H.queued);H.queued=null;if(id){hStart('atk_'+id);H.t=(HC['atk_'+id].hold??0)*.6;return}}
  }
- if(H.act==='sheathe'){if(ang!==null){H.yaw+=clamp(wrapA(ang-H.yaw),-4*dt,4*dt);H.x+=Math.sin(H.yaw)*1.5*dt;H.z+=Math.cos(H.yaw)*1.5*dt}if(H.inHand&&H.t>c.swap){holdSword(false);H.drawn=false;sfx('sheathe')}}
+ if(H.act==='sheathe'){if(ang!==null){H.yaw+=clamp(wrapA(ang-H.yaw),-4*dt,4*dt);H.x+=Math.sin(H.yaw)*1.5*dt;H.z+=Math.cos(H.yaw)*1.5*dt}if(H.inHand&&H.t>c.swap){holdSword(false);H.drawn=false}}
  if(H.act==='down'||H.act==='hit'){H.x+=H.kbx*dt;H.z+=H.kbz*dt;const k=Math.exp(-dt*(H.act==='down'?3.5:8));H.kbx*=k;H.kbz*=k;if(H.act==='down'&&H.t>0.8&&H.t<1.5&&I.roll){hStart('roll');return}}
  if(H.stepping)hLoco(H.tmp,dt);else if(c)sample(c,H.t,H.tmp);
  blendOut(H,H.tmp,dt);
@@ -1182,12 +1185,12 @@ function hDamage(dmg,kind,fx,fz){
  if(!poison&&(H.guard||counterGuard)){H.st=Math.max(0,H.st-16);H.stT=.55;dmg*=weaponType.guard?.mult??.5}
  if(armored)dmg*=.7;
  const fx0=skillFx(),defense=poison?0:SLOTS.reduce((total,[slot])=>total+(armorRecipe(H.equip?.[slot],slot)?.defense||0),0)+(fx0.def||0);
- H.hp=Math.max(0,H.hp-Math.max(1,Math.round(dmg*100/(100+defense)*(1-(fx0.cut||0)/100))));sfx('hurt');
+ H.hp=Math.max(0,H.hp-Math.max(1,Math.round(dmg*100/(100+defense)*(1-(fx0.cut||0)/100))));sfx(!poison&&(H.guard||counterGuard)?'guard':'hurt');
  if(!poison)shake(kind==='down'?0.35:0.15);
  const l=Math.hypot(fx,fz)||1;if(H.inHand&&!H.drawn)holdSword(false);
  if(H.hp<=0){H.dead=0.001;setAct(H,'down',0.08);H.t=0;H.kbx=fx/l*7;H.kbz=fz/l*7;showMsg('力尽きました…','攻撃ボタンでもう一度');return true}
  if(poison)return true;
- if(H.guard||counterGuard){H.inv=.2;if(counterGuard){H.countered=true;sparks(V(H.x,1.2,H.z),6,false);sfx('stomp')}return true}
+ if(H.guard||counterGuard){H.inv=.2;if(counterGuard){H.countered=true;sparks(V(H.x,1.2,H.z),6,false)}return true}
  if(armored){H.inv=.15;return true}
  if(kind==='down'){setAct(H,'down',0.06);H.kbx=fx/l*8;H.kbz=fz/l*8;H.yaw=Math.atan2(-fx,-fz)}else{setAct(H,'hit',0.05);H.kbx=fx/l*4;H.kbz=fz/l*4}
  H.inv=0.25;H.released=false;H.queued=null;return true}
@@ -1495,7 +1498,6 @@ function mUpdate(dt){
   }
   if(M.t>=c.impact&&!M.ev.impact){
    M.ev.impact=true;
-   sfx(M.act==='leapSlam'||M.act==='shockFan'?'stomp':'swing1');
    if(M.act==='leapSlam'){
     const center=V(M.x,0,M.z);
     ring(center,'wave',attack?.areas[0].radius||4.45);dust(center,8,1.6);
@@ -1525,7 +1527,7 @@ function mUpdate(dt){
    M.ev.slam=true;
    const center=V(M.x,0,M.z);
    dust(center,16,CAP_SLAM_RADIUS*.66);ring(center,'wave',CAP_SLAM_RADIUS);
-   shake(.46);sfx('stomp');
+   shake(.46);
   }
   if(M.t>=c.dur)mIdle(.76);
   break;
@@ -1535,7 +1537,6 @@ function mUpdate(dt){
   const bite=M.act==='crocBite';
   if(bite&&M.t<.43)turnTo(toP,1.30);
   sample(c,M.t,M.tmp);moveClip(M,c,dt*s);
-  if(M.t>=c.hit[0]&&!M.ev.swing){M.ev.swing=true;sfx('swing1')}
   if(M.t>=c.dur)mIdle(bite?.52:.66);
   break;
  }
@@ -1551,8 +1552,8 @@ function mUpdate(dt){
  case 'idle':{M.spd*=Math.exp(-dt*6);fwd(M.spd);M.ph+=M.spd*dt/3.6;const tm=performance.now()/1000;const o=bullGait(null,M.ph,Math.min(1,M.spd/2),'walk');const n=MRig.n*3;o[n]+=Math.sin(tm*1.8)*0.03;o[1*3+1]=Math.sin(tm*0.9)*0.15;M.tmp.set(o);if(M.t>M.wait)mDecide();break}
  case 'turn':{const st=turnTo(toP,(M.rage?2.4:1.8));M.ph+=Math.abs(st)*0.9;M.tmp.set(bullGait(null,M.ph,0.7,'walk'));if(Math.abs(wrapA(toP-M.yaw))<0.2||M.t>2.5)mDecide();break}
  case 'walk':{const pace=FBOSS?.pace(d)||3.6,fast=pace>5;turnTo(FBOSS?FBOSS.chase(dt,target,toP):toP,fast?2.6:1.3);M.spd+=(pace*s-M.spd)*dt*3;fwd(M.spd);M.ph+=M.spd*dt/(fast?7.5:3.6);M.tmp.set(bullGait(null,M.ph,1,fast?'gallop':'walk'));if(d<7.5&&M.t>.5||M.t>3.2)mDecide();break}
- case 'cprep':{turnTo(toP,2.2);const prepTime=M.t/(chargeBoss?.windup||1);sample(c,prepTime,M.tmp);for(const k of c.scrape)if(prepTime>=k&&!M.ev[k]){M.ev[k]=1;dust(M.o.localToWorld(V(-M.LX,0,M.FZ)),4,0.7);sfx('scrape')}
-  if(prepTime>=c.dur){M.dashT=0;setAct(M,'dash',0.15);sfx('roarS')}break}
+ case 'cprep':{turnTo(toP,2.2);const prepTime=M.t/(chargeBoss?.windup||1);sample(c,prepTime,M.tmp);for(const k of c.scrape)if(prepTime>=k&&!M.ev[k]){M.ev[k]=1;dust(M.o.localToWorld(V(-M.LX,0,M.FZ)),4,0.7)}
+  if(prepTime>=c.dur){M.dashT=0;setAct(M,'dash',0.15)}break}
  case 'dash':{
   const attack=authority.attack;
   if(attack?.attackId!=='cprep'){mIdle(.25);break}
@@ -1563,16 +1564,14 @@ function mUpdate(dt){
   M.x=T.MathUtils.lerp(lane.x,lane.endX,progress);M.z=T.MathUtils.lerp(lane.z,lane.endZ,progress);
   M.ph+=Math.hypot(M.x-oldX,M.z-oldZ)/7.5;M.tmp.set(bullGait(null,M.ph,1,'gallop'));
   if(Math.random()<dt*14)dust(M.o.localToWorld(V(rnd(-0.7,0.7),0,rnd(-1.5,1.5))),1,0.6);
-  if(Math.random()<dt*6)sfx('step');
   if(progress>=1){M.spd=0;mStart('brake',0.15)}break}
  case 'brake':{M.spd*=Math.exp(-dt*4);fwd(M.spd);if(Math.random()<dt*25)dust(M.o.localToWorld(V(rnd(-0.8,0.8),0,M.FZ)),1,0.9);sample(c,M.t,M.tmp);if(M.t>=c.dur)mIdle(0.6);break}
- case 'roar':{sample(c,M.t,M.tmp);if(M.t>=c.shout&&M.t<c.shoutEnd){const n=MRig.n*3;M.tmp[1*3+1]+=Math.sin(M.t*55)*0.06;M.tmp[0]+=Math.sin(M.t*41)*0.04;if(!M.ev.s){M.ev.s=1;sfx('roar');shake(0.25);}
+ case 'roar':{sample(c,M.t,M.tmp);if(M.t>=c.shout&&M.t<c.shoutEnd){const n=MRig.n*3;M.tmp[1*3+1]+=Math.sin(M.t*55)*0.06;M.tmp[0]+=Math.sin(M.t*41)*0.04;if(!M.ev.s){M.ev.s=1;shake(0.25);}
   if(Math.floor(M.t*3)!==M.ev.r){M.ev.r=Math.floor(M.t*3);ring(M.J.head.localToWorld(V(0,0,1)),'roar')}shake(0.06)}
   if(M.t>=c.dur){M.seen=true;mIdle(0.3)}break}
- case 'stomp':{if(M.t<0.5)turnTo(toP,1.5);sample(c,M.t,M.tmp);if(M.t>=c.slam&&!M.ev.slam){M.ev.slam=1;const p=M.o.localToWorld(V(0,0,M.FZ+0.3));sfx('stomp');shake(0.5);ring(p,'wave');dust(p,14,1.6);}
+ case 'stomp':{if(M.t<0.5)turnTo(toP,1.5);sample(c,M.t,M.tmp);if(M.t>=c.slam&&!M.ev.slam){M.ev.slam=1;const p=M.o.localToWorld(V(0,0,M.FZ+0.3));shake(0.5);ring(p,'wave');dust(p,14,1.6);}
   if(M.t>=c.dur)mIdle(0.7);break}
- case 'butt':{if(M.t<0.4)turnTo(toP,2.0);sample(c,M.t,M.tmp);moveClip(M,c,dt*s);if(!M.ev.w&&M.t>0.5){M.ev.w=1;sfx('swing1')}
-  if(M.t>=c.dur)mIdle(0.5);break}
+ case 'butt':{if(M.t<0.4)turnTo(toP,2.0);sample(c,M.t,M.tmp);moveClip(M,c,dt*s);if(M.t>=c.dur)mIdle(0.5);break}
  case 'airDive':{
   // 急降下：真上へ飛び上がり、ねらった場所の上まで飛んで、大顎から落ちる
   const attack=authority.attack;sample(c,M.t,M.tmp);
@@ -1580,11 +1579,9 @@ function mUpdate(dt){
   turnTo(toP,3);
   const k=EASE.sio(clamp((M.t-c.leave)/(c.slam-.1-c.leave),0,1));
   M.x=T.MathUtils.lerp(attack.fromX,attack.landX,k);M.z=T.MathUtils.lerp(attack.fromZ,attack.landZ,k);
-  if(M.t>=c.leave&&!M.ev.rise){M.ev.rise=true;sfx('roarS')}
-  if(M.t>=c.slam-.25&&!M.ev.fall){M.ev.fall=true;sfx('swing1')}
   if(M.t>=c.slam&&!M.ev.slam){
    M.ev.slam=true;const {x,z,radius}=attack.areas[0],center=V(x,0,z);
-   sfx('stomp');shake(.5);ring(center,'wave',radius);dust(center,16,radius*.6);
+   shake(.5);ring(center,'wave',radius);dust(center,16,radius*.6);
   }
   if(M.t>=c.dur){M.spd=0;mIdle(.6)}
   break}
@@ -1600,7 +1597,7 @@ function moveStep(c,dt){
  const move=moveOf(huntBoss,M.act),attack=authority.attack;if(!move)return;
  if(attack?.attackId!==move.id&&M.t<move.beat){mIdle(.25);return}
  if(gallopAt(move,M.t)){
-  M.ph+=dt*2.2;M.tmp.set(bullGait(null,M.ph,1,'gallop'));if(Math.random()<dt*6)sfx('step');
+  M.ph+=dt*2.2;M.tmp.set(bullGait(null,M.ph,1,'gallop'));
  }else sample(c,M.t,M.tmp);
  if(attack?.attackId===move.id)Object.assign(M,placeAt(attack,move,M.t));
  if(M.t>=move.dur){M.yaw=wrapA(M.yaw);mIdle(.55)}
@@ -1619,10 +1616,10 @@ function mDamage(dmg,part){
  if(FBOSS)dmg*=FBOSS.struck();
  M.hp-=dmg;M.aggro=true;if(M.act==='wander')mStart('roar',0.2);
  if(part==='head')M.headDmg+=dmg;M.anyDmg+=dmg;if(M.hp<M.maxHp*0.5)M.rage=true;
- if(M.hp<=0){M.dead=true;mStart('die',0.2);sfx('roar');void finishHunt();return}
+ if(M.hp<=0){M.dead=true;mStart('die',0.2);void finishHunt();return}
  if((M.headDmg>380||M.anyDmg>700)&&!['roar','flinch','knockdown'].includes(M.act)){
   const fall=authoredBoss?.project.clips.fall&&M.headDmg>380;
-  M.headDmg=0;M.anyDmg=0;mStart(fall?'knockdown':'flinch',0.08);sfx('roarS')
+  M.headDmg=0;M.anyDmg=0;mStart(fall?'knockdown':'flinch',0.08)
  }}
 async function finishHunt(){
  const hunt=huntNumber;
@@ -1714,10 +1711,9 @@ function mobSync(dt){
  mobClock+=dt;if(mobClock<.1)return;mobClock=0;
  transport.send({type:'mobs',kills:mobKills,need:mobNeed,done:mobDone,list:MOBS.pack()},mobDone?undefined:{latestOnly:true})}
 async function mobKilled(m){
- sfx('roarS');
  if(mobQuest&&(mobQuest.mob==='any'||m.id===mobQuest.mob)&&!mobDone&&(!online||authority)){mobKills++;mobHud();if(mobKills>=mobNeed)void finishMobQuest()}
  if(previewGear)return;
- try{const got=await awardMob(m.id,skillFx().rare||0);const t=materialText(got);if(t)lootLine(t+' を手に入れた')}catch(error){console.error(error)}
+ try{const got=await awardMob(m.id,skillFx().rare||0);const t=materialText(got);if(t){lootLine(t+' を手に入れた');sfx('loot')}}catch(error){console.error(error)}
 }
 function mobQuestStep(dt){
  if(!mobQuest||mobDone)return;
@@ -1757,6 +1753,7 @@ function shake(a){shakeA=Math.max(shakeA,a)}
 const shots=[];
 const arrowGeometry=new T.ConeGeometry(.04,.37,5).rotateX(Math.PI/2);
 
+function hitSound(guarded,level,at){if(guarded)sfx('guard',{at});else{if(ranged)sfx('arrowHit',{at});if(!ranged||level>=2)sfx(level>=2?'hitBig':'hit',{at,gain:ranged?.7:1})}}
 function dealWeaponHit(part,point,base,level,stop){
  const weak=part==='head',cur=HC[H.act];
  base*=(H.demon?1.2:1)*(H.countered?1.5:1);
@@ -1770,19 +1767,20 @@ function dealWeaponHit(part,point,base,level,stop){
   const res=MOBS?.damage(part,damage,H);if(!res)return;
   if(weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
   hitStop=(stop[0]+stop[1]*level)*.6;shake(.05+.03*level);sparks(point,res.guarded?4:6+level*3,res.guarded);
-  dmgNum(point,res.dmg,false,res.guarded?'g':'');sfx(res.guarded?'stomp':level>=2?'hitBig':'hit');return
+  dmgNum(point,res.dmg,false,res.guarded?'g':'');hitSound(res.guarded,level,point);return
  }
  if(weak&&weaponType.stun)M.headDmg+=weaponType.stun.base*(weaponType.charge?.stunMult[level-1]||1)*4;
  mDamage(damage,part);
  if(weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
  hitStop=stop[0]+stop[1]*level;
- shake(.08+.06*level);sparks(point,8+level*4,weak);dmgNum(point,damage,weak);sfx(level>=2?'hitBig':'hit');
+ shake(.08+.06*level);sparks(point,8+level*4,weak);dmgNum(point,damage,weak);hitSound(false,level,point);
 }
 function alternateAttack(c,spheres){
  const level=H.charge, scale=weaponType.charge?.mult[Math.min(level,weaponType.charge.mult.length)-1]||1;
  H.hitDone=true;
  if(ranged)H.lastCharge=level;
  if(ranged){
+  sfx('bowShoot',{gain:1+.1*level,rate:1-.05*level});
   const {origin,direction}=bowLine(), mesh=new T.Mesh(H.arrow||arrowGeometry,H.bladeMat);
   mesh.position.copy(origin);
   mesh.rotation.set(-Math.asin(direction.y),Math.atan2(direction.x,direction.z),0,'YXZ');scene.add(mesh);
@@ -1885,24 +1883,10 @@ const dmgEls=[];function dmgNum(p,n,weak,cls){const el=document.createElement('d
 function updDmg(dt){const v=V();for(let i=dmgEls.length-1;i>=0;i--){const d=dmgEls[i];d.t+=dt;d.p.y+=dt*0.8;onScreen(v.copy(d.p));d.el.style.left=(v.x*0.5+0.5)*innerWidth+'px';d.el.style.top=(-v.y*0.5+0.5)*innerHeight+'px';d.el.style.opacity=v.z<1?Math.min(1,2-d.t*2):0;if(d.t>1){d.el.remove();dmgEls.splice(i,1)}}}
 let msgT=0;function showMsg(a,b){$('msg').textContent=a;$('sub').textContent=b||'';$('msg').style.opacity=1;$('sub').style.opacity=1;msgT=1}
 
-// ===== 音（短い効果音を合成） =====
-let AC=null;function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
-function noise(dur){const b=AC.createBuffer(1,AC.sampleRate*dur,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;return s}
-function env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)}
-function sfx(k){if(!AC)return;const t=AC.currentTime,out=AC.destination;
- const nz=(dur,type,f0,f1,peak,q=1)=>{const s=noise(dur),f=AC.createBiquadFilter(),g=AC.createGain();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);env(g,t,0.01,peak,dur);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+dur+0.05)};
- const tone=(dur,type,f0,f1,peak)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);env(g,t,0.005,peak,dur);o.connect(g).connect(out);o.start(t);o.stop(t+dur+0.05)};
- if(k.startsWith('swing')){const lv=+k[5]||0;nz(0.22+lv*0.05,'bandpass',600,2200+lv*400,0.25+lv*0.08,1.2)}
- else if(k==='hit'){nz(0.15,'lowpass',2500,300,0.6);tone(0.18,'sine',140,50,0.7)}
- else if(k==='hitBig'){nz(0.28,'lowpass',3000,200,0.8);tone(0.32,'sine',120,35,0.9)}
- else if(k==='hurt'){tone(0.25,'square',300,90,0.15);nz(0.2,'lowpass',1200,200,0.4)}
- else if(k==='roar'){nz(1.4,'bandpass',300,160,0.6,2);tone(1.4,'sawtooth',95,60,0.2);tone(1.2,'sawtooth',140,85,0.12)}
- else if(k==='roarS'){nz(0.5,'bandpass',400,200,0.4,2);tone(0.5,'sawtooth',120,70,0.12)}
- else if(k==='stomp'){tone(0.5,'sine',90,30,0.9);nz(0.5,'lowpass',800,100,0.7)}
- else if(k==='step'){tone(0.12,'sine',80,40,0.35)}
- else if(k==='scrape'){nz(0.25,'lowpass',1500,400,0.25)}
- else if(k.startsWith('charge')){tone(0.15,'triangle',400+(+k[6])*200,800+(+k[6])*300,0.18)}
- else if(k==='sheathe'){nz(0.12,'highpass',3000,5000,0.15)}}
+// ===== 音（sound.js が鳴らし、listen.js が様子を見て足音・獣の声・曲を選ぶ） =====
+let listen=null;
+const withSound=!enemyView&&!bossInspect;
+if(withSound){startAudio();menuSounds();volumeInputs($('pause-panel'))}
 
 // ===== 景色 =====
 // 狩場ごとの景色。ここにない狩場と、獣生態録・Studio はかんたんな草原（buildWorld）のまま。
@@ -2344,13 +2328,13 @@ const ITEM_IDS=Object.keys(shopItems),DRINK=1.1;let itemAt=0,itemShow=0;
 function drinkStep(dt){
  if(I.next){itemAt=((itemAt+I.next)%ITEM_IDS.length+ITEM_IDS.length)%ITEM_IDS.length;itemShow=1.5}itemShow-=dt;
  const id=ITEM_IDS[itemAt];
- if(I.item&&id==='potion'&&!H.drawn&&!H.dead&&H.act==='loco'&&!(H.drinkT>0)&&H.potions>0){H.drinkT=DRINK;H.healed=0;H.potions--;useItem('potion').catch(console.error);sfx('charge1')}
+ if(I.item&&id==='potion'&&!H.drawn&&!H.dead&&H.act==='loco'&&!(H.drinkT>0)&&H.potions>0){H.drinkT=DRINK;H.healed=0;H.potions--;useItem('potion').catch(console.error);sfx('drink')}
  if(H.drinkT>0){
   if(I.roll&&H.st>=20){H.drinkT=0;if(H.healed>=1)dmgNum(V(H.x,2.0,H.z),'+'+Math.round(H.healed),false,'h')}
   else{Object.assign(I,{atk:false,tri:false,cir:false,both:false,r2:false,roll:false,sheathe:false});I.dx*=.3;I.dz*=.3;I.mx*=.3;I.my*=.3;
    H.drinkT-=dt;const total=Math.round(shopItems.potion.heal*(1+(skillFx().heal||0)/100)),part=total*clamp((1-H.drinkT/DRINK-.25)/.75,0,1);
    H.hp=Math.min(H.maxHp,H.hp+part-H.healed);H.hpR=Math.max(H.hpR,H.hp);H.healed=part;
-   if(H.drinkT<=0){dmgNum(V(H.x,2.0,H.z),'+'+total,false,'h');sfx('charge2')}}}
+   if(H.drinkT<=0){dmgNum(V(H.x,2.0,H.z),'+'+total,false,'h');sfx('rise',{gain:.6})}}}
  const on=I.bar||itemShow>0,arrows=on&&ITEM_IDS.length>1;
  $('pot').classList.toggle('on',on);
  $('pot').textContent=(arrows?'‹ ':'')+shopItems[id].name+' ×'+(H.potions||0)+(arrows?' ›':'')+(H.drinkT>0?'　ごくごく…':on&&DEV!=='touch'?`　${inputName('item',DEV)} で使う`:'')}
@@ -2474,7 +2458,7 @@ function updatePerf(ms){
  perfElapsed=0;perfFrames=[];
 }
 let last=performance.now(),acc=0;
-function loop(now){const ms=now-last,dt=Math.min(0.05,Math.max(0,ms)/1000);last=now;if(!window.HUNT_MANUAL)step(dt);
+function loop(now){const ms=now-last,dt=Math.min(0.05,Math.max(0,ms)/1000);last=now;if(!window.HUNT_MANUAL){step(dt);listen?.(paused&&!online?0:dt)}
  if(paused&&now<camShow)updCam(dt);else if(paused&&H.sets&&Object.keys(H.sets).length>1){const fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),side=innerWidth>innerHeight?1.1:0;cam.position.set(H.x+fx*3.4-fz*side,1.3,H.z+fz*3.4+fx*side);cam.lookAt(H.x-fz*side,1.0,H.z+fx*side);if(STAGE)cam.position.y+=STAGE.wave(H.x,H.z)}renderBattle(dt);if(online||mockMode||VILLAGE)updatePerf(ms);requestAnimationFrame(loop)}
 function previewBoss(boss){
  bullInit(boss);
@@ -2614,7 +2598,10 @@ H.potions=progress().items.potion||0;
 if(top===self&&!mockMode&&!trialBossId)startCloud({ask:()=>VILLAGE&&!paused&&!VUI?.busy(),applied:()=>location.reload()});
 $('ver').textContent=(previewGear?'試用：'+previewGear.name:weapon.name)+'　ver '+VER;$('ld').style.display='none';
 setAct(H,'loco',0.01);
-window.HUNT={get VNET(){return VNET},get MOBS(){return MOBS},skillFx,get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,get STAGE(){return STAGE},get FIELD(){return FIELD},get FBOSS(){return FBOSS},render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
+if(withSound)listen=createListener({H,M,HC,MCL,weapon:weapon.type,ranged,boss:huntBoss,windup:chargeBoss?.windup||1,quest:Boolean(mobQuest),village:VILLAGE,stage:mobQuest?.stage||stageOf(huntBoss),
+ mobs:()=>MOBS?.list||[],yaw:()=>camYaw,finished:()=>mobQuest?mobDone:M.dead,
+ fighting:()=>!mobQuest&&M.aggro&&!M.dead&&!['wander','flee','sleep'].includes(M.act)});
+window.HUNT={listen:dt=>listen?.(dt),sfx,song,soundState,get VNET(){return VNET},get MOBS(){return MOBS},skillFx,get VUI(){return VUI},H,M,HC,MCL,step,holdSword,applyEquip,setAct,restart,I,K,cam,R,scene,get STAGE(){return STAGE},get FIELD(){return FIELD},get FBOSS(){return FBOSS},render:()=>R.render(scene,cam),camSet:(y,p)=>{camYaw=y;camPitch=p},TOUCH};
 requestAnimationFrame(loop);
 }
 }

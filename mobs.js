@@ -384,7 +384,7 @@ export function createMobs(ctx) {
     const mesh = ball ? new T.Mesh(new T.IcosahedronGeometry(ball, 1), new T.MeshBasicMaterial({color})) : new T.Mesh(new T.CylinderGeometry(.015, .03, .7, 5).rotateX(Math.PI/2), toon(color));
     mesh.position.copy(from); mesh.lookAt(from.clone().add(dir)); scene.add(mesh);
     shots.push({mesh, vel:dir.multiplyScalar(19), life:2.2, dmg:m.d.atk*ATK_MULT, from:m});
-    ctx.sfx?.('swing');
+    ctx.sfx?.(ball ? 'poisonBurst' : 'bowShoot', {at:m, gain:.7, rate:1.2});
   }
   // 狩人の一覧。共闘では部屋の全員（自分の端末にいない人へは ctx.hurt が知らせを送る）
   const hunters = H => ctx.hunters?.() || (H ? [H] : []);

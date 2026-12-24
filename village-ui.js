@@ -3,6 +3,7 @@ import {STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, m
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
 import {CHAPTER_ONE,storyProgress} from './story.mjs?v=0.126.0';
 import {padName} from './pad-nav.js?v=0.122.4';
+import {sfx} from './sound.js?v=0.131.0';
 import {inputName, keyLabel, padLabel} from './controls.js?v=0.125.0';
 
 const QUESTS=STAGES.map(st=>[`狩場${st.n} · ${st.name}`,st.bosses.map(id=>[id,bosses[id]?.name||BOSS_NAMES[id]||id]),st]);
@@ -102,13 +103,13 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{guildTab=b.dataset.tab;guild();box.querySelector(`[data-tab="${guildTab}"]`)?.focus()});
   box.querySelectorAll('[data-mob]').forEach(b=>b.onclick=()=>{
    if(inRoom){net.accept(b.dataset.mob);say(`${QNAME[b.dataset.mob]}を受注しました`);setTimeout(()=>{if(open==='guild')guild()},150);return}
-   b.textContent='出発！';location.href='hunt3d.html?'+new URLSearchParams({from:'village',quest:b.dataset.mob,v:ver})});
+   b.textContent='出発！';sfx('depart');location.href='hunt3d.html?'+new URLSearchParams({from:'village',quest:b.dataset.mob,v:ver})});
   // 題字を素早く5回押すとテストモード（全狩場解放）を切りかえる
   const h2=box.querySelector('h2');let taps=[];h2.onclick=()=>{const now=performance.now();taps=taps.filter(t=>now-t<1500);taps.push(now);if(taps.length>=5){taps=[];say(toggleTestMode()?'テストモード：全狩場解放':'テストモードを終了しました');guild()}};
   box.querySelectorAll('[data-hunt]').forEach(b=>b.onclick=()=>{
    if(inRoom){net.accept(b.dataset.hunt);say(`${QNAME[b.dataset.hunt]}を受注しました`);setTimeout(()=>{if(open==='guild')guild()},150);return}
    const q=new URLSearchParams({from:'village',v:ver});if(b.dataset.hunt!=='meadow_bull')q.set('enemy',b.dataset.hunt);
-   b.textContent='出発！';location.href='hunt3d.html?'+q})}
+   b.textContent='出発！';sfx('depart');location.href='hunt3d.html?'+q})}
  // 道具蔵：装備を替える・持っていく道具を出し入れする
  function itembox(msg=''){const s=progress(),owned=ownedEquipment(s);const cw=currentWeapon(s);
   const wopts=owned.filter(i=>i.slot==='weapon');
@@ -122,10 +123,10 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
    html+=`<div class="row"><strong>${it.name}</strong><small>道具袋 ${p}/${it.max}　道具蔵 ${b}</small><span class="btns" style="grid-area:1/2/3/3;display:flex;gap:6px"><button type="button" data-in="${id}" ${b&&p<it.max?'':'disabled'}>持っていく</button><button type="button" data-out="${id}" ${p?'':'disabled'}>しまう</button></span></div>`}
   html+=`<p class="msg" role="status">${msg}</p></div>`;
   show(html+foot('狩りに持っていけるのは道具袋の中の道具だけです'),'道具蔵',`所持金 ${s.money}文`);
-  box.querySelector('[data-wep]').onclick=()=>pick('武器を選ぶ',wopts.map(w=>[w.id,w.name+(w.attack?`（攻撃 +${w.attack}）`:'')]),cw.id,async id=>{await equipWeapon(id);say('武器を替えました');reloadAt('box')});
+  box.querySelector('[data-wep]').onclick=()=>pick('武器を選ぶ',wopts.map(w=>[w.id,w.name+(w.attack?`（攻撃 +${w.attack}）`:'')]),cw.id,async id=>{await equipWeapon(id);sfx('wear');say('武器を替えました');reloadAt('box')});
   box.querySelectorAll('[data-arm]').forEach(b=>b.onclick=()=>{const slot=b.dataset.arm,cur=armorRecipe(s.armor[slot],slot);
    pick(armorSlots[slot]+'の防具を選ぶ',[['none','なし'],...owned.filter(i=>i.slot===slot).map(i=>[i.id,i.name+(i.defense?`（防御 ${i.defense}）`:'')])],s.crafted[cur?.id]?cur.id:'none',
-    async id=>{await applyArmor(slot,id);itembox('防具を替えました。')})});
+    async id=>{await applyArmor(slot,id);sfx('wear');itembox('防具を替えました。')})});
   for(const [attr,to] of [['in',true],['out',false]])box.querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=async()=>{const id=b.dataset[attr];let m;try{await moveItem(id,to);m=to?`${shopItems[id].name}を道具袋に入れました。`:`${shopItems[id].name}を道具蔵にしまいました。`}catch(err){m=err.message}itembox(m);box.querySelector(`[data-${attr}="${id}"]`)?.focus()})}
  function pick(title,list,cur,done){let html='<div class="vbody">';
   for(const [id,name] of list)html+=`<div class="row"><strong>${name}${id===cur?'　【装備中】':''}</strong><button type="button" data-pick="${id}" ${id===cur?'disabled':''}>これにする</button></div>`;
@@ -142,18 +143,18 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
    html+=`<div class="row"><strong>${it.name}　<span style="font-weight:normal">${it.price}文</span></strong><small>${it.text}　道具袋 ${have}/${it.max}　道具蔵 ${s.box[id]||0}</small><button type="button" data-buy="${id}" ${s.money<it.price?'disabled':''}>買う</button></div>`}
   html+=`<p class="msg" role="status">${msg}</p></div>`;
   show(html+foot(`狩りで納刀中に ${dev==='touch'?'回復ボタン':inputName('item',dev)} で飲めます`),'万屋',`所持金 ${s.money}文`);
-  box.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{let m;try{const where=await buyItem(b.dataset.buy);m=`${shopItems[b.dataset.buy].name}を買いました。`+(where==='box'?'（道具袋がいっぱいなので道具蔵へ）':'')}catch(e){m=e.message}shop(m);box.querySelector(`[data-buy="${b.dataset.buy}"]`)?.focus()})}
+  box.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{let m;try{const where=await buyItem(b.dataset.buy);sfx('coin');m=`${shopItems[b.dataset.buy].name}を買いました。`+(where==='box'?'（道具袋がいっぱいなので道具蔵へ）':'')}catch(e){m=e.message}shop(m);box.querySelector(`[data-buy="${b.dataset.buy}"]`)?.focus()})}
  // 鍛冶処（今までの鍛冶処の画面をそのまま入れる）
  async function smith(){const s=progress();smithBefore=JSON.stringify([s.weapon,s.armor]);
   show('<div class="vbody"></div>'+foot(dev==='pad'?'L1・R1 で種類を切りかえ':'素材を手に入れた相手の装備が増えていきます'),'鍛冶処',`所持金 ${s.money}文`);
   box.classList.add('wide');
   try{forgeUI??=await import('./forge.js?v='+ver);if(open==='smith')forgeUI.mount(box.querySelector('.vbody'))}catch(e){forgeUI=null;console.error(e);if(open==='smith')box.querySelector('.vbody').textContent='鍛冶処を開けませんでした。もう一度開いてみてください。'}}
- function close(){if(!open)return;const was=open;open=null;forgeUI?.unmount();panel.style.display='none';box.innerHTML='';
+ function close(){if(!open)return;const was=open;sfx('back');open=null;forgeUI?.unmount();panel.style.display='none';box.innerHTML='';
   if(was==='smith'){const s=progress();if(JSON.stringify([s.weapon,s.armor])!==smithBefore){say('装備を替えました。');reloadAt('smith')}}}
  function enter(spot){if(spot.id==='gate'){
    if(net?.status==='in'&&net.quest){net.toggleReady();say(net.ready?'準備完了！ みんなを待っています':'準備完了を取り消しました');return}
    say(net?.status==='in'?'討伐所で討伐依頼を受注してね':'狩りに出るときは、討伐所で依頼を受けてね');return}
-  open=spot.id;({guild,shop,smith,box:itembox})[spot.id]()}
+  open=spot.id;sfx('ok');({guild,shop,smith,box:itembox})[spot.id]()}
 
  // キーボードでの選択（コントローラーは pad-nav.js）
  function move(dir){const f=focusables();if(!f.length)return;const i=f.indexOf(document.activeElement);const el=document.activeElement;
