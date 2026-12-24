@@ -1,16 +1,16 @@
 import {faceAdjustEditor} from './lib/jsm/kajutou/face-adjust.js?v=face-edit-1';
 import {hairAdjustEditor} from './lib/jsm/kajutou/hair-adjust.js?v=0.119.11';
-import {progress, savedHunter, saveHunter} from './progression.js?v=0.137.0';
+import {progress, savedHunter, saveHunter} from './progression.js?v=0.138.0';
 import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance, hairColorHex, parseHairColor, recommendedHairColor} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {cameraText, readCamera, readGraphics, readHitArea, saveCamera, saveGraphics, saveHitArea} from './game-settings.js?v=0.132.0';
 import {menuSounds, song, startAudio, volumeInputs} from './sound.js?v=0.131.0';
-import {playURL, runPadNav} from './pad-nav.js?v=0.137.0';
-import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.137.0';
-import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.137.0';
-import {closeControls, controlsBox, openControls} from './controls.js?v=0.137.0';
+import {playURL, runPadNav} from './pad-nav.js?v=0.138.0';
+import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.138.0';
+import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.138.0';
+import {closeControls, controlsBox, openControls} from './controls.js?v=0.138.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.137.0';
+const home='hunt3d.html?village&v=0.138.0';
 startAudio();menuSounds();song('sakuya');volumeInputs($('settings'));
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
@@ -57,7 +57,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.137.0');
+  const module=await import('./hunter-preview.js?v=0.138.0');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);

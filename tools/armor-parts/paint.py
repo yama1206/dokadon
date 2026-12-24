@@ -4,8 +4,9 @@ from PIL import Image
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 from raster import raster
-from warp_src import register,projector
-from concurrent.futures import ThreadPoolExecutor
+from warp_src import projector
+from reg import register
+from concurrent.futures import ProcessPoolExecutor
 P_='head body upperArm arm waist leg'.split();N=2048
 VIEW=dict(front=((1,0,0),(0,0,1)),back=((-1,0,0),(0,0,-1)),left=((0,0,-1),(1,0,0)))
 def warpof(a):
@@ -14,7 +15,7 @@ def warpof(a):
 if __name__=='__main__':
   s=sys.argv[1];sc=trimesh.load(f'{s}/uv.glb',force='scene',process=False);G={p:sc.geometry[p] for p in P_}
   jobs=[(s,p,v,np.asarray(G[p].vertices),np.asarray(G[p].faces)) for p in P_ for v in VIEW]
-  with ThreadPoolExecutor(6) as ex:W={(p,v):(f,a,b) for p,v,f,a,b in ex.map(warpof,jobs)}
+  with ProcessPoolExecutor(9) as ex:W={(p,v):(f,a,b) for p,v,f,a,b in ex.map(warpof,jobs)}
   print(s,{f'{p}:{v}':(float(x[1]),float(x[2])) for (p,v),x in W.items()})
   tex=np.zeros((N,N,3));done=np.zeros((N,N),bool);out={}
   for p in P_:
@@ -24,7 +25,7 @@ if __name__=='__main__':
     VN=(A/np.maximum(np.linalg.norm(A,axis=1,keepdims=True),1e-12))[inv]
     q=np.stack([UV[:,0]*N-.5,(1-UV[:,1])*N-.5],1)[F];idx,wt=raster(q,N);py,px=np.where(idx>=0);f=F[idx[py,px]];b=np.column_stack([1-wt[py,px].sum(1),wt[py,px]])
     X=np.einsum('ij,ijk->ik',b,U[f]);Nn=np.einsum('ij,ijk->ik',b,VN[f]);Nn/=np.maximum(np.linalg.norm(Nn,axis=1,keepdims=True),1e-9)
-    col=np.zeros((len(X),3));tot=np.zeros(len(X))
+    col=np.zeros((len(X),3));tot=np.zeros(len(X));hole=np.zeros(len(X),bool)
     for v,src in (('front','front'),('back','back'),('left','left'),('right','left')):
       flip=np.array([-1,1,1]) if v=='right' else np.ones(3);hx,d=VIEW[src];d=np.array(d,float)*flip;im=np.asarray(Image.open(f'{s}/{p}/{src}_hi.png')).astype(float);ink=np.asarray(Image.open(f'{s}/{p}/{src}_m.png'))>127
       ins=nd.distance_transform_edt(ink);near=im[tuple(nd.distance_transform_edt(ins<9,return_distances=False,return_indices=True))]   # keep off the drawn outline
@@ -37,10 +38,12 @@ if __name__=='__main__':
       if v in('left','right'):
         w*=np.clip((Nn@d-.5)/.25,0,1)
         if p=='body':  # the drawn arm hole
-          k_=near.max(2)<50;k_=nd.binary_opening(k_,iterations=8);k_=nd.binary_dilation(k_,iterations=26);w[nd.map_coordinates(k_.astype(float),[sy,sx],order=1)>.3]*=.001
+          k_=near.max(2)<50;k_=nd.binary_opening(k_,iterations=8);k_=nd.binary_dilation(k_,iterations=26);hh=nd.map_coordinates(k_.astype(float),[sy,sx],order=1)>.3;w[hh]*=.001;hole|=hh&(Nn@d>.5)
       cc=np.stack([nd.map_coordinates(near[...,j],[sy,sx],order=1,mode='nearest') for j in range(3)],1);col+=cc*w[:,None];tot+=w
     ok=tot>.02;col[ok]/=tot[ok,None];need=~ok
     if need.any():
-      feat=np.column_stack([X,Nn*25]);src=np.where(ok)[0][::2];_,j=cKDTree(feat[src]).query(feat[need],k=6,workers=-1);col[need]=col[src][j].mean(1)*.8
+      feat=np.column_stack([X,Nn*25]);src=np.where(ok)[0][::2];_,j=cKDTree(feat[src]).query(feat[need],k=6,workers=-1);col[need]=col[src][j].mean(1)*.5
+    if p=='body':ax=abs(X[:,0])/abs(X[:,0]).max();t=(X[:,1]-U[:,1].min())/450;hole|=(abs(Nn[:,0])>.55)&(ax>.5)&(ax<.85)&(t>.45)&(t<.93)
+    col[hole]*=.3   # the arm hole shows from behind when the arms swing: keep it in shadow
     tex[py,px]=col;done[py,px]=True;out|={p+'_V':V,p+'_F':F,p+'_UV':UV};print(p,'seen',round(float(ok.mean()),2))
   tex=tex[tuple(nd.distance_transform_edt(~done,return_distances=False,return_indices=True))];Image.fromarray(tex.clip(0,255).astype(np.uint8)).save(f'{s}/tex.jpg',quality=90);np.savez(f'{s}/part.npz',**out)

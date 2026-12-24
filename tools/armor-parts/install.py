@@ -5,8 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 R=Path('../..');W=R/'img/3d/wardrobe';BL='C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
 LABEL=dict(mole='土竜',centipede='百足',crystal_king='地底王',felgnas='熔鉄の魔獣',crimson_serpent='紅蓮蛇',volcano_dragon='炎獄竜',ice_ape='氷嶺の剛猿',yomi_samurai='怨霊武者',abyss_spider='冥府蜘蛛',frost_wyvern='永冬竜')
 def slots():return dict(head=dict(parts=['head'],hide=['hair','face'],rigid='head'),
- body=dict(parts=['body'],hide=['chest','belly'],hideWith=dict(belly='waist'),shoulderPlates=1.1),
- arm=dict(parts=['upperArmL','upperArmR','armL','armR'],hide=['upperArm','forearm','hand'],hideWith=dict(upperArm='body')),
+ body=dict(parts=['body'],hide=['chest','belly'],hideWith=dict(belly='waist'),shoulderPlates=1.1,armpit=True),
+ arm=dict(parts=['upperArmL','upperArmR','armL','armR'],hide=['upperArm','forearm','hand'],hideWith=dict(upperArm='body'),armpit=True),
  waist=dict(parts=['waist'],hide=['hips'],spring='skirt'),leg=dict(parts=['legL','legR'],hide=['shin','foot']))
 def far(a):
   s,x=a;r=subprocess.run([BL,'-b','--factory-startup','--python-exit-code','1','-P',str(R/'tools/bake-far-lod.py'),'--',str(W/f'{s}-{x}-near.glb'),str(W/f'{s}-{x}-far.glb'),'far.json'],capture_output=True,text=True,encoding='utf8',errors='replace');return s,x,r.returncode,[l for l in (r.stdout+r.stderr).splitlines() if l.startswith('total') or 'rror' in l][-3:]

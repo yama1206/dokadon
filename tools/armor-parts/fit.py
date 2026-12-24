@@ -18,7 +18,7 @@ def place(s,p,V,x):
     b=B[s]['parts']['head']['fit']['bounds'];h=o.get('h',b[1])*(1 if male else .97);k=h/H
     return np.stack([X*k*o.get('kx',1),o.get('y',b[4])+(t-.5)*h,Z*k*o.get('kz',1)+o.get('z',b[5])],1)
   if p=='body':
-    top,bot=o.get('top',1.665),o.get('bot',1.055);k=(top-bot)/H;w=o.get('w',.30 if male else .285)/np.percentile(abs(X),99.8);d=o.get('d',.335)/(hi[2]-lo[2])
+    top,bot=o.get('top',1.665),o.get('bot',1.035);k=(top-bot)/H;w=o.get('w',.30 if male else .285)/np.percentile(abs(X),99.8);d=o.get('d',.335)/(hi[2]-lo[2])
     tz=I(t,[(0,.0),(.5,.012 if male else .02),(1,-.01)]);wx=X*w*I(t,[(0,1),(.3,1 if male else .93),(.6,1),(1,1)])
     return np.stack([wx,bot+t*(top-bot),Z*d+tz+o.get('z',0)],1)
   if p=='waist':
@@ -29,7 +29,7 @@ def place(s,p,V,x):
     return np.stack([X*kx,top-(1-t)*h,(Z-m)*kz+np.interp(t,[0,1],[-.005,0])],1)
   if p=='leg':
     h=o.get('h',.645 if male else .62);y=t*h;c,xa=prof(t,X,96);_,xb=prof(t,X,4);cx=np.interp(t,c,(xa+xb)/2)
-    w=o.get('w',.108 if male else .10)/((xa-xb)[8:20].mean()/2);sh=t>.3;zlo=np.percentile(Z[sh&(t<.75)],3);zhi=np.percentile(Z[sh&(t<.75)],97);kz=o.get('d',.092 if male else .087)/((zhi-zlo)/2);zc=(zlo+zhi)/2
+    w=o.get('w',.092 if male else .084)/((xa-xb)[8:20].mean()/2);sh=t>.3;zlo=np.percentile(Z[sh&(t<.75)],3);zhi=np.percentile(Z[sh&(t<.75)],97);kz=o.get('d',.092 if male else .087)/((zhi-zlo)/2);zc=(zlo+zhi)/2
     foot=.31 if male else .285;kf=foot/(hi[2]-lo[2]);kzz=np.interp(t,[0,.16,.34],[kf,kf,kz]);off=np.interp(t,[0,.16,.34],[-(Z.min()*kf)-.145,-(Z.min()*kf)-.145,0]);cen=np.where(t<.34,np.interp(t,[.16,.34],[0,1]),1)
     z=(Z-zc*cen)*kzz+off*(1-cen)+I(y,LZ[x])*cen
     return np.stack([(X-cx*.7)*w+I(y,LX[x])+.004,y,z],1)
@@ -48,7 +48,8 @@ def build(s,x):
       fn=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])
       if side>0 and (fn*(v[f].mean(1)-v.mean(0))).sum()<0:f=f[:,::-1];fn=-fn;print('flip',n)
       A=np.zeros((inv.max()+1,3));[np.add.at(A,inv[f[:,j]],fn) for j in range(3)];N=(A/np.maximum(np.linalg.norm(A,axis=1,keepdims=True),1e-12))[inv]
-      sc.add_geometry(trimesh.Trimesh(v+[.004,-.98,0],f,vertex_normals=N,visual=trimesh.visual.TextureVisuals(uv=UV,material=M),process=False),geom_name=n,node_name=n)
+      _,u,w=np.unique(np.column_stack([inv,np.round(UV*8192).astype(int)]),axis=0,return_index=True,return_inverse=True);v,N,f=v[u],N[u],w.ravel()[f]   # one vertex per place and uv
+      sc.add_geometry(trimesh.Trimesh(v+[.004,-.98,0],f,vertex_normals=N,visual=trimesh.visual.TextureVisuals(uv=UV[u],material=M),process=False),geom_name=n,node_name=n)
   sc.export(f'{s}/near-{dict(m="male",f="female")[x]}.glb')
 if __name__=='__main__':
   for s in sys.argv[1:]:

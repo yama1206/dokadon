@@ -372,6 +372,266 @@
           "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"],"hideWith":{"thigh":"waist"}}
         }
       }
+    },
+    "mole": {
+      "female": {
+        "label": "土竜",
+        "near": "mole-female-near.glb",
+        "far": "mole-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      },
+      "male": {
+        "label": "土竜",
+        "near": "mole-male-near.glb",
+        "far": "mole-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      }
+    },
+    "centipede": {
+      "female": {
+        "label": "百足",
+        "near": "centipede-female-near.glb",
+        "far": "centipede-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      },
+      "male": {
+        "label": "百足",
+        "near": "centipede-male-near.glb",
+        "far": "centipede-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      }
+    },
+    "crystal_king": {
+      "female": {
+        "label": "地底王",
+        "near": "crystal_king-female-near.glb",
+        "far": "crystal_king-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      },
+      "male": {
+        "label": "地底王",
+        "near": "crystal_king-male-near.glb",
+        "far": "crystal_king-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      }
+    },
+    "felgnas": {
+      "female": {
+        "label": "熔鉄の魔獣",
+        "near": "felgnas-female-near.glb",
+        "far": "felgnas-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      },
+      "male": {
+        "label": "熔鉄の魔獣",
+        "near": "felgnas-male-near.glb",
+        "far": "felgnas-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      }
+    },
+    "crimson_serpent": {
+      "female": {
+        "label": "紅蓮蛇",
+        "near": "crimson_serpent-female-near.glb",
+        "far": "crimson_serpent-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      },
+      "male": {
+        "label": "紅蓮蛇",
+        "near": "crimson_serpent-male-near.glb",
+        "far": "crimson_serpent-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      }
+    },
+    "volcano_dragon": {
+      "female": {
+        "label": "炎獄竜",
+        "near": "volcano_dragon-female-near.glb",
+        "far": "volcano_dragon-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      },
+      "male": {
+        "label": "炎獄竜",
+        "near": "volcano_dragon-male-near.glb",
+        "far": "volcano_dragon-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      }
+    },
+    "ice_ape": {
+      "female": {
+        "label": "氷嶺の剛猿",
+        "near": "ice_ape-female-near.glb",
+        "far": "ice_ape-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      },
+      "male": {
+        "label": "氷嶺の剛猿",
+        "near": "ice_ape-male-near.glb",
+        "far": "ice_ape-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      }
+    },
+    "yomi_samurai": {
+      "female": {
+        "label": "怨霊武者",
+        "near": "yomi_samurai-female-near.glb",
+        "far": "yomi_samurai-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      },
+      "male": {
+        "label": "怨霊武者",
+        "near": "yomi_samurai-male-near.glb",
+        "far": "yomi_samurai-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      }
+    },
+    "abyss_spider": {
+      "female": {
+        "label": "冥府蜘蛛",
+        "near": "abyss_spider-female-near.glb",
+        "far": "abyss_spider-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      },
+      "male": {
+        "label": "冥府蜘蛛",
+        "near": "abyss_spider-male-near.glb",
+        "far": "abyss_spider-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      }
+    },
+    "frost_wyvern": {
+      "female": {
+        "label": "永冬竜",
+        "near": "frost_wyvern-female-near.glb",
+        "far": "frost_wyvern-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      },
+      "male": {
+        "label": "永冬竜",
+        "near": "frost_wyvern-male-near.glb",
+        "far": "frost_wyvern-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      }
     }
   }
 }
