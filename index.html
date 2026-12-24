@@ -14,9 +14,9 @@
 <p class="eyebrow">狩猟譚</p>
 <h1 id="game">禍獣討伐録</h1>
 <p class="tag">里の灯がともる。狩りの朝が来る。</p>
-<a class="start" href="start-menu.html?v=0.130.3">猟火の里へ<span aria-hidden="true">›</span></a>
+<a class="start" href="start-menu.html?v=0.130.4">猟火の里へ<span aria-hidden="true">›</span></a>
 </div>
-<div class="title-footer"><nav aria-label="目録"><a href="wardrobe.html?v=0.130.3">防具目録</a><a href="weapon-gallery.html?v=0.130.3">武器目録</a><a href="enemy-gallery.html?v=0.130.3">獣生態録</a></nav><span class="preview">v0.125.0</span><button type="button" id="title-refresh" aria-label="タイトル画面を更新">更新</button></div>
+<div class="title-footer"><nav aria-label="目録"><a href="wardrobe.html?v=0.130.4">防具目録</a><a href="weapon-gallery.html?v=0.130.4">武器目録</a><a href="enemy-gallery.html?v=0.130.4">獣生態録</a></nav><span class="preview"></span><button type="button" id="title-refresh" aria-label="タイトル画面を更新">更新</button></div>
 </header>
 <script>
 document.getElementById('title-refresh').addEventListener('click', () => {
@@ -30,6 +30,8 @@ document.getElementById('title-refresh').addEventListener('click', () => {
 <script>
 // 古い画面がブラウザーに残っていたら、新しい版を読み直す（開いた時と、アプリに戻った時に確かめる）
 (()=>{const read=text=>text.match(/start-menu\.html\?v=([\d.]+)/)?.[1],mine=read(document.querySelector('.start').getAttribute('href'));
+ // 右下の番号は手で書かず、「猟火の里へ」の版をそのまま出す
+ document.querySelector('.preview').textContent='v'+mine;
  const check=async()=>{try{const page=location.pathname,now=read(await(await fetch(page,{cache:'no-store'})).text());
   if(now&&now!==mine&&new URLSearchParams(location.search).get('v')!==now)location.replace(page+'?v='+now)}catch{}};
  check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('pageshow',e=>{if(e.persisted)check()})})();
