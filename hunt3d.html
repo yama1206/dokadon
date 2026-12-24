@@ -130,39 +130,39 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, wearSet, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
- completeMobQuest, markCleared, mobName, mobQuestTarget, armorEffects, armorEffectRows} from './progression.js?v=0.135.0';
+ completeMobQuest, markCleared, mobName, mobQuestTarget, armorEffects, armorEffectRows} from './progression.js?v=0.136.0';
 import {cameraText,readCamera,readGraphics,readHitArea,saveCamera,saveHitArea} from './game-settings.js?v=0.132.0';
-import {createHitEffects,surfacePoint} from './hit-effects.js?v=0.135.0';
-import {createStatusView} from './status-view.js?v=0.135.0';
-import {AILMENTS,Ailments,BEAST_DRAIN,BOSS_RULE,HUNTER_DRAIN,HUNTER_RULE,WEAPON_AILMENT,fromBits,isAilment} from './status-effects.js?v=0.135.0';
-import {ELEMENTS,attackElement,elementDamage,elementMeat,mobElement,mobElementMeat} from './elements.js?v=0.135.0';
-import {HIT_TYPES,TOUGH,WEAK,ZONES,attackAilment,bossSpheres,breakable,breakables,hitType,meatOf,mobAilment,mobMeat,partZone,usesArms,weakenPlan} from './boss-parts.js?v=0.135.0';
-import {createWounds} from './boss-wounds.js?v=0.135.0';
-import {createHitArea} from './hit-area.js?v=0.135.0';
-import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.135.0';
+import {createHitEffects,surfacePoint} from './hit-effects.js?v=0.136.0';
+import {createStatusView} from './status-view.js?v=0.136.0';
+import {AILMENTS,Ailments,BEAST_DRAIN,BOSS_RULE,HUNTER_DRAIN,HUNTER_RULE,WEAPON_AILMENT,fromBits,isAilment} from './status-effects.js?v=0.136.0';
+import {ELEMENTS,attackElement,elementDamage,elementMeat,mobElement,mobElementMeat} from './elements.js?v=0.136.0';
+import {HIT_TYPES,TOUGH,WEAK,ZONES,attackAilment,bossSpheres,breakable,breakables,hitType,meatOf,mobAilment,mobMeat,partZone,usesArms,weakenPlan} from './boss-parts.js?v=0.136.0';
+import {createWounds} from './boss-wounds.js?v=0.136.0';
+import {createHitArea} from './hit-area.js?v=0.136.0';
+import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.136.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.125.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.130.0';
-import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.135.0';
+import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.136.0';
 import {arena,hold} from './arena.js?v=0.94.0';
-import {BossEffects} from './boss-effects.js?v=0.135.0';
+import {BossEffects} from './boss-effects.js?v=0.136.0';
 import {audio,loadSounds,menuSounds,sfx,song,soundState,startAudio,volumeInputs} from './sound.js?v=0.131.0';
 import {createListener} from './listen.js?v=0.131.0';
 import {BOSS_STATS} from './boss-names.js?v=0.130.0';
 import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.82.0';
-import {BossTelegraph} from './boss-telegraph.js?v=0.135.0';
+import {BossTelegraph} from './boss-telegraph.js?v=0.136.0';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
 import {backwardLegs} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.130.2';
 import { PALM, createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.130.2';
-import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.135.0';
-import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.135.0';
-import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.135.0';
-import {activePad,createPadNav,inShell,padDown,padStick,runPadNav} from './pad-nav.js?v=0.135.0';
-import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.135.0';
-import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.135.0';
+import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.136.0';
+import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.136.0';
+import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.136.0';
+import {activePad,createPadNav,inShell,padDown,padStick,runPadNav} from './pad-nav.js?v=0.136.0';
+import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.136.0';
+import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.136.0';
 import {facetGeometry,hornGeometry} from './lib/jsm/kajutou/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.135.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.136.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -1258,7 +1258,7 @@ function hDamage(dmg,kind,fx,fz,element){
  const armored=Boolean(!poison&&cur?.armor&&H.t<=(cur.hit?.[1]??0)+.05);
  if(!poison&&(H.guard||counterGuard)){H.st=Math.max(0,H.st-16);H.stT=.55;dmg*=weaponType.guard?.mult??.5}
  if(armored)dmg*=.7;
- const fx0=skillFx();if(element)dmg*=1-clamp(fx0.res?.[element]||0,-100,90)/100;
+ const fx0=skillFx();if(element)dmg*=1-clamp(fx0.res[element]||0,-100,90)/100;
  const defense=poison?0:SLOTS.reduce((total,[slot])=>total+(armorRecipe(H.equip?.[slot],slot)?.defense||0),0)+(fx0.def||0);
  H.hp=Math.max(0,H.hp-Math.max(1,Math.round(dmg*100/(100+defense)*(1-(fx0.cut||0)/100))));sfx(!poison&&(H.guard||counterGuard)?'guard':'hurt');
  if(!poison)shake(kind==='down'?0.35:0.15);
@@ -1894,7 +1894,7 @@ function weaponAilment(base,fx){const a=weapon.status;return a?{ail:a.k,ailN:a.n
 function weaponElement(base,fx,part,beast){
  const own=weapon.element;if(!own)return null;const {name,css}=ELEMENTS[own.k];
  const meat=beast?mobElementMeat(beast.id,own.k):elementMeat(huntBoss,part,own.k,M.broken);
- return {key:own.k,css,name,big:meat>=WEAK,amount:elementDamage(own.v,base,meat)*(1+(fx.elem||0)/100)};
+ return {key:own.k,css,name,big:meat>=WEAK,amount:elementDamage(own.v,base,meat)*(1+((fx.elem||0)+(fx.elemAtk[own.k]||0))/100)};
 }
 function dealWeaponHit(part,point,base,level,stop,first=true){
  const cur=HC[H.act],mob=part.startsWith('mob:'),fx=skillFx(),type=hitType(weapon.type,cur);

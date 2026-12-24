@@ -2,12 +2,12 @@
 // 素材を一度も手に入れていないモンスターの装備は出さない（素材を使い切っても、記録が残るので消えない）。
 import {sfx} from './sound.js?v=0.131.0';
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
-import {MOB_GEAR, armorEffectRows, setBonuses, skillText, equipment, allEquipment, armorRecipe, armorSlots, bosses, canForge, currentWeapon, equipArmor,
-  equipWeapon, forge, materials, mobMaterials, progress, weaponTypes} from './progression.js?v=0.135.0';
+import {MOB_GEAR, armorEffectRows, armorResist, resistText, setBonuses, skillText, equipment, allEquipment, armorRecipe, armorSlots, bosses, canForge, currentWeapon, equipArmor,
+  equipWeapon, forge, materials, mobMaterials, progress, weaponTypes} from './progression.js?v=0.136.0';
 
-import {AILMENTS} from './status-effects.js?v=0.135.0';
-import {ELEMENTS} from './elements.js?v=0.135.0';
-import {HIT_TYPES, hitType} from './boss-parts.js?v=0.135.0';
+import {AILMENTS} from './status-effects.js?v=0.136.0';
+import {ELEMENTS} from './elements.js?v=0.136.0';
+import {HIT_TYPES, hitType} from './boss-parts.js?v=0.136.0';
 
 // 武器の状態異常の名前（なければ空）
 const ailment = item => item?.status ? AILMENTS[item.status.k].name : '';
@@ -141,7 +141,7 @@ function drawInfo(state, look = true) {
   let html = '<h4>性能（今の装備 ▶ これ）</h4><dl>';
   if (isWeapon) html += compare('攻撃', now?.attack || 0, item.attack || 0)+compare('会心率', now?.crit || 0, item.crit || 0, '%')
     +`<dt>攻撃の種類</dt><dd>${HIT_TYPES[hitType(item.type)]}</dd><dt>属性</dt><dd>${element(now) || 'なし'} ▶ ${element(item) || 'なし'}</dd><dt>状態異常</dt><dd>${ailment(now) || 'なし'} ▶ ${item.status ? `<span style="color:${AILMENTS[item.status.k].css}">${ailment(item)} ${item.status.n}</span>` : 'なし'}</dd>`;
-  else html += compare('防御', now?.defense || 0, item.defense || 0)+`<dt>スキル</dt><dd>${esc(skillText(item.skills) || 'なし')}</dd>`+seriesText(item);
+  else html += compare('防御', now?.defense || 0, item.defense || 0)+`<dt>スキル</dt><dd>${esc(skillText(item.skills) || 'なし')}</dd><dt>属性耐性</dt><dd>${resistText(armorResist(item)) || 'なし'}</dd>`+seriesText(item);
   html += '</dl>';
   if (!isWeapon) html += '<h4>これを着けた時のスキル</h4>'+effectsHTML({...state.armor, [item.slot]:item.id});
   if (!owned) html += '<h4>必要な素材</h4><ul class="mats">'+Object.entries(item.cost).map(([id, n]) => {
@@ -194,7 +194,7 @@ export function mount(host) {
   root.addEventListener('focusin', event => { const id = event.target.dataset?.item; if (id) select(id); });
   kind = currentWeapon(progress()).type || 'greatsword'; chosen = null; only = false;
   setKind(kind); rowOf(chosen)?.focus({preventScroll:true});
-  import('./forge-view.js?v=0.135.0').then(({forgeView}) => {
+  import('./forge-view.js?v=0.136.0').then(({forgeView}) => {
     if (mine !== serial || !root) return;
     view = forgeView(root.querySelector('.look canvas'), root.querySelector('.look i')); if (chosen) view.show(equipment(chosen), progress());
   }).catch(error => console.warn('見た目を出せません', error));

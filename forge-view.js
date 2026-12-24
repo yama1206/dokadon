@@ -1,9 +1,9 @@
 // ===== 鍛冶処の見た目：選んだ武器はそのまま、防具は今の装備に重ねて着せて回す =====
 import * as T from 'three';
-import {armorRecipe, armorSlots, wearSet} from './progression.js?v=0.135.0';
+import {armorRecipe, armorSlots, wearSet} from './progression.js?v=0.136.0';
 import {readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {catalog, newCharacter} from './lib/jsm/kajutou/wardrobe.js?v=0.123.0';
-import {loadWeaponModel} from './lib/jsm/kajutou/weapon-models.js?v=0.135.0';
+import {loadWeaponModel} from './lib/jsm/kajutou/weapon-models.js?v=0.136.0';
 
 export function forgeView(canvas, note) {
   const renderer = new T.WebGLRenderer({canvas, alpha:true, antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
