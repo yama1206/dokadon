@@ -50,7 +50,9 @@ export function createHitArea({scene, shape}) {
       const near = !blade && windows.length && H.t >= windows[0][0]-.12 && H.t <= windows.at(-1)[1];
       if (blade) {
         if (inside && act !== H.act) { count = 0; bladeBefore = null; }
-        if (inside) {
+        // 頭の後ろに振りかぶっている間の刃は、地面の敵に届かないので描かない
+        const raised = blade.every(p => p.y > 1.6 && (p.x-H.x)*Math.sin(H.yaw)+(p.z-H.z)*Math.cos(H.yaw) < 0);
+        if (inside && !raised) {
           act = H.act;
           if (bladeBefore) for (const k of [.75, .5, .25]) push(blade[0].clone().lerp(bladeBefore[0], k), blade[1].clone().lerp(bladeBefore[1], k));
           push(...blade); bladeBefore = blade.map(p => p.clone());

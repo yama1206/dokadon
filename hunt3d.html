@@ -135,7 +135,7 @@ import {createStatusView} from './status-view.js?v=0.133.0';
 import {AILMENTS,Ailments,BEAST_DRAIN,BOSS_RULE,HUNTER_DRAIN,HUNTER_RULE,WEAPON_AILMENT,fromBits,isAilment} from './status-effects.js?v=0.133.0';
 import {HIT_TYPES,TOUGH,WEAK,ZONES,attackAilment,bossSpheres,breakable,breakables,hitType,meatOf,mobAilment,mobMeat,partZone,usesArms,weakenPlan} from './boss-parts.js?v=0.133.0';
 import {createWounds} from './boss-wounds.js?v=0.133.0';
-import {createHitArea} from './hit-area.js?v=0.132.1';
+import {createHitArea} from './hit-area.js?v=0.133.0';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.133.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.125.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.130.0';
@@ -910,7 +910,7 @@ function hunterInit(b){Object.assign(H,b);if(H.sets)drawEq();if(H.skinned){H.J.h
  H.pose=P(H.rig,STAND);H.prev=P(H.rig,STAND);H.tmp=P(H.rig,STAND);
  H.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});hunterReset()}
 function hunterReset(){H.maxHp=150+(skillFx().hp||0);Object.assign(H,{x:0,z:-22,yaw:0,spd:0,hp:H.maxHp,hpR:H.maxHp,st:100,stT:0,drawn:false,act:'loco',t:0,ph:0,blendT:1,blendDur:0.1,charge:0,chargeT:0,kbx:0,kbz:0,inv:0,queued:null,hitDone:false,ev:{},dead:0});
- Object.assign(H,{released:false,guard:false,flow:0,flowTime:0,perfectTime:0,ailTick:0,still:0,burnRolls:0});(H.ail||=new Ailments(HUNTER_RULE)).reset();
+ Object.assign(H,{struck:new Set(),released:false,guard:false,flow:0,flowTime:0,perfectTime:0,ailTick:0,still:0,burnRolls:0});(H.ail||=new Ailments(HUNTER_RULE)).reset();
  if(FIELD){Object.assign(H,FIELD.spawn);camYaw=H.yaw}
  H.motionPlayer=createHunterMotionPlayer(H.rig.names);
  H.motionPlayback=null;
@@ -1098,7 +1098,7 @@ function hLoco(out,dt){
 function pressedBtn(I){return I.both?'both':I.tri?'tri':I.cir?'cir':I.r2?'r2':null}
 function pickMove(map,btn){let id=map?.[btn];if(id&&HC['atk_'+id]?.demonOnly&&!H.demon)id=map.tri;return id&&HC['atk_'+id]?id:null}
 function toggleDemon(){if(H.demon)H.demon=false;else if(H.st>10)hStart('atk_demon')}
-function hStart(a){const fromAtk=H.act.startsWith('atk');setAct(H,a,a==='roll'||a==='hop'?0.06:a.startsWith('atk')?(fromAtk?0.07:0.1):0.12);H.hitIdx=-1;
+function hStart(a){const fromAtk=H.act.startsWith('atk');setAct(H,a,a==='roll'||a==='hop'?0.06:a.startsWith('atk')?(fromAtk?0.07:0.1):0.12);H.hitIdx=-1;H.struck.clear();
  if(a.startsWith('atk')){const c=HC[a];H.charge=0;H.chargeT=0;H.released=false;H.drawAtk=!H.drawn;H.drawn=true;H.trail.length=0;H.queued=null;H.countered=false;
   if(H.chargeCarry&&c.hold!==undefined){H.charge=H.chargeCarry;flashCharge(H.charge)}H.chargeCarry=0;
   if(H.aiming||H.focusMode||ranged)H.yaw=camYaw;
@@ -1191,7 +1191,7 @@ function hUpdate(dt,I){hAil(dt,I);const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
  if(rate)H.t+=dt*rate;
  if(H.act.startsWith('atk')&&H.t<0.12&&ang!==null&&!ranged&&!H.aiming&&!H.focusMode){H.yaw+=clamp(wrapA(ang-H.yaw),-8*dt,8*dt)}
  if(c?.move)for(const [a,b,dist,ease=EASE.sio] of c.move){const u0=clamp((t0-a)/(b-a),0,1),u1=clamp((H.t-a)/(b-a),0,1),d=(ease(u1)-ease(u0))*dist*(H.act.startsWith('atk')?1+H.charge*0.1:H.act==='hop'?H.hopSign:1)*(H.ail.on('mud')&&['roll','hop'].includes(H.act)?.6:1);H.x+=Math.sin(H.yaw)*d;H.z+=Math.cos(H.yaw)*d}
- if(c?.hits){const i=c.hits.findIndex(w=>H.t>=w[0]&&H.t<=w[1]);if(i>=0&&i!==H.hitIdx){H.hitIdx=i;H.hitDone=false}}
+ if(c?.hits){const i=c.hits.findIndex(w=>H.t>=w[0]&&H.t<=w[1]);if(i>=0&&i!==H.hitIdx){H.hitIdx=i;H.struck.clear()}}
  if(H.act.startsWith('atk')&&H.drawAtk&&!H.inHand&&H.t>Math.min(.22,c.dur*.23))holdSword(true);
  if(H.act==='atk_demon'&&!H.demon&&H.t>=c.dur*.6){H.demon=true}
  if(H.act==='draw'){
@@ -1860,9 +1860,10 @@ const meleeReach=c=>({reach:weaponType.range/47*(c.reach||1),width:Math.min(Math
 const HITAREA=VILLAGE||enemyView?null:createHitArea({scene,shape:meleeReach});if(HITAREA)HITAREA.enabled=readHitArea();
 function updHitArea(dt){if(ranged)return;HITAREA?.update(dt,H,HC[H.act],weapon.type==='greatsword'&&!HC[H.act]?.body?[H.sword.localToWorld(V(0,0,.3)),H.sword.localToWorld(V(0,0,1.75))]:null)}
 function hitSound(guarded,level,at){if(guarded)sfx('guard',{at});else{if(ranged)sfx('arrowHit',{at});if(!ranged||level>=2)sfx(level>=2?'hitBig':'hit',{at,gain:ranged?.7:1})}}
+// first：その一振り（1本の矢）で最初に当たった相手。2体目からは、流れをためず、止まる時間も短くする
 // 武器の状態異常。1回にたまる量は、技の重さに合わせて変える
 function weaponAilment(base,fx){const a=weapon.status;return a?{ail:a.k,ailN:a.n*clamp(base/(100*weaponType.power),.5,1.6)*(1+(fx.status||0)/100)}:{}}
-function dealWeaponHit(part,point,base,level,stop){
+function dealWeaponHit(part,point,base,level,stop,first=true){
  const cur=HC[H.act],mob=part.startsWith('mob:'),fx=skillFx(),type=hitType(weapon.type,cur);
  const info={type,...weaponAilment(base,fx)},beast=mob?MOBS?.byPart(part):null;if(mob&&!beast)return;
  const meat=mob?mobMeat(beast.id,type):meatOf(huntBoss,part,type,M.broken),weak=meat>=WEAK,tough=meat<=TOUGH;
@@ -1877,23 +1878,28 @@ function dealWeaponHit(part,point,base,level,stop){
  const look=type==='blunt'?'blunt':type==='pierce'?'pierce':'slash',cls=(tough?'t ':'')+(critical?'hit c':'hit');
  if(mob){
   const res=MOBS?.damage(part,damage,H,info);if(!res)return;
-  if(weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
-  hitStop=(stop[0]+stop[1]*level)*(res.killed?1.3:.9);shake(.05+.03*level+(res.killed?.04:0));HITAREA?.struck();
+  if(first&&weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
+  hitStop=Math.max(hitStop,(stop[0]+stop[1]*level)*(res.killed?1.3:.9)*(first?1:.4));shake(.05+.03*level+(res.killed?.04:0));HITAREA?.struck();
   HITFX?.hit({point,from:V(H.x,1.2,H.z),level,weak,critical,guarded:res.guarded,killed:res.killed,look,root:res.m.o});
   dmgNum(point,res.dmg,weak&&!res.guarded,res.guarded?'g':cls);hitSound(res.guarded,level,point);return
  }
  mDamage(damage,part,info);
- if(weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
- hitStop=stop[0]+stop[1]*level;
+ if(first&&weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
+ hitStop=Math.max(hitStop,(stop[0]+stop[1]*level)*(first?1:.4));
  shake(.08+.06*level);HITAREA?.struck();
  HITFX?.hit({point,from:V(H.x,1.2,H.z),level,weak,critical,killed:M.dead,look,root:M.o,big:true});
  dmgNum(point,damage,weak,cls);hitSound(false,level,point);
 }
+// 一振りで、範囲の中の相手みんなに1回ずつ当てる（大型獣は、部位がいくつ入っても1回）。まだ当てていなければ true
+const targetOf=part=>part.startsWith('mob:')?part:'boss';
+// 相手ごとに、点（小さいほど良い）がいちばん良い部位だけを残す
+function nearest(best,part,score,at){const who=targetOf(part);if(!(best.get(who)?.score<=score))best.set(who,{part,score,at})}
+const targets=best=>[...best.values()].map(hit=>[hit.part,hit]);
+function strikeOnce(part){const who=targetOf(part);if(H.struck.has(who))return false;H.struck.add(who);return true}
 function alternateAttack(c,spheres){
  const level=H.charge, scale=weaponType.charge?.mult[Math.min(level,weaponType.charge.mult.length)-1]||1;
- H.hitDone=true;
- if(ranged)H.lastCharge=level;
  if(ranged){
+  H.hitDone=true;H.lastCharge=level;
   sfx('bowShoot',{gain:1+.1*level,rate:1-.05*level});
   const {origin,direction}=bowLine(), mesh=new T.Mesh(H.arrow||arrowGeometry,H.bladeMat);
   mesh.position.copy(origin);
@@ -1903,18 +1909,18 @@ function alternateAttack(c,spheres){
  }
  const forward=V(Math.sin(H.yaw),0,Math.cos(H.yaw)), origin=V(H.x,1.22,H.z);
  const {reach,width}=meleeReach(c);
- let best=null;
+ const best=new Map();
  for(const [part,center,radius] of spheres){
   const delta=center.clone().sub(origin), depth=delta.dot(forward);
   if(depth<0||depth>reach+radius*.55||Math.abs(delta.y)>radius+.65)continue;
-  const angle=Math.atan2(Math.abs(delta.x*forward.z-delta.z*forward.x),depth);
-  if(angle>width)continue;
-  // 届く球のうち、いちばん近くて正面にある所に当てる
-  const score=delta.length()-radius+angle*.8-partBias(part);
-  if(!best||score<best.score)best={score,part,center,radius};
+  const side=Math.abs(delta.x*forward.z-delta.z*forward.x), angle=Math.atan2(side,depth);
+  // 小型獣は、体の端が範囲に入っていれば当たる（前後と同じだけ、左右にもゆとりを見る）
+  if(angle>width&&!(part.startsWith('mob:')&&Math.hypot(side,depth)*Math.sin(angle-width)<=radius*.55))continue;
+  // 同じ相手の球がいくつも届く時は、いちばん近くて正面にある部位に当てる
+  nearest(best,part,delta.length()-radius+angle*.8-partBias(part),[center,radius]);
  }
- if(best){dealWeaponHit(best.part,surfacePoint(best.center,best.radius,origin),c.dmg[0]*scale,level,c.stop);return}
- H.hitDone=false;
+ for(const [part,{at:[center,radius]}] of targets(best))if(strikeOnce(part))
+  dealWeaponHit(part,surfacePoint(center,radius,origin),c.dmg[0]*scale,level,c.stop,H.struck.size===1);
 }
 // 矢が通った所を、うすい線で残す（当たる範囲の表示がオンの時）
 const pathG=new T.CylinderGeometry(.045,.045,1,6,24,true).translate(0,.5,0).rotateX(Math.PI/2);
@@ -1926,14 +1932,17 @@ function updateShots(dt){
  const spheres=shots.length?hitSpheres():[];
  for(let i=shots.length-1;i>=0;i--){
   const shot=shots[i], start=shot.mesh.position, step=Math.min(shot.left,dt*26);
-  let hit=null,near=Infinity;
-  for(const ball of spheres){
-   const [part,p,r]=ball;if(shot.struck.has(part))continue;
+  const reached=[]; // 貫く矢は通り道の相手みんなに、ふつうの矢はいちばん手前の1つに当たる
+  for(const [part,p,r] of spheres){
+   if(shot.struck.has(part))continue;
    const along=clamp(p.clone().sub(start).dot(shot.direction),0,step);
-   if(start.clone().addScaledVector(shot.direction,along).distanceToSquared(p)>=r*r)continue;
-   const score=rayBall(start,shot.direction,p,r)-partBias(part);if(score<near||!hit){near=score;hit=ball}
+   if(start.clone().addScaledVector(shot.direction,along).distanceToSquared(p)<r*r)reached.push({part,p,r,score:rayBall(start,shot.direction,p,r)-partBias(part)});
   }
-  if(hit){dealWeaponHit(hit[0],surfacePoint(hit[1],hit[2],start),shot.damage,shot.level,shot.stop);shot.struck.add(hit[0])}
+  reached.sort((a,b)=>a.score-b.score);const hit=reached.length>0;
+  for(const {part,p,r} of shot.pierce?reached:reached.slice(0,1)){
+   if(shot.struck.has(part))continue;
+   shot.struck.add(part);dealWeaponHit(part,surfacePoint(p,r,start),shot.damage,shot.level,shot.stop,shot.struck.size===1);
+  }
   start.addScaledVector(shot.direction,step);
   shot.left-=step;if(shot.path)shot.path.scale.z=shot.path.position.distanceTo(start);
   if(hit&&!shot.pierce||shot.left<=0||start.y<0){endPath(shot.path,shot.struck.size);scene.remove(shot.mesh);shots.splice(i,1)}
@@ -1944,11 +1953,15 @@ function hitSpheres(){const out=M.dead?[]:mSpheres();if(MOBS)out.push(...MOBS.sp
 function checkSwordHit(){const c=HC[H.act],w=c?.hits?c.hits[H.hitIdx]:c?.hit;if(!w||H.hitDone||!H.inHand)return;if(H.t<w[0]||H.t>w[1])return;
  const sw=H.sword,sph=hitSpheres();if(!sph.length)return;
  if(weapon.type!=='greatsword'||c.body){alternateAttack(c,sph);return}
- let best=null;
+ const best=new Map();
  for(let z=0.3;z<=1.75;z+=0.18){const p=sw.localToWorld(V(0,0,z)),pp=H.prevTip?H.prevTip[Math.round(z*10)]:null;
-  for(const [nm,cp,r] of sph)for(const q of pp?[p,p.clone().lerp(pp,.5)]:[p]){const d=q.distanceTo(cp);if(d<r){const score=d/r*(nm==='body'?1:.65);if(!best||score<best.score)best={score,nm,cp,r,y:p.y}}}}
- if(best){H.hitDone=true;const lv=c.hold!==undefined?H.charge:0;
-  dealWeaponHit(best.nm,surfacePoint(best.cp,best.r,V(H.x,best.y,H.z)),c.dmg[Math.min(lv,c.dmg.length-1)],lv,c.stop)}}
+  for(const [nm,cp,r] of sph){const front=(cp.x-H.x)*Math.sin(H.yaw)+(cp.z-H.z)*Math.cos(H.yaw)>0;
+   const low=front&&nm.startsWith('mob:'); // 前にいる背の低い小型獣は、刃が頭の上を通っても当たる
+   for(const q of pp?[p,...[.25,.5,.75].map(k=>p.clone().lerp(pp,k))]:[p]){
+    if(low?Math.hypot(q.x-cp.x,q.z-cp.z)<r&&Math.abs(q.y-cp.y)<r+1.3:q.distanceTo(cp)<r)nearest(best,nm,q.distanceTo(cp)/r*(nm==='body'?1:.65),[cp,r,p.y])}}}
+ const lv=c.hold!==undefined?H.charge:0;
+ for(const [nm,{at:[cp,r,y]}] of targets(best))if(strikeOnce(nm))
+  dealWeaponHit(nm,surfacePoint(cp,r,V(H.x,y,H.z)),c.dmg[Math.min(lv,c.dmg.length-1)],lv,c.stop,H.struck.size===1)}
 // 弦から手が離れている時：矢を放った後
 function bowLoose(){const c=HC[H.act];return Boolean(weaponType.bow&&c?.hit&&H.t>=c.hit[0])}
 // ===== 弓の狙い：溜めている間と、狙うボタンの間は、カメラがすぐ後ろへ寄り、矢の飛ぶ先を細い線で見せる =====
