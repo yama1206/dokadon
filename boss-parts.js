@@ -42,14 +42,14 @@ const BOSS = {
   wolf:{meat:'beast', arms:true, parts:[part('fang', '牙', 'wolf_fang'), part('claw', '前脚の爪', 'wolf_claw'), part('tail', '尻尾', 'wolf_pelt')]},
   stag_beetle:{meat:'armored', parts:[part('jaw', '大顎', 'stag_mandible'), part('shell', '背の甲殻', 'stag_shell')]},
   forest_rabbit:{meat:'beast', parts:[part('crest', '耳', 'rabbit_tuft', {chop:['y', .8]}), part('claw', '後ろ脚', 'rabbit_fur', {zone:'leg', effect:'蹴りの威力が下がる', moves:['kickBack', 'tripleHop', 'spinKick', 'moonDrop', 'sideKick', 'stomp', 'leapSlam']})]},
-  giant_frog:{meat:'soft', parts:[part('sac', '毒袋', 'toxic_gland', {zone:'neck', moves:['poison', 'venomSpit', 'poisonRing']}), part('crest', '頭のこぶ', 'toad_gland', {moves:['tongue', 'tongueSweep', 'butt', 'headLift']})]},
+  giant_frog:{meat:'soft', parts:[part('sac', '毒袋', 'toxic_gland', {zone:'neck', moves:['poison', 'venomSpit', 'poisonRing', 'tongue', 'tongueSweep']}), part('crest', '頭のこぶ', 'toad_gland', {moves:['tongue', 'tongueSweep', 'butt', 'headLift']})]},
   swamp_croc:{meat:'armored', parts:[part('fang', '牙', 'croc_scale'), part('shell', '背の鱗', 'croc_scale'), part('tail', '尻尾', 'croc_scale')]},
   mushroom:{meat:'soft', parts:[part('crest', '傘', 'king_cap', {rate:.17}), part('sac', '胞子袋', 'poison_spore', {moves:['sporeCast', 'sporeShot', 'sporeRain']})]},
   turtle:{meat:'armored', parts:[part('shell', '甲羅', 'crab_shell'), part('tail', '尻尾', 'turtle_moss', {cut:'tail1', moves:['tailSwing', 'shellSpin']})]},
   thunderEel:{meat:'soft', parts:[part('sac', '発電器官', 'thunder_core', {moves:['shockRing', 'boltLine', 'thunderFan', 'thunderRain', 'thunderRush']}), part('tail', '尾びれ', 'eel_skin', {cut:'tail3'})]},
   aquarios:{meat:'dragon', parts:[part('horn', '角', 'aqua_horn', {chop:['y', .8], moves:['cprep', 'butt', 'headLift', 'diveLeap', 'waterBreath', 'breathSweep']}), part('tail', '尻尾', 'aqua_fin')]},
   mole:{meat:'armored', arms:true, parts:[part('claw', '大爪', 'mole_claw'), part('shell', '背の結晶', 'crystal_shard')]},
-  centipede:{meat:'armored', parts:[part('fang', '毒牙', 'centi_ember'), part('shell', '晶殻', 'centi_shell'), part('tail', '尾', 'centi_shell', {cut:'seg7'})]},
+  centipede:{meat:'armored', parts:[part('fang', '毒牙', 'centi_ember', {ailment:.5, moves:[...KIND.fang.moves, 'fireBalls', 'fireSweep', 'fireRain']}), part('shell', '晶殻', 'centi_shell'), part('tail', '尾', 'centi_shell', {cut:'seg7'})]},
   grados:{meat:'armored', arms:true, parts:[part('claw', '岩腕', 'grados_ore'), part('shell', '胸の岩', 'grados_core')]},
   volcano_dragon:{meat:'dragon', parts:[part('fang', '牙', 'hell_fang'), part('wing', '翼', 'black_scale'), part('tail', '尻尾', 'black_scale')]},
   felgnas:{meat:'armored', parts:[part('horn', '角', 'felg_horn', {chop:['z', .86]}), part('shell', '熔けた甲殻', 'molten_armor')]},
@@ -100,26 +100,36 @@ export function weakenPlan(id, plan, broken) {
 // ---------- 大型獣の状態異常攻撃 ----------
 // [状態異常, たまる量]。狩人は100で発症する。技の見た目（fx）で決まる物と、技ごとに決める物
 const FX_AILMENT = [[/^venom|^poison/, ['poison', 100]], [/^thunder/, ['para', 45]], [/^(fire|lava)/, ['burn', 60]], [/^ic/, ['chill', 50]], [/^mud/, ['mud', 60]], [/^dark/, ['dark', 70]]];
+// どれも、その生き物の体や暮らしに合う物だけにする（牙と爪は出血、蹴りと角の体当たりは気絶、毒を持つ物は毒）。null＝見た目からは決めない
 const MOVE_AILMENT = {
+  meadow_bull:{headLift:['stun', 45], cprep:['stun', 40]},
+  boar:{headLift:['bleed', 50], butt:['bleed', 35]},
+  rhino:{headLift:['soft', 60], butt:['soft', 40]},
   wolf:{clawPair:['bleed', 50], biteCombo:['bleed', 50], flankBite:['bleed', 50], crossRush:['bleed', 40]},
-  stag_beetle:{jawSnap:['bleed', 45], jawSweep:['bleed', 45]},
-  forest_rabbit:{dirtKick:['dark', 60]},
-  giant_frog:{poison:['poison', 50], tongue:['soft', 50], tongueSweep:['soft', 50]},
+  stag_beetle:{jawSnap:['soft', 60], jawSweep:['soft', 45]},
+  forest_rabbit:{dirtKick:['dark', 60], kickBack:['stun', 50], spinKick:['stun', 45], sideKick:['stun', 45]},
+  giant_frog:{poison:['poison', 50], tongue:['poison', 45], tongueSweep:['poison', 45]},
+  swamp_croc:{crocBite:['bleed', 45], doubleBite:['bleed', 45], leapBite:['bleed', 50], deathRoll:['bleed', 60]},
   mushroom:{sporeCast:['poison', 45], sporeShot:['sleep', 50], sporeRain:['sleep', 45], capSpin:['sleep', 45]},
   thunderEel:{shockRing:['para', 50], boltLine:['para', 45], thunderFan:['para', 45]},
-  mole:{dirtToss:['dark', 60], crystalBolt:['para', 40]},
-  centipede:{poisonBite:['poison', 100]},
+  mole:{dirtToss:['dark', 60], clawPair:['bleed', 45], digStrike:['bleed', 40]},
+  centipede:{poisonBite:['poison', 100], coilCrush:null, fireBalls:['poison', 50], fireSweep:['poison', 50], fireRain:['poison', 45]},
   grados:{armSwings:['soft', 50], rockThrow:['soft', 40]},
+  crimson_serpent:{bite:['poison', 70]},
+  ice_ape:{claws:['stun', 40]},
+  yomi_samurai:{claws:['bleed', 50], bite:['bleed', 60], spin:['bleed', 50]},
+  abyss_spider:{bite:['para', 60], balls:['para', 45]},
   giant_scorpion:{bite:['poison', 100], balls:['dark', 50]},
   sidewinder:{bite:['poison', 100], ring:['dark', 50]},
-  abyss_spider:{bite:['para', 60]},
-  yomi_samurai:{claws:['bleed', 50], spin:['bleed', 50]},
-  cassowary:{claws:['bleed', 50]}, wolverine:{claws:['bleed', 50], bite:['bleed', 50]},
-  aquarios:{waterBreath:['chill', 45], breathSweep:['chill', 45]},
-  anteater:{tongue:['soft', 60], claws:['bleed', 45]},
+  cassowary:{toss:['bleed', 45], leap:['bleed', 50], spin:['bleed', 45]},
+  wolverine:{claws:['bleed', 50], bite:['soft', 60]},
+  marlin:{bite:['bleed', 60]},
+  anteater:{claws:['bleed', 60]},
+  musk_ox:{toss:['stun', 45], zig:['poison', 50], line:['poison', 50], star:['poison', 50], rain:['poison', 45]},
 };
 export function attackAilment(id, attackId, fx, broken = []) {
-  const found = MOVE_AILMENT[id]?.[attackId] || fx && FX_AILMENT.find(([pattern]) => pattern.test(fx))?.[1]
+  const own = MOVE_AILMENT[id]?.[attackId];
+  const found = own !== undefined ? own : fx && FX_AILMENT.find(([pattern]) => pattern.test(fx))?.[1]
     || (attackId === 'poison' ? ['poison', 50] : null);
   if (!found) return null;
   let amount = found[1];
@@ -139,9 +149,9 @@ const MOB_MEAT = {
 export const mobMeat = (id, type) => (MOB_MEAT[id]?.[ORDER.indexOf(type)] ?? 100)/100;
 export const mobMeatRow = id => ORDER.map(type => mobMeat(id, type));
 const MOB_AILMENT = {
-  poison:'worker_bee poison_frog spore_mushroom scorpion zombie sea_slug', bleed:'leech piranha cave_bat ice_mantis hedgehog echidna',
-  para:'jellyfish eel cave_spider', soft:'beetle rock_shell', burn:'magma_beetle fire_wyvern molten_beast', chill:'snow_owl ice_seal ice_beetle snow_fox',
-  dark:'wisp cursed_knight nautilus civet', sleep:'shaman', mud:'slug slime',
+  poison:'worker_bee poison_frog spore_mushroom scorpion zombie sea_slug', bleed:'forest_wolf leech piranha cave_bat ice_mantis hedgehog echidna',
+  para:'jellyfish eel cave_spider', soft:'beetle rock_shell crab', burn:'magma_beetle fire_wyvern molten_beast', chill:'snow_owl ice_seal ice_beetle snow_fox snow_monkey',
+  dark:'wisp cursed_knight nautilus civet', sleep:'shaman', mud:'slug slime', stun:'kangaroo',
 };
 const mobTable = Object.fromEntries(Object.entries(MOB_AILMENT).flatMap(([key, ids]) => ids.split(' ').map(id => [id, key])));
 export const mobAilment = id => mobTable[id] ? [mobTable[id], 40] : null;

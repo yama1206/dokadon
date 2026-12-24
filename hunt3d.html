@@ -21,6 +21,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 .dmg.w{color:#ffd23a;font-size:30px}
 .dmg.hit{animation:dmg-pop .22s ease-out}.dmg.c{font-size:36px}
 @keyframes dmg-pop{0%{transform:translate(-50%,-50%) scale(1.9)}60%{transform:translate(-50%,-50%) scale(.92)}100%{transform:translate(-50%,-50%) scale(1)}}
+.dmg small{display:block;-webkit-text-stroke:0;text-shadow:0 0 2px #000,1px 1px 1px #000,-1px -1px 1px #000,1px -1px 1px #000,-1px 1px 1px #000;text-align:center;font-size:18px;line-height:1.05}.dmg small.big{font-size:24px}
 .dmg.h{color:#8ff08a}
 .dmg.g{color:#9ab0c0;font-size:17px}
 .dmg.t{color:#b4c0cc;font-size:20px}
@@ -129,38 +130,39 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, wearSet, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
- completeMobQuest, markCleared, mobName, mobQuestTarget, armorEffects, armorEffectRows} from './progression.js?v=0.134.0';
+ completeMobQuest, markCleared, mobName, mobQuestTarget, armorEffects, armorEffectRows} from './progression.js?v=0.135.0';
 import {cameraText,readCamera,readGraphics,readHitArea,saveCamera,saveHitArea} from './game-settings.js?v=0.132.0';
-import {createHitEffects,surfacePoint} from './hit-effects.js?v=0.134.0';
-import {createStatusView} from './status-view.js?v=0.134.0';
-import {AILMENTS,Ailments,BEAST_DRAIN,BOSS_RULE,HUNTER_DRAIN,HUNTER_RULE,WEAPON_AILMENT,fromBits,isAilment} from './status-effects.js?v=0.134.0';
-import {HIT_TYPES,TOUGH,WEAK,ZONES,attackAilment,bossSpheres,breakable,breakables,hitType,meatOf,mobAilment,mobMeat,partZone,usesArms,weakenPlan} from './boss-parts.js?v=0.134.0';
-import {createWounds} from './boss-wounds.js?v=0.134.0';
-import {createHitArea} from './hit-area.js?v=0.134.0';
-import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.134.0';
+import {createHitEffects,surfacePoint} from './hit-effects.js?v=0.135.0';
+import {createStatusView} from './status-view.js?v=0.135.0';
+import {AILMENTS,Ailments,BEAST_DRAIN,BOSS_RULE,HUNTER_DRAIN,HUNTER_RULE,WEAPON_AILMENT,fromBits,isAilment} from './status-effects.js?v=0.135.0';
+import {ELEMENTS,attackElement,elementDamage,elementMeat,mobElement,mobElementMeat} from './elements.js?v=0.135.0';
+import {HIT_TYPES,TOUGH,WEAK,ZONES,attackAilment,bossSpheres,breakable,breakables,hitType,meatOf,mobAilment,mobMeat,partZone,usesArms,weakenPlan} from './boss-parts.js?v=0.135.0';
+import {createWounds} from './boss-wounds.js?v=0.135.0';
+import {createHitArea} from './hit-area.js?v=0.135.0';
+import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.135.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.125.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.130.0';
-import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.130.0';
+import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.135.0';
 import {arena,hold} from './arena.js?v=0.94.0';
-import {BossEffects} from './boss-effects.js?v=0.134.0';
+import {BossEffects} from './boss-effects.js?v=0.135.0';
 import {audio,loadSounds,menuSounds,sfx,song,soundState,startAudio,volumeInputs} from './sound.js?v=0.131.0';
 import {createListener} from './listen.js?v=0.131.0';
 import {BOSS_STATS} from './boss-names.js?v=0.130.0';
 import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.82.0';
-import {BossTelegraph} from './boss-telegraph.js?v=0.134.0';
+import {BossTelegraph} from './boss-telegraph.js?v=0.135.0';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
 import {backwardLegs} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.130.2';
 import { PALM, createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.130.2';
-import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.134.0';
-import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.134.0';
-import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.134.0';
-import {activePad,createPadNav,inShell,padDown,padStick,runPadNav} from './pad-nav.js?v=0.134.0';
-import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.134.0';
-import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.134.0';
+import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.135.0';
+import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.135.0';
+import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.135.0';
+import {activePad,createPadNav,inShell,padDown,padStick,runPadNav} from './pad-nav.js?v=0.135.0';
+import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.135.0';
+import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.135.0';
 import {facetGeometry,hornGeometry} from './lib/jsm/kajutou/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.134.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.135.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -318,7 +320,7 @@ function fitForgedBlade(sword,material,weapon){
  sword.add(blade);
 }
 
-function gearColor(item){return sharedGearColor(T,item)}
+function gearColor(item){return sharedGearColor(T,{...item,element:item.element?.k})}
 function fitWeaponShape(sword,material,weapon){
  // Keep the grip and +Z attack axis unchanged; only rebuild the silhouette.
  for(const child of sword.children)child.visible=false;
@@ -1242,7 +1244,8 @@ function hUpdate(dt,I){hAil(dt,I);const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
   if(H.t>=c.cancel&&H.queued==='roll'&&H.st>=20){H.queued=null;H.released=false;hStart(MOVESET.hop?'hop':'roll');return}}
  if(H.t>=(c?c.dur:1)){H.released=false;H.queued=null;setAct(H,'loco',0.18)}}
 function hIframe(){const c=HC[H.act];return H.dead||H.inv>0||(c?.ifr&&H.t>=c.ifr[0]&&H.t<=c.ifr[1]+(skillFx().evade||0))}
-function hDamage(dmg,kind,fx,fz){
+// element：攻撃の属性（なければ空）。skillFx の res に {fire:10} のように入れると、その分だけ減る
+function hDamage(dmg,kind,fx,fz,element){
  const poison=kind==='poison';
  if((!poison&&hIframe())||H.dead){
   if(!H.dead&&H.act==='roll'&&weaponType.perfect&&H.t<=weaponType.perfect.window)H.perfectTime=weaponType.perfect.time;
@@ -1255,7 +1258,8 @@ function hDamage(dmg,kind,fx,fz){
  const armored=Boolean(!poison&&cur?.armor&&H.t<=(cur.hit?.[1]??0)+.05);
  if(!poison&&(H.guard||counterGuard)){H.st=Math.max(0,H.st-16);H.stT=.55;dmg*=weaponType.guard?.mult??.5}
  if(armored)dmg*=.7;
- const fx0=skillFx(),defense=poison?0:SLOTS.reduce((total,[slot])=>total+(armorRecipe(H.equip?.[slot],slot)?.defense||0),0)+(fx0.def||0);
+ const fx0=skillFx();if(element)dmg*=1-clamp(fx0.res?.[element]||0,-100,90)/100;
+ const defense=poison?0:SLOTS.reduce((total,[slot])=>total+(armorRecipe(H.equip?.[slot],slot)?.defense||0),0)+(fx0.def||0);
  H.hp=Math.max(0,H.hp-Math.max(1,Math.round(dmg*100/(100+defense)*(1-(fx0.cut||0)/100))));sfx(!poison&&(H.guard||counterGuard)?'guard':'hurt');
  if(!poison)shake(kind==='down'?0.35:0.15);
  const l=Math.hypot(fx,fz)||1;if(H.inHand&&!H.drawn)holdSword(false);
@@ -1806,7 +1810,7 @@ async function initMobs(){
 function mobHud(){if(!mobQuest)return;$('mobq').style.display='block';$('mobq').textContent=`討伐 ${mobQuestTarget(mobQuest)}　${Math.min(mobKills,mobNeed)} / ${mobNeed}`}
 let mobReady=false;
 // 小型獣の攻撃を受けた時：ダメージと、その小型獣の状態異常
-function mobBite(dmg,kind,fx,fz,id){const guard=H.guard;if(!hDamage(dmg,kind,fx,fz))return false;const a=mobAilment(id);if(a)hAfflict(a[0],a[1]*(guard?.3:1));return true}
+function mobBite(dmg,kind,fx,fz,id){const guard=H.guard;if(!hDamage(dmg,kind,fx,fz,mobElement(id)))return false;const a=mobAilment(id);if(a)hAfflict(a[0],a[1]*(guard?.3:1));return true}
 // 仲間から届いた攻撃の、系統と状態異常。おかしな値は使わない
 function strikeInfo(m){const n=(v,max)=>Number.isFinite(v)?clamp(v,0,max):0;return {type:Object.hasOwn(HIT_TYPES,m.hit)?m.hit:'slash',stun:n(m.stun,200),...(isAilment(m.ail)?{ail:m.ail,ailN:n(m.ailN,60)}:{})}}
 function mobMessage(from,m){
@@ -1886,11 +1890,18 @@ function hitSound(guarded,level,at){if(guarded)sfx('guard',{at});else{if(ranged)
 // first：その一振り（1本の矢）で最初に当たった相手。2体目からは、流れをためず、止まる時間も短くする
 // 武器の状態異常。1回にたまる量は、技の重さに合わせて変える
 function weaponAilment(base,fx){const a=weapon.status;return a?{ail:a.k,ailN:a.n*clamp(base/(100*weaponType.power),.5,1.6)*(1+(fx.status||0)/100)}:{}}
+// 武器の属性：体に当たった瞬間に足されるダメージ。big＝その属性に弱い所
+function weaponElement(base,fx,part,beast){
+ const own=weapon.element;if(!own)return null;const {name,css}=ELEMENTS[own.k];
+ const meat=beast?mobElementMeat(beast.id,own.k):elementMeat(huntBoss,part,own.k,M.broken);
+ return {key:own.k,css,name,big:meat>=WEAK,amount:elementDamage(own.v,base,meat)*(1+(fx.elem||0)/100)};
+}
 function dealWeaponHit(part,point,base,level,stop,first=true){
  const cur=HC[H.act],mob=part.startsWith('mob:'),fx=skillFx(),type=hitType(weapon.type,cur);
  const info={type,...weaponAilment(base,fx)},beast=mob?MOBS?.byPart(part):null;if(mob&&!beast)return;
  const meat=mob?mobMeat(beast.id,type):meatOf(huntBoss,part,type,M.broken),weak=meat>=WEAK,tough=meat<=TOUGH;
  base*=(H.demon?1.2:1)*(H.countered?1.5:1);
+ const element=weaponElement(base,fx,part,beast);
  // 気絶のたまり：頭（小型獣はどこでも）に打撃を当てる
  if(type==='blunt'&&(mob||part==='head'))info.stun=weaponType.stun?weaponType.stun.base*(weaponType.charge?.stunMult[level-1]||1)*4:cur?.stun||30;
  const momentum=1+(weaponType.flow?.pct||0)*H.flow/100;
@@ -1899,21 +1910,23 @@ function dealWeaponHit(part,point,base,level,stop,first=true){
  if(first){H.chained=H.chainT>0;H.chainT=3}
  const asleep=!mob&&M.act==='doze',soft=!mob&&fromBits(M.ailBits||0).includes('soft');
  const critical=Math.random()*100<(weapon.crit||0)+(fx.crit||0)+(weak?fx.weak||0:0);
- const damage=Math.round(base*(1+(weapon.attack+(fx.atk||0))/100)*meat*(asleep?2:1)*(soft?1.15:1)*momentum*counter*(H.chained?1+(fx.chain||0)/100:1)*(critical?1.25+(fx.critDmg||0)/100:1)*rnd(.95,1.05)*(1+(mob?fx.minion||0:fx.boss||0)/100));
+ const state=(asleep?2:1)*(soft?1.15:1)*(1+(mob?fx.minion||0:fx.boss||0)/100),bonus=element?Math.round(element.amount*state):0;
+ const damage=bonus+Math.round(base*(1+(weapon.attack+(fx.atk||0))/100)*meat*state*momentum*counter*(H.chained?1+(fx.chain||0)/100:1)*(critical?1.25+(fx.critDmg||0)/100:1)*rnd(.95,1.05));
+ const tag=bonus?{text:element.name+bonus,css:element.css,big:element.big}:null;
  const look=type==='blunt'?'blunt':type==='pierce'?'pierce':'slash',cls=(tough?'t ':'')+(critical?'hit c':'hit');
  if(mob){
   const res=MOBS?.damage(part,damage,H,info);if(!res)return;
   if(first&&weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
   hitStop=Math.max(hitStop,(stop[0]+stop[1]*level)*(res.killed?1.3:.9)*(first?1:.4));shake(.05+.03*level+(res.killed?.04:0));HITAREA?.struck();
-  HITFX?.hit({point,from:V(H.x,1.2,H.z),level,weak,critical,guarded:res.guarded,killed:res.killed,look,root:res.m.o});
-  dmgNum(point,res.dmg,weak&&!res.guarded,res.guarded?'g':cls);hitSound(res.guarded,level,point);return
+  HITFX?.hit({point,from:V(H.x,1.2,H.z),level,weak,critical,guarded:res.guarded,killed:res.killed,look,root:res.m.o,element:element?.key});
+  dmgNum(point,res.dmg,weak&&!res.guarded,res.guarded?'g':cls,res.guarded?null:tag);hitSound(res.guarded,level,point);return
  }
  mDamage(damage,part,info);
  if(first&&weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
  hitStop=Math.max(hitStop,(stop[0]+stop[1]*level)*(first?1:.4));
  shake(.08+.06*level);HITAREA?.struck();
- HITFX?.hit({point,from:V(H.x,1.2,H.z),level,weak,critical,killed:M.dead,look,root:M.o,big:true});
- dmgNum(point,damage,weak,cls);hitSound(false,level,point);
+ HITFX?.hit({point,from:V(H.x,1.2,H.z),level,weak,critical,killed:M.dead,look,root:M.o,big:true,element:element?.key});
+ dmgNum(point,damage,weak,cls,tag);hitSound(false,level,point);
 }
 // 一振りで、範囲の中の相手みんなに1回ずつ当てる（大型獣は、部位がいくつ入っても1回）。まだ当てていなければ true
 const targetOf=part=>part.startsWith('mob:')?part:'boss';
@@ -2036,14 +2049,24 @@ function updFx(dt){for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;f.upd(f
 let trailMesh;function initTrail(){const g=new T.BufferGeometry(),N=12;g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*2*3),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(N*2*4),4));
  const idx=[];for(let i=0;i<N-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(idx);
  trailMesh=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false}));trailMesh.frustumCulled=false;scene.add(trailMesh);H.trail=[];H.trailN=N}
+// 属性の武器：大剣の軌跡に色が付き、振っている間と矢の後ろに、属性の粒がこぼれる
+const ELEMENT_TINT=weapon.element?new T.Color(ELEMENTS[weapon.element.k].color):null;let moteClock=0;
+function updMotes(dt){
+ if(!ELEMENT_TINT||!HITFX||(moteClock+=dt)<.045)return;moteClock=0;const key=weapon.element.k;
+ for(const shot of shots)HITFX.mote(shot.mesh.position,key);
+ if(!ranged&&H.inHand&&H.act.startsWith('atk'))HITFX.mote(H.sword.localToWorld(V(0,0,rnd(.4,weapon.type==='sword'||weapon.type==='dual'?1:1.6))),key);
+}
 function updTrail(){const c=HC[H.act],on=weapon.type==='greatsword'&&c&&c.hit&&H.inHand&&H.t>=c.hit[0]-0.06&&H.t<=c.hit[1]+0.08&&!(c.hold!==undefined&&H.t<=c.hold+0.001&&!H.released&&H.chargeT>0);
  if(on){H.trail.unshift([H.sword.localToWorld(V(0,0,0.45)),H.sword.localToWorld(V(0,-0.05,1.75))]);if(H.trail.length>H.trailN)H.trail.length=H.trailN}else if(H.trail.length)H.trail.pop();
  const pa=trailMesh.geometry.attributes.position,ca=trailMesh.geometry.attributes.color,N=H.trailN,lv=Math.min(3,HC[H.act]?.hold!==undefined?H.charge:0),col=[[1,1,1],[1,0.95,0.6],[1,0.75,0.35],[1,0.45,0.3]][lv];
+ if(weapon.element){const c=ELEMENT_TINT;col[0]=c.r;col[1]=c.g;col[2]=c.b}
  for(let i=0;i<N;i++){const e=H.trail[Math.min(i,H.trail.length-1)];for(let k=0;k<2;k++){const p=e?e[k]:V(0,-99,0);pa.setXYZ(i*2+k,p.x,p.y,p.z);const a=e&&i<H.trail.length?(1-i/N)*(k?0.75:0.15):0;ca.setXYZW(i*2+k,col[0],col[1],col[2],a)}}
  pa.needsUpdate=true;ca.needsUpdate=true}
 function flashCharge(lv){const el=$('chg');el.style.borderColor=['#fff','#fff6a0','#ffb040','#ff5030'][lv];el.style.boxShadow='0 0 18px '+el.style.borderColor;el.animate([{opacity:1,transform:'scale(1.6)'},{opacity:0.0,transform:'scale(0.8)'}],{duration:380});sfx('charge'+lv);
  H.bladeMat.emissive.set([0x000000,0x403010,0x603010,0x802010][lv])}
-const dmgEls=[];function dmgNum(p,n,weak,cls){const el=document.createElement('div');el.className='dmg'+(weak?' w':'')+(cls?' '+cls:'');el.textContent=n;$('hud').appendChild(el);dmgEls.push({el,p:p.clone(),t:0})}
+const dmgEls=[];function dmgNum(p,n,weak,cls,extra){const el=document.createElement('div');el.className='dmg'+(weak?' w':'')+(cls?' '+cls:'');el.textContent=n;
+ if(extra){const tag=document.createElement('small');tag.textContent=extra.text;tag.style.color=extra.css;if(extra.big)tag.className='big';el.append(tag)}
+ $('hud').appendChild(el);dmgEls.push({el,p:p.clone(),t:0})}
 function updDmg(dt){const v=V();for(let i=dmgEls.length-1;i>=0;i--){const d=dmgEls[i];d.t+=dt;d.p.y+=dt*0.8;onScreen(v.copy(d.p));d.el.style.left=(v.x*0.5+0.5)*innerWidth+'px';d.el.style.top=(-v.y*0.5+0.5)*innerHeight+'px';d.el.style.opacity=v.z<1?Math.min(1,2-d.t*2):0;if(d.t>1){d.el.remove();dmgEls.splice(i,1)}}}
 let msgT=0;function showMsg(a,b){$('msg').textContent=a;$('sub').textContent=b||'';$('msg').style.opacity=1;$('sub').style.opacity=1;msgT=1}
 
@@ -2369,7 +2392,7 @@ function showLocalHit(attack,area,progress){
  }
  const x=area.kind==='lane'?T.MathUtils.lerp(area.x,area.endX,progress):area.x;
  const z=area.kind==='lane'?T.MathUtils.lerp(area.z,area.endZ,progress):area.z;
- const guard=H.guard,hit=hDamage(attack.damage,attack.kind,H.x-x,H.z-z);
+ const guard=H.guard,hit=hDamage(attack.damage,attack.kind,H.x-x,H.z-z,attackElement(attack.fx));
  if(hit){const a=attackAilment(huntBoss,attack.attackId,attack.fx,M.broken);if(a)hAfflict(a[0],a[1]*(guard?.3:1))}
  if(hit&&attack.kind==='poison')dmgNum(V(H.x,1.2,H.z),attack.damage,false);
  return hit;
@@ -2607,7 +2630,7 @@ function step(dt){const menu=paused||VUI?.busy()||cloudBox();readInput(dt);NAV.u
  if(!authoredHunter&&weapon.type==='greatsword'&&H.inHand&&!['cover','down'].includes(H.act)&&!H.dead){const tg=H.sword.localToWorld(V(0,0,-0.2)),pole=H.J.chest.localToWorld(V(0.6,-0.5,-0.25));ik2(H.J.uArmL,H.J.fArmL,H.la||0.29,H.lf||0.26,tg,pole);H.J.handL.quaternion.identity();H.J.handL.updateMatrixWorld(true)}
  if(!hs){checkSwordHit();updateShots(adt)}
  if(!VILLAGE){syncBattle(dt);bossView();statusView(dt)}
- updHitArea(dt);updTrail();updFx(dt);HITFX?.update(dt);updCam(dt);updDmg(dt);
+ updHitArea(dt);updTrail();updFx(dt);HITFX?.update(dt);updMotes(dt);updCam(dt);updDmg(dt);
  // HUD
  $('hp').lastChild.style.width=H.hp/H.maxHp*100+'%';H.hpR+=(H.hp-H.hpR)*Math.min(1,dt*2);$('hp').firstChild.style.width=H.hpR/H.maxHp*100+'%';$('st').firstChild.style.width=H.st+'%';
  if(M.seen||M.aggro)$('name').style.opacity=1;

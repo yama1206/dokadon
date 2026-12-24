@@ -34,7 +34,7 @@ h2{font-size:13px;color:#d6b176;letter-spacing:.08em;margin:0 0 10px}
 .play{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}.play button{padding:7px 3px;font-size:13px}
 .play select{padding:7px 3px;font-size:13px;min-width:0}
 .meat{width:100%;border-collapse:collapse;font-size:13px;text-align:center}.meat th{color:#aab4c3;font-weight:normal;padding:3px}.meat td{border-top:1px solid #303745;padding:4px}.meat .weak{color:#ffb27a;font-weight:bold}.meat .tough{color:#8fa9c4}
-#parts{margin:8px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.7}
+#emeat{margin-top:8px}#parts{margin:8px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -45,16 +45,17 @@ h2{font-size:13px;color:#d6b176;letter-spacing:.08em;margin:0 0 10px}
 <section><h2>敵をえらぶ</h2><div class="nav"><button id="prev" aria-label="前の敵">‹</button><select id="enemies" aria-label="敵"></select><button id="next" aria-label="次の敵">›</button></div><p id="count"></p><div class="tabs" id="tabs"></div><div class="list" id="list"></div></section>
 <section><h2>動き</h2><div class="motions" id="motions"></div><div class="play"><button id="pause" aria-pressed="false">止める</button><button id="nudge">コマ送り</button><select id="speed" aria-label="再生の速さ"><option value="1">ふつう</option><option value="0.5">半分の速さ</option><option value="0.25">ゆっくり</option></select></div></section>
 <section><h2>見る向き</h2><div class="controls"><button data-yaw="0">正面</button><button data-yaw="0.785">ななめ</button><button data-yaw="1.5708">真横</button><button data-yaw="3.1416">背面</button><button data-yaw="0" data-pitch="1.45">真上</button><button id="auto" aria-pressed="false">自動回転</button></div><div class="range"><label for="zoom">拡大</label><input id="zoom" type="range" min="0.5" max="5" step="0.05" value="1"><output id="zoom-value">1.00×</output></div></section>
-<section><h2>弱点と部位</h2><table class="meat" id="meat"></table><ul id="parts"></ul></section>
+<section><h2>弱点と部位</h2><table class="meat" id="meat"></table><table class="meat" id="emeat"></table><ul id="parts"></ul></section>
 <section><h2>表示</h2><div class="actions"><button id="compare" aria-pressed="false">狩人と比べる</button><button id="field" aria-pressed="false">狩場で見る</button></div><div class="actions"><button id="share">確認リンクをコピー</button><a id="hunt" class="button" style="text-align:center">実際に戦う</a></div></section>
 <p class="note">ゲームの狩りと同じ3Dモデル・同じ動きを表示します。見るだけなので、セーブや素材には影響しません。確認リンクには、敵・動き・向き・拡大が入ります。</p>
 </div></main>
 <script type="module">
-import {runPadNav} from './pad-nav.js?v=0.134.0';
-import {STAGES, MOB_QUESTS, mobName, bosses} from './progression.js?v=0.134.0';
-import {AILMENTS} from './status-effects.js?v=0.134.0';
-import {HIT_TYPES, TOUGH, WEAK, bossAilments, breakables, meatOf, mobAilment, mobMeat, zoneName, ZONES} from './boss-parts.js?v=0.134.0';
-import {MOVES} from './boss-moves.js?v=0.130.0';
+import {runPadNav} from './pad-nav.js?v=0.135.0';
+import {STAGES, MOB_QUESTS, mobName, bosses} from './progression.js?v=0.135.0';
+import {AILMENTS} from './status-effects.js?v=0.135.0';
+import {ELEMENTS, bossElements, elementMeat, mobElement, mobElementMeat} from './elements.js?v=0.135.0';
+import {HIT_TYPES, TOUGH, WEAK, bossAilments, breakables, meatOf, mobAilment, mobMeat, zoneName, ZONES} from './boss-parts.js?v=0.135.0';
+import {MOVES} from './boss-moves.js?v=0.135.0';
 import {BOSS_NAMES} from './boss-names.js';
 const VER='0.82.0',$=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 const enemies=STAGES.flatMap(stage=>[
@@ -94,8 +95,12 @@ function drawParts(e,zones=[]){
  const types=Object.keys(HIT_TYPES),line=(tag,texts)=>{const tr=document.createElement('tr');texts.forEach((v,i)=>{const td=document.createElement(i?tag:'th');td.textContent=typeof v==='number'?Math.round(v*100):v;if(typeof v==='number')td.className=v>=WEAK?'weak':v<=TOUGH?'tough':'';tr.append(td)});return tr};
  const rows=e.boss?Object.keys(ZONES).filter(zone=>zones.includes(zone)).map(zone=>[zoneName(e.id,zone),...types.map(t=>meatOf(e.id,zone,t,[]))]):[['全身',...types.map(t=>mobMeat(e.id,t))]];
  $('meat').replaceChildren(line('th',['部位',...types.map(t=>HIT_TYPES[t])]),...rows.map(r=>line('td',r)));
+ const kinds=Object.keys(ELEMENTS),erows=e.boss?Object.keys(ZONES).filter(zone=>zones.includes(zone)).map(zone=>[zoneName(e.id,zone),...kinds.map(k=>elementMeat(e.id,zone,k,[]))]):[['全身',...kinds.map(k=>mobElementMeat(e.id,k))]];
+ $('emeat').replaceChildren(line('th',['属性',...kinds.map(k=>ELEMENTS[k].name)]),...erows.map(r=>line('td',r)));
  const notes=e.boss?breakables(e.id).map(p=>`${p.cut?'切れる':'壊せる'}：${p.name}${p.need?`（${HIT_TYPES[p.need]}だけ）`:''}${p.effect?'　'+p.effect:''}`):[];
  const ailments=e.boss?bossAilments(e.id,MOVES[e.id]):[mobAilment(e.id)?.[0]].filter(Boolean);
+ const power=e.boss?bossElements(MOVES[e.id]):[mobElement(e.id)].filter(Boolean);
+ notes.push('使ってくる属性：'+(power.map(k=>ELEMENTS[k].name).join('・')||'なし'));
  notes.push('使ってくる状態異常：'+(ailments.map(k=>AILMENTS[k].name).join('・')||'なし'));
  $('parts').replaceChildren(...notes.map(text=>{const li=document.createElement('li');li.textContent=text;return li}));
 }

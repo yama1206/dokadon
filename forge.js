@@ -3,13 +3,15 @@
 import {sfx} from './sound.js?v=0.131.0';
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
 import {MOB_GEAR, armorEffectRows, setBonuses, skillText, equipment, allEquipment, armorRecipe, armorSlots, bosses, canForge, currentWeapon, equipArmor,
-  equipWeapon, forge, materials, mobMaterials, progress, weaponTypes} from './progression.js?v=0.134.0';
+  equipWeapon, forge, materials, mobMaterials, progress, weaponTypes} from './progression.js?v=0.135.0';
 
-import {AILMENTS} from './status-effects.js?v=0.134.0';
-import {HIT_TYPES, hitType} from './boss-parts.js?v=0.134.0';
+import {AILMENTS} from './status-effects.js?v=0.135.0';
+import {ELEMENTS} from './elements.js?v=0.135.0';
+import {HIT_TYPES, hitType} from './boss-parts.js?v=0.135.0';
 
 // 武器の状態異常の名前（なければ空）
 const ailment = item => item?.status ? AILMENTS[item.status.k].name : '';
+const element = item => item?.element ? `<span style="color:${ELEMENTS[item.element.k].css}">${ELEMENTS[item.element.k].name} ${item.element.v}</span>` : '';
 const KINDS = ['greatsword', 'tachi', 'sword', 'dual', 'hammer', 'lance', 'bow', 'armor'];
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICON = {
@@ -115,7 +117,7 @@ function drawList(state) {
   } else for (const group of all) for (const item of group.items) {
     if (item.type !== kind || item.slot !== 'weapon' || !listed(state, item)) continue;
     inKind.push(item); const [c, text] = status(state, item);
-    html += `<button type="button" class="item" data-item="${item.id}">${ICON[kind]}<b>${esc(item.name)}<small>${esc(group.name)}　攻撃 +${item.attack || 0}${item.crit ? `　会心 ${item.crit}%` : ''}${item.status ? `　<span style="color:${AILMENTS[item.status.k].css}">${ailment(item)}</span>` : ''}</small></b><span class="mark ${c}">${text}</span></button>`;
+    html += `<button type="button" class="item" data-item="${item.id}">${ICON[kind]}<b>${esc(item.name)}<small>${esc(group.name)}　攻撃 +${item.attack || 0}${item.crit ? `　会心 ${item.crit}%` : ''}${item.element ? '　'+element(item) : ''}${item.status ? `　<span style="color:${AILMENTS[item.status.k].css}">${ailment(item)}</span>` : ''}</small></b><span class="mark ${c}">${text}</span></button>`;
   }
   if (!inKind.length) html += `<p>${only ? '今つくれる物はありません。' : '狩りで素材を手に入れると、ここに装備がならびます。'}</p>`;
   list.innerHTML = html; list.scrollTop = at;
@@ -138,7 +140,7 @@ function drawInfo(state, look = true) {
   box.querySelector('.title').innerHTML = `${ICON[isWeapon ? item.type : item.slot]}<b>${esc(item.name)}</b><span class="mark ${c}">${text}</span>`;
   let html = '<h4>性能（今の装備 ▶ これ）</h4><dl>';
   if (isWeapon) html += compare('攻撃', now?.attack || 0, item.attack || 0)+compare('会心率', now?.crit || 0, item.crit || 0, '%')
-    +`<dt>攻撃の種類</dt><dd>${HIT_TYPES[hitType(item.type)]}</dd><dt>状態異常</dt><dd>${ailment(now) || 'なし'} ▶ ${item.status ? `<span style="color:${AILMENTS[item.status.k].css}">${ailment(item)} ${item.status.n}</span>` : 'なし'}</dd>`;
+    +`<dt>攻撃の種類</dt><dd>${HIT_TYPES[hitType(item.type)]}</dd><dt>属性</dt><dd>${element(now) || 'なし'} ▶ ${element(item) || 'なし'}</dd><dt>状態異常</dt><dd>${ailment(now) || 'なし'} ▶ ${item.status ? `<span style="color:${AILMENTS[item.status.k].css}">${ailment(item)} ${item.status.n}</span>` : 'なし'}</dd>`;
   else html += compare('防御', now?.defense || 0, item.defense || 0)+`<dt>スキル</dt><dd>${esc(skillText(item.skills) || 'なし')}</dd>`+seriesText(item);
   html += '</dl>';
   if (!isWeapon) html += '<h4>これを着けた時のスキル</h4>'+effectsHTML({...state.armor, [item.slot]:item.id});
@@ -192,7 +194,7 @@ export function mount(host) {
   root.addEventListener('focusin', event => { const id = event.target.dataset?.item; if (id) select(id); });
   kind = currentWeapon(progress()).type || 'greatsword'; chosen = null; only = false;
   setKind(kind); rowOf(chosen)?.focus({preventScroll:true});
-  import('./forge-view.js?v=0.134.0').then(({forgeView}) => {
+  import('./forge-view.js?v=0.135.0').then(({forgeView}) => {
     if (mine !== serial || !root) return;
     view = forgeView(root.querySelector('.look canvas'), root.querySelector('.look i')); if (chosen) view.show(equipment(chosen), progress());
   }).catch(error => console.warn('見た目を出せません', error));

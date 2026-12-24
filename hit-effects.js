@@ -1,6 +1,7 @@
 // ===== 攻撃が当たった時の見た目：閃光・切り傷・火花・輪・体が光る・体が震える =====
 // 見た目だけ。ダメージ・当たり判定・通信には関わらない。
 import * as T from 'three';
+import {ELEMENTS} from './elements.js?v=0.135.0';
 
 const plane = new T.PlaneGeometry(1, 1), shard = new T.SphereGeometry(1, 6, 4);
 const WHITE = new T.Color(1, 1, 1);
@@ -37,10 +38,31 @@ const hoop = rgb => picture(256, (g, s) => {
   for (const [width, style] of [[26, `rgba(${rgb},.55)`], [9, '#fff8e0']]) { g.lineWidth = width; g.strokeStyle = style; g.beginPath(); g.arc(s/2, s/2, s*.42, 0, 7); g.stroke(); }
 });
 
+// 属性ごとの絵：炎の舌・水のしぶき・稲妻・氷の結晶・冥の渦
+const EMBLEM = {
+  fire(g, m) { for (const [k, w] of [[1, .3], [.68, .18]]) for (let i = 0; i < 7; i++) { const a = i*Math.PI*2/7, r = m*k*(i%2 ? .72 : .95); g.beginPath(); g.moveTo(Math.cos(a-w)*m*.2, Math.sin(a-w)*m*.2); g.quadraticCurveTo(Math.cos(a-w)*r*.7, Math.sin(a-w)*r*.7, Math.cos(a+w)*r, Math.sin(a+w)*r); g.quadraticCurveTo(Math.cos(a+w)*r*.4, Math.sin(a+w)*r*.4, Math.cos(a+w)*m*.2, Math.sin(a+w)*m*.2); g.fill(); } },
+  water(g, m) { for (let i = 0; i < 10; i++) { const a = i*Math.PI/5+.2, r = m*(i%2 ? .62 : .86); g.beginPath(); g.ellipse(Math.cos(a)*r, Math.sin(a)*r, m*(i%2 ? .13 : .1), m*.055, a, 0, 7); g.fill(); } g.beginPath(); g.arc(0, 0, m*.42, 0, 7); g.stroke(); },
+  thunder(g, m) { for (let i = 0; i < 5; i++) { const a = i*Math.PI*2/5; g.beginPath(); g.moveTo(0, 0); for (const [r, d] of [[.32, .3], [.46, -.22], [.7, .2], [.95, -.02]]) g.lineTo(Math.cos(a+d)*m*r, Math.sin(a+d)*m*r); g.stroke(); } },
+  ice(g, m) { for (let i = 0; i < 6; i++) { g.save(); g.rotate(i*Math.PI/3); g.beginPath(); g.moveTo(0, 0); g.lineTo(m*.92, 0); g.moveTo(m*.5, 0); g.lineTo(m*.7, m*.2); g.moveTo(m*.5, 0); g.lineTo(m*.7, -m*.2); g.stroke(); g.restore(); } },
+  mei(g, m) { for (let i = 0; i < 3; i++) { g.beginPath(); for (let k = 0; k <= 24; k++) { const a = i*Math.PI*2/3+k*.13, r = m*(.18+k*.032); g.lineTo(Math.cos(a)*r, Math.sin(a)*r); } g.stroke(); } },
+};
+const emblem = (key, css) => picture(256, (g, s) => {
+  g.translate(s/2, s/2); g.lineCap = g.lineJoin = 'round';
+  for (const [width, style] of [[22, key === 'mei' ? '#2a0a5cb0' : css+'90'], [11, css], [4, '#ffffff']]) { g.lineWidth = width; g.strokeStyle = g.fillStyle = style; if (key === 'fire' && width === 4) { g.globalAlpha = .55; g.scale(.6, .6); } EMBLEM[key](g, s*.46); }
+});
+
 export function createHitEffects({addFx, cam, weapon}) {
   const art = {}, kind = KIND[weapon] || 'slash';
   for (const [name, rgb] of Object.entries(COLORS)) art[name] = {star:star(rgb, 8, .2), needle:star(rgb, 4, .1), cut:cut(rgb), hoop:hoop(rgb), color:new T.Color(`rgb(${rgb})`)};
-  const rnd = (a, b) => a+Math.random()*(b-a);
+  const rnd = (a, b) => a+Math.random()*(b-a), marks = {}, tint = Object.fromEntries(Object.entries(ELEMENTS).map(([key, one]) => [key, {color:new T.Color(one.color)}]));
+  const RISE = {fire:2.4, water:-9, thunder:0, ice:-3, mei:1.2}; // 粒が上がる・落ちる速さの変わり方
+  // 武器や矢からこぼれる、属性の粒
+  function mote(point, key) {
+    const m = new T.Mesh(shard, new T.MeshBasicMaterial({color:tint[key].color, transparent:true, depthWrite:false, fog:false, toneMapped:false}));
+    m.position.copy(point); m.position.x += rnd(-.06, .06); m.position.z += rnd(-.06, .06); m.renderOrder = 7;
+    let rise = rnd(-.2, .4); const size = rnd(.025, .05); m.scale.setScalar(size);
+    addFx(m, rnd(.25, .45), (f, dt) => { rise += RISE[key]*dt; m.position.y += rise*dt; m.scale.setScalar(size*(1-f.t/f.life)+.001); m.material.opacity = 1-f.t/f.life; });
+  }
   // カメラの方を向く板。体の中にうまらないよう、いつも手前に描く
   function board(map, point, angle, life, size) {
     const m = new T.Mesh(plane, new T.MeshBasicMaterial({map, transparent:true, depthTest:false, depthWrite:false, fog:false, toneMapped:false, side:T.DoubleSide}));
@@ -87,8 +109,9 @@ export function createHitEffects({addFx, cam, weapon}) {
 
   let shiver = 0, clock = 0;
   return {
+    mote,
     // point：当たった所、from：攻撃した人の位置、level：ための段階、root：相手の体
-    hit({point, from, level = 0, weak = false, critical = false, guarded = false, killed = false, look, root, big = false}) {
+    hit({point, from, level = 0, weak = false, critical = false, guarded = false, killed = false, look, root, big = false, element}) {
       const colors = art[guarded ? 'guard' : weak ? 'weak' : 'normal'], way = look || kind;
       const power = (guarded ? .65 : 1)*(1+.22*level)*(weak ? 1.15 : 1)*(critical ? 1.2 : 1)*(killed ? 1.3 : 1);
       const away = from.clone().sub(point).setY(0).normalize(), turn = rnd(0, Math.PI);
@@ -99,6 +122,11 @@ export function createHitEffects({addFx, cam, weapon}) {
       }
       if (way === 'blunt' || level >= 2 || killed || critical) board(colors.hoop, point, 0, .3, u => { const s = power*(.5+2.3*Math.sqrt(u)); return [s, s, (1-u)*.9]; });
       streaks(point, away, Math.round((guarded ? 5 : 11+level*4)*(killed ? 1.5 : 1)), Math.min(1.7, power), colors);
+      if (element) {
+        const art = marks[element] ||= emblem(element, ELEMENTS[element].css), turn = rnd(0, 6.3);
+        board(art, point, element === 'fire' ? 0 : turn, .3, u => { const s = power*(.8+1.5*Math.sqrt(u)); return [s, s, u < .45 ? 1 : (1-u)/.55]; });
+        streaks(point, away, guarded ? 3 : 8, Math.min(1.5, power), tint[element]);
+      }
       if (root && !guarded) flash(root, .1+.02*level);
       if (big) shiver = Math.max(shiver, .05+.02*level);
     },

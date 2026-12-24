@@ -1,8 +1,9 @@
 import {BOSS_NAMES, BOSS_STATS} from './boss-names.js?v=0.130.0';
 import {STAGES, WORLD} from './world.js?v=0.130.0';
 import {addWorldGear, replaceMissing} from './world-gear.js?v=0.130.0';
-import {WEAPON_AILMENT} from './status-effects.js?v=0.134.0';
-import {breakable} from './boss-parts.js?v=0.134.0';
+import {WEAPON_AILMENT} from './status-effects.js?v=0.135.0';
+import {weaponPower} from './elements.js?v=0.135.0';
+import {breakable} from './boss-parts.js?v=0.135.0';
 export {STAGES};
 import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 export const saveKey = 'kajutou3d_forge_v1';
@@ -48,7 +49,7 @@ for (const [id, item] of Object.entries({...gear.weapons, ...gear.armor})) {
   const set = gear.indexes.armorSetsByPiece[id]?.[0] || (gear.armor[id] && id.startsWith('croc_') ? 'croc' : undefined);
   all.set(id, {id, name:item.name, slot:slots[item.slot] || item.slot, type:item.wtype,
     attack:item.atk, crit:item.crit, defense:item.def, modelSet:item.look || modelSets[set],
-    element:item.el?.k, boss:item.boss, ...(item.st ? {status:{k:WEAPON_AILMENT[item.st.k], n:item.st.buildup}} : {}), skills:item.skills, cost:sourceRecipe?.cost ?? null});
+    ...(item.el ? {element:item.el} : {}), boss:item.boss, ...(item.st ? {status:{k:WEAPON_AILMENT[item.st.k], n:item.st.buildup}} : {}), skills:item.skills, cost:sourceRecipe?.cost ?? null});
 }
 for (const [id, recipe] of legacyRecipes) {
   all.set(id, {...all.get(id), ...recipe, type:recipe.slot === 'weapon' ? 'greatsword' : undefined});
@@ -61,14 +62,7 @@ const clothSeries = [
 ];
 for (const [id, name, slot, defense, cost] of clothSeries) all.set(id, {...all.get(id), id, name, slot, defense, cost, modelSet:'cloth'});
 for (const id of ['leather_cap','leather_vest','leather_gloves','leather_belt','leather_boots']) all.get(id).modelSet = 'leather';
-// ===== 状態異常の武器（たまりやすさ n は試しの数値。docs/GAME_DESIGN.md の7） =====
-// もんだんのデータに状態異常がない武器は、元の獣に合わせて決める
-const bossAilment = {boar:['mud',8], wolf:['bleed',12], stag_beetle:['soft',12], turtle:['mud',12], aquarios:['chill',12], thunderEel:['para',12],
-  mole:['bleed',12], grados:['soft',14], volcano_dragon:['burn',16], felgnas:['burn',14], crimson_serpent:['burn',14], fire_griffon:['burn',14], fire_phoenix:['burn',14],
-  ice_ape:['chill',14], ice_bear:['chill',14], ice_deer:['chill',14], frost_wyvern:['chill',15], frost_cat:['chill',14], eternal_beast:['chill',14],
-  yomi_samurai:['bleed',14], black_wolf:['bleed',14], bone_dragon:['dark',14], headless_knight:['dark',14], giant_scorpion:['poison',18], sidewinder:['para',14], marlin:['para',14],
-  cassowary:['bleed',14], wolverine:['bleed',14], manta:['chill',14], anteater:['soft',14], musk_ox:['dark',14]};
-const itemAilment = {beast_lance:['bleed',8], beast_db:['bleed',8], croc_tachi:['mud',14], frog_lance:['poison',12]};
+// ===== 属性・状態異常の武器（どの獣が何を持つかは elements.js の BEAST_POWER。数値は試し。docs/GAME_DESIGN.md の7と9） =====
 // 禍獣討伐録だけの武器：[id の頭, 名前, 状態異常, たまりやすさ, 攻撃, 素材, 種類, 大型獣]
 const kinds = {sword:['sword','剣',8], greatsword:['gs','大剣',4], tachi:['tachi','太刀',10], dual:['dual','双剣',12], hammer:['hammer','槌',2], lance:['lance','槍',8], bow:['bow','弓',10]};
 for (const [key, label, k, n, attack, cost, types, boss] of [
@@ -79,9 +73,12 @@ for (const [key, label, k, n, attack, cost, types, boss] of [
   const [tail, word, crit] = kinds[type], id = key+'_'+tail;
   all.set(id, {id, name:label+word, slot:'weapon', type, attack, crit, status:{k, n}, cost, ...(boss ? {boss} : {})});
 }
+// もんだんのデータより、元の獣に合う属性・状態異常を優先する
 for (const item of all.values()) {
-  const own = item.slot === 'weapon' && (itemAilment[item.id] || !item.status && bossAilment[item.boss]);
-  if (own) item.status = {k:own[0], n:own[1]};
+  const power = item.slot === 'weapon' && !item.id.startsWith('shroom_') && weaponPower(item);
+  if (!power) continue;
+  if (power.element) item.element = power.element; else delete item.element;
+  if (power.status) item.status = power.status; else delete item.status;
 }
 
 // 鉄の武器は最初から全種類持っている（作らなくてよい）
