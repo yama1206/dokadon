@@ -6,7 +6,7 @@ import {hold} from './arena.js?v=0.94.0';
 import {createBeasts} from './mob-beasts.js?v=0.81.1';
 import {createShore} from './mob-shore.js?v=0.129.0';
 import {WORLD} from './world.js?v=0.130.0';
-import {Ailments, BEAST_DRAIN, MOB_RULE, fromBits, validBits} from './status-effects.js?v=0.133.0';
+import {Ailments, BEAST_DRAIN, MOB_RULE, fromBits, validBits} from './status-effects.js?v=0.134.0';
 import {createMobRigs} from './mob-rigs.js?v=0.130.0';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
