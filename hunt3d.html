@@ -17,8 +17,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 #help[hidden]{display:none}#help{max-width:calc(100% - 300px);position:absolute;left:calc(env(safe-area-inset-left,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);font-size:13px;opacity:.85;line-height:1.55}
 #ver{position:absolute;right:calc(env(safe-area-inset-right,0px) + 44px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);font-size:11px;opacity:.6}
 #chg{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:4px solid #fff;opacity:0;box-shadow:0 0 12px #fff}
-.dmg{position:absolute;font:bold 22px sans-serif;color:#fff;-webkit-text-stroke:1px #000;transform:translate(-50%,-50%);white-space:nowrap}
-.dmg.w{color:#ffd23a;font-size:26px}
+.dmg{position:absolute;font:bold 25px sans-serif;color:#fff;-webkit-text-stroke:1px #000;transform:translate(-50%,-50%);white-space:nowrap}
+.dmg.w{color:#ffd23a;font-size:30px}
+.dmg.hit{animation:dmg-pop .22s ease-out}.dmg.c{font-size:36px}
+@keyframes dmg-pop{0%{transform:translate(-50%,-50%) scale(1.9)}60%{transform:translate(-50%,-50%) scale(.92)}100%{transform:translate(-50%,-50%) scale(1)}}
 .dmg.h{color:#8ff08a}
 .dmg.g{color:#9ab0c0;font-size:17px}
 #mobq{position:absolute;top:44px;left:50%;transform:translateX(-50%);font-size:17px;letter-spacing:.08em;color:#ffe9a8;display:none}
@@ -66,6 +68,7 @@ body:has(#tc.on) #ver{right:auto;left:50%;transform:translateX(-50%);bottom:2px}
 .eq-status{margin:0;color:#ffceaa;font-size:13px}
 .eq-status:empty{display:none}
 #cam-far-control{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#cam-far{flex:1 1 120px;min-height:36px;accent-color:#d8a850}#cam-far-text{min-width:7.5em}
+#hit-area-control{flex:none;display:flex;align-items:center;gap:10px;min-height:36px}#hit-area{width:22px;height:22px;margin:0;accent-color:#d8a850}
 .volumes{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) 4em;align-items:center;gap:4px 10px}.volumes input{min-width:0;min-height:36px;accent-color:#d8a850}
 #pause-actions{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #896338;padding-top:10px}
 #pause-actions button,.eq-back{padding-inline:12px}
@@ -102,7 +105,7 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
  <label id="shield-look-control" hidden><input id="shield-look" type="checkbox">左手に盾を装備</label>
  <label id="cam-far-control">カメラの距離 <input id="cam-far" type="range" min="60" max="160" step="10"><output id="cam-far-text" for="cam-far"></output></label>
  <div class="volumes"><label for="vol-bgm">BGM</label><input id="vol-bgm" type="range" data-sound="bgm"><output for="vol-bgm"></output><label for="vol-sfx">効果音</label><input id="vol-sfx" type="range" data-sound="sfx"><output for="vol-sfx"></output></div>
- <div id="pause-actions"><button id="pzc">続ける</button><button id="pzk" type="button">操作の設定</button><button id="pzr">はじめから</button><button id="pzv">里へ帰還</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具目録</button><button id="pzweapon" type="button">武器目録</button></div>
+ <div id="pause-actions"><button id="pzc">続ける</button><button id="pzk" type="button">操作の設定</button><button id="pzr">はじめから</button><button id="pzv">里へ帰還</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具目録</button><button id="pzweapon" type="button">武器目録</button><label id="hit-area-control"><input id="hit-area" type="checkbox">攻撃が当たる範囲を色で見せる</label></div>
  <p id="pause-help"></p><p id="song-credit">音楽：<a href="https://peritune.com/" target="_blank" rel="noopener" data-se="none">PeriTune</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener" data-se="none">CC BY 4.0</a>）</p>
 </section></div>
 <div id="attack-warning" style="position:fixed;top:73px;left:50%;transform:translateX(-50%);z-index:5;background:#590f17e8;color:#fff3d6;padding:7px 13px;border-radius:5px;pointer-events:none" hidden></div>
@@ -119,7 +122,9 @@ import * as THREE from 'three';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, wearSet, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.130.0';
-import {cameraText,readCamera,readGraphics,saveCamera} from './game-settings.js?v=0.131.0';
+import {cameraText,readCamera,readGraphics,readHitArea,saveCamera,saveHitArea} from './game-settings.js?v=0.132.0';
+import {createHitEffects,surfacePoint} from './hit-effects.js?v=0.132.0';
+import {createHitArea} from './hit-area.js?v=0.132.0';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.94.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.125.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.130.0';
@@ -143,7 +148,7 @@ import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-mod
 import {facetGeometry,hornGeometry} from './lib/jsm/kajutou/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.131.0',$=id=>document.getElementById(id);
+const T=THREE,VER='0.132.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -1753,6 +1758,11 @@ function shake(a){shakeA=Math.max(shakeA,a)}
 const shots=[];
 const arrowGeometry=new T.ConeGeometry(.04,.37,5).rotateX(Math.PI/2);
 
+// 当たった時の見た目（hit-effects.js）と、攻撃が当たる範囲の表示（hit-area.js）。村では作らない
+const HITFX=VILLAGE||enemyView?null:createHitEffects({addFx,cam,weapon:weapon.type});
+const meleeReach=c=>({reach:weaponType.range/47*(c.reach||1),width:Math.min(Math.PI,weaponType.arc/2*(c.arc||1))});
+const HITAREA=VILLAGE||enemyView?null:createHitArea({scene,shape:meleeReach});if(HITAREA)HITAREA.enabled=readHitArea();
+function updHitArea(dt){if(ranged)return;HITAREA?.update(dt,H,HC[H.act],weapon.type==='greatsword'?[H.sword.localToWorld(V(0,0,.3)),H.sword.localToWorld(V(0,0,1.75))]:null)}
 function hitSound(guarded,level,at){if(guarded)sfx('guard',{at});else{if(ranged)sfx('arrowHit',{at});if(!ranged||level>=2)sfx(level>=2?'hitBig':'hit',{at,gain:ranged?.7:1})}}
 function dealWeaponHit(part,point,base,level,stop){
  const weak=part==='head',cur=HC[H.act];
@@ -1766,14 +1776,17 @@ function dealWeaponHit(part,point,base,level,stop){
  if(mob){
   const res=MOBS?.damage(part,damage,H);if(!res)return;
   if(weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
-  hitStop=(stop[0]+stop[1]*level)*.6;shake(.05+.03*level);sparks(point,res.guarded?4:6+level*3,res.guarded);
-  dmgNum(point,res.dmg,false,res.guarded?'g':'');hitSound(res.guarded,level,point);return
+  hitStop=(stop[0]+stop[1]*level)*(res.killed?1.3:.9);shake(.05+.03*level+(res.killed?.04:0));HITAREA?.struck();
+  HITFX?.hit({point,from:V(H.x,1.2,H.z),level,critical,guarded:res.guarded,killed:res.killed,blunt:H.act==='atk_bash',root:res.m.o});
+  dmgNum(point,res.dmg,false,res.guarded?'g':critical?'hit c':'hit');hitSound(res.guarded,level,point);return
  }
  if(weak&&weaponType.stun)M.headDmg+=weaponType.stun.base*(weaponType.charge?.stunMult[level-1]||1)*4;
  mDamage(damage,part);
  if(weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
  hitStop=stop[0]+stop[1]*level;
- shake(.08+.06*level);sparks(point,8+level*4,weak);dmgNum(point,damage,weak);hitSound(false,level,point);
+ shake(.08+.06*level);HITAREA?.struck();
+ HITFX?.hit({point,from:V(H.x,1.2,H.z),level,weak,critical,killed:M.dead,blunt:H.act==='atk_bash',root:M.o,big:true});
+ dmgNum(point,damage,weak,critical?'hit c':'hit');hitSound(false,level,point);
 }
 function alternateAttack(c,spheres){
  const level=H.charge, scale=weaponType.charge?.mult[Math.min(level,weaponType.charge.mult.length)-1]||1;
@@ -1784,21 +1797,27 @@ function alternateAttack(c,spheres){
   const {origin,direction}=bowLine(), mesh=new T.Mesh(H.arrow||arrowGeometry,H.bladeMat);
   mesh.position.copy(origin);
   mesh.rotation.set(-Math.asin(direction.y),Math.atan2(direction.x,direction.z),0,'YXZ');scene.add(mesh);
-  shots.push({mesh,direction,left:c.pierce?30:ARROW_RANGE,damage:c.dmg[0]*scale,level,stop:c.stop,pierce:c.pierce,struck:new Set()});
+  shots.push({mesh,direction,left:c.pierce?30:ARROW_RANGE,damage:c.dmg[0]*scale,level,stop:c.stop,pierce:c.pierce,struck:new Set(),path:HITAREA?.enabled?arrowPath(origin,mesh.quaternion):null});
   return;
  }
  const forward=V(Math.sin(H.yaw),0,Math.cos(H.yaw)), origin=V(H.x,1.22,H.z);
- const reach=weaponType.range/47*(c.reach||1), width=Math.min(Math.PI,weaponType.arc/2*(c.arc||1));
+ const {reach,width}=meleeReach(c);
  for(const [part,center,radius] of spheres){
   const delta=center.clone().sub(origin), depth=delta.dot(forward);
   if(depth<0||depth>reach+radius*.55||Math.abs(delta.y)>radius+.65)continue;
   const angle=Math.atan2(Math.abs(delta.x*forward.z-delta.z*forward.x),depth);
   if(angle>width)continue;
-  dealWeaponHit(part,center,c.dmg[0]*scale,level,c.stop);
+  dealWeaponHit(part,surfacePoint(center,radius,origin),c.dmg[0]*scale,level,c.stop);
   return;
  }
  H.hitDone=false;
 }
+// 矢が通った所を、うすい線で残す（当たる範囲の表示がオンの時）
+const pathG=new T.CylinderGeometry(.045,.045,1,6,24,true).translate(0,.5,0).rotateX(Math.PI/2);
+function arrowPath(origin,turn){
+ const m=new T.Mesh(pathG,new T.MeshBasicMaterial({color:0x9fe4ff,transparent:true,opacity:.4,depthWrite:false,fog:false}));
+ m.position.copy(origin);m.quaternion.copy(turn);m.scale.z=.01;m.frustumCulled=false;scene.add(m);return m}
+function endPath(m,hit){if(!m)return;if(hit)m.material.color.setHex(0xffc23a);addFx(m,.35,f=>{m.material.opacity=.4*(1-f.t/f.life)})}
 function updateShots(dt){
  const spheres=shots.length?hitSpheres():[];
  for(let i=shots.length-1;i>=0;i--){
@@ -1808,10 +1827,10 @@ function updateShots(dt){
    const along=clamp(p.clone().sub(start).dot(shot.direction),0,step);
    return start.clone().addScaledVector(shot.direction,along).distanceToSquared(p)<r*r;
   });
-  if(hit){dealWeaponHit(hit[0],hit[1],shot.damage,shot.level,shot.stop);shot.struck.add(hit[0])}
+  if(hit){dealWeaponHit(hit[0],surfacePoint(hit[1],hit[2],start),shot.damage,shot.level,shot.stop);shot.struck.add(hit[0])}
   start.addScaledVector(shot.direction,step);
-  shot.left-=step;
-  if(hit&&!shot.pierce||shot.left<=0||start.y<0){scene.remove(shot.mesh);shots.splice(i,1)}
+  shot.left-=step;if(shot.path)shot.path.scale.z=shot.path.position.distanceTo(start);
+  if(hit&&!shot.pierce||shot.left<=0||start.y<0){endPath(shot.path,shot.struck.size);scene.remove(shot.mesh);shots.splice(i,1)}
  }
 }
 // 当たり判定の球：大型獣＋小型獣
@@ -1822,7 +1841,7 @@ function checkSwordHit(){const c=HC[H.act],w=c?.hits?c.hits[H.hitIdx]:c?.hit;if(
  for(let z=0.3;z<=1.75;z+=0.18){const p=sw.localToWorld(V(0,0,z)),pp=H.prevTip?H.prevTip[Math.round(z*10)]:null;
   for(const [nm,cp,r] of sph){const tst=(q)=>q&&q.distanceTo(cp)<r;let hit=tst(p);if(!hit&&pp){const mid=p.clone().lerp(pp,0.5);hit=tst(mid)}
    if(hit){H.hitDone=true;const lv=c.hold!==undefined?H.charge:0;
-    dealWeaponHit(nm,p,c.dmg[Math.min(lv,c.dmg.length-1)],lv,c.stop);return}}}}
+    dealWeaponHit(nm,surfacePoint(cp,r,V(H.x,p.y,H.z)),c.dmg[Math.min(lv,c.dmg.length-1)],lv,c.stop);return}}}}
 // 弦から手が離れている時：矢を放った後
 function bowLoose(){const c=HC[H.act];return Boolean(weaponType.bow&&c?.hit&&H.t>=c.hit[0])}
 // ===== 弓の狙い：溜めている間と、狙うボタンの間は、カメラがすぐ後ろへ寄り、矢の飛ぶ先を細い線で見せる =====
@@ -2040,6 +2059,9 @@ const camT=V(0,1.5,0);let camDist=6.5,camFar=readCamera()/100,camShow=0;
 // メニューで距離を動かしている間は、実際の遊ぶ時の見え方を出す（狙う時の距離は変えない）
 $('cam-far').value=camFar*100;$('cam-far-text').textContent=cameraText(Math.round(camFar*100));
 $('cam-far').oninput=()=>{const v=Number($('cam-far').value),k=v/100;camDist*=k/camFar;camFar=k;camShow=performance.now()+2500;$('cam-far-text').textContent=cameraText(v);try{saveCamera(v)}catch{}};
+// 攻撃が当たる範囲の表示。メニューで切り替えたら、すぐ反映する
+$('hit-area').checked=readHitArea();
+$('hit-area').onchange=()=>{const on=$('hit-area').checked;if(HITAREA)HITAREA.enabled=on;try{saveHitArea(on)}catch{}};
 function updCam(dt){camYaw+=camYawV*dt;camYawV=0;
  if(I.focus&&!M.dead)camAim=Math.atan2(M.x-H.x,M.z-H.z);if(camAim!==null){const d=wrapA(camAim-camYaw);camYaw+=d*Math.min(1,dt*8);if(Math.abs(d)<0.02)camAim=null}
  updAim(dt);
@@ -2055,7 +2077,7 @@ function updCam(dt){camYaw+=camYawV*dt;camYawV=0;
 let camAim=null;
 
 // ===== 1フレーム =====
-function restart(){huntNumber++;for(const shot of shots)scene.remove(shot.mesh);shots.length=0;
+function restart(){huntNumber++;for(const shot of shots){scene.remove(shot.mesh);if(shot.path)scene.remove(shot.path)}shots.length=0;HITAREA?.clear();
  authority?.cancel();
  if(mockState)Object.assign(mockState,{x:2.5,z:-15,hp:150,yaw:0,dodge:0});
  hunterReset();bullReset();setAct(H,'loco',0.01);setAct(M,'wander',0.01);M.act='wander';msgT=0;$('msg').style.opacity=0;$('sub').style.opacity=0;H.bladeMat.emissive.set(0);camYaw=FIELD?H.yaw:0}
@@ -2399,7 +2421,7 @@ function step(dt){const menu=paused||VUI?.busy()||cloudBox();readInput(dt);NAV.u
  if(!authoredHunter&&weapon.type==='greatsword'&&H.inHand&&!['cover','down'].includes(H.act)&&!H.dead){const tg=H.sword.localToWorld(V(0,0,-0.2)),pole=H.J.chest.localToWorld(V(0.6,-0.5,-0.25));ik2(H.J.uArmL,H.J.fArmL,H.la||0.29,H.lf||0.26,tg,pole);H.J.handL.quaternion.identity();H.J.handL.updateMatrixWorld(true)}
  if(!hs){checkSwordHit();updateShots(adt)}
  if(!VILLAGE)syncBattle(dt);
- updTrail();updFx(dt);updCam(dt);updDmg(dt);
+ updHitArea(dt);updTrail();updFx(dt);HITFX?.update(dt);updCam(dt);updDmg(dt);
  // HUD
  $('hp').lastChild.style.width=H.hp/H.maxHp*100+'%';H.hpR+=(H.hp-H.hpR)*Math.min(1,dt*2);$('hp').firstChild.style.width=H.hpR/H.maxHp*100+'%';$('st').firstChild.style.width=H.st+'%';
  if(M.seen||M.aggro)$('name').style.opacity=1;
@@ -2410,7 +2432,8 @@ function step(dt){const menu=paused||VUI?.busy()||cloudBox();readInput(dt);NAV.u
 // Render the guest boss at a smoothed transform, then restore its exact simulation
 // transform/pose. Telegraphs, hit detection and authoritative state remain unchanged.
 function renderBattle(dt){
- if(authority||!online||!snapshot||!M.o){R.render(scene,cam);return}
+ const shiver=M.o&&HITFX?.shake||0; // 当たった大型獣を、描く時だけ小さく震わせる
+ if(authority||!online||!snapshot||!M.o){if(shiver)M.o.position.x+=shiver;R.render(scene,cam);if(shiver)M.o.position.x-=shiver;return}
  const o=M.o,p=o.position,yaw=o.rotation.y,x=p.x,y=p.y,z=p.z;
  const rawPose=authoredBoss?null:M.pose;
  const snap=!bossVisual||bossVisual.round!==guestRound||Math.hypot(x-bossVisual.x,z-bossVisual.z)>3;
@@ -2428,7 +2451,7 @@ function renderBattle(dt){
    else for(let i=0;i<rawPose.length;i++)v.pose[i]=i<rawPose.length-3||i===rawPose.length-1?visualAngle(v.pose[i],rawPose[i],k):v.pose[i]+(rawPose[i]-v.pose[i])*k;
   }
  }
- try{p.set(bossVisual.x,bossVisual.y,bossVisual.z);o.rotation.y=bossVisual.yaw;
+ try{p.set(bossVisual.x+shiver,bossVisual.y,bossVisual.z);o.rotation.y=bossVisual.yaw;
   if(rawPose)applyPose(M,bossVisual.pose);o.updateMatrixWorld(true);R.render(scene,cam);
  }finally{p.set(x,y,z);o.rotation.y=yaw;if(rawPose)applyPose(M,rawPose);o.updateMatrixWorld(true)}
 }

@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="./no-zoom.js?v=0.104.0"></script><!-- ホーム画面に追加した時、全部の画面を1つのアプリとして開く --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/title/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="禍獣討伐録"><meta name="theme-color" content="#171c16">
-<link rel="stylesheet" href="hair-adjust.css?v=0.118.0"><title>禍獣討伐録 | 狩人の支度</title><link rel="stylesheet" href="start-menu.css?v=0.131.0">
+<link rel="stylesheet" href="hair-adjust.css?v=0.118.0"><title>禍獣討伐録 | 狩人の支度</title><link rel="stylesheet" href="start-menu.css?v=0.132.0">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
 <body><main>
-<header><a href="index.html?v=0.131.0">‹ タイトルへ</a><span>禍獣討伐録</span></header>
+<header><a href="index.html?v=0.132.0">‹ タイトルへ</a><span>禍獣討伐録</span></header>
 <section class="card narrow" id="menu" aria-labelledby="menu-heading">
 <p class="kicker">猟火の里</p><h1 id="menu-heading" tabindex="-1">狩りの支度</h1>
 <p id="save-label">セーブデータを確認中…</p>
@@ -21,6 +21,8 @@
 <p>右へ動かすほど、カメラが遠くなります。遊んでいる時もメニューから変えられます。</p>
 <div class="volumes"><label for="vol-bgm">BGMの音量 <output for="vol-bgm"></output></label><input id="vol-bgm" type="range" data-sound="bgm">
 <label for="vol-sfx">効果音の音量 <output for="vol-sfx"></output></label><input id="vol-sfx" type="range" data-sound="sfx"></div>
+<label class="check"><input id="hit-area" type="checkbox"> 攻撃が当たる範囲を色で見せる</label>
+<p>攻撃した時、届く範囲が地面にうすい色で出ます。遊んでいる時もメニューから変えられます。</p>
 <button id="keys" type="button">操作（ボタンを変える）</button>
 <button id="edit" type="button" hidden>名前・外見を変更</button>
 <button id="transfer-open" type="button">クラウド保存・引き継ぎ</button>
@@ -101,5 +103,5 @@
 </form>
 </section>
 <p id="notice" role="status"></p>
-</main><script type="module" src="start-menu.js?v=0.131.0"></script>
+</main><script type="module" src="start-menu.js?v=0.132.0"></script>
 </body></html>

@@ -2,7 +2,7 @@ import {faceAdjustEditor} from './lib/jsm/kajutou/face-adjust.js?v=face-edit-1';
 import {hairAdjustEditor} from './lib/jsm/kajutou/hair-adjust.js?v=0.119.11';
 import {progress, savedHunter, saveHunter} from './progression.js?v=0.130.0';
 import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance, hairColorHex, parseHairColor, recommendedHairColor} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
-import {cameraText, readCamera, readGraphics, saveCamera, saveGraphics} from './game-settings.js?v=0.131.0';
+import {cameraText, readCamera, readGraphics, readHitArea, saveCamera, saveGraphics, saveHitArea} from './game-settings.js?v=0.132.0';
 import {menuSounds, song, startAudio, volumeInputs} from './sound.js?v=0.131.0';
 import {runPadNav} from './pad-nav.js?v=0.122.4';
 import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.130.0';
@@ -10,7 +10,7 @@ import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startClo
 import {closeControls, controlsBox, openControls} from './controls.js?v=0.125.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.131.0';
+const home='hunt3d.html?village&v=0.132.0';
 startAudio();menuSounds();song('sakuya');volumeInputs($('settings'));
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
@@ -104,7 +104,7 @@ $('continue').onclick=async()=>{
  // ほかの端末で進んだ分を、先に読みこむ（つながらない時は待たない）
  if(cloudInfo()){$('continue').disabled=true;notice('クラウドを確かめています…');await Promise.race([cloudReady,new Promise(r=>setTimeout(r,5000))]);$('continue').disabled=false;notice('');if(cloudBox())return}
  if(progress().hunterName)location.href=home;else setup('continue')};
-$('settings-open').onclick=()=>{refreshMenu();$('quality').value=readGraphics();$('camera').value=readCamera();$('camera-text').textContent=cameraText(readCamera());panel('settings')};
+$('settings-open').onclick=()=>{refreshMenu();$('hit-area').checked=readHitArea();$('quality').value=readGraphics();$('camera').value=readCamera();$('camera-text').textContent=cameraText(readCamera());panel('settings')};
 $('edit').onclick=()=>setup('edit');
 $('keys').onclick=()=>openControls();
 // ---------- セーブデータの引き継ぎ ----------
@@ -161,6 +161,7 @@ $('cancel').onclick=()=>{revision++;display?.cancel();refreshMenu();panel(closeO
 document.querySelectorAll('[data-menu]').forEach(el=>el.onclick=()=>{refreshMenu();panel('menu')});
 $('quality').onchange=()=>{try{saveGraphics($('quality').value);notice('画質設定を保存しました。')}catch{notice('画質設定を保存できませんでした。')}};
 $('camera').oninput=()=>{const v=Number($('camera').value);$('camera-text').textContent=cameraText(v);try{saveCamera(v);notice('カメラの距離を保存しました。')}catch{notice('カメラの距離を保存できませんでした。')}};
+$('hit-area').onchange=()=>{const on=$('hit-area').checked;try{saveHitArea(on);notice(on?'攻撃が当たる範囲を色で見せます。':'攻撃が当たる範囲の色を消しました。')}catch{notice('設定を保存できませんでした。')}};
 $('body-type').onchange=()=>{draft.sex=$('body-type').value;chooseFaces();chooseHair();paletteView();preview()};
 $('face-pick').onchange=()=>{draft.face=Number($('face-pick').value);preview()};
 for(const [id,key] of hairFields)$(id).onchange=()=>{
