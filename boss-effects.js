@@ -7,7 +7,11 @@ const COLORS = {rock:0x7d6f60, mud:0x6b4a2c, venom:0xa238e6, spore:0xb06ad0, rai
   mudrush:0x6b4a2c, mudwave:0x6b4a2c, root:0x6a4c30, spike:0x8a7a68,
   fire:0xff7a1e, firerush:0xff7a1e, lava:0xff5a14, ice:0xbfeeff, icerush:0xbfeeff, icicle:0xa8e2ff, crystal:0x6fe0ff, dark:0x8a4af0, darkrush:0x8a4af0, bone:0xd8ccb0,
   thunder:0xffe14a, thunderrush:0xffe14a, splash:0x6fc4f0, splashrush:0x6fc4f0, tsunami:0x6fc4f0};
-const SOUND = {slash:'swing1', tongue:'swing1', wind:'swing1', water:'swing1', rush:'roarS', mudrush:'roarS', thunderrush:'roarS', splashrush:'roarS', firerush:'roarS', icerush:'roarS', darkrush:'roarS', howl:'roar'};
+// 技ごとの音：[名前, 高さ]。ここにない技は地面をたたく音
+const SOUND = {slash:['swingBig', .9], tongue:['swingBig', 1.2], rush:['swingBig', .7], mudrush:['scrape', .7], wind:['windBurst'], howl:['windBurst', .8],
+  water:['waterBurst', 1.1], splash:['waterBurst'], splashrush:['waterBurst'], tsunami:['waterBurst', .7], wave:['waterBurst', .8], mud:['waterBurst', .7], mudwave:['waterBurst', .6],
+  thunder:['thunder'], thunderrush:['thunder', .9], fire:['fireBurst'], firerush:['fireBurst', .9], lava:['fireBurst', .75], ice:['iceBurst'], icerush:['iceBurst', .9], icicle:['iceBurst', 1.15], crystal:['iceBurst', .8],
+  dark:['darkBurst'], darkrush:['darkBurst', .9], bone:['boneBurst'], venom:['poisonBurst'], spore:['poisonBurst', 1.15], rain:['poisonBurst', 1.25], root:['boneBurst', .75]};
 // 吹きつける物・地面から突き出す物・自分で光る物
 const BEAMS = new Set(['water', 'fire', 'ice', 'dark']), SPIKES = new Set(['root', 'spike', 'crystal', 'icicle', 'bone', 'lava']);
 const GLOWS = {fire:0xc83c00, lava:0xc83000, crystal:0x1a6a90, ice:0x2a6a88, icicle:0x1e5a78, dark:0x4a14a8};
@@ -144,7 +148,7 @@ export class BossEffects {
       if (now < area.from) return;
       this.once(i, () => {
         const center = at(area.x, area.z);
-        this.sfx(SOUND[fx] || 'stomp');
+        const [name, rate = 1] = SOUND[fx] || ['stomp']; this.sfx(name, {at:center, rate, wide:true});
         if (fx === 'slash') return;
         if (area.kind === 'circle') {
           this.ring(center, 'wave', area.radius);

@@ -14,9 +14,9 @@
 <p class="eyebrow">狩猟譚</p>
 <h1 id="game">禍獣討伐録</h1>
 <p class="tag">里の灯がともる。狩りの朝が来る。</p>
-<a class="start" href="start-menu.html?v=0.130.5">猟火の里へ<span aria-hidden="true">›</span></a>
+<a class="start" href="start-menu.html?v=0.132.2">猟火の里へ<span aria-hidden="true">›</span></a>
 </div>
-<div class="title-footer"><nav aria-label="目録"><a href="wardrobe.html?v=0.130.5">防具目録</a><a href="weapon-gallery.html?v=0.130.5">武器目録</a><a href="enemy-gallery.html?v=0.130.5">獣生態録</a></nav><span class="preview"></span><button type="button" id="title-refresh" aria-label="タイトル画面を更新">更新</button></div>
+<div class="title-footer"><nav aria-label="目録"><a href="wardrobe.html?v=0.132.2">防具目録</a><a href="weapon-gallery.html?v=0.132.2">武器目録</a><a href="enemy-gallery.html?v=0.132.2">獣生態録</a></nav><span class="preview"></span><button type="button" id="title-refresh" aria-label="タイトル画面を更新">更新</button></div>
 </header>
 <script>
 document.getElementById('title-refresh').addEventListener('click', () => {
@@ -37,7 +37,9 @@ document.getElementById('title-refresh').addEventListener('click', () => {
  check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('pageshow',e=>{if(e.persisted)check()})})();
 </script>
 <script type="module">
-import {playURL, runPadNav} from './pad-nav.js?v=0.130.5';
+import {playURL, runPadNav} from './pad-nav.js?v=0.132.2';
+import {menuSounds, song, startAudio} from './sound.js?v=0.131.0';
+startAudio(); menuSounds(); song('sakuya');
 const start=document.querySelector('.start');
 start.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();location.href=playURL(start.getAttribute('href'))});
 runPadNav({first:()=>start,back(){start.focus({preventScroll:true})}});

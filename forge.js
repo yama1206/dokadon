@@ -1,5 +1,6 @@
 // ===== 鍛冶処：モンハンの加工屋のように、一覧・見た目・性能・素材を1つの画面で見て作る =====
 // 素材を一度も手に入れていないモンスターの装備は出さない（素材を使い切っても、記録が残るので消えない）。
+import {sfx} from './sound.js?v=0.131.0';
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
 import {MOB_GEAR, skillText, equipment, allEquipment, armorRecipe, armorSlots, bosses, canForge, currentWeapon, equipArmor,
   equipWeapon, forge, materials, mobMaterials, progress, weaponTypes} from './progression.js?v=0.130.0';
@@ -154,9 +155,9 @@ async function act() {
   const item = equipment(chosen), state = progress(), say = root.querySelector('.say'); if (!item || busy) return;
   busy = true; let text;
   try {
-    if (state.crafted[item.id]) { await (item.slot === 'weapon' ? equipWeapon(item.id) : equipArmor(item.slot, item.id)); text = `${item.name}を装備しました。`; }
-    else { await forge(item.id); text = `${item.name}を作りました！　もう一度押すと装備できます。`; }
-  } catch (error) { text = error.message; }
+    if (state.crafted[item.id]) { await (item.slot === 'weapon' ? equipWeapon(item.id) : equipArmor(item.slot, item.id)); sfx('wear'); text = `${item.name}を装備しました。`; }
+    else { await forge(item.id); sfx('forge'); text = `${item.name}を作りました！　もう一度押すと装備できます。`; }
+  } catch (error) { sfx('deny'); text = error.message; }
   busy = false; if (!root) return;
   const after = progress(), keep = chosen; drawList(after); chosen = keep; drawInfo(after); say.textContent = text;
   const next = root.querySelector('[data-act]'); (next.disabled ? rowOf(chosen) || root.querySelector('.only') : next).focus({preventScroll:true});
