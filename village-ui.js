@@ -1,7 +1,7 @@
 // ===== 村の画面（話しかける表示・討伐衆／鍛冶処／万屋の窓） =====
 import {ELEMENTS} from './elements.js?v=0.135.0';
 import {AILMENTS} from './status-effects.js?v=0.135.0';
-import {STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon} from './progression.js?v=0.135.0';
+import {armorEffectRows, skillText, STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon} from './progression.js?v=0.135.0';
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
 import {CHAPTER_ONE,storyProgress} from './story.mjs?v=0.126.0';
 import {padName} from './pad-nav.js?v=0.135.0';
@@ -120,6 +120,8 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   for(const [slot,label] of Object.entries(armorSlots)){const cur=armorRecipe(s.armor[slot],slot);const curId=s.crafted[cur?.id]?cur.id:'none';
    const opts=owned.filter(i=>i.slot===slot);
    html+=`<div class="row"><strong>${label}：${curId==='none'?'なし':cur.name}</strong><small>${opts.length?`持っている${label}防具 ${opts.length}種`:'作った防具がまだありません（鍛冶処で作れます）'}</small><button type="button" data-arm="${slot}" ${opts.length?'':'disabled'}>替える</button></div>`}
+  const effects=armorEffectRows(s.armor);
+  html+='<h3>防具のスキル</h3>'+(effects.map(([name,text,on])=>`<small style="color:${on?'#b9f09a':'#a89478'}">${name}　${text}</small>`).join('')||'<small>スキルのある防具を着けていません</small>');
   html+='<h3>持っていく道具（道具袋 ⇔ 道具蔵）</h3>';
   for(const [id,it] of Object.entries(shopItems)){const p=s.items[id]||0,b=s.box[id]||0;
    html+=`<div class="row"><strong>${it.name}</strong><small>道具袋 ${p}/${it.max}　道具蔵 ${b}</small><span class="btns" style="grid-area:1/2/3/3;display:flex;gap:6px"><button type="button" data-in="${id}" ${b&&p<it.max?'':'disabled'}>持っていく</button><button type="button" data-out="${id}" ${p?'':'disabled'}>しまう</button></span></div>`}
@@ -127,7 +129,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   show(html+foot('狩りに持っていけるのは道具袋の中の道具だけです'),'道具蔵',`所持金 ${s.money}文`);
   box.querySelector('[data-wep]').onclick=()=>pick('武器を選ぶ',wopts.map(w=>[w.id,w.name+(w.attack?`（攻撃 +${w.attack}${w.element?'・'+ELEMENTS[w.element.k].name+w.element.v:''}${w.status?'・'+AILMENTS[w.status.k].name:''}）`:'')]),cw.id,async id=>{await equipWeapon(id);sfx('wear');say('武器を替えました');reloadAt('box')});
   box.querySelectorAll('[data-arm]').forEach(b=>b.onclick=()=>{const slot=b.dataset.arm,cur=armorRecipe(s.armor[slot],slot);
-   pick(armorSlots[slot]+'の防具を選ぶ',[['none','なし'],...owned.filter(i=>i.slot===slot).map(i=>[i.id,i.name+(i.defense?`（防御 ${i.defense}）`:'')])],s.crafted[cur?.id]?cur.id:'none',
+   pick(armorSlots[slot]+'の防具を選ぶ',[['none','なし'],...owned.filter(i=>i.slot===slot).map(i=>[i.id,i.name+(i.defense?`（防御 ${i.defense}${i.skills?'・'+skillText(i.skills):''}）`:'')])],s.crafted[cur?.id]?cur.id:'none',
     async id=>{await applyArmor(slot,id);sfx('wear');itembox('防具を替えました。')})});
   for(const [attr,to] of [['in',true],['out',false]])box.querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=async()=>{const id=b.dataset[attr];let m;try{await moveItem(id,to);m=to?`${shopItems[id].name}を道具袋に入れました。`:`${shopItems[id].name}を道具蔵にしまいました。`}catch(err){m=err.message}itembox(m);box.querySelector(`[data-${attr}="${id}"]`)?.focus()})}
  function pick(title,list,cur,done){let html='<div class="vbody">';
