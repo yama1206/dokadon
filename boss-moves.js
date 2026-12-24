@@ -330,7 +330,7 @@ export const MOVES = {
     {id:'dirtToss', label:'土砂かけ', near:5, far:19, w:3, ...front, damage:32, beat:1.2, active:.5, dur:2, fx:'mud', shape:shots([[0,0],[-2.8,.4],[2.8,.4],[0,-2.4]], 1.6, 1.2, .1, 1)},
     {id:'crystalLine', label:'水晶の突き上げ', near:6, far:24, w:4, ...front, damage:41, beat:1.15, active:1.14, dur:2.7, fx:'crystal', shape:line(7, 2.6, 1.45, 1.15, .15)},
     {id:'quakeRing', label:'地響きの輪（転がって抜ける）', near:0, far:13, w:3, ...around, damage:38, beat:1.25, active:1, dur:2.9, fx:'wave', shape:wave(12, 1.25, 2.25)},
-    {id:'crystalBolt', label:'結晶の放電', near:4, far:17, w:3, ...front, damage:36, beat:1.15, active:.7, dur:2.5, fx:'thunder', shape:fan([-.42,0,.42], 16, 1.3, 1.15, 1.85)},
+    {id:'crystalBolt', label:'結晶のつぶて', near:4, far:17, w:3, ...front, damage:36, beat:1.15, active:.7, dur:2.5, fx:'crystal', shape:fan([-.42,0,.42], 16, 1.3, 1.15, 1.85)},
     {id:'digChain', label:'連続もぐり突き', rage:true, near:3, far:26, w:6, ...around, damage:42, beat:1.7, active:2.84, dur:5.3, fx:'quake', shape:burrow([[.8,1.45,1.7],[2.25,2.75,3],[3.55,4.05,4.3]], 2.9)},
   ],
   centipede:[
@@ -339,10 +339,10 @@ export const MOVES = {
     {id:'tailSweep', label:'長い尾のなぎ払い', near:0, far:7.5, w:4, ...around, damage:37, beat:.85, active:.6, dur:2.2, fx:'slash', spin:[.7,1.5,1], shape:c => ({areas:[c.circle(c.here,6.2,.85,1.45)]})},
     {id:'coilCrush', label:'とぐろ締め', near:0, far:9, w:3, ...around, damage:42, beat:1.3, active:.9, dur:3, fx:'mudrush', spin:[1.1,2.3,2],
       shape:c => { const to = c.toward(5); return {path:[{a:1.2,b:2.1,x0:c.here.x,z0:c.here.z,...c.end(to)}], areas:[c.lane(c.here,to,3.3,1.3,2.2)]}; }},
-    {id:'fireBalls', label:'炎弾三連', near:5, far:22, w:4, ...front, damage:35, beat:1.15, active:.76, dur:2.4, fx:'fire', shape:shots([[0,0],[-3,.5],[3,.5]], 1.75, 1.15, .28, 1.9)},
-    {id:'fireSweep', label:'なぎ払う炎', near:3, far:14, w:3, ...front, damage:36, beat:1.1, active:.8, dur:2.7, fx:'fire', shape:sweeping(13.5, 1.15, 1.1)},
+    {id:'fireBalls', label:'毒液三連', near:5, far:22, w:4, ...front, damage:35, beat:1.15, active:.76, dur:2.4, fx:'venom', shape:shots([[0,0],[-3,.5],[3,.5]], 1.75, 1.15, .28, 1.9)},
+    {id:'fireSweep', label:'なぎ払う毒液', near:3, far:14, w:3, ...front, damage:36, beat:1.1, active:.8, dur:2.7, fx:'venom', shape:sweeping(13.5, 1.15, 1.1)},
     {id:'zigzag', label:'蛇行突進', near:7, far:25, w:4, ...front, damage:39, beat:.9, active:1.5, dur:3.2, fx:'rush', shape:rush(zig, [[.9,1.4],[1.4,1.9],[1.9,2.4]], 1.7)},
-    {id:'fireRain', label:'炎の雨', rage:true, near:0, far:26, w:5, ...around, damage:36, beat:1.3, active:2.2, dur:4, fx:'fire', shape:rain(12, 1.7, 1.3, .18)},
+    {id:'fireRain', label:'毒の雨', rage:true, near:0, far:26, w:5, ...around, damage:36, beat:1.3, active:2.2, dur:4, fx:'venom', shape:rain(12, 1.7, 1.3, .18)},
   ],
   grados:[
     old('stomp',0,7.2,4), old('butt',0,7), old('cprep',8,28,2),
