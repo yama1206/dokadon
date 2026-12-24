@@ -3,7 +3,7 @@
 // enemy-gallery.html の中の枠で動き、準備ができたら親の画面へ操作口（api）を渡す。
 import {LABELS} from './boss-attacks.js?v=0.130.0';
 import {MOVES, moveOf, planMove, placeAt, spinAt, rollAt, gallopAt} from './boss-moves.js?v=0.130.0';
-import {BossEffects} from './boss-effects.js?v=0.131.0';
+import {BossEffects} from './boss-effects.js?v=0.133.0';
 
 const LOOP = Infinity, HUNTER_HEIGHT = 1.8;
 
@@ -203,6 +203,7 @@ export function startEnemyView(c) {
   // 敵を切り替えるたびに枠を開き直すので、描画の資源をすぐ返す
   addEventListener('pagehide', e => { if (e.persisted) return; disposed = true; R.dispose(); R.forceContextLoss(); });
 
+  api.zones = c.zones; // 当たり判定のある部位（獣生態録の「弱点と部位」に使う）
   window.ENEMY_VIEW = api;
   if (window.parent !== window) window.parent.dispatchEvent(new window.parent.CustomEvent('enemy-view-ready', {detail:api}));
   return api;

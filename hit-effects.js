@@ -88,8 +88,8 @@ export function createHitEffects({addFx, cam, weapon}) {
   let shiver = 0, clock = 0;
   return {
     // point：当たった所、from：攻撃した人の位置、level：ための段階、root：相手の体
-    hit({point, from, level = 0, weak = false, critical = false, guarded = false, killed = false, blunt = false, root, big = false}) {
-      const colors = art[guarded ? 'guard' : weak ? 'weak' : 'normal'], way = blunt ? 'blunt' : kind;
+    hit({point, from, level = 0, weak = false, critical = false, guarded = false, killed = false, look, root, big = false}) {
+      const colors = art[guarded ? 'guard' : weak ? 'weak' : 'normal'], way = look || kind;
       const power = (guarded ? .65 : 1)*(1+.22*level)*(weak ? 1.15 : 1)*(critical ? 1.2 : 1)*(killed ? 1.3 : 1);
       const away = from.clone().sub(point).setY(0).normalize(), turn = rnd(0, Math.PI);
       board(way === 'pierce' ? colors.needle : colors.star, point, way === 'pierce' ? turn*.15 : turn, .17+.02*level, u => { const s = power*(1.05+1.25*Math.sqrt(u)); return [s, s, u < .4 ? 1 : (1-u)/.6]; });
