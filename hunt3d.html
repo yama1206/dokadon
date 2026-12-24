@@ -124,7 +124,7 @@ import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, eq
  completeMobQuest, markCleared, mobName, mobQuestTarget, skillLevels} from './progression.js?v=0.130.0';
 import {cameraText,readCamera,readGraphics,readHitArea,saveCamera,saveHitArea} from './game-settings.js?v=0.132.0';
 import {createHitEffects,surfacePoint} from './hit-effects.js?v=0.132.0';
-import {createHitArea} from './hit-area.js?v=0.132.1';
+import {createHitArea} from './hit-area.js?v=0.132.3';
 import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.94.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.125.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.130.0';
@@ -148,7 +148,7 @@ import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-mod
 import {facetGeometry,hornGeometry} from './lib/jsm/kajutou/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.66.0';
-const T=THREE,VER='0.132.2',$=id=>document.getElementById(id);
+const T=THREE,VER='0.132.3',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -893,7 +893,7 @@ function hunterInit(b){Object.assign(H,b);if(H.sets)drawEq();if(H.skinned){H.J.h
  H.pose=P(H.rig,STAND);H.prev=P(H.rig,STAND);H.tmp=P(H.rig,STAND);
  H.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});hunterReset()}
 function hunterReset(){H.maxHp=150+(skillFx().hp||0);Object.assign(H,{x:0,z:-22,yaw:0,spd:0,hp:H.maxHp,hpR:H.maxHp,st:100,stT:0,drawn:false,act:'loco',t:0,ph:0,blendT:1,blendDur:0.1,charge:0,chargeT:0,kbx:0,kbz:0,inv:0,queued:null,hitDone:false,ev:{},dead:0});
- Object.assign(H,{released:false,guard:false,flow:0,flowTime:0,perfectTime:0});
+ Object.assign(H,{struck:new Set(),released:false,guard:false,flow:0,flowTime:0,perfectTime:0});
  if(FIELD){Object.assign(H,FIELD.spawn);camYaw=H.yaw}
  H.motionPlayer=createHunterMotionPlayer(H.rig.names);
  H.motionPlayback=null;
@@ -1081,7 +1081,7 @@ function hLoco(out,dt){
 function pressedBtn(I){return I.both?'both':I.tri?'tri':I.cir?'cir':I.r2?'r2':null}
 function pickMove(map,btn){let id=map?.[btn];if(id&&HC['atk_'+id]?.demonOnly&&!H.demon)id=map.tri;return id&&HC['atk_'+id]?id:null}
 function toggleDemon(){if(H.demon)H.demon=false;else if(H.st>10)hStart('atk_demon')}
-function hStart(a){const fromAtk=H.act.startsWith('atk');setAct(H,a,a==='roll'||a==='hop'?0.06:a.startsWith('atk')?(fromAtk?0.07:0.1):0.12);H.hitIdx=-1;
+function hStart(a){const fromAtk=H.act.startsWith('atk');setAct(H,a,a==='roll'||a==='hop'?0.06:a.startsWith('atk')?(fromAtk?0.07:0.1):0.12);H.hitIdx=-1;H.struck.clear();
  if(a.startsWith('atk')){const c=HC[a];H.charge=0;H.chargeT=0;H.released=false;H.drawAtk=!H.drawn;H.drawn=true;H.trail.length=0;H.queued=null;H.countered=false;
   if(H.chargeCarry&&c.hold!==undefined){H.charge=H.chargeCarry;flashCharge(H.charge)}H.chargeCarry=0;
   if(H.aiming||H.focusMode||ranged)H.yaw=camYaw;
@@ -1149,7 +1149,7 @@ function hUpdate(dt,I){const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
  if(rate)H.t+=dt*rate;
  if(H.act.startsWith('atk')&&H.t<0.12&&ang!==null&&!ranged&&!H.aiming&&!H.focusMode){H.yaw+=clamp(wrapA(ang-H.yaw),-8*dt,8*dt)}
  if(c?.move)for(const [a,b,dist,ease=EASE.sio] of c.move){const u0=clamp((t0-a)/(b-a),0,1),u1=clamp((H.t-a)/(b-a),0,1),d=(ease(u1)-ease(u0))*dist*(H.act.startsWith('atk')?1+H.charge*0.1:H.act==='hop'?H.hopSign:1);H.x+=Math.sin(H.yaw)*d;H.z+=Math.cos(H.yaw)*d}
- if(c?.hits){const i=c.hits.findIndex(w=>H.t>=w[0]&&H.t<=w[1]);if(i>=0&&i!==H.hitIdx){H.hitIdx=i;H.hitDone=false}}
+ if(c?.hits){const i=c.hits.findIndex(w=>H.t>=w[0]&&H.t<=w[1]);if(i>=0&&i!==H.hitIdx){H.hitIdx=i;H.struck.clear()}}
  if(H.act.startsWith('atk')&&H.drawAtk&&!H.inHand&&H.t>Math.min(.22,c.dur*.23))holdSword(true);
  if(H.act==='atk_demon'&&!H.demon&&H.t>=c.dur*.6){H.demon=true}
  if(H.act==='draw'){
@@ -1764,7 +1764,8 @@ const meleeReach=c=>({reach:weaponType.range/47*(c.reach||1),width:Math.min(Math
 const HITAREA=VILLAGE||enemyView?null:createHitArea({scene,shape:meleeReach});if(HITAREA)HITAREA.enabled=readHitArea();
 function updHitArea(dt){if(ranged)return;HITAREA?.update(dt,H,HC[H.act],weapon.type==='greatsword'&&!HC[H.act]?.body?[H.sword.localToWorld(V(0,0,.3)),H.sword.localToWorld(V(0,0,1.75))]:null)}
 function hitSound(guarded,level,at){if(guarded)sfx('guard',{at});else{if(ranged)sfx('arrowHit',{at});if(!ranged||level>=2)sfx(level>=2?'hitBig':'hit',{at,gain:ranged?.7:1})}}
-function dealWeaponHit(part,point,base,level,stop){
+// first：その一振り（1本の矢）で最初に当たった相手。2体目からは、流れをためず、止まる時間も短くする
+function dealWeaponHit(part,point,base,level,stop,first=true){
  const weak=part==='head',cur=HC[H.act];
  base*=(H.demon?1.2:1)*(H.countered?1.5:1);
  if(weak&&cur?.stun)M.headDmg+=cur.stun;
@@ -1775,24 +1776,25 @@ function dealWeaponHit(part,point,base,level,stop){
  const damage=Math.round(base*(1+(weapon.attack+(fx.atk||0))/100)*(weak?1.3:part==='leg'?.85:1)*momentum*counter*(critical?1.25+(fx.critDmg||0)/100:1)*rnd(.95,1.05)*(1+(mob?fx.minion||0:fx.boss||0)/100));
  if(mob){
   const res=MOBS?.damage(part,damage,H);if(!res)return;
-  if(weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
-  hitStop=(stop[0]+stop[1]*level)*(res.killed?1.3:.9);shake(.05+.03*level+(res.killed?.04:0));HITAREA?.struck();
+  if(first&&weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
+  hitStop=Math.max(hitStop,(stop[0]+stop[1]*level)*(res.killed?1.3:.9)*(first?1:.4));shake(.05+.03*level+(res.killed?.04:0));HITAREA?.struck();
   HITFX?.hit({point,from:V(H.x,1.2,H.z),level,critical,guarded:res.guarded,killed:res.killed,blunt:H.act==='atk_bash'||cur?.body,root:res.m.o});
   dmgNum(point,res.dmg,false,res.guarded?'g':critical?'hit c':'hit');hitSound(res.guarded,level,point);return
  }
  if(weak&&weaponType.stun)M.headDmg+=weaponType.stun.base*(weaponType.charge?.stunMult[level-1]||1)*4;
  mDamage(damage,part);
- if(weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
- hitStop=stop[0]+stop[1]*level;
+ if(first&&weaponType.flow){H.flow=Math.min(H.flow+1,weaponType.flow.max);H.flowTime=weaponType.flow.keep}
+ hitStop=Math.max(hitStop,(stop[0]+stop[1]*level)*(first?1:.4));
  shake(.08+.06*level);HITAREA?.struck();
  HITFX?.hit({point,from:V(H.x,1.2,H.z),level,weak,critical,killed:M.dead,blunt:H.act==='atk_bash'||cur?.body,root:M.o,big:true});
  dmgNum(point,damage,weak,critical?'hit c':'hit');hitSound(false,level,point);
 }
+// 一振りで、範囲の中の相手みんなに1回ずつ当てる（大型獣は、部位がいくつ入っても1回）。まだ当てていなければ true
+function strikeOnce(part){const who=part.startsWith('mob:')?part:'boss';if(H.struck.has(who))return false;H.struck.add(who);return true}
 function alternateAttack(c,spheres){
  const level=H.charge, scale=weaponType.charge?.mult[Math.min(level,weaponType.charge.mult.length)-1]||1;
- H.hitDone=true;
- if(ranged)H.lastCharge=level;
  if(ranged){
+  H.hitDone=true;H.lastCharge=level;
   sfx('bowShoot',{gain:1+.1*level,rate:1-.05*level});
   const {origin,direction}=bowLine(), mesh=new T.Mesh(H.arrow||arrowGeometry,H.bladeMat);
   mesh.position.copy(origin);
@@ -1805,12 +1807,11 @@ function alternateAttack(c,spheres){
  for(const [part,center,radius] of spheres){
   const delta=center.clone().sub(origin), depth=delta.dot(forward);
   if(depth<0||depth>reach+radius*.55||Math.abs(delta.y)>radius+.65)continue;
-  const angle=Math.atan2(Math.abs(delta.x*forward.z-delta.z*forward.x),depth);
-  if(angle>width)continue;
-  dealWeaponHit(part,surfacePoint(center,radius,origin),c.dmg[0]*scale,level,c.stop);
-  return;
+  const side=Math.abs(delta.x*forward.z-delta.z*forward.x), angle=Math.atan2(side,depth);
+  // 小型獣は、体の端が範囲に入っていれば当たる（前後と同じだけ、左右にもゆとりを見る）
+  if(angle>width&&!(part.startsWith('mob:')&&Math.hypot(side,depth)*Math.sin(angle-width)<=radius*.55)||!strikeOnce(part))continue;
+  dealWeaponHit(part,surfacePoint(center,radius,origin),c.dmg[0]*scale,level,c.stop,H.struck.size===1);
  }
- H.hitDone=false;
 }
 // 矢が通った所を、うすい線で残す（当たる範囲の表示がオンの時）
 const pathG=new T.CylinderGeometry(.045,.045,1,6,24,true).translate(0,.5,0).rotateX(Math.PI/2);
@@ -1822,12 +1823,13 @@ function updateShots(dt){
  const spheres=shots.length?hitSpheres():[];
  for(let i=shots.length-1;i>=0;i--){
   const shot=shots[i], start=shot.mesh.position, step=Math.min(shot.left,dt*26);
-  const hit=spheres.find(([part,p,r])=>{
-   if(shot.struck.has(part))return false;
+  let hit=false;
+  for(const [part,p,r] of spheres){ // 貫く矢は通り道の相手みんなに、ふつうの矢は最初の1体に当たる
+   if(shot.struck.has(part)||hit&&!shot.pierce)continue;
    const along=clamp(p.clone().sub(start).dot(shot.direction),0,step);
-   return start.clone().addScaledVector(shot.direction,along).distanceToSquared(p)<r*r;
-  });
-  if(hit){dealWeaponHit(hit[0],surfacePoint(hit[1],hit[2],start),shot.damage,shot.level,shot.stop);shot.struck.add(hit[0])}
+   if(start.clone().addScaledVector(shot.direction,along).distanceToSquared(p)>=r*r)continue;
+   hit=true;shot.struck.add(part);dealWeaponHit(part,surfacePoint(p,r,start),shot.damage,shot.level,shot.stop,shot.struck.size===1);
+  }
   start.addScaledVector(shot.direction,step);
   shot.left-=step;if(shot.path)shot.path.scale.z=shot.path.position.distanceTo(start);
   if(hit&&!shot.pierce||shot.left<=0||start.y<0){endPath(shot.path,shot.struck.size);scene.remove(shot.mesh);shots.splice(i,1)}
@@ -1839,9 +1841,11 @@ function checkSwordHit(){const c=HC[H.act],w=c?.hits?c.hits[H.hitIdx]:c?.hit;if(
  const sw=H.sword,sph=hitSpheres();if(!sph.length)return;
  if(weapon.type!=='greatsword'||c.body){alternateAttack(c,sph);return}
  for(let z=0.3;z<=1.75;z+=0.18){const p=sw.localToWorld(V(0,0,z)),pp=H.prevTip?H.prevTip[Math.round(z*10)]:null;
-  for(const [nm,cp,r] of sph){const tst=(q)=>q&&q.distanceTo(cp)<r;let hit=tst(p);if(!hit&&pp){const mid=p.clone().lerp(pp,0.5);hit=tst(mid)}
-   if(hit){H.hitDone=true;const lv=c.hold!==undefined?H.charge:0;
-    dealWeaponHit(nm,surfacePoint(cp,r,V(H.x,p.y,H.z)),c.dmg[Math.min(lv,c.dmg.length-1)],lv,c.stop);return}}}}
+  for(const [nm,cp,r] of sph){const front=(cp.x-H.x)*Math.sin(H.yaw)+(cp.z-H.z)*Math.cos(H.yaw)>0;
+   const tst=front&&nm.startsWith('mob:')?q=>Math.hypot(q.x-cp.x,q.z-cp.z)<r&&Math.abs(q.y-cp.y)<r+1.3:q=>q.distanceTo(cp)<r; // 前にいる背の低い小型獣は、刃が頭の上を通っても当たる
+   const hit=tst(p)||Boolean(pp)&&[.25,.5,.75].some(k=>tst(p.clone().lerp(pp,k)));
+   if(hit&&strikeOnce(nm)){const lv=c.hold!==undefined?H.charge:0;
+    dealWeaponHit(nm,surfacePoint(cp,r,V(H.x,p.y,H.z)),c.dmg[Math.min(lv,c.dmg.length-1)],lv,c.stop,H.struck.size===1)}}}}
 // 弦から手が離れている時：矢を放った後
 function bowLoose(){const c=HC[H.act];return Boolean(weaponType.bow&&c?.hit&&H.t>=c.hit[0])}
 // ===== 弓の狙い：溜めている間と、狙うボタンの間は、カメラがすぐ後ろへ寄り、矢の飛ぶ先を細い線で見せる =====

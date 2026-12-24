@@ -10,7 +10,7 @@ import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startClo
 import {closeControls, controlsBox, openControls} from './controls.js?v=0.132.2';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.132.2';
+const home='hunt3d.html?village&v=0.132.3';
 startAudio();menuSounds();song('sakuya');volumeInputs($('settings'));
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
