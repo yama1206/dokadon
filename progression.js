@@ -1,9 +1,9 @@
 import {BOSS_NAMES, BOSS_STATS} from './boss-names.js?v=0.130.0';
 import {STAGES, WORLD} from './world.js?v=0.130.0';
 import {addWorldGear, replaceMissing} from './world-gear.js?v=0.130.0';
-import {WEAPON_AILMENT} from './status-effects.js?v=0.135.0';
-import {weaponPower} from './elements.js?v=0.135.0';
-import {breakable} from './boss-parts.js?v=0.135.0';
+import {WEAPON_AILMENT} from './status-effects.js?v=0.136.0';
+import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.136.0';
+import {breakable} from './boss-parts.js?v=0.136.0';
 export {STAGES};
 import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 export const saveKey = 'kajutou3d_forge_v1';
@@ -397,7 +397,7 @@ if (!STAGES.some(stage => stage.mobs.includes('goblin'))) for (const item of all
 replaceMissing({all, gear, mondan, bosses, STAGES, materials, WORLD, mondanId});
 
 // ===== 防具スキル（もんだんと同じ：ポイント10・15・20で1〜3段階。効き目の数値ももんだんのまま） =====
-// 名前と説明は、3Dの狩りの言葉と効き方に合わせる。wait：効かせる遊び（属性・角笛・採取・助け起こし）がまだない
+// 名前と説明は、3Dの狩りの言葉と効き方に合わせる。wait：効かせる遊び（角笛・採取・助け起こし）がまだない
 const skillWords = {
   weakness:{fmt:'弱点への攻撃の会心率 +{v}%'}, boss_hunter:{name:'大型獣特効', fmt:'大型獣へのダメージ +{v}%'},
   minion_hunter:{name:'小型獣特効', fmt:'小型獣へのダメージ +{v}%'}, hp_up:{fmt:'最大体力 +{v}'}, regen:{fmt:'体力が毎秒 {v} ずつ回復'},
@@ -406,7 +406,7 @@ const skillWords = {
   // もんだんは回復薬に2秒かかり、そこから0.3・0.6・0.9秒短くなる。こちらは飲む時間が違うので、同じ割合で短くする
   item_speed:{name:'道具使用高速化', vals:[15,30,45], fmt:'回復薬を飲む時間 -{v}%'},
   renkiri:{fmt:'ダメージを受けずに3秒以内に続けて攻撃を当てると、ダメージ +{v}%'}, rare_up:{fmt:'確定でない素材の出る確率 {v}%増し'},
-  elem_up:{wait:true}, item_power:{name:'道具使用強化', wait:true}, gather_up:{wait:true}, rescue:{wait:true},
+  item_power:{name:'道具使用強化', wait:true}, gather_up:{wait:true}, rescue:{wait:true},
 };
 export const armorSkills = Object.fromEntries(Object.entries(gear.armorSkills).map(([id, spec]) => [id, {...spec, ...skillWords[id]}]));
 const skillStep = n => [10,15,20][n-1] ?? 20+5*(n-3);
@@ -429,12 +429,17 @@ export function skillLevels(equip) {
 }
 
 // シリーズ効果（もんだんと同じ）：同じシリーズを2部位で eff2、5部位そろえると eff も加わる
-// [狩りでの効き目の名前, 説明]。elemAtk（属性攻撃）は属性が入ってからつなぐ
+// 属性は生き物に合わせる（elements.js の BEAST_POWER と同じ考え）。もんだんの土竜は雷、百足は火、怨霊武者は水だった
+gear.armorSets.mole.eff = {statusPct:10};
+gear.armorSets.centi.eff = {statusPct:8};
+gear.armorSets.onry.eff = {elemAtk:{mei:10}};
+gear.seriesResistances.bwolf = {thunder:3, mei:-2}; // 雷の武器になる黒狼が、もんだんでは雷に弱かったので入れかえた
+// [狩りでの効き目の名前, 説明]。elemAtk（属性攻撃）だけは、属性ごとの表で持つ
 const setWords = {atk:['atk','攻撃力 +{v}'], def:['def','防御力 +{v}'], maxHp:['hp','最大体力 +{v}'], crit:['crit','会心率 +{v}%'], critDmg:['critDmg','会心ダメージ +{v}%'],
   weakCrit:['weak','弱点への会心率 +{v}%'], bossDmgPct:['boss','大型獣へのダメージ +{v}%'], minionDmgPct:['minion','小型獣へのダメージ +{v}%'], dmgCut:['cut','受けるダメージ -{v}%'],
   healPct:['heal','回復薬の回復量 +{v}%'], regen:['regen','体力が毎秒 {v} ずつ回復'], dodgeDistPct:['dodge','回避距離 +{v}%'], statusPct:['status','武器の状態異常のたまりやすさ +{v}%']};
 const effectText = effect => Object.entries(effect || {}).flatMap(([key, value]) => key === 'elemAtk'
-  ? Object.entries(value).map(([element, v]) => `${gear.elements[element].name}属性の攻撃 +${v}%（準備中）`) : [setWords[key][1].replace('{v}', value)]).join('、');
+  ? Object.entries(value).map(([element, v]) => `武器の${ELEMENTS[element].name}属性ダメージ +${v}%`) : [setWords[key][1].replace('{v}', value)]).join('、');
 export function setBonuses(equip) {
   const count = {};
   for (const item of wornArmor(equip)) for (const id of gear.indexes.armorSetsByPiece[item.id] || []) count[id] = (count[id] || 0)+1;
@@ -443,17 +448,26 @@ export function setBonuses(equip) {
     return {id, name:set.name, bonus:set.bonus, count:n, need, steps:[{need:2, on:n >= 2, effect:set.eff2, text:effectText(set.eff2)}, {need, on:n >= need, effect:set.eff, text:effectText(set.eff)}]};
   });
 }
-const skillEffect = {atk_up:'atk', crit_up:'crit', crit_dmg:'critDmg', weakness:'weak', boss_hunter:'boss', minion_hunter:'minion', def_up:'def', hp_up:'hp', dmg_cut:'cut', heal_up:'heal',
+// 防具1つごとの属性耐性（もんだんと同じ：シリーズで決まり、着けた分を足す。1で1%）
+export const armorResist = item => gear.seriesResistances[item.id.split('_')[0]] || {};
+export const resistText = resist => ELEMENT_KEYS.filter(key => resist?.[key]).map(key => `${ELEMENTS[key].name} ${resist[key] > 0 ? '+' : ''}${resist[key]}%`).join('　');
+const skillEffect = {elem_up:'elem', atk_up:'atk', crit_up:'crit', crit_dmg:'critDmg', weakness:'weak', boss_hunter:'boss', minion_hunter:'minion', def_up:'def', hp_up:'hp', dmg_cut:'cut', heal_up:'heal',
   regen:'regen', evade:'evade', rare_up:'rare', status_res:'resist', status_up:'status', flinch_free:'steady', dodge_dist:'dodge', charge_up:'charge', item_speed:'quick', renkiri:'chain'};
-// いま着ている防具の、スキルとシリーズ効果を合わせた効き目
+// いま着ている防具の、スキルとシリーズ効果を合わせた効き目。elemAtk と res は属性ごとの表
 export function armorEffects(equip) {
-  const fx = {}, add = (key, value) => { if (key) fx[key] = (fx[key] || 0)+value; };
+  const fx = {elemAtk:{}, res:{}}, add = (key, value, to = fx) => { if (key) to[key] = (to[key] || 0)+value; };
+  const addAll = (table, to) => { for (const [key, value] of Object.entries(table)) add(key, value, to); };
   for (const skill of skillLevels(equip)) if (skill.level) add(skillEffect[skill.id], skill.value);
-  for (const set of setBonuses(equip)) for (const step of set.steps) if (step.on) for (const [key, value] of Object.entries(step.effect || {})) add(setWords[key]?.[0], value);
+  for (const set of setBonuses(equip)) for (const step of set.steps) if (step.on) for (const [key, value] of Object.entries(step.effect || {})) {
+    if (key === 'elemAtk') addAll(value, fx.elemAtk); else add(setWords[key]?.[0], value);
+  }
+  for (const item of wornArmor(equip)) addAll(armorResist(item), fx.res);
   return fx;
 }
 // 画面に出す行：[名前, 説明, 発動しているか]
 export function armorEffectRows(equip) {
+  const {res} = armorEffects(equip), resist = resistText(res);
   return [...skillLevels(equip).map(s => [`${s.name}${s.level ? ` ${s.level}段階` : ''}（${s.pts}${s.next ? `／${s.next}` : ''}）`, s.wait ? '準備中（まだ効きません）' : s.text || `あと${s.next-s.pts}で発動`, s.level > 0 && !s.wait]),
-    ...setBonuses(equip).flatMap(set => set.steps.map(step => [`${set.name} ${step.need}部位（${Math.min(set.count, step.need)}／${step.need}）`, step.text, step.on]))];
+    ...setBonuses(equip).flatMap(set => set.steps.map(step => [`${set.name} ${step.need}部位（${Math.min(set.count, step.need)}／${step.need}）`, step.text, step.on])),
+    ...(resist ? [['属性耐性', resist, Object.values(res).some(value => value > 0)]] : [])];
 }
