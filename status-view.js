@@ -31,7 +31,7 @@ export function createStatusView({addFx}) {
   function one(target, key, k = 0) {
     const {x, y, z, r, h} = target, way = WAY[key] || 'rise', size = (key === 'dark' ? .8 : .34)*(.6+.4*r);
     const s = new T.Sprite(new T.SpriteMaterial({map:maps[key] ||= picture(DRAW[key]), transparent:true, depthWrite:false, fog:false, toneMapped:false}));
-    const a = rnd(0, 7), far = way === 'orbit' ? r*.55 : r*rnd(.55, 1), from = way === 'orbit' ? h*1.08 : way === 'fall' ? h*rnd(.55, .95) : h*rnd(.2, .75);
+    const a = rnd(0, 7), far = way === 'orbit' ? r*.55 : r*(r > 1 ? rnd(.85, 1.15) : rnd(.55, 1)), from = way === 'orbit' ? h*1.08 : way === 'fall' ? h*rnd(.55, .95) : h*rnd(.2, .75);
     const phase = k*Math.PI*2/3+clock*3.4;
     s.renderOrder = 6; s.scale.setScalar(size);
     const place = f => {
@@ -48,7 +48,7 @@ export function createStatusView({addFx}) {
       const beat = Math.floor(clock/.12);
       for (const target of targets) for (const [i, key] of target.keys.entries()) {
         if (key === 'stun') { if (beat%2 === 0) for (let k = 0; k < 3; k++) one(target, key, k); }
-        else if ((beat+i)%2 === 0) one(target, key);
+        else if ((beat+i)%2 === 0) for (let k = target.r > 1 ? 3 : 1; k--;) one(target, key);
       }
     },
     burst(target, key) { for (let i = 0; i < 9; i++) one(target, key, i%3); },

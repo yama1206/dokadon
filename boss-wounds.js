@@ -48,8 +48,28 @@ export function createWounds({root, scene, addFx, bones, cut}) {
     for (const {mesh} of skins) {
       const {position, color} = mesh.geometry.attributes, set = points(mesh, list); if (!set.length) continue;
       let low = Infinity, high = -Infinity; for (const i of set) { const v = position.getComponent(i, at); low = Math.min(low, v); high = Math.max(high, v); }
-      const start = axis === 'x' ? 0 : low, limit = start+(high-start)*keep;
+      const limit = low+(high-low)*keep;
       for (const i of set) { const v = position.getComponent(i, at); if (v <= limit) continue; position.setComponent(i, at, limit+(v-limit)*.04); color.setXYZ(i, 1.5, 1.35, 1.1); }
+      position.needsUpdate = color.needsUpdate = true;
+    }
+  }
+  // 横へ張り出した角の片方を折る：外側から面をたどり、keep より先を切り口にまとめる。axis が y なら高さ（外側の角の中での割合）、x なら横の張り出し
+  function snap(list, [axis, keep]) {
+    for (const {mesh} of skins) {
+      const {geometry} = mesh, {position, color} = geometry.attributes, set = points(mesh, list); if (!set.length) continue;
+      const X = i => position.getX(i), Y = i => position.getY(i), wide = Math.max(...set.map(X)), outer = set.filter(i => X(i) > wide*.6);
+      const Z = i => position.getZ(i), H = axis === 'y' ? Y : X, low = axis === 'y' ? Math.min(...outer.map(Y)) : 0, limit = low+(Math.max(...outer.map(H))-low)*keep, back = Math.min(...outer.map(Z))-.2;
+      // 絵のつなぎ目で分かれた点は、同じ場所なら1つとみなす
+      const ids = new Map(), node = Array.from({length:position.count}, (_, i) => { const key = [X(i), Y(i), position.getZ(i)].map(v => Math.round(v*2000)).join(); if (!ids.has(key)) ids.set(key, ids.size); return ids.get(key); });
+      const near = Array.from({length:ids.size}, () => []), height = [], horn = []; node.forEach((n, i) => { height[n] = H(i); horn[n] = X(i) > wide*.35 && Z(i) > back; }); // horn：体の毛までたどらないための囲い
+      const index = geometry.index?.array || node.map((_, i) => i);
+      for (let i = 0; i < index.length; i += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const p = node[index[i+a]], q = node[index[i+b]]; near[p].push(q); near[q].push(p); }
+      const gone = new Set(outer.filter(i => X(i) > wide*.8 && H(i) > limit).map(i => node[i])), edge = new Set(), queue = [...gone];
+      while (queue.length) for (const n of near[queue.pop()]) if (height[n] <= limit) edge.add(n); else if (horn[n] && !gone.has(n)) { gone.add(n); queue.push(n); }
+      if (!edge.size || gone.size > ids.size*.2) continue; // 体までたどってしまう形なら、折らずに傷だけにする
+      const cap = new T.Vector3(), v = new T.Vector3(); let count = 0;
+      node.forEach((n, i) => { if (edge.has(n)) { cap.add(v.fromBufferAttribute(position, i)); count++; } }); cap.divideScalar(count);
+      node.forEach((n, i) => { if (gone.has(n)) { position.setXYZ(i, cap.x, cap.y, cap.z); color.setXYZ(i, 1.5, 1.35, 1.1); } });
       position.needsUpdate = color.needsUpdate = true;
     }
   }
@@ -88,6 +108,7 @@ export function createWounds({root, scene, addFx, bones, cut}) {
       if (done.has(entry.id)) return; done.add(entry.id);
       if (entry.cut) { sever(cut(entry.cut), drop); return; }
       if (entry.chop) chop(bones('head'), entry.chop);
+      if (entry.snap) snap(bones('head'), entry.snap);
       scar(bones(entry.zone), entry.zone === 'body' ? .42 : .5);
     },
     reset() {

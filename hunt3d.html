@@ -1110,7 +1110,10 @@ function hStart(a){const fromAtk=H.act.startsWith('atk');setAct(H,a,a==='roll'||
 // ===== 狩人の状態異常（status-effects.js）。自分の端末だけで計算し、続いている物の印だけを仲間へ送る =====
 const HELD_ACT={para:'para',sleep:'doze',stun:'dizzy'},HELD_ACTS=new Set(Object.values(HELD_ACT));
 // 画面の真ん中上のお知らせ。広いマップがない時は、素材と同じ左下に出す
-const notice=text=>FHUD?FHUD.say(text):lootLine(text);
+// 続けて起きた時は、1つずつ順に出す
+const notices=[];let noticeWait=0;
+const notice=text=>{if(notices.length<4)notices.push(text)};
+function showNotices(dt){if((noticeWait-=dt)>0||!notices.length)return;noticeWait=1.3;const text=notices.shift();FHUD?FHUD.say(text):lootLine(text)}
 function hAfflict(key,amount){
  if(H.dead||!HITFX)return;
  if(H.ail.add(key,amount*(1-Math.min(100,skillFx().resist||0)/100))){H.burnRolls=0;H.still=0;notice(AILMENTS[key].say+'！');sfx('hurt',{gain:.6,rate:.8});STATUS.burst(hunterSpot,key)}}
@@ -1846,7 +1849,7 @@ function mSpheres(){
  return out;
 }
 // 重なった球からは、狙った所を選ぶ。胴より、頭・脚・尻尾などを少し優先する
-const partBias=part=>part==='body'?0:.35;
+const partBias=part=>({body:0,head:.55,neck:.25})[part]??.35;
 
 // ===== 当たった瞬間：ヒットストップ・火花・ダメージ数字 =====
 let hitStop=0,shakeA=0;
@@ -1958,7 +1961,7 @@ function checkSwordHit(){const c=HC[H.act],w=c?.hits?c.hits[H.hitIdx]:c?.hit;if(
   for(const [nm,cp,r] of sph){const front=(cp.x-H.x)*Math.sin(H.yaw)+(cp.z-H.z)*Math.cos(H.yaw)>0;
    const low=front&&nm.startsWith('mob:'); // 前にいる背の低い小型獣は、刃が頭の上を通っても当たる
    for(const q of pp?[p,...[.25,.5,.75].map(k=>p.clone().lerp(pp,k))]:[p]){
-    if(low?Math.hypot(q.x-cp.x,q.z-cp.z)<r&&Math.abs(q.y-cp.y)<r+1.3:q.distanceTo(cp)<r)nearest(best,nm,q.distanceTo(cp)/r*(nm==='body'?1:.65),[cp,r,p.y])}}}
+    if(low?Math.hypot(q.x-cp.x,q.z-cp.z)<r&&Math.abs(q.y-cp.y)<r+1.3:q.distanceTo(cp)<r)nearest(best,nm,q.distanceTo(cp)/r*(1-partBias(nm)),[cp,r,p.y])}}}
  const lv=c.hold!==undefined?H.charge:0;
  for(const [nm,{at:[cp,r,y]}] of targets(best))if(strikeOnce(nm))
   dealWeaponHit(nm,surfacePoint(cp,r,V(H.x,y,H.z)),c.dmg[Math.min(lv,c.dmg.length-1)],lv,c.stop,H.struck.size===1)}
@@ -2219,10 +2222,11 @@ function bossView(){
  }
  for(const key of fromBits(M.ailBits&~shownAil)){notice('大型獣に'+AILMENTS[key].name+'が効いた！');STATUS.burst(bossSpot,key)}
  shownAil=M.ailBits;
- const h=chargeBoss?.height||2.6;bossSpot.h=['doze','topple'].includes(M.act)?h*.6:h;bossSpot.r=Math.max(1.1,h*.55);
+ const h=chargeBoss?.height||2.6;bossSpot.h=['doze','topple'].includes(M.act)?h*.6:h;bossSpot.r=Math.max(1.3,h*.62);
 }
 const chip=(key,left)=>`<span class="ail" style="color:${AILMENTS[key].css}">${AILMENTS[key].name}${left?' <small>'+Math.ceil(left)+'</small>':''}</span>`;
 function statusView(dt){
+ showNotices(dt);
  const list=[{...hunterSpot,keys:H.ail.active()}];
  if(!mobQuest&&!M.dead)list.push({...bossSpot,keys:fromBits(M.ailBits)});
  for(const p of snapshot?.players||[])if(p.id!==transport.id&&p.ail&&!p.dead){const o=remoteHunters.get(p.id);if(o)list.push({x:()=>o.position.x,y:()=>0,z:()=>o.position.z,r:.55,h:1.75,keys:fromBits(p.ail)})}

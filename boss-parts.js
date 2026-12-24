@@ -29,14 +29,14 @@ const KIND = {
   shell:{zone:'body', rate:.18, soften:.25, effect:'胴にダメージが通りやすくなる'},
   wing:{zone:'wing', rate:.1, power:.7, effect:'翼を使う攻撃の威力が下がる', moves:['gust', 'wingGust', 'leap', 'flyReturn', 'pounce', 'spin', 'ring', 'sweep', 'rain']},
   sac:{zone:'body', rate:.16, power:.75, ailment:.4, effect:'状態異常攻撃が弱くなる', moves:[]},
-  tail:{zone:'tail', rate:.11, need:'slash', power:.6, reach:.75, cut:'tail2', effect:'切り落とせる（斬だけ）。尻尾攻撃が狭く、弱くなる',
+  tail:{zone:'tail', rate:.11, need:'slash', power:.6, reach:.75, cut:'tail2', effect:'尻尾攻撃が狭く、弱くなる',
     moves:['crocSweep', 'tailSlam', 'tailCyclone', 'tailSpin', 'tailWhip', 'tailSwing', 'tailSweep', 'tail', 'coilCrush']},
 };
 const part = (kind, name, mat, extra = {}) => ({kind, id:kind, name, mat, ...KIND[kind], ...extra});
 
-// meat：効きやすさのひな形、zones：変える所だけ。chop：角などの先が折れる向きと、残る長さ
+// meat：効きやすさのひな形、zones：変える所だけ。chop：角などの先が折れる向きと、残る長さ、snap：横へ張り出した角の片方が折れる高さ
 const BOSS = {
-  meadow_bull:{meat:'beast', zones:{head:[100, 130, 105], neck:[130, 105, 130]}, parts:[part('horn', '角', 'bull_horn', {chop:['x', .6]}), part('tail', '尻尾', 'bull_hide', {moves:['rearKick', 'sideCheck'], effect:'切り落とせる（斬だけ）。後ろ蹴りと横体当たりが弱くなる'})]},
+  meadow_bull:{meat:'beast', zones:{head:[100, 130, 105], neck:[130, 105, 130]}, parts:[part('horn', '角', 'bull_horn', {snap:['y', .4]}), part('tail', '尻尾', 'bull_hide', {moves:['rearKick', 'sideCheck'], effect:'切り落とせる（斬だけ）。後ろ蹴りと横体当たりが弱くなる'})]},
   boar:{meat:'beast', parts:[part('fang', '牙', 'boar_tusk')]},
   rhino:{meat:'armored', parts:[part('horn', '角', 'rhino_horn', {chop:['z', .86]}), part('shell', '背の鎧', 'rhino_plate')]},
   wolf:{meat:'beast', arms:true, parts:[part('fang', '牙', 'wolf_fang'), part('claw', '前脚の爪', 'wolf_claw'), part('tail', '尻尾', 'wolf_pelt')]},
@@ -67,7 +67,7 @@ const BOSS = {
   marlin:{meat:'soft', parts:[part('horn', '角', 'marlin_bill', {chop:['z', .8]}), part('wing', '胸びれ', 'marlin_fin')]},
   manta:{meat:'soft', parts:[part('wing', '大びれ', 'manta_wing'), part('tail', '尾', 'manta_skin', {cut:'seg3', moves:['spin', 'ring']})]},
   anteater:{meat:'beast', arms:true, parts:[part('claw', '爪', 'anteater_claw'), part('tail', '尻尾', 'anteater_fur', {moves:['spin', 'ring']})]},
-  musk_ox:{meat:'beast', parts:[part('horn', '角', 'musk_horn', {chop:['x', .7]})]},
+  musk_ox:{meat:'beast', parts:[part('horn', '角', 'musk_horn', {snap:['x', .62]})]},
 };
 const NONE = {meat:'beast', parts:[]};
 const bossOf = id => BOSS[id] || NONE;
