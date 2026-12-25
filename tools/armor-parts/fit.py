@@ -26,13 +26,14 @@ def place(s,p,V,x):
   if p=='body':
     top,bot=o.get('top',1.665),o.get('bot',1.035);k=(top-bot)/H;w=o.get('w',.30 if male else .285)/np.percentile(abs(X),99.8);d=o.get('d',.335)/(hi[2]-lo[2])
     tz=I(t,[(0,.0),(.5,.012 if male else .02),(1,-.01)]);wx=X*w*I(t,[(0,1),(.3,1 if male else .93),(.6,1),(1,1)])
-    return np.stack([wx,bot+t*(top-bot),Z*d+tz+o.get('z',0)],1)
+    lw=I(t,[(0,o.get('low',1)),(.1,o.get('low',1)),(.4,1),(1,1)]);return np.stack([wx*lw,bot+t*(top-bot),Z*d*lw+tz+o.get('z',0)],1)
   if p=='waist':
     top,h=o.get('top',1.12),o.get('h',.46);c,wx=prof(t,abs(X),97);_,zf=prof(t,Z,98);_,zb=prof(t,Z,2)
     T=o.get('belt',.186 if male else .183);W=o.get('w',.285 if male else .28);D=o.get('d',.205);r=np.clip((c)/1,0,1)
     kx=np.interp(t,[0,1],[W/wx[:12].max(),T/wx[-2:].mean()]);dz=(zf-zb)/2;kz=np.interp(t,[0,1],[D/dz[:12].max(),.155/dz[-2:].mean()]);mid=np.interp(t,c,(zf+zb)/2)
     m=np.interp(t,[0,.8,1],[(zf+zb)[:12].mean()/2,(zf+zb)[-3:].mean()/2,(zf+zb)[-3:].mean()/2])
-    return np.stack([X*kx,top-(1-t)*h,(Z-m)*kz+np.interp(t,[0,1],[-.005,0])],1)
+    z=(Z-m)*kz;b=I(t,[(0,1),(.65,1),(1,0)])*np.clip(abs(z)/.09,0,1);z=z+b*np.where(z>0,o.get('front',0),-o.get('back',0))   # room for the knees and the heels under a long skirt
+    return np.stack([X*kx,top-(1-t)*h,z+np.interp(t,[0,1],[-.005,0])],1)
   if p=='leg':
     h=o.get('h',.645 if male else .62);y=I(t,o['ys']) if 'ys' in o else t*h;c,xa=prof(t,X,96);_,xb=prof(t,X,4);cx=np.interp(t,c,(xa+xb)/2)
     w=o.get('w',.092 if male else .084)/((xa-xb)[8:20].mean()/2);sh=t>.3;zlo=np.percentile(Z[sh&(t<.75)],3);zhi=np.percentile(Z[sh&(t<.75)],97);kz=o.get('d',.092 if male else .087)/((zhi-zlo)/2);zc=(zlo+zhi)/2
@@ -53,6 +54,13 @@ def build(s,x):
   d=np.load(f'{s}/part.npz');im=Image.open(f'{s}/tex.jpg');M=trimesh.visual.material.PBRMaterial(baseColorTexture=im,metallicFactor=.04,roughnessFactor=.8,doubleSided=True);sc=trimesh.Scene()
   for p in [p for p in 'head body waist upperArm arm leg plate'.split() if p+'_V' in d]:
     V=place(s,p,d[p+'_V'].astype(float),x);F=d[p+'_F'];UV=d[p+'_UV']
+    pv=O.get(s,{}).get(p,{}).get('pelvis')
+    if pv:   # half of a plain pelvis per leg, in the colour of the trouser top, for sets whose waist is open in the middle
+      rx,ry,rz,yc,zc=pv;n,mm=17,25;th=np.linspace(0,np.pi,n);ph=np.linspace(-np.pi/2,np.pi/2,mm);sq=lambda c:np.sign(c)*abs(c)**.75
+      Q=np.array([[max(rx*sq(np.sin(a))*sq(np.cos(b)),0)-.003,yc+ry*np.cos(a),zc+rz*sq(np.sin(a))*sq(np.sin(b))] for a in th for b in ph]);G=[]
+      for i in range(n-1):
+        for j in range(mm-1):q=i*mm+j;G+=[[q,q+mm,q+1],[q+1,q+mm,q+mm+1]]
+      k=np.argmin(abs(V[:,1]-.62)+abs(V[:,0]-V[:,0].max())*.5);F=np.concatenate([F,np.array(G)+len(V)]);V=np.concatenate([V,Q]);UV=np.concatenate([UV,np.repeat(UV[k:k+1],len(Q),0)])
     for side,n in ((1,p+'L'),(-1,p+'R')) if p in('upperArm','arm','leg','plate') else ((1,p),):
       v=V*[side,1,1];f=F if side>0 else F[:,::-1];_,inv=np.unique(np.round(v*20000),axis=0,return_inverse=True);inv=inv.ravel()
       fn=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])

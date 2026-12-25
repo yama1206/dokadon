@@ -1,7 +1,7 @@
 // ===== 属性攻撃：火・水・雷・氷・冥 =====
 // 属性は「当たったその瞬間に足されるダメージ」。時間をかけて効く状態異常（status-effects.js）とは別の物。
 // 効きやすさは獣ごとの表に、部位の倍率を掛ける。数値はすべて試し（docs/GAME_DESIGN.md の9）。
-import {breakable} from './boss-parts.js?v=0.139.2';
+import {breakable} from './boss-parts.js?v=0.140.0';
 
 export const ELEMENTS = {
   fire:{name:'火', color:0xff6a20, css:'#ff9a5c'}, water:{name:'水', color:0x3f9cff, css:'#7cc0ff'}, thunder:{name:'雷', color:0xffe040, css:'#ffe85c'},

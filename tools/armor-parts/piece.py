@@ -4,7 +4,7 @@ import sys,time
 from pathlib import Path
 from PIL import Image
 from art import edit
-P='head body upperArm arm waist leg'.split()
+P='head body upperArm arm waist leg plate'.split()
 C=dict(
  mammoth_m=dict(head=(35,150,110,336,279,292,'brown leather headband with two curved ivory horns: a plain low ring open at the top like a crown, nothing arching over it, pure white where the black hair was'),
   body=(140,560,142,338,335,295,'sleeveless vest without shoulder plates, without shoulder horns and without arms: big dark brown fur collar and fur coat front and back, grey chest plates, brown straps, blue crystals and two ivory fangs, cut off straight at the waist, empty neck hole and empty arm holes'),
@@ -17,10 +17,22 @@ C=dict(
   upperArm=(268,500,(42,44,42),485,335,155,'one arm warmer: a narrow straight cream cloth tube for one arm, with a brown fur stripe down its outer side and one blue ribbon bow on the stripe, open at both ends. It is not a jacket and has no collar'),
   arm=(472,705,(54,58,56),510,320,125,'single forearm sleeve: cream sleeve end with brown fur band, big cream fur cuff and a brown glove'),
   waist=(445,725,205,327,318,303,'short skirt: brown belt, cream pleated skirt with blue ribbon bows, brown fur band and brown pleated hem, an empty skirt shape'),
-  leg=(745,1210,(66,88,66),400,312,233,'ONE single boot with a dark tights leg, only one foot in the side view: dark navy tights leg, cream fur cuff with blue ribbons, brown leather boot')))
-WH=lambda p:(1536,512) if p in('head','body','waist') else (1152,768)
+  leg=(745,1210,(66,88,66),400,312,233,'ONE single boot with a dark tights leg, only one foot in the side view: dark navy tights leg, cream fur cuff with blue ribbons, brown leather boot')),
+ scorpion_m=dict(head=(45,325,100,327,310,303,'black cloth hood with golden edge, black face mask covering nose and mouth, and the black scarf cowl around the neck, with an orange jewel ornament on the forehead inside the hood. The face opening is empty: pure white where the eyes and skin were'),
+  body=(225,560,130,327,300,303,'sleeveless chest armor without shoulder plates, without arms and without scarf: black and cream-gold breast plates with golden edges and orange gems, cream segmented belly plate, cut off straight at the waist, empty neck hole and empty arm holes'),
+  plate=(222,380,(66,70,66),453,344,176,'one single shoulder plate: black plate with golden edges and orange amber gems, nothing below it, no sleeve and no arm'),
+  arm=(430,760,(54,76,54),496,346,139,'single forearm gauntlet: black plate with golden edges, big orange amber gem at the elbow, and a black clawed glove'),
+  waist=(495,820,(156,110,156),327,310,303,'belt with hip armor plates: black and gold belt with orange gems, and black and cream-gold layered plates hanging on the left and right hips, open in the front and in the back, no trousers and no legs'),
+  leg=(690,1210,(84,116,80),420,319,215,'ONE single leg (not a pair, only one foot in the side view): one black baggy trouser leg gathered below the knee, black shin guard with golden edge, black shoe with golden bands')),
+ scorpion_fb=dict(head=(62,165,82,320,310,306,'golden circlet: a plain thin golden ring open at the top, with red gems and one red gem pendant in the front, nothing arching over it, pure white where the black hair and the face were'),
+  body=(205,466,110,320,301,306,'sleeveless dress top without sleeves and arms: black bodice with golden trims, golden band with a red gem under the bust, black corset with golden lines; the bare chest, the neck and the back are covered with dark see-through black fabric with a high collar, no skin; cut off straight at the waist, empty arm holes'),
+  upperArm=(250,470,(40,44,42),424,340,202,'one sleeve: a narrow straight tube of dark grey sheer fabric for one arm with one golden arm band with a red gem in the middle, open at both ends. It is not a dress and has no collar'),
+  arm=(410,712,(48,58,48),453,335,175,'single forearm sleeve: dark grey sheer flared sleeve end with golden edge, and a hand in a thin black glove'),
+  waist=(445,1145,(222,172,222),320,346,306,'long skirt: golden belt with red gems, long black skirt with golden trims and golden ornaments, pale gold sheer cloth in the side slits, an empty skirt shape, no legs and no boots'),
+  leg=(900,1215,(52,96,50),402,318,230,'ONE single knee-high boot (not a pair, only one foot in the side view): black leather boot with golden band at the top and golden heel and sole trims')))
+WH=lambda p,k='':(1536,512) if p in('head','body') or p=='waist' and k!='scorpion_fb' else (1152,768)
 def ref(k,p):
-  y0,y1,hw,*c=C[k][p][:6];hw=hw if type(hw) is tuple else (hw,)*3;im=Image.open(f'view3/{k}.png').convert('RGB');w,h=WH(p);W=w//3;s=min(W*.8/(2*max(hw)),h*.86/(y1-y0));o=Image.new('RGB',(w,h),'white')
+  y0,y1,hw,*c=C[k][p][:6];hw=hw if type(hw) is tuple else (hw,)*3;im=Image.open(f'view3/{k}.png').convert('RGB');w,h=WH(p,k);W=w//3;s=min(W*.8/(2*max(hw)),h*.86/(y1-y0));o=Image.new('RGB',(w,h),'white')
   for i,(x,n) in enumerate(zip(c,hw)):
     a=im.crop((624*i,0,624*i+624,1248));q=Image.new('RGB',(2*n,y1-y0),(224,224,224));q.paste(a,(n-x,-y0));q=q.resize((round(2*n*s),round((y1-y0)*s)),Image.LANCZOS);o.paste(q,(W*i+(W-q.width)//2+round((1-i)*W*.09),(h-q.height)//2))
   return o
@@ -32,12 +44,12 @@ def board(k):
   o=Image.new('RGB',(2400,1700),(60,66,76));a=Image.open(f'view3/{k}.png');o.paste(a.resize((1200,800)),(600,0))
   for i,p in enumerate(P):
     f=Path(f'cut/{k}/{p}.png')
-    if f.exists():b=Image.open(f);b.thumbnail((790,440));o.paste(b,(800*(i%3)+(800-b.width)//2,810+445*(i//3)+(440-b.height)//2))
+    if f.exists():b=Image.open(f);b.thumbnail((590,440));o.paste(b,(600*(i%4)+(600-b.width)//2,810+445*(i//4)+(440-b.height)//2))
   o.save(f'cut/{k}.png')
 if __name__=='__main__':
   a=sys.argv[1:];sd=1
   if '--seed' in a:i=a.index('--seed');sd=int(a[i+1]);del a[i:i+2]
   for x in a:
     k,_,p=x.partition('/')
-    for q in ([p] if p else P):go(k,q,sd)
+    for q in ([p] if p else [q for q in P if q in C[k]]):go(k,q,sd)
     board(k)

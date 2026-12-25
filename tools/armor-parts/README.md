@@ -23,3 +23,9 @@
 - 胴の脇の穴を暗くしたくない時は `SET/nohole` という空のファイルを置く。
 - `gamecheck.py 出力先 SET:性別`：狩りで着た姿とエラーを見る。
 - 帽子のふちが頭から浮く時は fit.json の head に `hug`（`q`＝前・横・後ろを何m寄せるか、`yf`・`yb`＝ふちの高さ）。catalog の head に `"hairFit":"cloth-cap","faceOpening":"none"` を足すと、髪が帽子の中に収まり、前のふちも切れない。`head.py OUT.png SET:性別:style=raven` で髪型ごとに頭を近くから見る。
+- 薄い布や板の部位は、減らす時に表と裏の壁が混ざって模様が崩れる。`outer.py SET/PART` で裏の壁を外してから low に進む（元は `raw_full.glb`）。針穴だらけの形（面を減らすと表面がごつごつになる）は、先に `close.py SET/PART` で穴を埋める（scikit-image が要る）。
+- 黒い布の胴は、腕の穴と間違えて暗く塗られるので `nohole` を置く。
+- fit.json：胴 `low`＝裾の細さ、腰 `front`・`back`＝膝とかかとのためのスカートの膨らみ（m）、脚 `pelvis`＝前が開いた腰当ての下を埋める黒い布（半径x,y,z・中心y,z）。
+- 頭の輪飾りと筒の袖は `hand.py` で計算して作る。髪の太さは `hairshape.py none`（髪をつぶさない時）で測る。輪飾りには `hairFit` を付けない（髪がつぶれて隙間と地肌が見える）。
+- 手が開いて見える時は catalog の arm に `handRoll: 90` と `fingerReach: 0.14`（install.py の OPT）。
+- 狩場9〜12の組は、`data/world.json` の装備の行の `look` を専用の組の id に変える（変えないと目録には出ても、ゲームの装備は借り物の形のまま）。`gamecheck.py` が教える。

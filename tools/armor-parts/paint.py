@@ -42,7 +42,7 @@ if __name__=='__main__':
       cc=np.stack([nd.map_coordinates(near[...,j],[sy,sx],order=1,mode='nearest') for j in range(3)],1);col+=cc*w[:,None];tot+=w
     ok=tot>.02;col[ok]/=tot[ok,None];need=~ok
     if need.any():
-      feat=np.column_stack([X,Nn*25]);src=np.where(ok)[0][::2];_,j=cKDTree(feat[src]).query(feat[need],k=6,workers=-1);col[need]=col[src][j].mean(1)*(.5+.45*np.clip((Nn[need,1]-.15)/.4,0,1))[:,None]   # unseen: dark inside, but not where it faces the sky
+      feat=np.column_stack([X,Nn*25]);src=np.where(ok)[0][::2];_,j=cKDTree(feat[src]).query(feat[need],k=40 if p=='body' else 6,workers=-1);col[need]=np.median(col[src][j],axis=1)*(.5+.45*np.clip((Nn[need,1]-.15)/.4,0,1))[:,None]   # unseen: dark inside, but not where it faces the sky
     if p=='body':ax=abs(X[:,0])/abs(X[:,0]).max();t=(X[:,1]-U[:,1].min())/450;hole|=(abs(Nn[:,0])>.55)&(ax>.5)&(ax<.85)&(t>.45)&(t<.93)
     col[hole]*=.3 if not Path(f'{s}/nohole').exists() else 1   # the arm hole shows from behind when the arms swing: keep it in shadow
     tex[py,px]=col;done[py,px]=True;out|={p+'_V':V,p+'_F':F,p+'_UV':UV};print(p,'seen',round(float(ok.mean()),2))
