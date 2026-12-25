@@ -29,3 +29,6 @@
 - 頭の輪飾りと筒の袖は `hand.py` で計算して作る。髪の太さは `hairshape.py none`（髪をつぶさない時）で測る。輪飾りには `hairFit` を付けない（髪がつぶれて隙間と地肌が見える）。
 - 手が開いて見える時は catalog の arm に `handRoll: 90` と `fingerReach: 0.14`（install.py の OPT）。
 - 狩場9〜12の組は、`data/world.json` の装備の行の `look` を専用の組の id に変える（変えないと目録には出ても、ゲームの装備は借り物の形のまま）。`gamecheck.py` が教える。
+- **胴の高さ**：襟の前が 1.67〜1.70（床からのm）になるように fit.json の body `top`・`bot` を決める。低いと首が長く、襟が浮いて見える。`head.py` で首、`chest.py` で脇を必ず見る。
+- 脇に穴が開く時は body の `lining`＝[r,g,b]：素体の形の下地を脇だけに足して塞ぐ。袖が細い筒に見える時は upperArm の `k`（素体の腕は半径 約0.06）。
+- 絵は `tpose.py KEY` でTポーズの前と後ろを作り、横も足してから部位に分ける。

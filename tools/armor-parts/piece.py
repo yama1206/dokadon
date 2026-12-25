@@ -29,8 +29,21 @@ C=dict(
   upperArm=(250,470,(40,44,42),424,340,202,'one sleeve: a narrow straight tube of dark grey sheer fabric for one arm with one golden arm band with a red gem in the middle, open at both ends. It is not a dress and has no collar'),
   arm=(410,712,(48,58,48),453,335,175,'single forearm sleeve: dark grey sheer flared sleeve end with golden edge, and a hand in a thin black glove'),
   waist=(445,1145,(222,172,222),320,346,306,'long skirt: golden belt with red gems, long black skirt with golden trims and golden ornaments, pale gold sheer cloth in the side slits, an empty skirt shape, no legs and no boots'),
-  leg=(900,1215,(52,96,50),402,318,230,'ONE single knee-high boot (not a pair, only one foot in the side view): black leather boot with golden band at the top and golden heel and sole trims')))
-WH=lambda p,k='':(1536,512) if p in('head','body') or p=='waist' and k!='scorpion_fb' else (1152,768)
+  leg=(900,1215,(52,96,50),402,318,230,'ONE single knee-high boot (not a pair, only one foot in the side view): black leather boot with golden band at the top and golden heel and sole trims')),
+ sidewinder_m=dict(head=(42,365,(92,132,92),327,325,310,'dark brown cloth turban with a bone ornament on the forehead and two cloth tails hanging from the knot at the back. The head inside is gone: pure white where the black hair, the ears, the neck and the face were'),
+  body=(222,500,(150,112,150),325,304,310,'sleeveless vest without arms: orange and brown diamond-pattern snake leather vest with a standing collar and dark brown edges, brown cloth shirt under it that closes the chest up to the neck, one dark brown diagonal chest belt with bone buckles; no bone on the shoulder, no skin, cut off straight at the waist, empty neck hole and empty arm holes'),
+  upperArm=(270,500,(46,50,46),448,335,190,'one sleeve: a narrow straight tube of dark brown cloth for one arm with two leather bands around its middle, open at both ends, no skin. It is not a vest and has no collar'),
+  arm=(482,752,(52,58,52),473,321,164,'single forearm guard: dark brown leather straps wrapped around the forearm, and a hand in a dark brown leather glove, no skin'),
+  waist=(478,865,(166,126,166),325,316,310,'long coat skirt open in the front: brown cloth sash with two brown leather belts with bone buckles, and the orange and brown diamond-pattern snake leather coat skirt with dark brown edges, no pouch, no bone knife, no hands, no trousers and no legs'),
+  leg=(690,1212,(80,108,80),420,310,222,'ONE single leg (not a pair, only one foot in the side view): one plain dark brown baggy trouser leg gathered below the knee, brown leather straps wrapped around the shin, soft brown shoe')),
+ sidewinder_fa=dict(
+  body=(205,525,(108,98,112),322,290,310,'sleeveless bodice without shoulder plates and without arms: orange snake leather bodice with golden edges and turquoise gems, high collar, dark red-brown scales at the sides; the chest opening is closed with dark brown cloth, no skin; the back shows the same orange snake leather with a line of turquoise gems, no veil over it; cut off straight at the waist, empty neck hole and empty arm holes'),
+  plate=(240,365,(46,54,46),430,335,205,'one single shoulder plate: orange snake leather plate with golden edges and turquoise gems, nothing below it, no sleeve and no arm'),
+  upperArm=(300,500,(44,46,44),436,332,200,'one sleeve: a narrow straight tube of dark brown cloth for one arm with one golden arm band with small hanging golden coins in the middle, open at both ends. It is not a dress and has no collar'),
+  arm=(465,722,(44,54,44),458,312,176,'single forearm sleeve: dark brown tight sleeve with golden bangles at the wrist, and a hand in a thin dark brown glove, no skin'),
+  waist=(490,1145,(196,152,196),322,356,308,'long skirt open in the front: pointed snake leather hip armor with golden edges, turquoise gems and hanging golden coins, a short pointed orange front cloth with golden edge, long orange skirt open in the front and falling to the ankles at the sides and in the back, an empty skirt shape, no legs, no tights and no boots'),
+  leg=(600,1215,(64,84,64),385,300,222,'ONE single leg (not a pair, only one foot in the side view): one long leg in plain brown tights from the thigh down, with a red-brown snake leather ankle boot with golden edge; no skirt in any view')))
+WH=lambda p,k='':(1536,512) if p in('head','body') or p=='waist' and k not in('scorpion_fb','sidewinder_fa') else (1152,768)
 def ref(k,p):
   y0,y1,hw,*c=C[k][p][:6];hw=hw if type(hw) is tuple else (hw,)*3;im=Image.open(f'view3/{k}.png').convert('RGB');w,h=WH(p,k);W=w//3;s=min(W*.8/(2*max(hw)),h*.86/(y1-y0));o=Image.new('RGB',(w,h),'white')
   for i,(x,n) in enumerate(zip(c,hw)):
