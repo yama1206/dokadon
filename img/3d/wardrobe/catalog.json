@@ -381,7 +381,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -393,7 +393,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -407,7 +407,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -419,7 +419,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -433,7 +433,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -445,7 +445,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -459,7 +459,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -471,7 +471,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -485,7 +485,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -497,7 +497,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -511,7 +511,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -523,7 +523,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -537,7 +537,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -549,7 +549,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -589,7 +589,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -601,7 +601,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -615,7 +615,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -627,7 +627,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":["hair","face"],"rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"fingerReach":0.14,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -641,7 +641,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":[],"hairFit":"cloth-cap","faceOpening":"none","rigid":"head"},
           "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"handRoll":90,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
@@ -653,7 +653,7 @@
         "slots": {
           "head": {"parts":["head"],"hide":[],"rigid":"head"},
           "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
-          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "arm": {"handRoll":90,"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
           "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
