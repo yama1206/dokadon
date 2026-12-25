@@ -1,12 +1,12 @@
 // ===== 村の画面（話しかける表示・討伐衆／鍛冶処／万屋の窓） =====
-import {ELEMENTS} from './elements.js?v=0.139.0';
-import {AILMENTS} from './status-effects.js?v=0.139.0';
-import {armorEffectRows, skillText, STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon} from './progression.js?v=0.139.0';
+import {ELEMENTS} from './elements.js?v=0.139.1';
+import {AILMENTS} from './status-effects.js?v=0.139.1';
+import {armorEffectRows, skillText, STAGES, MOB_QUESTS, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon} from './progression.js?v=0.139.1';
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
 import {CHAPTER_ONE,storyProgress} from './story.mjs?v=0.126.0';
-import {padName} from './pad-nav.js?v=0.139.0';
+import {padName} from './pad-nav.js?v=0.139.1';
 import {sfx} from './sound.js?v=0.131.0';
-import {inputName, keyLabel, padLabel} from './controls.js?v=0.139.0';
+import {inputName, keyLabel, padLabel} from './controls.js?v=0.139.1';
 
 const QUESTS=STAGES.map(st=>[`狩場${st.n} · ${st.name}`,st.bosses.map(id=>[id,bosses[id]?.name||BOSS_NAMES[id]||id]),st]);
 

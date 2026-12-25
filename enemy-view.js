@@ -2,8 +2,8 @@
 // 形と動きは狩りと同じデータを使う。ここにあるのはカメラ・動きの順番・大きさ比べだけ。
 // enemy-gallery.html の中の枠で動き、準備ができたら親の画面へ操作口（api）を渡す。
 import {LABELS} from './boss-attacks.js?v=0.130.0';
-import {MOVES, moveOf, planMove, placeAt, spinAt, rollAt, gallopAt} from './boss-moves.js?v=0.139.0';
-import {BossEffects} from './boss-effects.js?v=0.139.0';
+import {MOVES, moveOf, planMove, placeAt, spinAt, rollAt, gallopAt} from './boss-moves.js?v=0.139.1';
+import {BossEffects} from './boss-effects.js?v=0.139.1';
 
 const LOOP = Infinity, HUNTER_HEIGHT = 1.8;
 
@@ -96,7 +96,7 @@ function measure(T, root) {
 }
 
 async function makeHunter() {
-  const {newCharacter} = await import('./lib/jsm/kajutou/wardrobe.js?v=0.139.0');
+  const {newCharacter} = await import('./lib/jsm/kajutou/wardrobe.js?v=0.139.1');
   const {animate} = await import('./lib/jsm/kajutou/wardrobe-motion.js?v=0.130.2');
   const avatar = newCharacter({}, 'male');
   await avatar.clothes.dress({}, {}, 'far');

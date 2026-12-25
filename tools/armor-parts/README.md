@@ -22,3 +22,4 @@
 - 顔を出す頭の防具は install.py の `OPEN` に足す（顔と髪を隠さない）。
 - 胴の脇の穴を暗くしたくない時は `SET/nohole` という空のファイルを置く。
 - `gamecheck.py 出力先 SET:性別`：狩りで着た姿とエラーを見る。
+- 帽子のふちが頭から浮く時は fit.json の head に `hug`（`q`＝前・横・後ろを何m寄せるか、`yf`・`yb`＝ふちの高さ）。catalog の head に `"hairFit":"cloth-cap","faceOpening":"none"` を足すと、髪が帽子の中に収まり、前のふちも切れない。`head.py OUT.png SET:性別:style=raven` で髪型ごとに頭を近くから見る。

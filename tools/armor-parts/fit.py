@@ -9,6 +9,11 @@ LX=dict(m=[(0,.212),(.2,.2),(.4,.178),(.58,.162),(.7,.142)],f=[(0,.186),(.2,.172
 LZ=dict(m=[(.1,-.06),(.3,-.062),(.45,-.048),(.6,0),(.7,.012)],f=[(.1,-.06),(.3,-.065),(.45,-.055),(.6,-.014),(.7,0)])
 # per set changes: head=(height, centre y, centre z), others = factors on the usual size
 O=json.load(open('fit.json')) if Path('fit.json').exists() else {}
+def hug(V,o):
+  """draws the brim of an open hat in towards the head as one smooth ring: q=[front,side,back] metres, brim height yf at the front and yb at the back, soft = height over which the crown above follows less"""
+  zc=-.024;r=np.hypot(V[:,0],V[:,2]-zc)+1e-6;c=(V[:,2]-zc)/r;f,sd,b=o['q'];z0,z1=V[:,2].min(),V[:,2].max()
+  m=sd+np.where(c>0,f-sd,b-sd)*c*c;y=np.interp(V[:,2],[z0,z1],[o['yb'],o['yf']]);w=1-np.clip((V[:,1]-y)/o.get('soft',.1),0,1);w=w*w*(3-2*w)
+  n=r-np.minimum(m*w,r*.5);V=V.copy();V[:,0]*=n/r;V[:,2]=zc+(V[:,2]-zc)*n/r;return V
 def prof(y,v,q,n=24):  # percentile of v over height, smoothed
   e=np.linspace(0,1,n+1);c=(e[1:]+e[:-1])/2;r=np.array([np.percentile(v[(y>=a-.03)&(y<=b+.03)],q) if ((y>=a-.03)&(y<=b+.03)).sum()>5 else np.nan for a,b in zip(e[:-1],e[1:])]);g=~np.isnan(r);return c,nd.gaussian_filter1d(np.interp(c,c[g],r[g]),1.2)
 def place(s,p,V,x):
@@ -16,7 +21,8 @@ def place(s,p,V,x):
   X=V[:,0]-(0 if p in('head','body','waist') else (lo[0]+hi[0])/2);Z=V[:,2]-(lo[2]+hi[2])/2
   if p=='head':
     b=B[s]['parts']['head']['fit']['bounds'] if s in B else [0,.4,0,0,1.74,0];h=o.get('h',b[1])*(1 if male else .97);k=h/H
-    return np.stack([X*k*o.get('kx',1),o.get('y',b[4])+(t-.5)*h,Z*k*o.get('kz',1)+o.get('z',b[5])],1)
+    V=np.stack([X*k*o.get('kx',1),o.get('y',b[4])+(t-.5)*h,Z*k*o.get('kz',1)+o.get('z',b[5])],1)
+    return hug(V,o['hug']) if o.get('hug') else V
   if p=='body':
     top,bot=o.get('top',1.665),o.get('bot',1.035);k=(top-bot)/H;w=o.get('w',.30 if male else .285)/np.percentile(abs(X),99.8);d=o.get('d',.335)/(hi[2]-lo[2])
     tz=I(t,[(0,.0),(.5,.012 if male else .02),(1,-.01)]);wx=X*w*I(t,[(0,1),(.3,1 if male else .93),(.6,1),(1,1)])

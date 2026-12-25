@@ -1,7 +1,7 @@
 // ===== 攻撃が当たった時の見た目：閃光・切り傷・火花・輪・体が光る・体が震える =====
 // 見た目だけ。ダメージ・当たり判定・通信には関わらない。
 import * as T from 'three';
-import {ELEMENTS} from './elements.js?v=0.139.0';
+import {ELEMENTS} from './elements.js?v=0.139.1';
 
 const plane = new T.PlaneGeometry(1, 1), shard = new T.SphereGeometry(1, 6, 4);
 const WHITE = new T.Color(1, 1, 1);
