@@ -1,9 +1,9 @@
 import {BOSS_NAMES, BOSS_STATS} from './boss-names.js?v=0.130.0';
 import {STAGES, WORLD} from './world.js?v=0.130.0';
 import {addWorldGear, replaceMissing} from './world-gear.js?v=0.130.0';
-import {WEAPON_AILMENT} from './status-effects.js?v=0.143.0';
-import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.143.0';
-import {breakable} from './boss-parts.js?v=0.143.0';
+import {WEAPON_AILMENT} from './status-effects.js?v=0.144.0';
+import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.144.0';
+import {breakable} from './boss-parts.js?v=0.144.0';
 export {STAGES};
 import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 export const saveKey = 'kajutou3d_forge_v1';

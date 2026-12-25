@@ -15,7 +15,7 @@ for a in sys.argv[1:]:
   k=seen>.5*np.maximum(can,1);from_=len(F)
   # smooth the choice over neighbours, drop crumbs
   A=m.face_adjacency;s=k.astype(float)
-  for _ in range(6):n=np.bincount(A.ravel(),minlength=len(F))+1;s=(s+np.bincount(A[:,0],s[A[:,1]],len(F))+np.bincount(A[:,1],s[A[:,0]],len(F)))/n
+  for _ in range(80):n=np.bincount(A.ravel(),minlength=len(F))+1;s=(s+np.bincount(A[:,0],s[A[:,1]],len(F))+np.bincount(A[:,1],s[A[:,0]],len(F)))/n
   k=s>.5
   # no pinholes: small patches take the side of what surrounds them (their rims would eat the face budget)
   for side in (False,True):

@@ -8,15 +8,21 @@ def slots():return dict(head=dict(parts=['head'],hide=['hair','face'],rigid='hea
  body=dict(parts=['body'],hide=['chest','belly'],hideWith=dict(belly='waist'),shoulderPlates=1.1,armpit=True),
  arm=dict(parts=['upperArmL','upperArmR','armL','armR'],hide=['upperArm','forearm','hand'],hideWith=dict(upperArm='body'),armpit=True),
  waist=dict(parts=['waist'],hide=['hips'],spring='skirt'),leg=dict(parts=['legL','legR'],hide=['shin','foot']))
-OPEN={'mole','crystal_king','eternal_beast','giant_scorpion','sidewinder'}   # the face and the hair stay visible
+OPEN={'crimson_serpent','volcano_dragon','mole','crystal_king','eternal_beast','giant_scorpion','sidewinder'}   # the face and the hair stay visible
 ALL={'handRoll':90}   # sets drawn as worn: the hand hangs with its edge to the front
 TH=dict(hide=['thigh','shin','foot']);PLATE=dict(parts=['body','plateL','plateR']);BOTH={'giant_scorpion','eternal_beast','sidewinder'}
-OPT={('mole','male'):dict(head=dict(hide=[]),body=PLATE|dict(sideWall=1.36),arm=ALL,leg=TH),
- ('mole','female'):dict(head=dict(hide=[],hairFit='cloth-cap',faceOpening='none'),body=PLATE,arm=ALL,leg=TH),
- ('centipede','male'):dict(body=PLATE|dict(sideWall=1.36),arm=ALL|dict(sideWall=1.36),leg=TH),
- ('centipede','female'):dict(head=dict(hide=[]),body=PLATE,arm=ALL,leg=TH),
- ('crystal_king','male'):dict(body=PLATE,arm=ALL,waist=dict(physics=dict(trail=.2,limit=.45,clearance=.17)),leg=TH),
- ('crystal_king','female'):dict(body=PLATE|dict(shoulderX=.137),arm=ALL,waist=dict(physics=dict(trail=.24,limit=.45,clearance=.17)),leg=TH),
+OPT={('felgnas','male'):dict(body=PLATE|dict(sideWall=1.36),arm=ALL|dict(sideWall=1.36),leg=TH),
+ ('felgnas','female'):dict(head=dict(hide=[]),body=PLATE,arm=ALL,leg=TH),
+ ('crimson_serpent','male'):dict(head=dict(hide=[]),body=PLATE|dict(sideWall=1.36),arm=ALL|dict(sideWall=1.36),leg=TH),
+ ('crimson_serpent','female'):dict(head=dict(hide=[]),body=PLATE,arm=ALL,leg=TH),
+ ('volcano_dragon','male'):dict(head=dict(hide=[]),body=PLATE|dict(sideWall=1.36),arm=ALL|dict(sideWall=1.36),leg=TH),
+ ('volcano_dragon','female'):dict(head=dict(hide=[]),body=PLATE,arm=ALL,leg=TH),
+ ('mole','male'):dict(head=dict(hide=[]),body=PLATE|dict(sideWall=1.36),arm=ALL,leg=TH),
+ ('mole','female'):dict(head=dict(hide=[],hairFit='cloth-cap',faceOpening='none'),body=PLATE|dict(shoulderPlates=.35,shoulderX=.137),arm=ALL,leg=TH),
+ ('centipede','male'):dict(head=dict(hide=[]),body=PLATE|dict(sideWall=1.36),arm=ALL|dict(sideWall=1.36),leg=TH),
+ ('centipede','female'):dict(head=dict(hide=[]),body=PLATE|dict(shoulderX=.137),arm=ALL,leg=TH),
+ ('crystal_king','male'):dict(body=PLATE|dict(crest=[1.69,.25]),arm=ALL,waist=dict(physics=dict(trail=.2,limit=.45,clearance=.17)),leg=TH),
+ ('crystal_king','female'):dict(head=dict(hide=[]),body=PLATE|dict(shoulderPlates=.5,shoulderX=.137),arm=ALL,waist=dict(physics=dict(trail=.24,limit=.45,clearance=.17)),leg=TH),
  ('giant_scorpion','male'):dict(head=dict(hide=['hair']),body=dict(parts=['body','plateL','plateR']),arm=dict(ALL,fingerReach=.14),leg=dict(hide=['thigh','shin','foot'])),
  ('sidewinder','male'):dict(head=dict(hide=[],hairFit='cloth-band',faceOpening='none'),arm=ALL,leg=dict(hide=['thigh','shin','foot'])),
  ('sidewinder','female'):dict(body=dict(parts=['body','plateL','plateR']),arm=ALL,leg=dict(hide=['thigh','shin','foot'])),
