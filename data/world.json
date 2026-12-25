@@ -145,7 +145,7 @@
  },
  "gear": {
   "giant_scorpion": {"series": "砂蠍", "look": "giant_scorpion", "attack": 64, "defense": 33, "element": "mei", "skills": {"atk_up": 3, "def_up": 2}, "mobMaterial": "camel_hide", "weapons": "sword dual lance hammer"},
-  "sidewinder": {"series": "砂蛇", "look": "crimson_serpent", "attack": 64, "defense": 32, "element": "mei", "skills": {"crit_up": 3, "evade": 2}, "mobMaterial": "hedgehog_spine", "weapons": "tachi bow dual greatsword"},
+  "sidewinder": {"series": "砂蛇", "look": "sidewinder", "attack": 64, "defense": 32, "element": "mei", "skills": {"crit_up": 3, "evade": 2}, "mobMaterial": "hedgehog_spine", "weapons": "tachi bow dual greatsword"},
   "cassowary": {"series": "大嘴", "look": "wolf", "attack": 69, "defense": 35, "element": null, "skills": {"evade": 3, "atk_up": 2}, "mobMaterial": "toucan_beak", "weapons": "lance bow tachi sword"},
   "wolverine": {"series": "荒爪", "look": "mole", "attack": 69, "defense": 36, "element": null, "skills": {"atk_up": 3, "crit_dmg": 2}, "mobMaterial": "tapir_hide", "weapons": "dual hammer greatsword sword"},
   "marlin": {"series": "雷角", "look": "thunder_eel", "attack": 74, "defense": 38, "element": "thunder", "skills": {"crit_up": 3, "boss_hunter": 2}, "mobMaterial": "flying_fin", "weapons": "lance tachi bow sword"},

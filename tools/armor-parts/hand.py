@@ -55,7 +55,7 @@ def circlet(set_,veil=None):
     low=1.345+.075*np.clip(dq/.62,0,1)+.17*np.clip((dq-.62)/1.26,0,1)**.8   # pointed in the back, shorter at the sides
     for tt in t:
       r=np.interp(q,th,rb)-.001+.0465*tt**.75+.0045*np.minimum(tt*3,1)*np.cos(q*21);y0=1.84+.012*np.cos(q)
-      V+=list(np.stack([r*np.sin(q)*(1-.05*tt),y0+(low-y0)*tt,-.024+r*np.cos(q)],1))
+      V+=list(np.stack([r*np.sin(q)*(1-.36*tt**.8),y0+(low-y0)*tt,-.024+r*np.cos(q)-.03*tt],1))
     for k in range(40):
       for x in range(108):
         p=109*k+x;F+=[[p,p+109,p+1],[p+1,p+109,p+110]];f=1+.09*np.cos(q[x]*21);C+=[np.array(veil,float)*f*(.8 if x in(0,107) or k==39 else 1)]*2

@@ -684,6 +684,32 @@
           "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"]}
         }
       }
+    },
+    "sidewinder": {
+      "female": {
+        "label": "砂蛇",
+        "near": "sidewinder-female-near.glb",
+        "far": "sidewinder-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":[],"rigid":"head"},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true,"handRoll":90},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"]}
+        }
+      },
+      "male": {
+        "label": "砂蛇",
+        "near": "sidewinder-male-near.glb",
+        "far": "sidewinder-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":[],"hairFit":"cloth-band","faceOpening":"none","rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true,"handRoll":90},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["thigh","shin","foot"]}
+        }
+      }
     }
   }
 }

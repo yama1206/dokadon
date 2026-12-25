@@ -3,14 +3,16 @@ import sys,json,shutil,subprocess
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 R=Path('../..');W=R/'img/3d/wardrobe';BL='C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
-LABEL=dict(mole='土竜',centipede='百足',crystal_king='地底王',felgnas='熔鉄の魔獣',crimson_serpent='紅蓮蛇',volcano_dragon='炎獄竜',ice_ape='氷嶺の剛猿',yomi_samurai='怨霊武者',abyss_spider='冥府蜘蛛',frost_wyvern='永冬竜',eternal_beast='巨象',giant_scorpion='砂蠍')
+LABEL=dict(mole='土竜',centipede='百足',crystal_king='地底王',felgnas='熔鉄の魔獣',crimson_serpent='紅蓮蛇',volcano_dragon='炎獄竜',ice_ape='氷嶺の剛猿',yomi_samurai='怨霊武者',abyss_spider='冥府蜘蛛',frost_wyvern='永冬竜',eternal_beast='巨象',giant_scorpion='砂蠍',sidewinder='砂蛇')
 def slots():return dict(head=dict(parts=['head'],hide=['hair','face'],rigid='head'),
  body=dict(parts=['body'],hide=['chest','belly'],hideWith=dict(belly='waist'),shoulderPlates=1.1,armpit=True),
  arm=dict(parts=['upperArmL','upperArmR','armL','armR'],hide=['upperArm','forearm','hand'],hideWith=dict(upperArm='body'),armpit=True),
  waist=dict(parts=['waist'],hide=['hips'],spring='skirt'),leg=dict(parts=['legL','legR'],hide=['shin','foot']))
-OPEN={'eternal_beast','giant_scorpion'}   # the face and the hair stay visible
+OPEN={'eternal_beast','giant_scorpion','sidewinder'}   # the face and the hair stay visible
 ALL={'handRoll':90}   # sets drawn as worn: the hand hangs with its edge to the front
 OPT={('giant_scorpion','male'):dict(head=dict(hide=['hair']),body=dict(parts=['body','plateL','plateR']),arm=dict(ALL,fingerReach=.14),leg=dict(hide=['thigh','shin','foot'])),
+ ('sidewinder','male'):dict(head=dict(hide=[],hairFit='cloth-band',faceOpening='none'),arm=ALL,leg=dict(hide=['thigh','shin','foot'])),
+ ('sidewinder','female'):dict(body=dict(parts=['body','plateL','plateR']),arm=ALL,leg=dict(hide=['thigh','shin','foot'])),
  ('giant_scorpion','female'):dict(arm=ALL,waist=dict(hide=['hips','thigh']))}   # changes per set, sex and slot
 def far(a):
   s,x=a;r=subprocess.run([BL,'-b','--factory-startup','--python-exit-code','1','-P',str(R/'tools/bake-far-lod.py'),'--',str(W/f'{s}-{x}-near.glb'),str(W/f'{s}-{x}-far.glb'),'far.json'],capture_output=True,text=True,encoding='utf8',errors='replace');return s,x,r.returncode,[l for l in (r.stdout+r.stderr).splitlines() if l.startswith('total') or 'rror' in l][-3:]

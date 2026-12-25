@@ -43,15 +43,20 @@ C=dict(
   arm=(465,722,(44,54,44),458,312,176,'single forearm sleeve: dark brown tight sleeve with golden bangles at the wrist, and a hand in a thin dark brown glove, no skin'),
   waist=(490,1145,(196,152,196),322,356,308,'long skirt open in the front: pointed snake leather hip armor with golden edges, turquoise gems and hanging golden coins, a short pointed orange front cloth with golden edge, long orange skirt open in the front and falling to the ankles at the sides and in the back, an empty skirt shape, no legs, no tights and no boots'),
   leg=(600,1215,(64,84,64),385,300,222,'ONE single leg (not a pair, only one foot in the side view): one long leg in plain brown tights from the thigh down, with a red-brown snake leather ankle boot with golden edge; no skirt in any view')))
+# Parts cut from the T-pose sheet tpose/KEY.png instead: (y0,y1,half widths,absolute centre x in the sheet for front, side, back). Arms and shoulder plates stay on view3 (their outer side is hidden in a T-pose).
+T=dict(
+ sidewinder_m=dict(head=(45,365,(92,130,92),634,1570,2496),body=(228,506,(150,104,150),634,1550,2494),waist=(478,865,(166,126,166),634,1562,2496),leg=(700,1222,(92,104,92),760,1550,2394)),
+ sidewinder_fa=dict(body=(212,535,(112,102,112),632,1545,2494),waist=(494,1125,(206,160,206),632,1590,2494),leg=(600,1208,(70,92,70),740,1530,2418)))
+NOARM=' The arms were stretched out sideways: erase them. In the side view the round arm with the hand pointing at the viewer is erased completely, and there is only an arm hole at the shoulder, closed with flat plain dark brown cloth, and below it the uninterrupted side of the garment.'
 WH=lambda p,k='':(1536,512) if p in('head','body') or p=='waist' and k not in('scorpion_fb','sidewinder_fa') else (1152,768)
 def ref(k,p):
-  y0,y1,hw,*c=C[k][p][:6];hw=hw if type(hw) is tuple else (hw,)*3;im=Image.open(f'view3/{k}.png').convert('RGB');w,h=WH(p,k);W=w//3;s=min(W*.8/(2*max(hw)),h*.86/(y1-y0));o=Image.new('RGB',(w,h),'white')
+  t=T.get(k,{}).get(p);y0,y1,hw,*c=t or C[k][p][:6];hw=hw if type(hw) is tuple else (hw,)*3;im=Image.open(f"{'tpose' if t else 'view3'}/{k}.png").convert('RGB');w,h=WH(p,k);W=w//3;s=min(W*.8/(2*max(hw)),h*.86/(y1-y0));o=Image.new('RGB',(w,h),'white')
   for i,(x,n) in enumerate(zip(c,hw)):
-    a=im.crop((624*i,0,624*i+624,1248));q=Image.new('RGB',(2*n,y1-y0),(224,224,224));q.paste(a,(n-x,-y0));q=q.resize((round(2*n*s),round((y1-y0)*s)),Image.LANCZOS);o.paste(q,(W*i+(W-q.width)//2+round((1-i)*W*.09),(h-q.height)//2))
+    a,x=(im.crop((x-n,0,x+n,1248)),n) if t else (im.crop((624*i,0,624*i+624,1248)),x);q=Image.new('RGB',(2*n,y1-y0),(224,224,224));q.paste(a,(n-x,-y0));q=q.resize((round(2*n*s),round((y1-y0)*s)),Image.LANCZOS);o.paste(q,(W*i+(W-q.width)//2+round((1-i)*W*.09),(h-q.height)//2))
   return o
 def go(k,p,seed=1):
   r=ref(k,p);w,h=r.size;d=C[k][p][6]
-  t=f'The picture shows the same place of one costume three times: left = front view, middle = side view, right = back view. Keep only this part of the costume: {d}. Erase everything else in all three views: the person, skin, face, hair, the background and all other clothing. Keep the part itself exactly as drawn, in the same place and the same size, with the same design and colours, and complete any edges that were hidden behind other things. Nobody is wearing it. Pure white background, same drawing style.'
+  t=f'The picture shows the same place of one costume three times: left = front view, middle = side view, right = back view. Keep only this part of the costume: {d}.{NOARM if p=='body' and k in T else ''} Erase everything else in all three views: the person, skin, face, hair, the background and all other clothing. Keep the part itself exactly as drawn, in the same place and the same size, with the same design and colours, and complete any edges that were hidden behind other things. Nobody is wearing it. Pure white background, same drawing style.'
   t0=time.time();Path(f'cut/{k}').mkdir(parents=True,exist_ok=True);edit(t,[r],w,h,seed).save(f'cut/{k}/{p}'+('' if seed==1 else f'_s{seed}')+'.png');print(k,p,seed,round(time.time()-t0),'s',flush=True)
 def board(k):
   o=Image.new('RGB',(2400,1700),(60,66,76));a=Image.open(f'view3/{k}.png');o.paste(a.resize((1200,800)),(600,0))
