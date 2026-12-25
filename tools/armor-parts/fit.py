@@ -25,7 +25,7 @@ def place(s,p,V,x):
     return hug(V,o['hug']) if o.get('hug') else V
   if p=='body':
     top,bot=o.get('top',1.665),o.get('bot',1.035);k=(top-bot)/H;w=o.get('w',.30 if male else .285)/np.percentile(abs(X),99.8);d=o.get('d',.335)/(hi[2]-lo[2])
-    tz=I(t,[(0,.0),(.5,.012 if male else .02),(1,-.01)]);wx=X*w*I(t,[(0,1),(.3,1 if male else .93),(.6,1),(1,1)])
+    tz=I(t,[(0,.0),(.5,.012 if male else .02),(1,-.01)]);wx=X*w*I(t,[(0,1),(.3,1 if male else .93),(.6,1),(1,1)])*I(t,o.get('ws',[(0,1),(1,1)]))
     lw=I(t,[(0,o.get('low',1)),(.1,o.get('low',1)),(.4,1),(1,1)]);y=bot+t*(top-bot);y=I(y,o['ymap']) if 'ymap' in o else y;nk=I(y,[(1.6,1),(1.66,o.get('neck',1)),(2,o.get('neck',1))])   # neck<1: draws a wide collar in
     return np.stack([wx*lw*nk,y,(Z*d*lw+tz)*nk-.03*(1-nk)+o.get('z',0)],1)
   if p=='waist':
@@ -51,10 +51,10 @@ def place(s,p,V,x):
   c,xa=prof(t,X,97);_,xb=prof(t,X,3);_,za=prof(t,Z,97);_,zb=prof(t,Z,3)
   kx=o.get('w',.078 if male else .070)/((xa-xb)/2).max();kz=o.get('d',.066 if male else .060)/((za-zb)[8:]/2).max();cx=np.interp(t,c,(xa+xb)/2);cz=np.interp(t,c,(za+zb)/2);tp=I(t,[(0,1),(.62,1),(.72,o.get('top',1)),(1,o.get('top',1))]);kx=kx*tp;kz=kz*tp
   return np.stack([a,(1.55 if male else 1.55)+(Z-cz*.8)*kz,-(X-cx*.7)*kx+I(a,[(.42,-.05),(.6,-.054),(.7,-.045),(.95,-.045)])+(0 if male else .012)],1)
-def lining(x,neck=False):
+def lining(x,neck=False,front=None):
   import fast_simplification
   m=trimesh.load(f"../../img/3d/wardrobe/{dict(m='male',f='female')[x]}-near.glb",force='mesh',process=False);V=m.vertices+[-.004,.98,0];_,f,i=np.unique(V.round(5),axis=0,return_index=True,return_inverse=True);V=V[f];F=i.ravel()[m.faces];F=F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2])]
-  c=V[F].mean(1);a=abs(c[:,0]);NK=(np.hypot(c[:,0],c[:,2]+.02)<.085)&(c[:,1]>1.5)&(c[:,1]<1.66) if neck else np.zeros(len(a),bool);F=F[NK|(a>.085)&(a<.36)&(c[:,1]>1.24)&(c[:,1]<1.64)&((c[:,2]<.035)|(a>.19)|(x=='m'))];u,F=np.unique(F,return_inverse=True);return fast_simplification.simplify(V[u].astype(np.float32),F.reshape(-1,3).astype(np.int32),target_count=min(3000,int(len(F.reshape(-1,3))*.8)))
+  c=V[F].mean(1);a=abs(c[:,0]);NK=(np.hypot(c[:,0],c[:,2]+.02)<.085)&(c[:,1]>1.5)&(c[:,1]<1.66) if neck else np.zeros(len(a),bool);F=F[NK|(a>.085)&(a<.36)&(c[:,1]>1.24)&(c[:,1]<1.64)&((c[:,2]<.035)|(a>.19)|(x=='m')|((a>front[0])&(c[:,2]<front[1]) if front else False))];u,F=np.unique(F,return_inverse=True);return fast_simplification.simplify(V[u].astype(np.float32),F.reshape(-1,3).astype(np.int32),target_count=min(3000,int(len(F.reshape(-1,3))*.8)))
 def build(s,x):
   d=np.load(f'{s}/part.npz');im=Image.open(f'{s}/tex.jpg');M=trimesh.visual.material.PBRMaterial(baseColorTexture=im,metallicFactor=.04,roughnessFactor=.8,doubleSided=True);sc=trimesh.Scene()
   for p in [p for p in 'head body waist upperArm arm leg plate'.split() if p+'_V' in d]:
@@ -70,7 +70,7 @@ def build(s,x):
       k=np.argmin(abs(V[:,1]-.62)+abs(V[:,0]-V[:,0].max())*.5);F=np.concatenate([F,np.array(G)+len(V)]);V=np.concatenate([V,Q]);UV=np.concatenate([UV,np.repeat(UV[k:k+1],len(Q),0)])
     ln=O.get(s,{}).get(p,{}).get('lining')
     if ln:   # [r,g,b]: the hunter's own shape under the arm holes in the set's cloth colour, so that no hole opens between trunk and sleeve
-      Q,G=lining(x,O[s][p].get('neckline'));lo=O[s][p].get('lining_top',9);q=Q[G].mean(1);G=G[(np.hypot(q[:,0],q[:,2]+.02)<.095)&(q[:,1]>1.5)|(q[:,1]<lo)|(abs(q[:,0])>.215)];w=np.interp(abs(Q[:,0]),[.17,.23],[O[s][p].get('lining_in',.88),1]);Q=np.stack([Q[:,0]*np.interp(abs(Q[:,0]),[.17,.23],[.95,1]),Q[:,1],-.034+(Q[:,2]+.034)*np.where((Q[:,1]>1.56)&(abs(Q[:,0])<.1),1.05,w)],1);T=np.asarray(im.convert('RGB').resize((512,512),Image.BOX)).astype(float);px=(UV[:,0]%1*511).astype(int);py=((1-UV[:,1]%1)*511).astype(int);sm=nd.uniform_filter(T,(7,7,0));e=np.abs(sm-ln).sum(2)+3*np.sqrt(np.maximum(nd.uniform_filter(T**2,(7,7,0))-sm**2,0)).sum(2);k=np.argmin(e[py,px])
+      Q,G=lining(x,O[s][p].get('neckline'),O[s][p].get('lining_front'));lo=O[s][p].get('lining_top',9);q=Q[G].mean(1);G=G[(np.hypot(q[:,0],q[:,2]+.02)<.095)&(q[:,1]>1.5)|(q[:,1]<lo)|(abs(q[:,0])>.215)];w=np.interp(abs(Q[:,0]),[.17,.23],[O[s][p].get('lining_in',.88),1]);Q=np.stack([Q[:,0]*np.interp(abs(Q[:,0]),[.17,.23],[.95,1]),Q[:,1],-.034+(Q[:,2]+.034)*np.where((Q[:,1]>1.56)&(abs(Q[:,0])<.1),1.05,w)],1);T=np.asarray(im.convert('RGB').resize((512,512),Image.BOX)).astype(float);px=(UV[:,0]%1*511).astype(int);py=((1-UV[:,1]%1)*511).astype(int);sm=nd.uniform_filter(T,(7,7,0));e=np.abs(sm-ln).sum(2)+3*np.sqrt(np.maximum(nd.uniform_filter(T**2,(7,7,0))-sm**2,0)).sum(2);k=np.argmin(e[py,px])
       F=np.concatenate([F,G+len(V)]);V=np.concatenate([V,Q]);UV=np.concatenate([UV,np.repeat(UV[k:k+1],len(Q),0)]);print(s,'lining',len(G),'colour',sm[py[k],px[k]].round())
     for side,n in ((1,p+'L'),(-1,p+'R')) if p in('upperArm','arm','leg','plate') else ((1,p),):
       v=V*[side,1,1];f=F if side>0 else F[:,::-1];_,inv=np.unique(np.round(v*20000),axis=0,return_inverse=True);inv=inv.ravel()
