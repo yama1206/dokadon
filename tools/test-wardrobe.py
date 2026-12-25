@@ -91,7 +91,7 @@ def check_elbows():
         const {position:p,skinIndex:s,skinWeight:w}=mesh.geometry.attributes;
         for(let i=0;i<p.count;i++){
           const x=p.getX(i),a=s.getX(i),b=s.getY(i);
-          if(Math.abs(Math.abs(x)-.432)>.064||p.getY(i)<1.36)continue;
+          if(Math.abs(Math.abs(x)-.472)>.064||p.getY(i)<1.36)continue;
           if(![a,b].some(k=>sk.bones[k].name.startsWith('elbow')))continue;
           sides.add(Math.sign(x));
           samples.push([16*a,16*b,w.getX(i)]);
@@ -166,7 +166,7 @@ with sync_playwright() as pw:
     page.goto((args.studio or args.origin)+'/wardrobe.html')
     ready()
     assert page.evaluate('Object.values(wardrobeTest.clips).every(Boolean)')
-    assert page.evaluate('''wardrobeTest.people.every(r=>r.clothes.skeleton.bones.length===33 &&
+    assert page.evaluate('''wardrobeTest.people.every(r=>r.clothes.skeleton.bones.length===56 &&
         r.clothes.skeleton.bones.every(j=>j.isBone) && r.clothes.stage.children.every(o=>{
             const a=o.geometry.attributes.skinWeight.array;
             for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]+a[i+1]+a[i+2]+a[i+3]-1)>.0001)return false;
@@ -193,11 +193,13 @@ with sync_playwright() as pw:
     assert page.locator('#all').is_enabled()
     for set_id,sex in [(i,s) for i in ['rhino','boar','bull','wolf','swamp_frog','swamp_croc','leather','cloth','mushroom','turtle','thunder_eel','sea_dragon'] for s in ['male','female']]+[('forest_rabbit','male'),('stag_beetle','male')]:
         page.select_option('#sex',sex);ready();page.click('#all' if set_id=='forest_rabbit' else f'[data-set={set_id}]');ready()
-        # One batch for the armor and one for the hunter's own face.
-        assert page.evaluate("wardrobeTest.people[0].clothes.stage.children.filter(o=>o.name!=='undersuit').map(o=>o.name==='face').sort().join()")==('false' if sex=='male' and set_id in ('mushroom','turtle','thunder_eel','sea_dragon') else 'false,true')
+        # The hunter's own face shows unless the helmet covers it. Armor is drawn in one batch, or two when the head has its own material.
+        names=page.evaluate("wardrobeTest.people[0].clothes.stage.children.map(o=>o.name)")
+        assert names.count('face')==(0 if sex=='male' and set_id in ('mushroom','turtle','thunder_eel','sea_dragon') else 1),(set_id,sex,names)
+        assert len([n for n in names if n not in ('face','hair','undersuit')])<=2,(set_id,sex,names)
         check_shoulders();shot(set_id+'-'+sex)
         if sex=='female':check_arm_fit()
-        else:assert page.evaluate('wardrobeTest.people[0].clothes.skeleton.bones.length===29')
+        else:assert page.evaluate('wardrobeTest.people[0].clothes.skeleton.bones.length===56')
         for i in range(5):
             slot=page.locator('#slots select').nth(i)
             slot.select_option('none');ready()

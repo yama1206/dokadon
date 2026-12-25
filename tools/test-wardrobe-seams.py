@@ -20,6 +20,7 @@ with sync_playwright() as pw:
             result=page.evaluate("""async ([sex,lod])=>{
               const {catalog,newCharacter}=await import('./lib/jsm/kajutou/wardrobe.js');
               const {animate}=await import('./lib/jsm/kajutou/wardrobe-motion.js');
+              const {stretchArm}=await import('./lib/jsm/kajutou/hunter-rig.js');
               const sets=await catalog(),ids=['none',...Object.keys(sets).filter(id=>sets[id][sex])];
               const rig=newCharacter(sets,sex),{clothes,J,o}=rig,clips=wardrobeTest.clips;
               const v=o.position.clone(),root=v.clone(),axis=v.clone();
@@ -32,7 +33,7 @@ with sync_playwright() as pw:
                 const faces=[],ids=new Set();
                 for(let j=0;j<idx.length;j+=3){
                   const i=idx[j],x=p.getX(i)*sign;
-                  if(x<=.18||x>=.43||Math.hypot(p.getY(i)-1.55,p.getZ(i)+.034)>=.13)continue;
+                  if(x<=.18||x>=stretchArm(.43,1.55)||Math.hypot(p.getY(i)-1.55,p.getZ(i)+.034)>=.13)continue;
                   for(let k=j;k<j+3;k++){faces.push(idx[k]);ids.add(idx[k])}
                 }
                 return {mesh,faces,ids,projected:new Float32Array(p.count)};
@@ -50,11 +51,11 @@ with sync_playwright() as pw:
                 const parts=clothes.stage.children,find=name=>parts.find(m=>m.name===name);
                 for(const [side,sign] of [['L',1],['R',-1]]){
                   const torso=find('body'),upper=find('upperArm'+side),fore=find('arm'+side),base=find('undersuit');
-                  const extent=mesh=>{
+                  const extent=(mesh,plane)=>{ // from the cut, which lies further out on the stretched arm
                     const p=mesh.geometry.attributes.position;
                     let lo=Infinity,hi=-Infinity;
                     for(const i of mesh.geometry.index.array){
-                      const x=sign*p.getX(i);lo=Math.min(lo,x);hi=Math.max(hi,x);
+                      const x=sign*p.getX(i)-stretchArm(plane,p.getY(i));lo=Math.min(lo,x);hi=Math.max(hi,x);
                     }
                     return [lo,hi];
                   };
@@ -66,7 +67,7 @@ with sync_playwright() as pw:
                       // Compare only actual cut vertices, not nearby original vertices.
                       const cut=Math.fround(Math.fround(sign*plane+.004)-.004);
                       for(let i=0;i<p.count;i++){
-                        if(p.getX(i)!==cut)continue;
+                        if(Math.abs(p.getX(i)-stretchArm(cut,p.getY(i)))>2e-7)continue;
                         const key=[p.getY(i),p.getZ(i),b.getX(i),b.getY(i),w.getX(i)];
                         keys.add(key.map(x=>Math.round(x*1e5)).join(','));
                       }
@@ -76,9 +77,8 @@ with sync_playwright() as pw:
                     check(seam(torso,.275)===seam(upper,.275),tag+' mismatch shoulder '+side);
                     check(seam(upper,.432)===seam(fore,.432),tag+' mismatch elbow '+side);
                     const close=(x,y)=>Math.abs(x-y)<1e-5;
-                    const [lo,hi]=extent(upper);
-                    check(close(extent(torso)[1],.275)&&close(lo,.275)&&close(hi,.432)&&
-                      close(extent(fore)[0],.432),tag+' cut '+side+' '+[lo,hi,extent(torso),extent(fore)]);
+                    const cuts=[extent(torso,.275)[1],extent(upper,.275)[0],extent(upper,.432)[1],extent(fore,.432)[0]];
+                    check(cuts.every(x=>close(x,0)),tag+' cut '+side+' '+cuts);
                   }
                   if(body!==arm){
                     check(base&&sleeve(base,sign).faces.length>0,tag+' lining '+side);

@@ -36,7 +36,7 @@ with sync_playwright() as pw:
         p.keyboard.down('w')
         p.wait_for_timeout(450)
         p.keyboard.up('w')
-        p.wait_for_function("['P1','P2','P3','P4'].every(id=>document.getElementById('room-info').textContent.includes(id+' '))",timeout=15000)
+        p.wait_for_function("['P1','P2','P3','P4'].every(id=>document.getElementById('room-info').textContent.includes(id))",timeout=15000)
         p.wait_for_timeout(2200)
         print(p.evaluate('''()=>{
           const r=HUNT.R.info;

@@ -151,7 +151,7 @@ import {BOSS_STATS} from './boss-names.js?v=0.130.0';
 import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.82.0';
 import {BossTelegraph} from './boss-telegraph.js?v=0.141.1';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import {backwardLegs} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.130.2';
+import {backwardLegs,stepLeg} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.130.2';
 import { PALM, createHunterMotionPlayer, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.130.2';
 import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.141.1';
 import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.141.1';
@@ -1087,7 +1087,7 @@ function hLoco(out,dt){
  const rest=H.clothes?.idlePose||STAND;
  const base=drawn?(ranged?{...GUARD,uArmR:rest.uArmR,fArmR:rest.fArmR,handR:rest.handR}:GUARD):rest;
  const idle={...base,chest:[(base.chest?.[0]||0)+Math.sin(tm*2.2)*.012,base.chest?.[1]||0,0]};
- const drop=T.MathUtils.lerp(.045+.008*reach,.09,run)-T.MathUtils.lerp(.012+.010*reach,.012,run)*Math.cos(2*q);
+ const drop=T.MathUtils.lerp(.034+.008*reach,.09,run)-T.MathUtils.lerp(.012+.010*reach,.012,run)*Math.cos(2*q);
  const swing=T.MathUtils.lerp(.34,.71,run),elbow=T.MathUtils.lerp(.18,1.02,run);
  const mv=drawn?{...GUARD,spine:[.09,-.28,0]}:{
   spine:[.045+.19*run,.045*s,0],chest:[.012,.065*s,0],head:[-.045-.14*run,-.07*s,0],
@@ -1103,14 +1103,9 @@ function hLoco(out,dt){
  // Stance keeps the ankle at a constant height; swing adds clearance.
  const a=H.skinned?H.J.shinL.position.length():.44,b=H.skinned?H.J.footL.position.length():.43;
  for(const [side,phase,sign] of [['L',q,1],['R',q+Math.PI,-1]]){
-  const step=Math.sin(phase),lift=Math.max(0,Math.cos(phase));
-  const z=step*T.MathUtils.lerp(.22+.12*reach,.41,run)*(drawn?.86:1);
-  const y=a+b-drop-lift*T.MathUtils.lerp(.12,.23,run);
-  const d=clamp(Math.hypot(y,z),Math.abs(a-b)+.001,a+b-.001);
-  const knee=Math.PI-Math.acos(clamp((a*a+b*b-d*d)/(2*a*b),-1,1));
-  const hip=-Math.atan2(z,y)-Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1));
-  mv['thigh'+side]=[hip,0,sign*.055];mv['shin'+side]=[knee,0,0];
-  mv['foot'+side]=[-hip-knee+.10*lift,0,0];
+  const [hip,knee,ankle]=stepLeg(phase,a,b,{drop,reach:T.MathUtils.lerp(.22+.12*reach,.41,run)*(drawn?.86:1),clearance:T.MathUtils.lerp(.12,.23,run),roll:H.skinned?(.45+.55*reach)*(back?.3:1):0});
+  mv['thigh'+side]=[hip,0,sign*(H.skinned?(drawn?.02:-.025):.055)];mv['shin'+side]=[knee,0,0];
+  mv['foot'+side]=[ankle,0,0];
  }
  mv._r=[-drop,0,0];
  if(H.skinned){const turn=(drawn?.035:.065)*s;mv.hips=[0,-turn,.018*c];mv.spine=[mv.spine[0],mv.spine[1]+turn,-.018*c]}
