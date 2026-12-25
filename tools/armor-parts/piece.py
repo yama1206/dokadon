@@ -47,8 +47,64 @@ C=dict(
 T=dict(
  sidewinder_m=dict(head=(45,365,(92,130,92),634,1570,2496),body=(228,506,(150,104,150),634,1550,2494),waist=(478,865,(166,126,166),634,1562,2496),leg=(700,1222,(92,104,92),760,1550,2394)),
  sidewinder_fa=dict(body=(212,535,(112,102,112),632,1545,2494),waist=(494,1125,(206,160,206),632,1590,2494),leg=(600,1208,(70,92,70),740,1530,2418)))
+CL=' cut off straight at the waist, empty neck hole and empty arm holes'
+ONE='ONE single leg (not a pair, only one foot in the side view): '
+SL=', open at both ends, no skin. It is not a vest and has no collar'
+C.update(
+ mole_m=dict(head=(0,0,0,0,0,0,'pair of golden round miner goggles on a brown leather headband: only the two goggles and the thin strap ring around the head, nothing on top. The head inside is gone: pure white where the black hair, the ears, the neck and the face were'),
+  body=(0,0,0,0,0,0,'sleeveless vest without shoulder plates and without arms: shaggy black and purple fur vest with a big standing fur collar, dark leather chest armor in the middle, two crossed brown leather belts with pink buckles, one cyan crystal, plain dark cloth closing the neck;'+CL),
+  plate=(190,390,(82,80,80),500,356,156,'one single shoulder plate: dark leather plate with brown edges and many cyan crystals, nothing below it, no sleeve and no arm'),
+  upperArm=(230,520,(66,66,66),505,356,138,'one sleeve: a straight tube of dark grey cloth for one arm whose upper half is covered with shaggy black and purple fur'+SL),
+  arm=(465,775,(68,80,60),533,332,88,'single forearm gauntlet: dark leather plate with brown edges and cyan crystals on the outer side, brown straps, and a brown leather glove with pale blue crystal claws, no skin'),
+  waist=(0,0,0,0,0,0,'short armored skirt: brown leather belt with pink buckles, dark leather hip plates on the left and right, and shaggy black and purple fur skirt below, an empty skirt shape, no trousers and no legs'),
+  leg=(0,0,0,0,0,0,ONE+'one plain dark grey trouser leg down to the knee, brown fur cuff below the knee, brown leather boot with one pink buckle')),
+ mole_fa=dict(head=(0,0,0,0,0,0,'dark purple velvet beret with a small white and blue crystal brooch, empty inside. The head is gone: pure white where the black hair, the ears, the neck and the face were'),
+  body=(196,498,(170,106,170),332,320,300,'top without arms and sleeves: purple shaggy fur shoulder cape with a big cyan crystal brooch, black velvet bodice below it with cyan buttons, high black collar closing the neck;'+CL),
+  plate=(196,400,(86,104,86),440,320,192,'one half of a short shoulder cape: one single shoulder cover of long shaggy purple fur, that covers the shoulder and the upper arm like a bell, no brooch, no bodice, no collar and no arm'),
+  upperArm=(300,520,(44,38,44),446,340,170,'one sleeve: a narrow straight tube of plain dark violet cloth for one arm'+SL),
+  arm=(500,745,(42,42,40),478,310,150,'single forearm sleeve of plain dark violet cloth with a small purple fur cuff at the wrist, and the hand is in a black velvet glove, no skin'),
+  waist=(0,0,0,0,0,0,'short skirt: pink ribbon belt with a bow, black and dark purple velvet skirt with three ruffled layers, an empty skirt shape, no legs'),
+  leg=(0,0,0,0,0,0,ONE+'one long leg in purple striped tights from the thigh down, with a dark purple velvet ankle boot with a purple fur cuff; no skirt in any view')),
+ centipede_m=dict(head=(0,0,0,0,0,0,'closed knight helmet of polished purple metal with orange edges, dark visor slit, and two curved black horns, no neck'),
+  body=(0,0,0,0,0,0,'sleeveless armor vest without shoulder plates and without arms: polished purple plates with orange edges and a standing collar, open in the front over a black ribbed cloth shirt that is completely flat and closed up to the neck, one cyan gem, a line of cyan gems down the back;'+CL),
+  plate=(250,472,(62,66,62),456,326,180,'one single shoulder plate: layered polished purple plates with orange edges, nothing below it, no sleeve and no arm'),
+  upperArm=(270,520,(48,50,48),464,332,172,'one sleeve: a narrow straight tube of plain black cloth for one arm'+SL),
+  arm=(455,745,(56,64,54),498,318,134,'single forearm guard: polished purple plates with orange edges, and a hand in a black glove, no skin'),
+  waist=(0,0,0,0,0,0,'long armored coat skirt open in the front and with a slit in the back: layered polished purple plates with orange edges like a centipede shell, falling from the waist to the shins, an empty skirt shape, no trousers and no legs'),
+  leg=(0,0,0,0,0,0,ONE+'one plain black trouser leg from the thigh down to the knee, and a knee-high polished purple armored boot with orange edges; no coat in any view')),
+ centipede_fb=dict(
+  body=(0,0,0,0,0,0,'sleeveless purple chinese dress top without shoulder plates and without arms: standing collar with golden edge, golden trims; the diamond-shaped chest opening is closed with plain black cloth, no skin;'+CL),
+  plate=(235,440,(58,64,60),456,336,188,'one single shoulder plate: golden layered plate with a swirl ornament and one short orange ribbon tied under it, no sleeve and no arm'),
+  upperArm=(270,480,(40,42,40),450,332,176,'one sleeve: a narrow straight tube of plain dark purple cloth for one arm'+SL),
+  arm=(450,735,(42,48,40),476,304,166,'single forearm sleeve: dark purple tight sleeve with a purple cuff with golden edges, and a hand in a thin black glove, no skin'),
+  waist=(0,0,0,0,0,0,'long chinese dress skirt with high side slits: golden segmented belt with orange ribbon bow, one narrow purple front panel and one wide purple back panel with golden edges and golden swirl ornaments, an empty skirt shape, no legs, no tights and no boots'),
+  leg=(0,0,0,0,0,0,ONE+'one long leg in plain opaque black tights from the thigh down, with a purple ankle boot with golden ornaments; no skirt in any view')),
+ crystal_king_m=dict(head=(0,0,0,0,0,0,'black iron crown with cyan crystals: a ring open at the top, nothing arching over it. The head inside is gone: pure white where the black hair, the ears, the neck and the face were'),
+  body=(0,0,0,0,0,0,'chest armor without shoulder plates and without arms: black stone plates with glowing cyan cracks, a dark blue cloth collar with one cyan crystal around the neck, and in the back the upper part of a dark blue cape with silver lines;'+CL),
+  plate=(145,430,(90,74,90),508,368,160,'one single shoulder plate: layered black stone plates with glowing cyan cracks and a cluster of big cyan crystals on top, nothing below it, no sleeve and no arm'),
+  upperArm=(250,520,(58,60,58),524,354,124,'one sleeve: a straight tube of plain black cloth for one arm with one brown leather band'+SL),
+  arm=(460,772,(66,66,58),540,348,92,'single forearm gauntlet: black stone plate with glowing cyan cracks and one cyan crystal, brown straps and a black armored glove, no skin'),
+  waist=(0,0,0,0,0,0,'armored skirt with cape: brown belt with a black stone buckle, black stone hip plates with glowing cyan cracks left and right, one dark blue front cloth with silver edge, and in the back the long lower part of a dark blue cape with silver lines, an empty skirt shape, no legs'),
+  leg=(0,0,0,0,0,0,ONE+'one armored leg from the thigh down: black stone plates with glowing cyan cracks, knee plate, black armored boot; no cape in any view')),
+ crystal_king_fa=dict(head=(0,0,0,0,0,0,'silver tiara ring with many upright cyan crystals, the biggest one in the front: open at the top, nothing arching over it. The head inside is gone: pure white where the black hair, the ears, the neck and the face were'),
+  body=(0,0,0,0,0,0,'sleeveless dark navy bodice without shoulder plates and without arms: high collar, silver lines, cyan crystals; the shoulders and the chest are completely closed with navy cloth, no skin;'+CL),
+  plate=(236,370,(54,54,54),430,332,194,'one single shoulder plate: dark navy plate with silver edges and cyan crystals, nothing below it, no sleeve and no arm'),
+  upperArm=(290,500,(62,60,66),450,326,152,'one sleeve: a short white puffed cloth sleeve for one arm with a silver band with a cyan crystal in the middle'+SL),
+  arm=(450,728,(64,60,64),476,316,142,'single forearm sleeve: white puffed cloth sleeve gathered into a dark navy cuff with a cyan crystal, and the hand is in a dark navy glove, no skin'),
+  waist=(0,0,0,0,0,0,'long skirt open in the front: overlapping dark navy pointed cloth layers with silver edges and cyan crystals, and below them long pale cyan pointed crystal layers falling to the ankles at the sides and in the back, an empty skirt shape, no legs, no tights and no shoes'),
+  leg=(0,0,0,0,0,0,ONE+'one long leg in plain opaque dark navy tights from the thigh down, with a cyan crystal high heeled shoe; no skirt in any view')))
+T.update(
+ mole_m=dict(head=(55,150,(80,80,80),636,1564,2494),body=(165,535,(142,114,142),636,1564,2494),waist=(505,850,(168,132,168),636,1567,2494),leg=(713,1232,(76,110,74),745,1557,2395)),
+ mole_fa=dict(head=(42,182,(84,84,90),620,1581,2496),waist=(476,702,(168,140,172),635,1567,2494),leg=(690,1228,(80,86,64),726,1548,2425)),
+ centipede_m=dict(head=(18,266,(100,88,98),638,1551,2489),body=(216,555,(128,90,128),638,1551,2489),waist=(530,1098,(204,138,196),640,1607,2493),leg=(640,1232,(68,90,66),722,1537,2377)),
+ centipede_fb=dict(body=(226,500,(102,94,102),644,1542,2487),waist=(465,1112,(178,142,164),642,1589,2491),leg=(620,1218,(76,80,54),742,1542,2402)),
+ crystal_king_m=dict(head=(42,188,(84,94,82),637,1539,2489),body=(188,558,(138,130,146),637,1562,2493),waist=(515,1118,(258,184,258),637,1614,2493),leg=(690,1232,(78,100,70),743,1530,2379)),
+ crystal_king_fa=dict(head=(22,212,(100,86,96),629,1537,2482),body=(232,556,(102,84,102),633,1521,2482),waist=(498,1154,(300,208,286),629,1635,2482),leg=(620,1226,(66,76,52),710,1521,2405)))
+import glob,importlib
+for _f in sorted(glob.glob('parts[0-9]*.py')):
+  _m=importlib.import_module(_f[:-3]);C.update(_m.C);T.update(_m.T)
 NOARM=' The arms were stretched out sideways: erase them. In the side view the round arm with the hand pointing at the viewer is erased completely, and there is only an arm hole at the shoulder, closed with flat plain dark brown cloth, and below it the uninterrupted side of the garment.'
-WH=lambda p,k='':(1536,512) if p in('head','body') or p=='waist' and k not in('scorpion_fb','sidewinder_fa') else (1152,768)
+WH=lambda p,k='':(1152,768) if p=='waist' and (lambda q:q[1]-q[0])(T.get(k,{}).get('waist') or C[k]['waist'])>450 else (1536,512) if p in('head','body') or p=='waist' and k not in('scorpion_fb','sidewinder_fa','centipede_m','centipede_fb','crystal_king_m','crystal_king_fa') else (1152,768)
 def ref(k,p):
   t=T.get(k,{}).get(p);y0,y1,hw,*c=t or C[k][p][:6];hw=hw if type(hw) is tuple else (hw,)*3;im=Image.open(f"{'tpose' if t else 'view3'}/{k}.png").convert('RGB');w,h=WH(p,k);W=w//3;s=min(W*.8/(2*max(hw)),h*.86/(y1-y0));o=Image.new('RGB',(w,h),'white')
   for i,(x,n) in enumerate(zip(c,hw)):

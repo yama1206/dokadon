@@ -8,9 +8,16 @@ def slots():return dict(head=dict(parts=['head'],hide=['hair','face'],rigid='hea
  body=dict(parts=['body'],hide=['chest','belly'],hideWith=dict(belly='waist'),shoulderPlates=1.1,armpit=True),
  arm=dict(parts=['upperArmL','upperArmR','armL','armR'],hide=['upperArm','forearm','hand'],hideWith=dict(upperArm='body'),armpit=True),
  waist=dict(parts=['waist'],hide=['hips'],spring='skirt'),leg=dict(parts=['legL','legR'],hide=['shin','foot']))
-OPEN={'eternal_beast','giant_scorpion','sidewinder'}   # the face and the hair stay visible
+OPEN={'mole','crystal_king','eternal_beast','giant_scorpion','sidewinder'}   # the face and the hair stay visible
 ALL={'handRoll':90}   # sets drawn as worn: the hand hangs with its edge to the front
-OPT={('giant_scorpion','male'):dict(head=dict(hide=['hair']),body=dict(parts=['body','plateL','plateR']),arm=dict(ALL,fingerReach=.14),leg=dict(hide=['thigh','shin','foot'])),
+TH=dict(hide=['thigh','shin','foot']);PLATE=dict(parts=['body','plateL','plateR']);BOTH={'giant_scorpion','eternal_beast','sidewinder'}
+OPT={('mole','male'):dict(head=dict(hide=[]),body=PLATE|dict(sideWall=1.36),arm=ALL,leg=TH),
+ ('mole','female'):dict(head=dict(hide=[],hairFit='cloth-cap',faceOpening='none'),body=PLATE,arm=ALL,leg=TH),
+ ('centipede','male'):dict(body=PLATE|dict(sideWall=1.36),arm=ALL|dict(sideWall=1.36),leg=TH),
+ ('centipede','female'):dict(head=dict(hide=[]),body=PLATE,arm=ALL,leg=TH),
+ ('crystal_king','male'):dict(body=PLATE,arm=ALL,waist=dict(physics=dict(trail=.2,limit=.45,clearance=.17)),leg=TH),
+ ('crystal_king','female'):dict(body=PLATE|dict(shoulderX=.137),arm=ALL,waist=dict(physics=dict(trail=.24,limit=.45,clearance=.17)),leg=TH),
+ ('giant_scorpion','male'):dict(head=dict(hide=['hair']),body=dict(parts=['body','plateL','plateR']),arm=dict(ALL,fingerReach=.14),leg=dict(hide=['thigh','shin','foot'])),
  ('sidewinder','male'):dict(head=dict(hide=[],hairFit='cloth-band',faceOpening='none'),arm=ALL,leg=dict(hide=['thigh','shin','foot'])),
  ('sidewinder','female'):dict(body=dict(parts=['body','plateL','plateR']),arm=ALL,leg=dict(hide=['thigh','shin','foot'])),
  ('giant_scorpion','female'):dict(arm=ALL,waist=dict(hide=['hips','thigh']))}   # changes per set, sex and slot
@@ -23,9 +30,11 @@ if __name__=='__main__':
     for x in e:
       for k,o in OPT.get((s,x),{}).items():e[x]['slots'][k]|=o
     for x in('female','male'):shutil.copy(f'{s}/near-{x}.glb',W/f'{s}-{x}-near.glb')
-    if s in c['sets']:continue
+    if s in c['sets'] and s in BOTH:continue
     d=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':'))   # keep the file's own layout: one line per slot
     body=',\n'.join(f'      "{x}": {{\n        "label": {d(v["label"])},\n        "near": {d(v["near"])},\n        "far": {d(v["far"])},\n        "slots": {{\n'+',\n'.join(f'          "{k}": {d(o)}' for k,o in v['slots'].items())+'\n        }\n      }' for x,v in e.items())
+    if s in c['sets']:   # redone set: its block is replaced where it stands
+      a=raw.index(f'    "{s}": {{\n');b=raw.index('\n    }',a)+6;raw=raw[:a]+f'    "{s}": {{\n{body}\n    }}'+raw[b:];c=json.loads(raw);continue
     i=raw.rstrip().rindex('}');i=raw.rindex('}',0,i);i=raw.rindex('}',0,i)+1;raw=raw[:i]+f',\n    "{s}": {{\n{body}\n    }}'+raw[i:];c=json.loads(raw)
   f.write_text(raw,'utf8',newline='\n')
   if '--nofar' in sys.argv:

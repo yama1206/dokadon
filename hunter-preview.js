@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {starterArmorSet,armorRecipe} from './progression.js?v=0.142.0';
-import {catalog,newCharacter} from './lib/jsm/kajutou/wardrobe.js?v=0.142.0';
+import {starterArmorSet,armorRecipe} from './progression.js?v=0.143.0';
+import {catalog,newCharacter} from './lib/jsm/kajutou/wardrobe.js?v=0.143.0';
 
 export function hunterPreview(canvas){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});

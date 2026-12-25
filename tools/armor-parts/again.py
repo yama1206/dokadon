@@ -1,22 +1,38 @@
-"""again.py KEY/PART ... : second pass on cut/KEY/PART.png, clears what the first one left (first version kept in old/)"""
-import sys,shutil,time
+"""again.py KEY/PART ... [--seed N] : second pass over cut/KEY/PART.png, erasing what the first pass left (first version kept as old/KEY_PART_1.png). R[key]=(text, blank everything above this y or 0)"""
+import sys,shutil
 from pathlib import Path
 from PIL import Image
 from art import edit
-D={
-'scorpion_m/head':'Erase the shoulder armour, the orange gems beside the scarf and the cream-gold chest armour below the scarf. What remains is only the black hood with golden edge, the forehead jewel ornament, the black face mask and the black scarf around the neck, whose lower edge is a soft cloth hem on white. The eye opening stays pure white',
-'scorpion_m/arm':'Erase the black sleeve and the golden lines above the elbow, everything higher than the elbow plate with the big orange gem. What remains is only the forearm gauntlet with its elbow plate and the clawed glove',
-'scorpion_m/leg':'Erase the hands, the claws and the cream-gold and black hanging armour plates at the top; where they covered the trousers, draw plain black trouser cloth. In the middle side view erase the second foot behind. What remains is only one plain black baggy trouser leg with boot in each view',
-'scorpion_fb/head':'Erase all black hair, the face, the ear and the skin and make them pure white. What remains is only the thin golden circlet with red gems, in the front view a curved golden band with a red gem pendant, in the side view a band, in the back view a plain curved golden band, with nothing but white above and below it',
-'scorpion_fb/body':'Replace every bit of skin: the round arm hole in the side view becomes flat black, the neck stump becomes white. Erase the lowest golden belt with red gems. Everything else stays',
-'scorpion_fb/leg':'In the right (back) view erase the long skirt with golden ornaments completely and draw there the back of the same knee-high black boot with the golden band at its top. The other two views stay',
-'sidewinder_m/head':'Erase the orange and brown vest, the collar, the shoulders, the bone and the straps below the head completely: pure white there. What remains is only the dark brown cloth turban with the bone ornament on the forehead, and its brown cloth tails hanging down from the knot at the back',
-'sidewinder_m/body':'The dark opening inside the collar in the front view becomes plain dark brown cloth that closes the chest up to the collar. Erase the bone on the shoulder. The round arm hole in the side view becomes flat plain dark brown cloth',
-'sidewinder_m/arm':'Erase the bare skin of the arm above the leather wraps: pure white there. What remains is only the dark brown wrapped forearm guard with its glove',
-'sidewinder_m/leg':'Erase the orange and brown snake pattern coat at the top completely, in all three views; where it covered the leg, draw the same plain dark brown baggy trouser cloth, so the trouser leg goes up to the top as one simple narrow cloth tube of the same width. In the middle side view erase the second foot behind. Erase the hanging ribbons. What remains is only one plain dark brown trouser leg with wrapped shin and shoe in each view',
-'sidewinder_fa/body':'In the right (back) view erase both dark brown sleeves completely, so that the bodice is sleeveless there too, with a golden edge at each arm hole. Everything else stays',
-'sidewinder_fa/leg':'Erase the long orange skirt, its dark red-brown lining and the golden coins completely, in all three views; where the skirt covered the leg, draw the same plain brown tights leg from the thigh down to the boot. In the middle side view erase the second boot behind. What remains is only one slim leg in plain brown tights with the red-brown snake leather ankle boot in each view',
-'sidewinder_fa/plate':'Erase the bodice, the collar, the dark arm hole and everything of the costume except the single shoulder plate. What remains in the front and back view is only the curved leaf-shaped shoulder plate, and in the middle side view only the rounded shield-shaped plate with the big round turquoise gem and golden edge, all on pure white'}
-for a in sys.argv[1:]:
-  f=Path(f'cut/{a}.png');o=Path('old')/(a.replace('/','_')+'_1.png');shutil.copy(f,o);im=Image.open(f).convert('RGB');t=time.time()
-  edit(f'The picture shows the same costume part three times: left = front view, middle = side view, right = back view. {D[a]}. Everything that remains keeps its exact place, size, design and colours. Pure white background, same drawing style.',[im],im.width,im.height,1).save(f);print('again',a,round(time.time()-t),'s',flush=True)
+B='Erase the arms, the sleeves, the neck and the head completely. The arm holes at the shoulders are simply the edge of the vest.'
+R={
+ 'mole_m/head':('Erase all the black hair, the ears and the face. Only the two golden goggles on the brown leather strap are left: a thin leather ring, open and empty, pure white above and below the strap. In the back view only the strap is left.',0),
+ 'mole_m/body':(B+' The brown short sleeves are gone. Erase the belt with the pink buckle at the very bottom.',0),
+ 'mole_m/upperArm':('Erase the leather shoulder armor plate, its edges and all the cyan crystals. Only one sleeve is left: the upper half is shaggy black and purple fur, a bit wider, the lower half is a plain dark grey cloth tube.',0),
+ 'mole_m/leg':('Erase the purple and black fur skirt at the top. The plain dark grey trouser leg goes straight up to the top edge instead.',0),
+ 'mole_m/plate':('Erase the pink rings and the loose brown straps. Only the leather shoulder plate with its cyan crystals is left.',0),
+ 'mole_fa/head':('Complete the beret: a full round soft velvet beret as it looks when nobody wears it, with a closed, almost straight lower rim in the front and side views, no notch.',0),
+ 'mole_fa/body':(B+' The brown sleeve stumps are gone. The back below the fur cape is black velvet like the front, not brown.',0),
+ 'centipede_m/body':(B+' The brown and black arm stumps are gone.',0),
+ 'centipede_m/plate':('Erase the chest armor, the collar and the back armor. In all three views only the one layered shoulder plate that sits on the shoulder is left: the round top plate and the two smaller plates under it.',0),
+ 'centipede_m/waist':('Erase the boots and feet under the coat skirt. Only the coat skirt is left.',0),
+ 'centipede_fb/body':(B+' No skin, no earrings.',0),
+ 'centipede_fb/leg':('Erase the purple dress skirt with the golden edges and the orange ribbon completely. Only the one leg in black tights and the purple ankle boot are left.',0),
+ 'centipede_fb/plate':('Erase the loose orange ribbons. Only the golden shoulder plate is left, with one flat short orange cloth band directly under its lower edge.',0),
+ 'crystal_king_m/body':(B+' No skin and no black sleeves. The blue cape in the back stays.',0),
+ 'crystal_king_m/waist':('Erase the legs, knees, shin armor and boots completely. Only the belt, the hip plates on the left and right, the dark blue front cloth and the long dark blue cape in the back are left.',232),
+ 'crystal_king_fa/head':('Erase all the black hair, the ears and the face. Only the thin silver tiara ring with its cyan crystals is left, open and empty: pure white inside and below the ring.',0),
+ 'crystal_king_fa/body':(B+' No skin. The back is completely closed with dark navy cloth with silver lines and one cyan crystal, no brown.',0),
+ 'crystal_king_fa/upperArm':('Erase the navy shoulder plate, the navy bodice and the bare arm. Only the one short puffed white cloth sleeve with the silver band and its cyan crystal and the short white frill below it is left.',0),
+ 'crystal_king_fa/arm':('Erase the dark navy and cyan skirt at the sides, and the silver band at the very top. Only the one white puffed sleeve with the navy cuff and the navy glove is left in each view.',0),
+ 'crystal_king_fa/waist':('Erase the rest of the bodice at the top. In the back view the skirt is one closed skirt without any opening or slit: overlapping dark navy layers above, pale cyan crystal layers below.',200),
+ 'crystal_king_fa/leg':('Erase the skirt with the navy and pale cyan crystal layers completely. Only the one leg in opaque dark navy tights and the cyan crystal high heeled shoe are left.',0)}
+if __name__=='__main__':
+  a=sys.argv[1:];sd=1
+  if '--seed' in a:i=a.index('--seed');sd=int(a[i+1]);del a[i:i+2]
+  for k in a:
+    f=Path(f'cut/{k}.png');o=Path('old/'+k.replace('/','_')+'_1.png')
+    if not o.exists():shutil.copy(f,o)
+    im=Image.open(o).convert('RGB');t,y=R[k]
+    if y:im.paste('white',(0,0,im.width,y))
+    try:edit('The picture shows one part of a costume three times on white: front view, side view, back view. '+t+' Everything that is left stays exactly the same, in the same place and size, with the same colours. Pure white background, same drawing style.',[im],*im.size,sd).save(f);print(k,'ok',flush=True)
+    except Exception as e:print(k,'ERR',repr(e)[:200],flush=True)
