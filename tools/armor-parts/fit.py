@@ -15,7 +15,7 @@ def place(s,p,V,x):
   o=O.get(s,{});o={**o.get(p,{}),**o.get(p+'_'+x,{})};V=V.copy();lo,hi=V.min(0),V.max(0);H=hi[1]-lo[1];t=(V[:,1]-lo[1])/H;male=x=='m'
   X=V[:,0]-(0 if p in('head','body','waist') else (lo[0]+hi[0])/2);Z=V[:,2]-(lo[2]+hi[2])/2
   if p=='head':
-    b=B[s]['parts']['head']['fit']['bounds'];h=o.get('h',b[1])*(1 if male else .97);k=h/H
+    b=B[s]['parts']['head']['fit']['bounds'] if s in B else [0,.4,0,0,1.74,0];h=o.get('h',b[1])*(1 if male else .97);k=h/H
     return np.stack([X*k*o.get('kx',1),o.get('y',b[4])+(t-.5)*h,Z*k*o.get('kz',1)+o.get('z',b[5])],1)
   if p=='body':
     top,bot=o.get('top',1.665),o.get('bot',1.035);k=(top-bot)/H;w=o.get('w',.30 if male else .285)/np.percentile(abs(X),99.8);d=o.get('d',.335)/(hi[2]-lo[2])
@@ -28,22 +28,26 @@ def place(s,p,V,x):
     m=np.interp(t,[0,.8,1],[(zf+zb)[:12].mean()/2,(zf+zb)[-3:].mean()/2,(zf+zb)[-3:].mean()/2])
     return np.stack([X*kx,top-(1-t)*h,(Z-m)*kz+np.interp(t,[0,1],[-.005,0])],1)
   if p=='leg':
-    h=o.get('h',.645 if male else .62);y=t*h;c,xa=prof(t,X,96);_,xb=prof(t,X,4);cx=np.interp(t,c,(xa+xb)/2)
+    h=o.get('h',.645 if male else .62);y=I(t,o['ys']) if 'ys' in o else t*h;c,xa=prof(t,X,96);_,xb=prof(t,X,4);cx=np.interp(t,c,(xa+xb)/2)
     w=o.get('w',.092 if male else .084)/((xa-xb)[8:20].mean()/2);sh=t>.3;zlo=np.percentile(Z[sh&(t<.75)],3);zhi=np.percentile(Z[sh&(t<.75)],97);kz=o.get('d',.092 if male else .087)/((zhi-zlo)/2);zc=(zlo+zhi)/2
     foot=.31 if male else .285;kf=foot/(hi[2]-lo[2]);kzz=np.interp(t,[0,.16,.34],[kf,kf,kz]);off=np.interp(t,[0,.16,.34],[-(Z.min()*kf)-.145,-(Z.min()*kf)-.145,0]);cen=np.where(t<.34,np.interp(t,[.16,.34],[0,1]),1)
+    tw=I(t,o.get('tw',[(.6,1),(1,o.get('topw',1))]));w=w*tw;kzz=kzz*tw
     z=(Z-zc*cen)*kzz+off*(1-cen)+I(y,LZ[x])*cen
     return np.stack([(X-cx*.7)*w+I(y,LX[x])+.004,y,z],1)
-  a0,a1=(.178,.452) if p=='upperArm' else (.418,.95 if male else .945);a=a0+(1-t)*(a1-a0);k=(a1-a0)/H
+  if p=='plate':   # hangs as drawn, tipped up by the share of the arm's drop that the plate bone follows
+    h=o.get('h',.5);k=h/H;q=np.radians(o.get('tip',24));x=(V[:,0]-lo[0])*k*o.get('kx',1);y=(t-.5)*h;z=Z*k*o.get('kz',1)
+    return np.stack([o.get('x',.17)+x*np.cos(q)-y*np.sin(q),o.get('y',1.6)+x*np.sin(q)+y*np.cos(q),z+o.get('z',-.045)],1)
+  a0,a1=(.178,.452) if p=='upperArm' else (.418,.95 if male else .945);a0,a1=o.get('a0',a0),o.get('a1',a1);a=a0+(1-t)*(a1-a0);k=(a1-a0)/H
   if p=='upperArm':
-    k*=o.get('k',.95 if male else .88);return np.stack([a,(1.556 if male else 1.553)+X*k+o.get('y',0),Z*k+(-.048 if male else -.036)],1)
+    k*=o.get('k',.95 if male else .88)*np.interp(t,[0,1],[o.get('low',1),1]);return np.stack([a,(1.556 if male else 1.553)+X*k+o.get('y',0),Z*k+(-.048 if male else -.036)],1)
   c,xa=prof(t,X,97);_,xb=prof(t,X,3);_,za=prof(t,Z,97);_,zb=prof(t,Z,3)
-  kx=o.get('w',.078 if male else .070)/((xa-xb)/2).max();kz=o.get('d',.066 if male else .060)/((za-zb)[8:]/2).max();cx=np.interp(t,c,(xa+xb)/2);cz=np.interp(t,c,(za+zb)/2)
+  kx=o.get('w',.078 if male else .070)/((xa-xb)/2).max();kz=o.get('d',.066 if male else .060)/((za-zb)[8:]/2).max();cx=np.interp(t,c,(xa+xb)/2);cz=np.interp(t,c,(za+zb)/2);tp=I(t,[(0,1),(.62,1),(.72,o.get('top',1)),(1,o.get('top',1))]);kx=kx*tp;kz=kz*tp
   return np.stack([a,(1.55 if male else 1.55)+(Z-cz*.8)*kz,-(X-cx*.7)*kx+I(a,[(.42,-.05),(.6,-.054),(.7,-.045),(.95,-.045)])+(0 if male else .012)],1)
 def build(s,x):
   d=np.load(f'{s}/part.npz');im=Image.open(f'{s}/tex.jpg');M=trimesh.visual.material.PBRMaterial(baseColorTexture=im,metallicFactor=.04,roughnessFactor=.8,doubleSided=True);sc=trimesh.Scene()
-  for p in 'head body waist upperArm arm leg'.split():
+  for p in [p for p in 'head body waist upperArm arm leg plate'.split() if p+'_V' in d]:
     V=place(s,p,d[p+'_V'].astype(float),x);F=d[p+'_F'];UV=d[p+'_UV']
-    for side,n in ((1,p+'L'),(-1,p+'R')) if p in('upperArm','arm','leg') else ((1,p),):
+    for side,n in ((1,p+'L'),(-1,p+'R')) if p in('upperArm','arm','leg','plate') else ((1,p),):
       v=V*[side,1,1];f=F if side>0 else F[:,::-1];_,inv=np.unique(np.round(v*20000),axis=0,return_inverse=True);inv=inv.ravel()
       fn=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])
       if side>0 and (fn*(v[f].mean(1)-v.mean(0))).sum()<0:f=f[:,::-1];fn=-fn;print('flip',n)
@@ -53,4 +57,4 @@ def build(s,x):
   sc.export(f'{s}/near-{dict(m="male",f="female")[x]}.glb')
 if __name__=='__main__':
   for s in sys.argv[1:]:
-    for x in 'mf':build(s,x)
+    for x in ('m' if s.endswith('_m') else 'f' if s.endswith('_fa') or s.endswith('_fb') else 'mf'):build(s,x)

@@ -632,6 +632,32 @@
           "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
         }
       }
+    },
+    "eternal_beast": {
+      "female": {
+        "label": "巨象",
+        "near": "eternal_beast-female-near.glb",
+        "far": "eternal_beast-female-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":[],"rigid":"head"},
+          "body": {"parts":["body"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      },
+      "male": {
+        "label": "巨象",
+        "near": "eternal_beast-male-near.glb",
+        "far": "eternal_beast-male-far.glb",
+        "slots": {
+          "head": {"parts":["head"],"hide":[],"rigid":"head"},
+          "body": {"parts":["body","plateL","plateR"],"hide":["chest","belly"],"hideWith":{"belly":"waist"},"shoulderPlates":1.1,"armpit":true},
+          "arm": {"parts":["upperArmL","upperArmR","armL","armR"],"hide":["upperArm","forearm","hand"],"hideWith":{"upperArm":"body"},"armpit":true},
+          "waist": {"parts":["waist"],"hide":["hips"],"spring":"skirt"},
+          "leg": {"parts":["legL","legR"],"hide":["shin","foot"]}
+        }
+      }
     }
   }
 }

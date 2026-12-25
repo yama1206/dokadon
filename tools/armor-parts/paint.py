@@ -13,7 +13,7 @@ def warpof(a):
   s,p,v,V,F=a;ink=np.asarray(Image.open(f'{s}/{p}/{v}_m.png'))>127;pr=projector(V,VIEW[v][0],ink);A=nd.binary_closing(raster(pr(V)[F],1024)[0]>=0,iterations=1)
   f,i0,i1=register(A,ink);return p,v,f,round(i0,3),round(i1,3)
 if __name__=='__main__':
-  s=sys.argv[1];sc=trimesh.load(f'{s}/uv.glb',force='scene',process=False);G={p:sc.geometry[p] for p in P_}
+  s=sys.argv[1];from pathlib import Path;P_=[p for p in P_+['plate'] if Path(f'{s}/{p}/raw.glb').exists()];sc=trimesh.load(f'{s}/uv.glb',force='scene',process=False);G={p:sc.geometry[p] for p in P_}
   jobs=[(s,p,v,np.asarray(G[p].vertices),np.asarray(G[p].faces)) for p in P_ for v in VIEW]
   with ProcessPoolExecutor(9) as ex:W={(p,v):(f,a,b) for p,v,f,a,b in ex.map(warpof,jobs)}
   print(s,{f'{p}:{v}':(float(x[1]),float(x[2])) for (p,v),x in W.items()})
@@ -37,13 +37,13 @@ if __name__=='__main__':
       edge=np.clip(nd.map_coordinates(ins,[sy,sx],order=1,mode='nearest')/12,.05,1);w=np.clip((np.clip(Nn@d,0,1)-.15)/.85,0,1)**3*vis*edge
       if v in('left','right'):
         w*=np.clip((Nn@d-.5)/.25,0,1)
-        if p=='body':  # the drawn arm hole
+        if p=='body' and not Path(f'{s}/nohole').exists():  # the drawn arm hole
           k_=near.max(2)<50;k_=nd.binary_opening(k_,iterations=8);k_=nd.binary_dilation(k_,iterations=26);hh=nd.map_coordinates(k_.astype(float),[sy,sx],order=1)>.3;w[hh]*=.001;hole|=hh&(Nn@d>.5)
       cc=np.stack([nd.map_coordinates(near[...,j],[sy,sx],order=1,mode='nearest') for j in range(3)],1);col+=cc*w[:,None];tot+=w
     ok=tot>.02;col[ok]/=tot[ok,None];need=~ok
     if need.any():
       feat=np.column_stack([X,Nn*25]);src=np.where(ok)[0][::2];_,j=cKDTree(feat[src]).query(feat[need],k=6,workers=-1);col[need]=col[src][j].mean(1)*.5
     if p=='body':ax=abs(X[:,0])/abs(X[:,0]).max();t=(X[:,1]-U[:,1].min())/450;hole|=(abs(Nn[:,0])>.55)&(ax>.5)&(ax<.85)&(t>.45)&(t<.93)
-    col[hole]*=.3   # the arm hole shows from behind when the arms swing: keep it in shadow
+    col[hole]*=.3 if not Path(f'{s}/nohole').exists() else 1   # the arm hole shows from behind when the arms swing: keep it in shadow
     tex[py,px]=col;done[py,px]=True;out|={p+'_V':V,p+'_F':F,p+'_UV':UV};print(p,'seen',round(float(ok.mean()),2))
   tex=tex[tuple(nd.distance_transform_edt(~done,return_distances=False,return_indices=True))];Image.fromarray(tex.clip(0,255).astype(np.uint8)).save(f'{s}/tex.jpg',quality=90);np.savez(f'{s}/part.npz',**out)

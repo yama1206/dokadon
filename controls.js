@@ -1,5 +1,5 @@
 // ===== 操作の割り当て（コントローラー・キーボード）。はじめの配置はモンハンワイルズに合わせ、この端末に保存する =====
-import {capturePad, padName} from './pad-nav.js?v=0.138.0';
+import {capturePad, padName} from './pad-nav.js?v=0.139.0';
 
 const SAVE = 'kajutou3d_controls_v1';
 // [id, 名前, コントローラーのボタン（標準の番号、null＝なし、undefined＝キーボードだけの項目）, キー]

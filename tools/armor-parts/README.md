@@ -11,3 +11,14 @@
 - 形がぺらぺらの板になった部位（氷嶺の剛猿の前腕）は、`gen.py SET/PART --views front,side --force` で前半分だけ作り、`raw_half.glb` にして `halves.py SET/PART .7` で後ろ半分を足す。
 - catalog の `armpit:true` は、胴の幅が広く肩当てが下に垂れる鎧用。脇の高さ（1.36）で布が裂けて黒い板のように見えるのを防ぐ。胴は 0.275 で切られて袖側は腕の部位になるので、body と arm の両方に付ける。
 - 絵が要る防具は docs/hunter-3d/ARMOR_ART_PROMPTS.md。
+
+## 着た姿の絵から作るやり方（巨象から、2026-12-25）
+絵もPCの画像生成で作る。男女で別のデザインにできる。
+1. 着た姿（前と後ろ）の絵を作り、`side.py KEY` で横を足す（`view3/KEY.png`）。
+2. `piece.py KEY/部位`：3方向から同じ部位だけを切り出し、ほかを消させる（`cut/KEY/部位.png`）。頭の防具は、髪を消すのをもう1回かける。
+3. `prep_views.py SET` → `gen.py` → low → unwrap → paint → fit。くっきりさせる `redraw.py` は要らない（`_hi.png` は写しでよい）。
+4. 男は `SET_m`、女は `SET_fa`・`SET_fb` で別々に作り、`near-male.glb` と `near-female.glb` を1つのフォルダーに集めて `install.py`。
+- 肩当てが大きい時は部位 `plate` に分ける（catalog の body の parts に plateL・plateR を足す）。袖と一緒だと腕を下ろした時に角が横へ寝る。
+- 顔を出す頭の防具は install.py の `OPEN` に足す（顔と髪を隠さない）。
+- 胴の脇の穴を暗くしたくない時は `SET/nohole` という空のファイルを置く。
+- `gamecheck.py 出力先 SET:性別`：狩りで着た姿とエラーを見る。
