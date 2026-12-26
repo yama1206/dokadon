@@ -14,6 +14,7 @@ const MOB_VOICE = {
   slime:['slime', 1], crystal_slime:['slime', 1.25], jellyfish:['slime', 1.15], leech:['slime', .8], slug:['slime', .75], sea_slug:['slime', .9], nautilus:['slime', .7],
   field_rat:['rat', 1], cave_bat:['rat', 1.45], meerkat:['rat', 1.2], hedgehog:['rat', .85], echidna:['rat', .75], kangaroo:['rat', .6],
   wild_boar:['boar', 1], tapir:['boar', 1.15], aardvark:['boar', 1.3], ice_seal:['boar', .75], camel:['boar', .65], okapi:['boar', .85], molten_beast:['boar', .55],
+  boar:['boar', .6], wolf:['wolf', .65], forest_rabbit:['wolf', 1.15], giant_frog:['frog', .6],
   forest_wolf:['wolf', 1], snow_fox:['wolf', 1.35], civet:['wolf', 1.5], goblin:['monkey', .7], goblin_archer:['monkey', .8], snow_monkey:['monkey', 1],
   beetle:['beetle', 1], rock_shell:['beetle', .6], cave_spider:['beetle', 1.25], magma_beetle:['beetle', .75], scorpion:['beetle', 1.1], ice_beetle:['beetle', 1.2], ice_mantis:['beetle', 1.35], crab:['beetle', .7],
   worker_bee:['bee', 1], locust:['bee', 1.4], poison_frog:['frog', 1], spore_mushroom:['spore', 1],

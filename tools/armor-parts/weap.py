@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     p.route('**/hunt3d.html*',lambda r:r.fulfill(body=open(OLD+'hunt3d.html',encoding='utf8').read(),content_type='text/html'))
   for j,t in enumerate(T):
     p.goto(O+'/wardrobe.html')
-    n=p.evaluate("""async([id,t])=>{const p=await import('./progression.js?v=0.145.0');const items=p.allEquipment.filter(i=>i.modelSet===id&&i.slot!=='weapon'),w=p.allEquipment.find(i=>i.slot==='weapon'&&i.type===t);localStorage.setItem(p.saveKey,JSON.stringify({crafted:Object.fromEntries([...items,w].map(i=>[i.id,true])),weapon:w.id,armor:Object.fromEntries(items.map(i=>[i.slot,i.id]))}));return w.name}""",[st,t])
+    n=p.evaluate("""async([id,t])=>{const p=await import('./progression.js?v=0.146.0');const items=p.allEquipment.filter(i=>i.modelSet===id&&i.slot!=='weapon'),w=p.allEquipment.find(i=>i.slot==='weapon'&&i.type===t);localStorage.setItem(p.saveKey,JSON.stringify({crafted:Object.fromEntries([...items,w].map(i=>[i.id,true])),weapon:w.id,armor:Object.fromEntries(items.map(i=>[i.slot,i.id]))}));return w.name}""",[st,t])
     p.goto(O+'/hunt3d.html?sex='+sex,wait_until='domcontentloaded');p.wait_for_selector('#ld',state='hidden',timeout=60000);p.wait_for_timeout(900)
     print(t,n,p.evaluate("Object.keys(HUNT.HC).join()")[:300])
     for i,a in enumerate(C):

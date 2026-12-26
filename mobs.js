@@ -5,8 +5,8 @@ import {createSlimes} from './slime.js?v=0.81.1';
 import {hold} from './arena.js?v=0.94.0';
 import {createBeasts} from './mob-beasts.js?v=0.81.1';
 import {createShore} from './mob-shore.js?v=0.129.0';
-import {WORLD} from './world.js?v=0.130.0';
-import {Ailments, BEAST_DRAIN, MOB_RULE, fromBits, validBits} from './status-effects.js?v=0.145.0';
+import {WORLD} from './world.js?v=0.146.0';
+import {Ailments, BEAST_DRAIN, MOB_RULE, fromBits, validBits} from './status-effects.js?v=0.146.0';
 import {createMobRigs} from './mob-rigs.js?v=0.130.0';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
@@ -28,6 +28,8 @@ export const MOB_DEFS = {
   leech:          {hp:50, atk:14, def:0, look:'leech',   ai:'melee',  spd:2.4, r:.42, h:.45, reach:1.15, wind:.55, drain:true},
   // ステージ5から先は data/world.json の mobs（体と動きは img/3d/mobs/<look>/）。shot：撃つ物の色と形、puff：まきちらす物の色
   ...WORLD.mobs,
+  // 大型獣の狩りの途中に現れる中型獣（体と動きは mob-guests.js）
+  ...WORLD.guests,
 };
 const HP_MULT = 5, ATK_MULT = 1.6;
 
@@ -343,19 +345,19 @@ export function createMobs(ctx) {
     shroom, frog, leech,
     ...Object.fromEntries(shore.names.map(name => [name, () => shore.build(name)])),
   };
-  const ANIM = {quad:animQuad, biped:animBiped, slime:slimes.animate, beast:beasts.animate, shore:shore.animate, rig:rigs.animate, bug:animBug, shroom:animShroom, frog:animFrog, leech:animLeech};
+  const ANIM = {quad:animQuad, biped:animBiped, slime:slimes.animate, beast:beasts.animate, shore:shore.animate, rig:rigs.animate, bug:animBug, shroom:animShroom, frog:animFrog, leech:animLeech, guest:(m, dt) => m.rig.animate(m, dt)};
 
   // ---------- 出現・動き ----------
   let serial = 0;
   function spawn(id, x, z, opts = {}) {
     const d = MOB_DEFS[id];
-    const rig = rigs.ready(d.look) ? rigs.build(d.look) : beasts.ready(d.look) ? beasts.build(d.look) : (BUILD[d.look] || BUILD.slime)();
+    const rig = opts.rig || (rigs.ready(d.look) ? rigs.build(d.look) : beasts.ready(d.look) ? beasts.build(d.look) : (BUILD[d.look] || BUILD.slime)());
     rig.o.traverse(o => { if (o.isMesh) o.castShadow = true; });
     const scale = opts.scale || rnd(.92, 1.08);
     rig.o.scale.setScalar(scale);
     scene.add(rig.o);
     const m = {uid:++serial, id, d, rig, J:rig.J, o:rig.o, x, z, yaw:opts.yaw ?? rnd(0, Math.PI*2), hx:x, hz:z, scale,
-      hp:d.hp*HP_MULT, maxHp:d.hp*HP_MULT, state:'idle', t:0, idle:rnd(0, 9), ph:rnd(0, 6), aggro:false, cd:rnd(.5, 1.5), alt:d.fly || 0, fallV:0, nap:Math.random() < .5, side:Math.random() < .5 ? 1 : -1,
+      hp:opts.hp || d.hp*HP_MULT, maxHp:opts.hp || d.hp*HP_MULT, state:'idle', t:0, idle:rnd(0, 9), ph:rnd(0, 6), aggro:false, cd:rnd(.5, 1.5), alt:d.fly || 0, fallV:0, nap:Math.random() < .5, side:Math.random() < .5 ? 1 : -1,
       moving:false, speedNow:0, wx:x, wz:z, wait:rnd(0, 2), group:opts.group, dead:false, hitT:0,
       ail:ctx.follow ? null : new Ailments(MOB_RULE), ailBits:0, ailTick:0};
     list.push(m);
@@ -460,8 +462,8 @@ export function createMobs(ctx) {
         if (d.fly && m.cd > 0 && dist < 5.5) { walk(d.spd*.5, face+m.side*(dist < 3.4 ? 2.1 : 1.35)); return; }
         if (d.ai === 'dash') {
           if (dist > 3.2 && dist < 11 && m.cd <= 0 && aligned) { begin(m, 'wind'); m.dashMode = true; return; }
-          if (dist < 1.6 && m.cd <= 0 && aligned && d.reach) { begin(m, 'wind'); m.dashMode = false; return; }
-          if (dist > (d.reach ? 1.4 : 2.2)) walk(d.spd*(dist > 11 ? 1 : .55)); // 近くでも攻撃できる雑魚は、届く所まで寄る
+          if (dist < Math.max(1.6, d.reach) && m.cd <= 0 && aligned && d.reach) { begin(m, 'wind'); m.dashMode = false; return; }
+          if (dist > (d.reach ? Math.max(1.4, d.reach*.8) : 2.2)) walk(d.spd*(dist > 11 ? 1 : .55)); // 近くでも攻撃できる雑魚は、届く所まで寄る
           return;
         }
         if (d.ai === 'hop') { if (dist < 3.4 && m.cd <= 0) begin(m, 'wind'); else walk(d.spd); return; }
@@ -548,6 +550,7 @@ export function createMobs(ctx) {
         const u = clamp(m.t/.35, 0, 1);
         if (m.rig.kind === 'shore') shore.die(m, dt);
         else if (m.rig.kind === 'rig') rigs.die(m, dt);
+        else if (m.rig.kind === 'guest') m.rig.die(m, dt);
         else if (m.rig.kind !== 'slime') m.o.rotation.z = m.fall*u*Math.PI/2*(m.rig.kind === 'shroom' ? .3 : 1);
         if (m.rig.kind === 'blob') m.o.scale.y = m.scale*Math.max(.15, 1-u*.8);
         if (m.t > 2.6) m.o.position.y = -(m.t-2.6)*.8;
@@ -632,6 +635,7 @@ export function createMobs(ctx) {
       const y = Math.max(r*.7, m.d.h*m.scale*.45);
       if (m.d.fly) { const c = m.alt+.4*m.scale; out.push(['mob:'+i, V(m.x, c, m.z), r], ['mob:'+i, V(m.x, Math.max(r*.7, c-r), m.z), r*.9]); return; } // 下からも届くように
       out.push(['mob:'+i, V(m.x, y, m.z), r], ['mob:'+i, V(m.x, y+r*1.1, m.z), r*.9]);
+      if (m.rig.kind === 'guest') for (const s of [-1, 1]) out.push(['mob:'+i, V(m.x+Math.sin(m.yaw)*r*s, y, m.z+Math.cos(m.yaw)*r*s), r*.9]); // 体が長いので前後にも
     });
     return out;
   }
