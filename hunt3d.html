@@ -128,42 +128,42 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 <script src="game-content.js"></script>
 <script type="module">
 import * as THREE from 'three';
-import {SIZES, WORLD, sizeOf} from './world.js?v=0.156.0';
+import {SIZES, WORLD, sizeOf} from './world.js?v=0.157.0';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, wearSet, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
- completeMobQuest, markCleared, mobName, mobQuestTarget, mobQuestNeed, mobQuestPool, armorEffects, armorEffectRows} from './progression.js?v=0.156.0';
+ completeMobQuest, markCleared, mobName, mobQuestTarget, mobQuestNeed, mobQuestPool, armorEffects, armorEffectRows} from './progression.js?v=0.157.0';
 import {cameraText,readCamera,readGraphics,readHitArea,saveCamera,saveHitArea} from './game-settings.js?v=0.132.0';
-import {createHitEffects,surfacePoint} from './hit-effects.js?v=0.156.0';
-import {createStatusView} from './status-view.js?v=0.156.0';
-import {AILMENTS,Ailments,BEAST_DRAIN,BOSS_RULE,HUNTER_DRAIN,HUNTER_RULE,WEAPON_AILMENT,fromBits,isAilment} from './status-effects.js?v=0.156.0';
-import {ELEMENTS,attackElement,elementDamage,elementMeat,mobElement,mobElementMeat} from './elements.js?v=0.156.0';
-import {HIT_TYPES,TOUGH,WEAK,ZONES,attackAilment,bossSpheres,breakable,breakables,hitType,meatOf,mobAilment,mobMeat,partZone,usesArms,weakenPlan} from './boss-parts.js?v=0.156.0';
-import {createWounds} from './boss-wounds.js?v=0.156.0';
-import {createHitArea} from './hit-area.js?v=0.156.0';
-import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.156.0';
+import {createHitEffects,surfacePoint} from './hit-effects.js?v=0.157.0';
+import {createStatusView} from './status-view.js?v=0.157.0';
+import {AILMENTS,Ailments,BEAST_DRAIN,BOSS_RULE,HUNTER_DRAIN,HUNTER_RULE,WEAPON_AILMENT,fromBits,isAilment} from './status-effects.js?v=0.157.0';
+import {ELEMENTS,attackElement,elementDamage,elementMeat,mobElement,mobElementMeat} from './elements.js?v=0.157.0';
+import {HIT_TYPES,TOUGH,WEAK,ZONES,attackAilment,bossSpheres,breakable,breakables,hitType,meatOf,mobAilment,mobMeat,partZone,usesArms,weakenPlan} from './boss-parts.js?v=0.157.0';
+import {createWounds} from './boss-wounds.js?v=0.157.0';
+import {createHitArea} from './hit-area.js?v=0.157.0';
+import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.157.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.125.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.130.0';
-import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.156.0';
+import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.157.0';
 import {arena,hold} from './arena.js?v=0.94.0';
-import {BossEffects} from './boss-effects.js?v=0.156.0';
+import {BossEffects} from './boss-effects.js?v=0.157.0';
 import {audio,loadSounds,menuSounds,sfx,song,soundState,startAudio,volumeInputs} from './sound.js?v=0.131.0';
 import {createListener} from './listen.js?v=0.131.0';
 import {BOSS_NAMES,BOSS_STATS} from './boss-names.js?v=0.130.0';
 import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.82.0';
-import {BossTelegraph} from './boss-telegraph.js?v=0.156.0';
+import {BossTelegraph} from './boss-telegraph.js?v=0.157.0';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import {backwardLegs,stepLeg} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.156.0';
-import { PALM, createHunterMotionPlayer, gaitStride, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.156.0';
-import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.156.0';
-import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.156.0';
-import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.156.0';
-import {activePad,createPadNav,inShell,padDown,padStick,runPadNav} from './pad-nav.js?v=0.156.0';
-import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.156.0';
-import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.156.0';
+import {backwardLegs,stepLeg} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.157.0';
+import { PALM, createHunterMotionPlayer, gaitStride, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.157.0';
+import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.157.0';
+import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.157.0';
+import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.157.0';
+import {activePad,createPadNav,inShell,padDown,padStick,runPadNav} from './pad-nav.js?v=0.157.0';
+import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.157.0';
+import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.157.0';
 import {facetGeometry,hornGeometry} from './lib/jsm/kajutou/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
-import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.156.0';
-const T=THREE,VER='0.156.0',$=id=>document.getElementById(id);
+import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.157.0';
+const T=THREE,VER='0.157.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -434,7 +434,7 @@ function mkHunterClips(rig){const G=GUARD;
   [0.48,{spine:[-0.3,-0.2,0],chest:[-0.2,0,0],head:[0.3,0.1,0],uArmR:[-2.6,0,-0.1],fArmR:[-0.3,0,0],handR:[1.2,0,0],thighL:[-0.25,0,0.1],shinL:[0.2,0,0],thighR:[0.3,0,-0.1],shinR:[0.1,0,0],_r:[0.02,0.3,0]},'in2'],
   [0.65,{spine:[-0.34,-0.2,0],chest:[-0.22,0,0],head:[0.32,0.1,0],uArmR:[-2.7,0,-0.1],fArmR:[-0.35,0,0],handR:[1.1,0,0],thighL:[-0.25,0,0.1],shinL:[0.2,0,0],thighR:[0.3,0,-0.1],shinR:[0.1,0,0],_r:[0.02,0.32,0]},'out'],
   [1.15,{}]],{hit:[0.32,0.5],win:[0.55,1.05],cancel:0.7,move:[[0.28,0.48,0.5]],dmg:[90],next:'atk1',stop:[0.07,0]});
- // モンハン風の技：もんだんモーションが無い武器はこの手付けの姿勢で動く
+ // モンハン風の技：動きのファイルを読み込めなかった時は、この手付けの姿勢で動く
  const STYLE={
   over:[{spine:[-.25,-.1,0],chest:[-.15,0,0],uArmR:[-2.9,0,-.1],fArmR:[-.5,0,0],handR:[-.8,0,0],_r:[-.08,0,0]},
    {spine:[.55,-.05,0],chest:[.3,0,0],head:[-.5,0,0],uArmR:[-1,0,-.1],fArmR:[-.2,0,0],handR:[.6,0,0],thighL:[-.85,0,.1],shinL:[.95,0,0],thighR:[.55,0,-.1],_r:[-.3,.25,0]}],
@@ -451,13 +451,12 @@ function mkHunterClips(rig){const G=GUARD;
   fade:[{spine:[-.2,0,0],uArmR:[-2.2,0,-.2]},{spine:[.4,.6,0],uArmR:[-1.1,0,-.3],thighR:[-.6,0,0],shinR:[.7,0,0],_r:[-.2,.2,0]}],
   pose:[{chest:[-.2,0,0],uArmR:[-2,0,-.6],uArmL:[-2,0,.6]},{chest:[.1,0,0],uArmR:[-.8,0,-.9],uArmL:[-.8,0,.9]}],
  };
- const CAP={greatsword:.85,tachi:.45,hammer:.6,lance:.42,sword:.32,dual:.28,bow:.5}[weapon.type]||.4;
  for(const [id,m0] of Object.entries(MOVESET.moves)){
-  // もんだんモーションの速さが不自然にならないよう、当たりまでの時間をモーションに合わせて伸ばす
+  // 動きが速すぎて見えないよう、当たりまでの時間が lead より短い技は、全体を同じ割合で伸ばす
   let m=m0;
-  if(m0.motion&&(m0.hit||m0.hits)){
-   const sp=m0.hits?[m0.hits[0][0],m0.hits.at(-1)[1]]:m0.hit,mid=(sp[0]+sp[1])/2,[,st,ct]=m0.motion;
-   const k=Math.max(1,Math.min((ct-st)/1.15,CAP)/mid);
+  if(m0.lead){
+   const sp=m0.hits?[m0.hits[0][0],m0.hits.at(-1)[1]]:m0.hit,mid=(sp[0]+sp[1])/2;
+   const k=Math.max(1,m0.lead/mid);
    if(k>1.01){const sc=v=>v*k;m={...m0,dur:sc(m0.dur),hit:m0.hit?.map(sc),hits:m0.hits?.map(w=>w.map(sc)),win:m0.win&&sc(m0.win),cancel:m0.cancel&&sc(m0.cancel),
     hold:m0.hold&&{...m0.hold,at:sc(m0.hold.at)},move:m0.move?.map(([a,b,d])=>[sc(a),sc(b),d]),guardFrames:m0.guardFrames?.map(sc)}}
   }
@@ -854,7 +853,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  }catch(error){if(STUDIO_FIT)throw error;console.warn('防具画像一覧を取得できません',error)}
  const active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
  if(!STUDIO_FIT){
-  const api=await import('./lib/jsm/kajutou/wardrobe.js?v=0.156.0');
+  const api=await import('./lib/jsm/kajutou/wardrobe.js?v=0.157.0');
   const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
   const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,wearSet(armorRecipe(next[k],k))])),{appearance});
   try{
@@ -912,7 +911,8 @@ const H={};
 function hunterInit(b){Object.assign(H,b);if(H.sets)drawEq();if(H.skinned){H.J.handR.scale.set(1,1,1);H.J.handL.scale.set(1,1,1)}scene.add(H.o);mkHunterClips(H.rig);
  if(weapon.type==='dual')H.offhand=H.sword.clone();
  mountGear(H.J,H.gear);
- // もんだんモーションの武器の種類（槍は盾槍、太刀は大剣の動きを使う）
+ // 動きの組（槍は盾と一緒に持つ）と、Studio の試用で使う種類
+ H.motionSet={lance:'spear'}[weapon.type]||weapon.type;
  H.weaponLook={lance:'spear',tachi:'greatsword'}[weapon.type]||weapon.type;
  H.pose=P(H.rig,STAND);H.prev=P(H.rig,STAND);H.tmp=P(H.rig,STAND);
  H.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});hunterReset()}
@@ -1125,7 +1125,7 @@ function hStart(a){const fromAtk=H.act.startsWith('atk');setAct(H,a,a==='roll'||
   if(H.chargeCarry&&c.hold!==undefined){H.charge=H.chargeCarry;flashCharge(H.charge)}H.chargeCarry=0;
   if(H.aiming||H.focusMode||ranged)H.yaw=camYaw;
  }
- if(a==='roll'){if(H.ail.on('burn')&&++H.burnRolls>=2)H.ail.clear('burn');H.ail.shorten('mud',2);H.rollMoving=H.wantDir!=null&&H.spd>1.2;H.st-=25;H.stT=0.6;H.rollDir=H.wantDir??H.yaw;H.yaw=H.rollDir;
+ if(a==='roll'){if(H.ail.on('burn')&&++H.burnRolls>=2)H.ail.clear('burn');H.ail.shorten('mud',2);H.rollMoving=H.wantDir!=null&&H.spd>1.2;H.rollFast=H.rollMoving&&H.spd>7.2;H.st-=25;H.stT=0.6;H.rollDir=H.wantDir??H.yaw;H.yaw=H.rollDir;
   // 弓：回避すると次の射撃の溜め段階が1つ上がる（チャージステップ）
   if(MOVESET.aim&&H.drawn&&weaponType.charge)H.chargeCarry=Math.min((H.lastCharge||0)+1,weaponType.charge.levels.length);}
  if(a==='hop'){H.st-=15;H.stT=0.5;if(H.wantDir!=null){H.yaw=H.wantDir;H.hopSign=1}else H.hopSign=-1}}
@@ -1272,7 +1272,7 @@ function hDamage(dmg,kind,fx,fz,element){
  // ひるみ軽減：吹き飛ぶ距離が縮む。100%なら、小さな攻撃ではひるまず、大きな攻撃でも倒れない
  const push=1-Math.min(100,fx0.steady||0)/100;
  if(!push&&kind!=='down'){H.inv=.25;return true}
- if(kind==='down'&&push){setAct(H,'down',0.06);H.kbx=fx/l*8*push;H.kbz=fz/l*8*push;H.yaw=Math.atan2(-fx,-fz)}else{setAct(H,'hit',0.05);H.kbx=fx/l*4*push;H.kbz=fz/l*4*push}
+ if(kind==='down'&&push){setAct(H,'down',0.06);H.kbx=fx/l*8*push;H.kbz=fz/l*8*push;H.yaw=Math.atan2(-fx,-fz)}else{H.hits=(H.hits||0)+1;setAct(H,'hit',0.05);H.kbx=fx/l*4*push;H.kbz=fz/l*4*push}
  if(kind==='down')hAfflict('stun',40);
  H.inv=0.25;H.released=false;H.queued=null;return true}
 
@@ -2370,14 +2370,16 @@ async function loadRemoteBody(model,id,look,key){
  const data=model.userData;
  data.loading=true;data.lookKey=key;
  try{
-  const [mate,{animate}]=await Promise.all([dressRemoteHunter(look,id),import('./lib/jsm/kajutou/wardrobe-motion.js?v=0.156.0')]);
+  const [mate,{animate}]=await Promise.all([dressRemoteHunter(look,id),import('./lib/jsm/kajutou/wardrobe-motion.js?v=0.157.0')]);
   if(remoteHunters.get(id)!==model){mate.dispose();return}
   data.mate?.dispose();data.mate=mate;model.add(mate.o);
   model.children[0].visible=false;
   let time=0,speed=0;
   data.advance=(dt,velocity,backward,player,first)=>{
    speed+=(velocity-speed)*Math.min(1,dt*9);time+=dt;
-   if(player.pose)mate.hold(showPose(mate,HN,player.pose,first?1:Math.min(1,dt*18),_q));
+   if(player.pose){mate.hold(showPose(mate,HN,player.pose,first?1:Math.min(1,dt*18),_q));const q=mate.sword.quaternion;
+    // 双剣の左手の剣は、届いた右手の剣の向きを左右に写す
+    if(mate.offhand&&mate.inHand)mate.offhand.quaternion.set(q.x,-q.y,-q.z,q.w)}
    else{animate(mate,speed>.15&&backward?'backward':speed>3.5?'run':speed>.15?'walk':'idle',time,H.motionAssets||{});mate.hold(false)}
    poseGear(mate,mate.inHand);
    mate.clothes?.update(dt,{speed,yaw:player.yaw,lift:mate.body.position.y},model.position.distanceTo(cam.position));
@@ -2577,7 +2579,7 @@ async function dressRemoteHunter(look,id){const valid={};for(const [slot] of SLO
    if(on){blade.position.set(0,-.075,.01);r.J[hand].add(blade)}else sheatheWeapon(r.J,blade,held.type,side)}};
  hold(false);
  r.o.traverse(m=>{if(m.isMesh)m.receiveShadow=false});const label=labelSprite(String(id).toUpperCase());label.position.y=2.25;r.o.add(label);
- return {...r,hold,gear:hb.gear,get inHand(){return inHand},dispose(){r.o.removeFromParent();label.material.map.dispose();label.material.dispose();for(const list of Object.values(r.active||{}))list.forEach(a=>a.dispose());r.base?.dispose()}}}
+ return {...r,hold,gear:hb.gear,offhand:blades[1]?.[0],get inHand(){return inHand},dispose(){r.o.removeFromParent();label.material.map.dispose();label.material.dispose();for(const list of Object.values(r.active||{}))list.forEach(a=>a.dispose());r.base?.dispose()}}}
 async function buildRemoteHunter(eq,id){const r=await dressRemoteHunter(eq,id);scene.add(r.o);
  const qa=new T.Quaternion(),qb=new T.Quaternion();let first=true,pace=0;
  return {apply(s,dt){if(!s||!Array.isArray(s.q))return;const k=first?1:Math.min(1,dt*14),moved=first?0:k*Math.hypot(s.x-r.o.position.x,s.z-r.o.position.z);first=false;
@@ -2842,7 +2844,7 @@ if(enemyView)await openEnemyView();
 else if(!trialBossId||customBoss){
 if(bossInspect){previewBoss(customBoss);$('ld').style.display='none'}else{
 let hb=buildSword(weapon,STUDIO_FIT?null:await loadWeaponModel(weapon,QV));const {gear:weaponGear,arrow:weaponArrow}=hb;
-const motionAssets=loadHunterMotions(HN,{blocky:!STUDIO_FIT});
+const motionAssets=loadHunterMotions(HN,Object.values(MOVESET.moves),{blocky:!STUDIO_FIT});
 try{hb=await buildSkinnedHunter(hb.sword,hb.bladeMat)}catch(error){
  $('ld').textContent='狩人の3Dモデルを読み込めませんでした。通信を確認してください。 ';
  const again=document.createElement('a');again.href=location.href;again.textContent='もう一度読み込む';again.onclick=e=>{e.preventDefault();location.reload()};$('ld').append(again);runPadNav({root:()=>$('ld')});

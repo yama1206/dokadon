@@ -70,7 +70,7 @@ with sync_playwright() as pw:
         page.select_option('#look-helm','1');ready();tiles=[]
         for hair in ('2','3','6','7'):
             page.select_option('#look-hair',hair);ready()
-            for move in ('idle','run','greatsword-slash','roll-moving','jump','crouch'):
+            for move in ('idle','run','great-chop','roll-moving','jump','crouch'):
                 page.select_option('#motion',move);page.locator('#angles button').nth(2).click();page.wait_for_timeout(600)
                 tiles.append(Image.open(io.BytesIO(page.locator('canvas').first.screenshot())).convert('RGB').crop((120,60,815,900)).resize((348,420)))
         sheet=Image.new('RGB',(348*6,420*4))

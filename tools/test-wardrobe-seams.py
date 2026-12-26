@@ -84,7 +84,7 @@ with sync_playwright() as pw:
                     check(base&&sleeve(base,sign).faces.length>0,tag+' lining '+side);
                   }
                   const sources=[torso,upper,base].filter(Boolean).map(m=>sleeve(m,sign));
-                  for(const [motion,time] of [['bind',0],['idle',0],['run',.21],['greatsword-slash',.34]]){
+                  for(const [motion,time] of [['bind',0],['idle',0],['run',.21],['great-chop',.7]]){
                     const input=animate(rig,motion,time,clips);
                     clothes.update(0,input,lod==='near'?0:10);o.updateMatrixWorld(true);clothes.skeleton.update();
                     J['uArm'+side].getWorldPosition(root);
