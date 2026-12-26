@@ -68,13 +68,23 @@ const BOSS = {
   manta:{meat:'soft', parts:[part('wing', '大びれ', 'manta_wing'), part('tail', '尾', 'manta_skin', {cut:'seg3', moves:['spin', 'ring']})]},
   anteater:{meat:'beast', arms:true, parts:[part('claw', '爪', 'anteater_claw'), part('tail', '尻尾', 'anteater_fur', {moves:['spin', 'ring']})]},
   musk_ox:{meat:'beast', parts:[part('horn', '角', 'musk_horn', {snap:['x', .62]})]},
+  armadillo:{meat:'armored', parts:[part('shell', '背の甲板', 'armd_plate'), part('tail', '尻尾', 'rock_scale__armadillo', {moves:['tail', 'spin']})]},
+  flower_dragon:{meat:'soft', parts:[part('crest', '花冠', 'hana_petal', {moves:['bite', 'breath', 'balls', 'rain']}), part('tail', '尻尾', 'spider_silk__flower_dragon')]},
+  hermit_crab:{meat:'armored', arms:true, parts:[part('claw', '大ばさみ', 'hard_shell'), part('shell', '背の殻', 'yado_shell')]},
+  venomKing:{meat:'armored', parts:[part('fang', '毒牙', 'venom_king_fang', {ailment:.5}), part('shell', '甲殻', 'venom_shell')]},
+  dune_horn:{meat:'armored', parts:[part('horn', '大角', 'dune_horn_tip'), part('tail', '尻尾', 'dune_hide')]},
+  pangolin:{meat:'armored', arms:true, parts:[part('claw', '割り爪', 'pango_claw'), part('shell', '背の石鱗', 'pango_scale'), part('tail', '尻尾', 'pango_scale')]},
+  stone_lion:{meat:'armored', arms:true, parts:[part('claw', '石爪', 'lion_stone'), part('fang', '石牙', 'lion_mane')]},
+  plumed_serpent:{meat:'serpent', parts:[part('crest', '冠羽', 'plume_crown'), part('wing', '翼羽', 'plume_feather'), part('tail', '尾', 'plume_scale', {cut:'seg7', moves:['spin']})]},
+  griffon:{meat:'beast', arms:true, parts:[part('wing', '翼', 'griffon_plume'), part('claw', '鉤爪', 'griffon_talon')]},
+  basilisk:{meat:'dragon', parts:[part('fang', '毒牙', 'basil_fang', {ailment:.5}), part('tail', '尻尾', 'basil_scale')]},
 };
 const NONE = {meat:'beast', parts:[]};
 const bossOf = id => BOSS[id] || NONE;
 export const breakables = id => bossOf(id).parts;
 export const breakable = (id, key) => breakables(id).find(entry => entry.id === key);
 export const usesArms = id => Boolean(bossOf(id).arms);
-export const zoneName = (id, zone) => zone === 'arm' && ['grados', 'ice_ape', 'yomi_samurai'].includes(id) ? '腕' : zone === 'arm' && id === 'giant_scorpion' ? 'はさみ'
+export const zoneName = (id, zone) => zone === 'arm' && ['grados', 'ice_ape', 'yomi_samurai'].includes(id) ? '腕' : zone === 'arm' && ['giant_scorpion', 'hermit_crab'].includes(id) ? 'はさみ'
   : zone === 'tail' && id === 'abyss_spider' ? '腹' : zone === 'wing' && ['marlin', 'manta'].includes(id) ? 'ひれ' : ZONES[zone];
 // 部位の効きやすさ（1＝100％）。broken：もう壊れた部位のid
 export function meatOf(id, zone, type, broken = []) {
@@ -125,6 +135,16 @@ const MOVE_AILMENT = {
   wolverine:{claws:['bleed', 50], bite:['soft', 60]},
   marlin:{bite:['bleed', 60]},
   anteater:{claws:['bleed', 60]},
+  armadillo:{zig:['stun', 45], leap:['stun', 45]},
+  flower_dragon:{bite:['poison', 60]},
+  hermit_crab:{claws:['soft', 50], toss:['soft', 50]},
+  venomKing:{bite:['poison', 100], ring:['poison', 45]},
+  dune_horn:{toss:['stun', 50], dig:['dark', 50]},
+  pangolin:{claws:['bleed', 50], balls:['bleed', 40]},
+  stone_lion:{claws:['stun', 40], bite:['soft', 60]},
+  plumed_serpent:{bite:['bleed', 50]},
+  griffon:{claws:['bleed', 50], bite:['bleed', 45]},
+  basilisk:{bite:['poison', 100], sweep:['para', 60]},
   musk_ox:{toss:['stun', 45], zig:['poison', 50], line:['poison', 50], star:['poison', 50], rain:['poison', 45]},
 };
 export function attackAilment(id, attackId, fx, broken = []) {
@@ -141,7 +161,7 @@ export const bossAilments = (id, moves) => [...new Set(moves.map(move => attackA
 
 // ---------- 小型獣 ----------
 const MOB_MEAT = {
-  slime:[120, 70, 100], slug:[120, 70, 100], sea_slug:[120, 70, 100], jellyfish:[125, 70, 110], leech:[120, 80, 100],
+  salamander:[120, 80, 105], slime:[120, 70, 100], slug:[120, 70, 100], sea_slug:[120, 70, 100], jellyfish:[125, 70, 110], leech:[120, 80, 100],
   beetle:[80, 130, 90], crab:[80, 130, 90], rock_shell:[75, 135, 85], crystal_slime:[80, 130, 90], magma_beetle:[80, 130, 90], ice_beetle:[80, 130, 90], scorpion:[85, 125, 95], nautilus:[80, 130, 90],
   worker_bee:[100, 90, 125], cave_bat:[100, 90, 125], snow_owl:[100, 90, 125], fire_wyvern:[100, 90, 125], locust:[105, 95, 120], toucan:[100, 90, 125], albatross:[100, 90, 125], flying_fish:[100, 90, 125], wisp:[90, 90, 120],
   skeleton:[85, 135, 75], archer:[85, 135, 75], cursed_knight:[80, 130, 90], hedgehog:[90, 115, 85], echidna:[90, 115, 85], spore_mushroom:[125, 85, 105], cave_spider:[110, 100, 120],
@@ -149,9 +169,9 @@ const MOB_MEAT = {
 export const mobMeat = (id, type) => (MOB_MEAT[id]?.[ORDER.indexOf(type)] ?? 100)/100;
 export const mobMeatRow = id => ORDER.map(type => mobMeat(id, type));
 const MOB_AILMENT = {
-  poison:'giant_frog worker_bee poison_frog spore_mushroom scorpion sea_slug', bleed:'boar wolf forest_wolf leech piranha cave_bat ice_mantis hedgehog echidna',
+  poison:'giant_frog worker_bee poison_frog spore_mushroom scorpion sea_slug', bleed:'boar wolf forest_wolf leech piranha cave_bat ice_mantis hedgehog echidna kama_mantis',
   para:'jellyfish eel cave_spider', soft:'beetle rock_shell crab', burn:'magma_beetle fire_wyvern molten_beast', chill:'snow_owl ice_seal ice_beetle snow_fox snow_monkey',
-  dark:'wisp cursed_knight nautilus civet', sleep:'shaman', mud:'slug slime', stun:'forest_rabbit kangaroo',
+  dark:'wisp cursed_knight nautilus civet', sleep:'shaman', mud:'slug slime salamander', stun:'forest_rabbit kangaroo',
 };
 const mobTable = Object.fromEntries(Object.entries(MOB_AILMENT).flatMap(([key, ids]) => ids.split(' ').map(id => [id, key])));
 export const mobAilment = id => mobTable[id] ? [mobTable[id], 40] : null;
@@ -167,7 +187,7 @@ export function partZone(boss, id, role, parts) {
   if (name === 'tail') return 'tail';
   if (['wing', 'tip', 'fin'].includes(name)) return 'wing';
   if (name === 'arm' || name === 'hand') return usesArms(boss) ? 'arm' : 'leg';
-  if (boss === 'giant_scorpion' && /^(leg|shin)[LR]1$/.test(id)) return 'arm';
+  if (['giant_scorpion', 'hermit_crab'].includes(boss) && /^(leg|shin)[LR]1$/.test(id)) return 'arm';
   return role === 'leg' || role === 'foot' ? 'leg' : 'body';
 }
 // 半径が決まっていない部品（翼・尻尾の先・足など）にも当たるよう、足りない球を作る。solid＝狩人の体が通りぬけない球

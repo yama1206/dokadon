@@ -1,13 +1,13 @@
 // ===== 村の画面（話しかける表示・討伐衆／鍛冶処／万屋の窓） =====
-import {ELEMENTS} from './elements.js?v=0.155.0';
-import {AILMENTS} from './status-effects.js?v=0.155.0';
-import {armorEffectRows, skillText, STAGES, MOB_QUESTS, mobQuestNeed, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon} from './progression.js?v=0.155.0';
-import {SIZES, sizeOf} from './world.js?v=0.155.0';
+import {ELEMENTS} from './elements.js?v=0.156.0';
+import {AILMENTS} from './status-effects.js?v=0.156.0';
+import {armorEffectRows, skillText, STAGES, stageNeed, MOB_QUESTS, mobQuestNeed, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon} from './progression.js?v=0.156.0';
+import {SIZES, sizeOf} from './world.js?v=0.156.0';
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
 import {CHAPTER_ONE,storyProgress} from './story.mjs?v=0.126.0';
-import {padName} from './pad-nav.js?v=0.155.0';
+import {padName} from './pad-nav.js?v=0.156.0';
 import {sfx} from './sound.js?v=0.131.0';
-import {inputName, keyLabel, padLabel} from './controls.js?v=0.155.0';
+import {inputName, keyLabel, padLabel} from './controls.js?v=0.156.0';
 
 const QUESTS=STAGES.map(st=>[`狩場${st.n} · ${st.name}`,st.bosses.map(id=>[id,bosses[id]?.name||BOSS_NAMES[id]||id]),st]);
 
@@ -89,7 +89,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   if(guildTab==='story')html+=storyBlock(s,inRoom);
   if(guildTab!=='story')for(const [stage,list,st] of QUESTS){const open=stageOpen(st.n,s);
    html+=`<h3>${stage}${stageCleared(st.n,s)?'　✔クリア':''}</h3>`;
-   if(!open){html+=`<div class="row"><strong>🔒 まだ行けません</strong><small>狩場${st.n-1}の依頼で${STAGES[st.n-2].bosses.map(id=>bosses[id]?.name||BOSS_NAMES[id]||id).join('・')}をすべて狩ると開きます</small><button type="button" disabled>未解放</button></div>`;continue}
+   if(!open){html+=`<div class="row"><strong>🔒 まだ行けません</strong><small>狩場${st.n-1}の依頼で${STAGES[st.n-2].bosses.map(id=>bosses[id]?.name||BOSS_NAMES[id]||id).join('・')}${stageNeed(STAGES[st.n-2])<STAGES[st.n-2].bosses.length?`のうち${stageNeed(STAGES[st.n-2])}体を狩る`:'をすべて狩る'}と開きます</small><button type="button" disabled>未解放</button></div>`;continue}
    const hunts=list.filter(([id])=>sizeOf(id)===guildTab),culls=Object.values(MOB_QUESTS).filter(q=>q.stage===st.n&&sizeOf(q.mob)===guildTab);
    if(!hunts.length&&!culls.length)html+=`<div class="row"><small>${SIZES[guildTab]}の依頼は、まだありません</small></div>`;
    for(const [id,name] of hunts){const ok=Boolean(bosses[id]);const now=inRoom&&net.quest===id;const done=s.cleared[id];

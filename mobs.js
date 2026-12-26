@@ -5,9 +5,9 @@ import {createSlimes} from './slime.js?v=0.81.1';
 import {hold} from './arena.js?v=0.94.0';
 import {createBeasts} from './mob-beasts.js?v=0.81.1';
 import {createShore} from './mob-shore.js?v=0.129.0';
-import {WORLD, sizeOf} from './world.js?v=0.155.0';
-import {Ailments, BEAST_DRAIN, MOB_RULE, fromBits, validBits} from './status-effects.js?v=0.155.0';
-import {createMobRigs} from './mob-rigs.js?v=0.155.0';
+import {WORLD, sizeOf} from './world.js?v=0.156.0';
+import {Ailments, BEAST_DRAIN, MOB_RULE, fromBits, validBits} from './status-effects.js?v=0.156.0';
+import {createMobRigs} from './mob-rigs.js?v=0.156.0';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
   goblin_archer:  {hp:26, atk:10, def:1, look:'garcher', ai:'archer', spd:2.8, r:.42, h:1.15, range:14, wind:.85},
@@ -23,8 +23,8 @@ export const MOB_DEFS = {
   water_lizard:   {hp:62, atk:16, def:2, look:'lizard',  ai:'dash',   spd:4.6, r:.55, h:.75, dash:13, reach:1.35, wind:.6},
   jellyfish:      {hp:50, atk:15, def:0, look:'jelly',   ai:'spore',  spd:1.7, r:.5,  h:.9,  cloud:2.3, wind:.95, fly:.95},
   piranha:        {hp:42, atk:16, def:1, look:'piranha', ai:'melee',  spd:5.2, r:.38, h:.6,  reach:1.1, wind:.42, pack:true, fly:.75},
-  crab:           {hp:90, atk:17, def:8, look:'crab',    ai:'melee',  spd:1.8, r:.78, h:.9,  reach:1.5, wind:.75, guard:true, heavy:true},
-  eel:            {hp:66, atk:18, def:2, look:'eel',     ai:'dash',   spd:4.4, r:.5,  h:.55, dash:14, reach:1.35, wind:.65},
+  crab:           {hp:210, atk:20, def:8, look:'crab',   size:1.6, ai:'melee', spd:1.8, r:.78, h:.9, reach:1.5, wind:.75, guard:true, heavy:true},
+  eel:            {hp:190, atk:21, def:2, look:'eel',    size:1.7, ai:'dash',  spd:4.4, r:.5,  h:.55, dash:14, reach:1.35, wind:.65, heavy:true},
   leech:          {hp:50, atk:14, def:0, look:'leech',   ai:'melee',  spd:2.4, r:.42, h:.45, reach:1.15, wind:.55, drain:true},
   // ステージ5から先は data/world.json の mobs（体と動きは img/3d/mobs/<look>/）。shot：撃つ物の色と形、puff：まきちらす物の色
   ...WORLD.mobs,
@@ -353,7 +353,7 @@ export function createMobs(ctx) {
     const d = MOB_DEFS[id];
     const rig = opts.rig || (rigs.ready(d.look) ? rigs.build(d.look) : beasts.ready(d.look) ? beasts.build(d.look) : (BUILD[d.look] || BUILD.slime)());
     rig.o.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    const scale = opts.scale || rnd(.92, 1.08);
+    const scale = opts.scale || rnd(.92, 1.08)*(d.size || 1); // size：小型獣の体を大きくして中型獣にする時の倍率
     rig.o.scale.setScalar(scale);
     scene.add(rig.o);
     const m = {uid:++serial, id, d, rig, J:rig.J, o:rig.o, x, z, yaw:opts.yaw ?? rnd(0, Math.PI*2), hx:x, hz:z, scale,

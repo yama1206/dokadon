@@ -16,7 +16,7 @@ const MOB_VOICE = {
   wild_boar:['boar', 1], tapir:['boar', 1.15], aardvark:['boar', 1.3], ice_seal:['boar', .75], camel:['boar', .65], okapi:['boar', .85], molten_beast:['boar', .55],
   boar:['boar', .6], wolf:['wolf', .65], forest_rabbit:['wolf', 1.15], giant_frog:['frog', .6],
   forest_wolf:['wolf', 1], snow_fox:['wolf', 1.35], civet:['wolf', 1.5], goblin:['monkey', .7], goblin_archer:['monkey', .8], snow_monkey:['monkey', 1],
-  beetle:['beetle', 1], rock_shell:['beetle', .6], cave_spider:['beetle', 1.25], magma_beetle:['beetle', .75], scorpion:['beetle', 1.1], ice_beetle:['beetle', 1.2], ice_mantis:['beetle', 1.35], crab:['beetle', .7],
+  beetle:['beetle', 1], rock_shell:['beetle', .6], cave_spider:['beetle', 1.25], magma_beetle:['beetle', .75], scorpion:['beetle', 1.1], ice_beetle:['beetle', 1.2], ice_mantis:['beetle', 1.35], crab:['beetle', .7], kama_mantis:['beetle', 1.1], salamander:['lizard', .6],
   worker_bee:['bee', 1], locust:['bee', 1.4], poison_frog:['frog', 1], spore_mushroom:['spore', 1],
   water_lizard:['lizard', 1], eel:['lizard', .8], fire_wyvern:['lizard', .7], snow_owl:['bird', .7], toucan:['bird', 1.15], albatross:['bird', .85],
   piranha:['fish', 1.1], flying_fish:['fish', 1.25], skeleton:['bone', 1], archer:['bone', 1.15], cursed_knight:['zombie', .8], shaman:['ghost', .8], wisp:['ghost', 1.25],
@@ -28,6 +28,8 @@ const BOSS_VOICE = {
   giant_frog:['frog', 1, .8], swamp_croc:['dragon', .85, .7], volcano_dragon:['dragon', .85, 1.2], felgnas:['dragon', .95, 1], frost_wyvern:['dragon', 1.12, .7], aquarios:['dragon', 1.05, 0],
   mushroom:['fungus', 1, .7], turtle:['sea', .9, 1], thunderEel:['sea', 1.1, 0], marlin:['sea', 1.3, 0], manta:['sea', 1, 0], crimson_serpent:['snake', .85, 0], sidewinder:['snake', 1.1, 0],
   yomi_samurai:['dead', 1, .7], bone_dragon:['dead', .8, 1], cassowary:['bird', 1, .6],
+  armadillo:['beast', 1.1, .9], flower_dragon:['dragon', 1.2, .7], hermit_crab:['bug', .7, .6], venomKing:['bug', .8, .4], dune_horn:['dragon', .8, 1.3], pangolin:['beast', 1, 1],
+  stone_lion:['beast', .8, 1.1], plumed_serpent:['snake', 1.2, 0], griffon:['bird', .8, .8], basilisk:['dragon', .9, 1],
 };
 const VOICES = {beast:['roar', 'growl', 'bullHurt', 'bullDie'], wolf:['howl', 'growl']};
 for (const [key, name] of Object.entries({bug:'Bug', dragon:'Dragon', bird:'Bird', frog:'Frog', sea:'Sea', dead:'Dead', fungus:'Fungus', snake:'Snake'})) VOICES[key] = ['roar'+name, 'cry'+name];
