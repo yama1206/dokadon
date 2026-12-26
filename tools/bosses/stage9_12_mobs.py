@@ -21,7 +21,7 @@ def upright(C):
 
 
 def meerkat():
-    m = mobm('meerkat', 'ミーアキャット', '四つ足', .72); coat = stripes(fur('#d8b07a', '#a07844', '#f0dcb0', (8, 8, 4)), '#8a6034', 11., .55); P = shapes.beast(m, coat, H=.72, L=.95, W=.32, B=.42, neck=(.42, .3), nr=.28, skull=.36, snout=.32, sr=.13, leg=.14, foot=.13, tail=(4, .42, .11, .02), iris='#2a1a10', slit=1., teeth=2, claw=('#3a2a20', '#1a1210')); hy, hz = P['head']
+    m = mobm('meerkat', 'ミーアキャット', '四つ足', 1.15); coat = stripes(fur('#d8b07a', '#a07844', '#f0dcb0', (8, 8, 4)), '#8a6034', 11., .55); P = shapes.beast(m, coat, H=.72, L=.95, W=.32, B=.42, neck=(.42, .3), nr=.28, skull=.36, snout=.32, sr=.13, leg=.14, foot=.13, tail=(4, .42, .11, .02), iris='#2a1a10', slit=1., teeth=2, claw=('#3a2a20', '#1a1210')); hy, hz = P['head']
     m.pair = True; m.ball((.22, hy+.1, hz+.12), (.1, .13, .12), 'head', flat('#3a2820'), 9); m.pair = False; ears(m, (.26, hy+.16, hz-.08), (.36, hy+.3, hz-.12), .09, flat('#3a2820'), inner='#3a2820'); return m, upright(motions.quad_mob(1.2, 'swipes', .8))
 
 

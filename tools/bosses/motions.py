@@ -474,12 +474,12 @@ def swing(C, bone, amp, rate=.8, axis=0):
     return C
 
 
-def stinger(C, sting):
-    """蠍の尾を、体の動きに合わせてしならせる。sting：{動きの名前: 刺す時}"""
+def stinger(C, sting, hit=(52, 26, 14, 8)):
+    """蠍の尾を、体の動きに合わせてしならせる。sting：{動きの名前: 刺す時}、hit：刺した時の尾の節ごとの角度（元から強く巻いた尾は、先をのばす）"""
     for name, c in C.items():
         d, T = c['duration'], c['tracks']
         for i, bone in enumerate(('abd', 'tail1', 'tail2', 'tail3')):
-            if name in sting: b = sting[name]; k = [(0, 0), (b*.5, -16), (b*.82, -20), (b, (52, 26, 14, 8)[i]), (b+.2, (46, 22, 10, 6)[i]), (min(d, b+.75), 0), (d, 0)]
+            if name in sting: b = sting[name]; k = [(0, 0), (b*.5, -16), (b*.82, -20), (b, hit[i]), (b+.2, round(hit[i]*.86, 2)), (min(d, b+.75), 0), (d, 0)]
             elif name in ('defeat', 'fall'): k = [(0, 0), (d*.4, (-34, -20, -14, 10)[i]), (d, (-36, -20, -14, 10)[i] if name == 'defeat' else 0)]
             else: n = max(1, round(d*.8)); T[bone] = [[round(d*j/(n*8), 4), [round((3+2*i)*math.sin((j/8-.12*i)*math.tau), 2), round((3+i)*math.sin((j/8-.12*i)*math.tau), 2), 0]] for j in range(n*8+1)]; continue
             T[bone] = [[round(t, 4), [x, 0, 0]] for t, x in k]
