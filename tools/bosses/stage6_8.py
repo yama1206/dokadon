@@ -92,7 +92,8 @@ def ice_ape():
     for i in range(20): a = (rng.random()-.5)*2.4; y = 2.0+rng.random()*1.0; m.crystal((math.sin(a)*.8, y, -math.cos(a)*.62), (math.sin(a)*1.3, y+.55+rng.random()*.5, -math.cos(a)*1.15), .14+rng.random()*.06, 'chest', FROST, 6)
     for x, y, z in ((1.25, 2.95, .1), (1.45, 2.7, 0), (1.15, 3.0, -.2)): m.crystal((x, y-.15, z), (x+.35, y+.5, z-.1), .16, 'armL', FROST, 6)
     for i in range(5): m.crystal((1.72, 1.45-i*.17, .2), (2.05, 1.6-i*.17, .1), .09, 'handL', FROST, 6)
-    return m, motions.of('ice_ape')
+    C = motions.chest_beat(motions.of('ice_ape'), .7, 2., 'roar'); motions.chest_beat(C, .35, 1.05, 'ring'); up = lambda a, b, d, w=0.: [(0, 1), (a, w), (b, w), (d, 1)] # 技の間だけ体を起こす
+    return m, motions.gorilla(C, motions.fours('ice_ape', (.68, .2), (0, .05), 1.34, 1.45, .35), dict(stomp=up(.6, 1.5, 2.3), butt=up(.4, .85, 1.5, .5), roar=up(.65, 2, 2.45), flinch=[(0, 1), (.14, .7), (.6, 1)], fall=[(0, 1), (.4, 0), (.86, 0)], defeat=[(0, 1), (.9, 0)], claws=up(.35, 1.2, 1.8, .45), spin=up(.5, 1.6, 2.2, .3), balls=up(.7, 1.5, 2.4), line=up(.7, 1.5, 2.6), ring=up(.35, 1.6, 2.7), leap=up(.45, 1.9, 2.5, .1), rain=up(.7, 3, 4)), .75)
 
 
 def eternal_beast():

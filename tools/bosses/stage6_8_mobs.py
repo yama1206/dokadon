@@ -98,7 +98,8 @@ def monkey_head(m, y, coat, skin, z=.06, iris='#ffb030'):
 def snow_monkey():
     m = mobm('snow_monkey', '雪ザル', '二本足', 1.25); coat = fur('#d8d4d0', '#948c8c', '#f4f0ec', (7, 10, 7)); skin = flat('#d8605a', '#a83c40', 5); P = shapes.human(m, tall=.8, bulk=1.25, skin=skin, armor=coat, chest=coat, legs=coat, arms=coat, hands=skin, boots=skin); s = .8; monkey_head(m, 2.72*s, coat, skin)
     for i in range(16): a = i/16*math.tau; m.spike((math.sin(a)*.46, 2.2*s, math.cos(a)*.34), (math.sin(a)*.62, 1.85*s, math.cos(a)*.46), .11, 'chest', coat, 5)
-    m.bone('tail1', '尾', 'tail', 'body', (0, 1.4*s, -.26)); m.loft([(0, 1.4*s, -.24), (0, 1.5*s, -.5), (0, 1.75*s, -.62)], [.08, .09, .03], 'tail1', coat, nv=9, nu=9); return m, motions.biped_mob('throw', 1., False)
+    m.bone('tail1', '尾', 'tail', 'body', (0, 1.4*s, -.26)); m.loft([(0, 1.4*s, -.24), (0, 1.5*s, -.5), (0, 1.75*s, -.62)], [.08, .09, .03], 'tail1', coat, nv=9, nu=9); C = motions.biped(None, dict(atk=('throw', 1., .3, 2.)))
+    m.settle = True; return m, motions.mob(motions.gorilla(C, motions.fours('snow_monkey', (.33, .06), (0, 0), .65, .62, .1), dict(atk=[(0, 1), (.6, 0), (1.05, .1), (1.55, 1)], flinch=[(0, 1), (.14, .7), (.6, 1)], defeat=[(0, 1), (.9, 0)]), .34, .14), 'atk', 1.)
 
 
 # ---------- 忘却の地下墓地 ----------

@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent/'armor-parts')]; sys.dont_write_bytecode = True
 from raster import raster
 from reg import register
+import motions
 
 S = 1024 # 絵と輪郭を比べる大きさ
 VIEWS = {'front': ('front', (1, 0, 0), (0, 0, 1)), 'back': ('back', (-1, 0, 0), (0, 0, -1)),
@@ -127,6 +128,8 @@ def paint(V, F, N, UV, folder, size, rig):
     ok = tot > rig.get('sure', .015); col[ok] /= tot[ok, None]
     if 'stray' in rig: # 体の中心から x より外の脚に、別の所の、くすんだ色が写ったら塗り直す（z より前のはさみなどは、そのまま）
         x, vivid, z = rig['stray']; top = col.max(1); ok &= ~((abs(X[:, 0]) > x) & (X[:, 2] < z) & (top-col.min(1) < vivid*top))
+    if 'ghost' in rig: # 横の絵で脚の前に重なる手などの黒い色が、脚に写ったら塗り直す：[x の下限, 上限, y の下限, 上限, 明るさ]
+        x0, x1, y0, y1, dark = rig['ghost']; ok &= ~((abs(X[:, 0]) > x0) & (abs(X[:, 0]) < x1) & (X[:, 1] > y0) & (X[:, 1] < y1) & (col.max(1) < dark))
     need = ~ok; print('   絵から塗れた所', round(float(ok.mean()), 3))
     if need.any():
         key = np.column_stack([X, n*span*.06]); have = np.where(ok)[0][::3]; far, j = cKDTree(key[have]).query(key[need], k=8, workers=-1); w = 1/(far+span*.004)**2
@@ -167,6 +170,20 @@ def skin(V, F, N, model, rig):
     return order.astype(np.uint8), top.astype(np.float32)
 
 
+def settle(V, J, W, bones, clips, scale):
+    """雑魚はゲーム側で足を地面に合わせないので、どの動きでも体のいちばん低い所が地面に着くよう、上下（lift）を書いておく"""
+    at_, ids = {b['id']: np.array(b['at'], float) for b in bones}, [b['id'] for b in bones]; pick = np.arange(0, len(V), 6); P = np.c_[V[pick], np.ones(len(pick))]
+    def turn(v):
+        (a, b, c), I = np.radians(v), np.eye(3); (cx, sx), (cy, sy), (cz, sz) = ((np.cos(q), np.sin(q)) for q in (a, b, c))
+        return np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])@np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])@np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
+    def low(clip, t):
+        M = {}
+        for b in bones:
+            R = np.eye(4); R[:3, :3] = turn(motions.at(clip['tracks'][b['id']], t) if b['id'] in clip['tracks'] else (0, 0, 0)); R[:3, 3] = at_[b['id']]-R[:3, :3]@at_[b['id']]; M[b['id']] = M[b['parent']]@R if b['parent'] else R
+        return (np.einsum('nk,nkj,nj->n', W[pick], np.array([M[i][1] for i in ids])[J[pick]], P)).min()
+    for clip in clips.values(): n = max(2, round(clip['duration']/.08)); clip['lift'] = [[round(clip['duration']*i/n, 4), round(float(-low(clip, clip['duration']*i/n)*scale), 3)] for i in range(n+1)]
+
+
 def build(folder, name):
     rig = RIGS[name]; file = next(p for p in sorted(HERE.glob('stage*.py')) if any(b.__name__ == name for b in importlib.import_module(p.stem).BOSSES)); model, clips = getattr(importlib.import_module(file.stem), name)()
     mob = bool(getattr(model, 'mob', 0) or hasattr(model, 'tall')); print(name); V, F = shape(folder/name/'raw.glb', rig.get('tris', 12000), rig.get('turn', 0), rig.get('keep', .004), rig.get('solid'), rig.get('mirror', 0)); low, high = V.min(0), V.max(0)
@@ -187,7 +204,9 @@ def build(folder, name):
     for a, b in rig.get('apart', []):
         A, B = (np.array([bool(re.fullmatch(r, i)) for i in ids])[F].any(1) for r in (a, b)); F = F[~(A & B)]
     model.bake = lambda: (V.astype(np.float32), N.astype(np.float32), np.column_stack([UV[:, 0], 1-UV[:, 1]]).astype(np.float32), J, W, F.astype(np.uint32), image)
-    scale = getattr(model, 'mob', 0) or 1.; model.save(clips, mob, scale)
+    scale = getattr(model, 'mob', 0) or 1.
+    if getattr(model, 'settle', False): settle(V, J, W, model.bones, clips, scale)
+    model.save(clips, mob, scale)
 
 
 if __name__ == '__main__':
