@@ -131,9 +131,10 @@ def paint(V, F, N, UV, folder, size, rig):
     if need.any():
         key = np.column_stack([X, n*span*.06]); have = np.where(ok)[0][::3]; far, j = cKDTree(key[have]).query(key[need], k=8, workers=-1); w = 1/(far+span*.004)**2
         col[need] = (col[have][j]*w[..., None]).sum(1)/w.sum(1, keepdims=True)
-    if 'tusk' in rig: # 顔の前の牙：細い所だけを牙と見て、牙に写った顔の色と、顔に写った牙の色を塗り直す
-        r, x, y, z = rig['tusk']; box = np.where((abs(X[:, 0]) > x) & (X[:, 1] > y) & (X[:, 2] > z))[0]; thin = ~thick(V, F, r)(X[box]-n[box]*r*.3); warm = col[box, 0] > col[box, 2]; cream = thin & warm & (col[box, 0] > 130)
-        for a, b in ((thin & ~cream, cream), (~thin & warm, ~thin & ~warm)):
+    for r, x, y, z, *kind in rig.get('tusk', []): # 牙や水晶など細い所と、体の色が互いに写り込んだら塗り直す。半径 r の玉が入らない所を細いと見る（0 なら範囲の全部）
+        box = np.where((abs(X[:, 0]) >= x) & (X[:, 1] > y) & (X[:, 2] > z) & (X[:, 1] < (kind[1:2] or [99])[0]) & (X[:, 2] < (kind[2:] or [99])[0]))[0]; thin = ~thick(V, F, r)(X[box]-n[box]*r*.3) if r else np.ones(len(box), bool); c = col[box]
+        own = c[:, 1] > 105 if kind else c[:, 0] > c[:, 2]; good = thin & own & (c[:, 1] > kind[0] if kind else c[:, 0] > 130) # kind＝[緑の明るさ, y の上限, z の上限] があれば氷の色、なければ象牙の色
+        for a, b in ((thin & ~good, good), (~thin & own, ~thin & ~own)):
             if a.any() and b.any(): col[box[a]] = col[box[b]][cKDTree(X[box[b]]).query(X[box[a]])[1]]
     col = 255*(col.clip(0, 255)/255)**rig.get('gamma', 1)
     tex, done = np.zeros((size, size, 3)), np.zeros((size, size), bool); tex[py, px] = col; done[py, px] = True
@@ -176,6 +177,9 @@ def build(folder, name):
     image = paint(V, F, N, UV, folder/name, size, rig)
     if 'puff' in rig: # 薄い翼の膜は表と裏が重なってちらつくので、少しだけ離す
         far = abs(V[:, 0]) > rig['wide']; V[far] += N[far]*rig['puff']; N = normals(V, F)
+    if 'lower' in rig: # 絵では高く上げている翼を、動きの元になる高さまで下ろす：[付け根の x, 付け根の y, 角度]
+        x, y, deg = rig['lower']; t = np.clip((abs(V[:, 0])-x*.7)/(x*.8), 0, 1); a = -np.radians(deg)*t*t*(3-2*t)*(V[:, 1] > y*.62); s = np.sign(V[:, 0]); dx, dy = abs(V[:, 0])-x, V[:, 1]-y
+        V = np.column_stack([s*(x+dx*np.cos(a)-dy*np.sin(a)), y+dx*np.sin(a)+dy*np.cos(a), V[:, 2]]); N = normals(V, F)
     if 'stretch' in rig: # 絵では短い尾を、色を塗ってから z0 より後ろだけ伸ばす
         z0, k = rig['stretch']; back = V[:, 2] < z0; V[back, 2] = z0+(V[back, 2]-z0)*k; N = normals(V, F)
     J, W = skin(V, F, N, model, rig)

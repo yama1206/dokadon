@@ -2,8 +2,8 @@
 // モンダンのクラウド保存と同じ Firestore に置く。置き場所の名前は、名前と合言葉から作った64文字（合言葉を知らない人は開けない）。
 // 端末の中のセーブが主で、クラウドはその写し。通信できなくても遊べる。
 // 「最後にクラウドと合わせた時」から、どちらが変わったかだけで決める（端末の時計は使わない）。両方変わっていたら、人に聞く。
-import {payload, readTransfer, importSave, keepBackup, summary} from './save-transfer.js?v=0.148.0';
-import {progress, savedHunter} from './progression.js?v=0.148.0';
+import {payload, readTransfer, importSave, keepBackup, summary} from './save-transfer.js?v=0.149.0';
+import {progress, savedHunter} from './progression.js?v=0.149.0';
 
 const VERSION = '0.104.0', LINK = 'kajutou3d_cloud_v1';
 const CFG = {project:'mondan-5e231', key:'AIzaSyAsbA5pIwu1r9YXMJZRkNZPWRlkGiv7oE8'}; // ウェブに載せる前提の番号（秘密ではない）
