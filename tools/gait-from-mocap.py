@@ -28,6 +28,7 @@ SAMPLES = 32
 HIP, THIGH, SHIN, HIP_X = 1.04, .445, .476, .113
 LEG = THIGH + SHIN
 # 足首から見た、かかとと親指の付け根。つま先は wardrobe.js が地面に沿わせる
+SOFT = 3.5  # 着地と蹴り出しで、ひざと足首が一瞬で折れないようにする幅（1周期を128とする）
 HEEL, BALL = np.array([0, -.121, -.045]), np.array([0, -.121, .075])
 PALM = (.62, .83)  # hunter-motions.js の PALM と同じ
 JOINTS = ['motionRoot', 'hips', 'spine', 'chest', 'neck', 'head', 'uArmL', 'fArmL', 'handL', 'uArmR', 'fArmR', 'handR',
@@ -62,6 +63,13 @@ def average(m):
     fix = np.ones(u.shape[:-1])
     fix[..., 2] = np.linalg.det(u @ vt)
     return (u * fix[..., None, :]) @ vt
+
+
+def soften(values, width):
+    """くり返しの時間方向に、となりのコマとなじませる。"""
+    reach = int(width * 3)
+    bell = np.exp(-.5 * (np.arange(-reach, reach + 1) / width) ** 2)
+    return sum(np.roll(values, k, 0) * w for k, w in zip(range(-reach, reach + 1), bell / bell.sum()))
 
 
 def quaternion(m):
@@ -190,7 +198,7 @@ def bake(path, warp, lean):
         pitch = np.unwrap(pitch)
         pitch -= pitch[under]
         yaw = np.clip(np.arctan2(toe[:, 0], np.abs(toe[:, 2]) + .3), -.15, .15) * .5
-        feet[side] = turn(1, yaw) @ turn(0, pitch)
+        feet[side] = turn(1, soften(yaw, SOFT)) @ turn(0, soften(pitch, SOFT))
         ankles[side] = path_
     hips_at = np.zeros((count, 3))
     hips_at[:, 0] = points['Hips'][:, 0] * LEG * .7
@@ -253,8 +261,11 @@ def bake(path, warp, lean):
     far = float(np.max([np.linalg.norm(ankles[s], axis=-1) for s in 'LR']))
 
     for s, word in (('L', 'Left'), ('R', 'Right')):
-        d = ankles[s]
-        dist = np.clip(np.linalg.norm(d, axis=-1), .3, LEG * .998)
+        d = soften(ankles[s], SOFT * .6)
+        # 伸びきる手前からゆっくり止める。伸びきったままにすると、次に曲がる時にひざがはねる
+        dist, near, full = np.linalg.norm(d, axis=-1), LEG * .95, LEG * .996
+        dist = np.where(dist > near, near + (full - near) * (1 - np.exp(-(dist - near) / (full - near))), np.maximum(dist, .3))
+        dist = soften(dist, SOFT)
         toward = unit(d)
         knee = points[word + 'Leg'] - points[word + 'UpLeg']
         ahead = np.array([0, 0, 1.]) * .5 + unit(knee - np.sum(knee * toward, -1, keepdims=True) * toward) * .5
