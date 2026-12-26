@@ -144,19 +144,6 @@ def wisp():
     m.pair = True; m.loft([(.12, .86, .66), (.26, .94, .64), (.4, 1.06, .56)], [.03, .1, .03], 'body', flat('#0c1440', '#0c1440'), nv=9, nu=9); m.pair = False; m.loft([(-.24, .56, .68), (0, .46, .74), (.24, .56, .68)], [.03, .09, .03], 'body', flat('#0c1440', '#0c1440'), nv=9, nu=12); return m, motions.blob(False)
 
 
-def zombie():
-    m = mobm('zombie', '腐乱兵', '二本足', 1.7); skin = tint(flat('#7a8a62', '#48583c', 3), '#8a3a3c', lambda g: step(.62, .7, fbm(g.p, 3.4))); rag = tint(fur('#5a4a48', '#2a2224', None, (4, 8, 4)), '#6a2a28', lambda g: step(.6, .7, fbm(g.p, 2))); s = 1.
-    P = shapes.human(m, tall=s, bulk=1.08, skin=skin, chest=rag, legs=rag, arms=skin, boots=skin); y = 2.75; m.ball((0, y, .06), (.27, .33, .3), 'head', skin, 15, bump=lambda p: (fbm(p, 5)-.5)*.08); m.loft([(0, y-.26, .05), (0, y-.3, .24), (0, y-.27, .34)], [(.19, .06), (.17, .06), (.08, .04)], 'jaw', skin, nv=12, nu=9); m.ball((0, y-.16, .28), (.13, .07, .08), 'head', flat('#2a0c10'), 9)
-    m.pair = True; m.ball((.11, y+.05, .3), .065, 'head', eye('#e8e4a0', slit=1., pupil='#8a8a50'), 10, texels=2); m.pair = False
-    for i in range(10): a = 1.7+i*.31; m.loft([(math.sin(a)*.2, y+.2, math.cos(a)*.24), (math.sin(a)*.32, y-.12, math.cos(a)*.34-.02)], [.05, .008], 'head', flat('#2a2620'), up=Z, nv=5, nu=5)
-    for i in range(9): a = i/9*math.tau; m.loft([(math.sin(a)*.32, 1.4, math.cos(a)*.25), (math.sin(a)*.42, .85-.12*(i % 3), math.cos(a)*.36)], [(.15, .03), (.03, .01)], 'body', rag, up=Z, nv=6, nu=6)
-    m.pair = True
-    for i in range(3): m.spike((.6+i*.05, .98, .14), (.6+i*.06, .74, .2), .035, 'handL', grade('#c8c0a0', '#4a4438'), 5)
-    m.pair = False; C = motions.biped(None, dict(atk=('hooks', .95, .3, 2.)), .7); C = motions.mob(C, 'atk', .95) # 両腕を前へ出して歩く
-    for name in ('idle', 'walk', 'dash'): d = C[name]['duration']; C[name]['tracks'].update({'arm'+x: [[round(d*i/8, 4), [-68+5*math.sin(i/8*math.tau+k), 0, 0]] for i in range(9)] for x, k in (('L', 0), ('R', 1.5))})
-    return m, C
-
-
 def cursed_knight():
     m = mobm('cursed_knight', '呪いの甲冑', '二本足の武者', 1.95); plate = tint(scales('#4a4a5c', '#1e1c28', None, .3, '#9a9ab4', .2), '#8a3ae0', lambda g: step(1.0, 1.05, 1-np.abs(fbm(g.p, 2.4)*2-1)*2.4+.1)); gold = flat('#a88a4a', '#5a4424'); s = 1.
     P = shapes.human(m, tall=s, bulk=1.4, skin=plate, armor=plate); y = 2.74; m.loft([(0, y-.3, .02), (0, y-.1, .04), (0, y+.18, .03), (0, y+.36, 0)], [(.27, .27), (.32, .34), (.29, .31), (.08, .08)], 'head', plate, up=Z, nv=16, nu=14, power=2.6); m.loft([(-.24, y, .32), (0, y, .38), (.24, y, .32)], [.03, .035, .03], 'head', flat('#c87aff', '#c87aff'), nv=6, nu=9, texels=2)
@@ -174,4 +161,4 @@ def shaman():
     return m, motions.biped_mob('cleave', 1.)
 
 
-BOSSES = [fire_wyvern, magma_beetle, molten_beast, scorpion, snow_owl, ice_seal, snow_fox, ice_beetle, ice_mantis, snow_monkey, skeleton, archer, wisp, zombie, cursed_knight, shaman]
+BOSSES = [fire_wyvern, magma_beetle, molten_beast, scorpion, snow_owl, ice_seal, snow_fox, ice_beetle, ice_mantis, snow_monkey, skeleton, archer, wisp, cursed_knight, shaman]

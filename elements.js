@@ -45,7 +45,7 @@ const MOB_KIND = {
   hot:[[20, 130, 100, 130, 100], 'fire_wyvern magma_beetle molten_beast'],
   desert:[[60, 120, 95, 130, 100], 'scorpion'],
   cold:[[135, 80, 115, 20, 100], 'snow_owl ice_seal snow_fox ice_beetle ice_mantis snow_monkey'],
-  dead:[[130, 95, 95, 75, 20], 'skeleton archer wisp zombie cursed_knight shaman'],
+  dead:[[130, 95, 95, 75, 20], 'skeleton archer wisp cursed_knight shaman'],
 };
 const mobTable = Object.fromEntries(Object.values(MOB_KIND).flatMap(([row, ids]) => ids.split(' ').map(id => [id, row])));
 export const mobElementMeat = (id, element) => (mobTable[id]?.[ELEMENT_KEYS.indexOf(element)] ?? 100)/100;

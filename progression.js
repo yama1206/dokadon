@@ -388,9 +388,10 @@ const mobCost = {
   frog_lance:{toxic_gland:4}, frog_vest:{toxic_gland:3, swamp_moss:1}, frog_belt:{toxic_gland:1, swamp_moss:2}, // 毒袋（膨張体の素材）は手に入らない
 };
 for (const [id, cost] of Object.entries(mobCost)) if (all.has(id)) all.get(id).cost = cost;
-// ゴブリンが出ない間は、その素材を草原の小型獣の素材に読みかえる（狩場に戻せば元のレシピに戻る）
-const standIn = {goblin_hide:'boar_hide', goblin_string:'herb', scrap_iron:'slime_gel'};
-if (!STAGES.some(stage => stage.mobs.includes('goblin'))) for (const item of all.values()) {
+// ゴブリンと屍人（りょうさん決定で削除）が出ない間は、その素材を同じ狩場の小型獣の素材に読みかえる（狩場に戻せば元のレシピに戻る）
+const lives = mob => STAGES.some(stage => stage.mobs.includes(mob));
+const standIn = {...(lives('goblin') ? {} : {goblin_hide:'boar_hide', goblin_string:'herb', scrap_iron:'slime_gel'}), ...(lives('zombie') ? {} : {rotten_cloth:'old_bone'})};
+for (const item of all.values()) {
   if (!item.cost || !Object.keys(item.cost).some(id => standIn[id])) continue;
   const cost = {};
   for (const [id, quantity] of Object.entries(item.cost)) cost[standIn[id] || id] = (cost[standIn[id] || id] || 0)+quantity;
