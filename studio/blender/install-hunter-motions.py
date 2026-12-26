@@ -10,8 +10,8 @@ from mixamo import convert
 from motion_library import read_file
 
 
+# 歩きと走り（walk・jog・run・sprint）は tools/gait-from-mocap.py が作る
 SOURCES = {
-    'run': '共通の動き/Running.fbx',
     'run-stop': '共通の動き/Run To Stop.fbx',
     'walk-stop': '共通の動き/Stop Walking.fbx',
     'roll-moving': '共通の動き/Sprinting Forward Roll.fbx',
