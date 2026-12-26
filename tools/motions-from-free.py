@@ -100,7 +100,7 @@ CLIPS = {
     'lance-high': dict(src='2:OverhandThrow', hits=[.37], warp=[(0, .12), (.25, .37), (.33, .41), (.65, .18)], grip='up'),
     'lance-sweep': dict(src='2:Sword_Regular_B', a=.05, b=.55, hits=[.265]),
     # 弓
-    'bow-shoot': dict(src='c:79_86', hits=[3.75], warp=[(0, 2.45), (.65, 3.5), (1, 3.75), (1.4, 4.2), (2, 4.75)], yaw=7, flat=True, bow=(2.5, 2.75, 3.75, 3.95)),
+    'bow-shoot': dict(src='c:79_86', hits=[3.75], warp=[(0, 2.45), (.65, 3.5), (1, 3.75), (1.4, 4.2), (2, 4.75)], yaw=7, flat=True, bow=(2.5, 2.75, 3.75, 4.1)),
     # 体の動き
     'roll-standing': dict(src='1:Roll', a=.03, b=1.1),
     'roll-moving': dict(src='c:127_23', a=.3, b=1.95, flat=True),
@@ -110,7 +110,7 @@ CLIPS = {
     'knockdown': dict(src='2:Hit_Knockback', a=.05, b=.83, then=('2:LayToIdle', .08, 1.53)),
     'death': dict(src='1:Death01'),
     'dizzy': dict(src='2:Zombie_Idle_Loop'),
-    'tend': dict(src='1:Fixing_Kneeling', warp=[(0, 0), (.4, .75), (1.4, 1.75), (1.75, 5.2)]),
+    'tend': dict(src='1:Fixing_Kneeling', warp=[(0, 0), (.4, .75), (1.1, 1.45)], then=('1:Fixing_Kneeling', 4.15, 4.8)),
     'run-stop': dict(src='c:16_57', a=.75, b=1.75, flat=True, face=.3),
     'drink': dict(src='c:79_38', a=.6, b=4.2, warp=[(0, .7), (.25, 1.9), (.4, 2.6), (.85, 3.0), (1.1, 4.1)]),
 }
@@ -235,6 +235,11 @@ def reach_for(shoulder, target, elbow, a, b):
     return unit(joint), unit(toward * d - joint), far[:, 0]
 
 
+def across(way, side):
+    """side のうち way に直角な分。"""
+    return side - np.sum(side * way, -1, keepdims=True) * way
+
+
 def assemble(world, hip):
     points = {'hips': hip}
     for joint, parent in PARENT.items():
@@ -306,13 +311,14 @@ def bake(sources, src, a=0, b=None, hits=(), warp=None, yaw=0, face=None, two=0,
         hip[:, [0, 2]] -= middle[0, [0, 2]]
     for s in 'LR':
         way, knee = points['foot' + s] - points['thigh' + s], points['shin' + s] - points['thigh' + s]
-        ahead = turns['thigh' + s][:, :, 2]
         far = np.linalg.norm(way, axis=-1, keepdims=True)
         toward = way / far
-        bent = knee - np.sum(knee * toward, -1, keepdims=True) * toward
-        upper, lower, _ = reach_for(np.zeros_like(way), toward * np.minimum(far, LEG * .997), bent + (ahead - np.sum(ahead * toward, -1, keepdims=True) * toward) * .04, THIGH, SHIN)
-        axis = np.cross(lower, upper)
-        axis = unit(axis + turns['thigh' + s][:, :, 0] * .02)
+        # ひざは前へ曲がる。脚がほぼ伸びている間は、ひざの横ずれを測りちがいとみなして使わない
+        bent, ahead = across(toward, knee), unit(across(toward, turns['thigh' + s][:, :, 2]))
+        front = np.sum(bent * ahead, -1, keepdims=True)
+        sideways = (bent - front * ahead) * np.clip(front / .12, 0, 1)
+        upper, lower, _ = reach_for(np.zeros_like(way), toward * np.minimum(far, LEG * .997), ahead * np.maximum(front, .03) + sideways, THIGH, SHIN)
+        axis = unit(np.cross(lower, upper))
         world['thigh' + s], world['shin' + s] = frame(axis, -upper), frame(axis, -lower)
 
     if dual:
@@ -327,15 +333,25 @@ def bake(sources, src, a=0, b=None, hits=(), warp=None, yaw=0, face=None, two=0,
     if two:
         joints = assemble(world, hip)
         shaft = world['handR'][:, :, 0]
-        hold = joints['handR'] - world['handR'][:, :, 1] * PALM - shaft * two
-        fore = unit(hold - joints['fArmL'])
-        knuckle = unit(fore - np.sum(fore * shaft, -1, keepdims=True) * shaft)
+        # 左手が柄の端に届かない時は、右手の近くへ持ちかえる
+        slides = np.linspace(two, .1, 15)
+        grips = joints['handR'] - world['handR'][:, :, 1] * PALM - shaft * slides[:, None, None]
+        gaps = np.linalg.norm(grips - joints['uArmL'], axis=-1)
+        pick = np.where((gaps < UPPER + FORE - .03).any(0), (gaps < UPPER + FORE - .03).argmax(0), gaps.argmin(0))
+        hold = joints['handR'] - world['handR'][:, :, 1] * PALM - shaft * smooth(slides[pick], 2)[:, None]
+        # ひじとこぶしの向きは、少し長めの時間でならして、腕が急にねじれないようにする
+        chest = world['chest']
+        toward = unit(hold - joints['uArmL'])
+        elbow = across(toward, joints['fArmL'] - joints['uArmL']) + across(toward, chest @ np.array([.7, -.6, -.4])) * .12
+        elbow = across(toward, smooth(elbow, 3))
+        knuckle = across(shaft, unit(hold - joints['uArmL'] - elbow))
+        knuckle = unit(across(shaft, smooth(knuckle, 3)))
         hand = frame(-shaft, -knuckle)
-        upper, lower, far = reach_for(joints['uArmL'], hold - knuckle * PALM, joints['fArmL'], UPPER, FORE)
-        # 届かない所では、左手を柄からはなす
-        keep = np.clip((UPPER + FORE + .06 - far) / .08, 0, 1)
-        keep = smooth(np.minimum.reduce([np.roll(keep, k) for k in (-1, 0, 1)]), 1.5)[:, None, None]
-        axis = unit(np.cross(lower, upper) + world['uArmL'][:, :, 0] * .1)
+        upper, lower, far = reach_for(joints['uArmL'], hold - knuckle * PALM, joints['uArmL'] + elbow, UPPER, FORE)
+        # それでも届かない所では、左手を柄からはなす
+        keep = np.clip((UPPER + FORE + .1 - far) / .1, 0, 1)
+        keep = smooth(np.minimum.reduce([np.roll(keep, k) for k in (-1, 0, 1)]), 3)[:, None, None]
+        axis = unit(np.cross(lower, upper))
         for j, r in (('uArmL', frame(axis, -upper)), ('fArmL', frame(axis, -lower)), ('handL', hand)):
             world[j] = gait.average(world[j] * (1 - keep) + r * keep)
     if bow:
