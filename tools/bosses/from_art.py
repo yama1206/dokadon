@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent/'armor-parts')]; sys.dont_write_bytecode = True
 from raster import raster
 from reg import register
-import motions
+import motions, art_extras
 
 S = 1024 # 絵と輪郭を比べる大きさ
 VIEWS = {'front': ('front', (1, 0, 0), (0, 0, 1)), 'back': ('back', (-1, 0, 0), (0, 0, -1)),
@@ -127,7 +127,7 @@ def paint(V, F, N, UV, folder, size, rig):
         col += np.stack([nd.map_coordinates(near[..., k], where, order=1, mode='nearest') for k in range(3)], 1)*w[:, None]; tot += w
     ok = tot > rig.get('sure', .015); col[ok] /= tot[ok, None]
     if 'stray' in rig: # 体の中心から x より外の脚に、別の所の、くすんだ色が写ったら塗り直す（z より前のはさみなどは、そのまま）
-        x, vivid, z = rig['stray']; top = col.max(1); ok &= ~((abs(X[:, 0]) > x) & (X[:, 2] < z) & (top-col.min(1) < vivid*top))
+        x, vivid, z, *light = rig['stray']; top = col.max(1); ok &= ~((abs(X[:, 0]) > x) & (X[:, 2] < z) & (top-col.min(1) < vivid*top) & (top > (light or [-1])[0])) # light があれば、それより明るい色だけ
     if 'ghost' in rig: # 横の絵で脚の前に重なる手などの黒い色が、脚に写ったら塗り直す：[x の下限, 上限, y の下限, 上限, 明るさ]
         x0, x1, y0, y1, dark = rig['ghost']; ok &= ~((abs(X[:, 0]) > x0) & (abs(X[:, 0]) < x1) & (X[:, 1] > y0) & (X[:, 1] < y1) & (col.max(1) < dark))
     need = ~ok; print('   絵から塗れた所', round(float(ok.mean()), 3))
@@ -159,6 +159,8 @@ def skin(V, F, N, model, rig):
     span = np.ptp(V, 0).max(); side = .05*span; far, j = cKDTree(np.column_stack([moved, n*side])).query(np.column_stack([V, N*side]), k=6); w = 1/(far+span*.004)**2; w /= w.sum(1, keepdims=True); out = np.einsum('ij,ijk->ik', w, full[j])
     for name, inner, least in rig.get('zones', []): # name の骨は、体の中心から inner m より外（least なら内）だけに効かせる
         bad = (abs(V[:, 0]) < inner) if least else (abs(V[:, 0]) > inner); hit = [i for i, id in enumerate(ids) if re.fullmatch(name, id)]; out[np.ix_(bad, hit)] = 0
+    for name, *box in rig.get('hang', []): # 長い髪など、となりの腕や脚につられて動く所を、name の骨に付ける：[|x| の下限, 上限, y の下限, 上限, z の下限, 上限]
+        q = np.column_stack([abs(V[:, 0]), V[:, 1:]]); lo, hi = np.array(box, float).reshape(3, 2).T; hit = ((q >= lo) & (q <= hi)).all(1); out[hit] = 0; from kit import other; out[hit, np.where(V[hit, 0] < 0, ids.index(other(name)), ids.index(name))] = 1
     out[out.sum(1) < 1e-6, 0] = 1; out /= out.sum(1, keepdims=True)
     _, same = np.unique(np.round(V, 5), axis=0, return_inverse=True); same = same.ravel(); count = same.max()+1; e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); e = same[np.concatenate([e, e[:, ::-1]])]
     A = coo_matrix((np.ones(len(e)), e.T), shape=(count, count)).tocsr(); A.data[:] = 1; A = diags(1/np.maximum(np.asarray(A.sum(1)).ravel(), 1))@A
@@ -168,6 +170,15 @@ def skin(V, F, N, model, rig):
     pad = 4-order.shape[1]; order, top = np.pad(order, ((0, 0), (0, pad))), np.pad(top, ((0, 0), (0, pad)))
     for b, at in zip(model.bones, new): b['at'] = at; b['radius'] *= fit; b['offset'] = [v*fit for v in b['offset']]
     return order.astype(np.uint8), top.astype(np.float32)
+
+
+def hold(V, N, UV, J, W, F, image, model, add):
+    """持ち物や炎（art_extras.py）を体に足す。絵は、体の絵の下に細い帯を足して入れる"""
+    from kit import Model
+    size = len(image); m = Model(model.boss, '', '', size//2); m.bones = model.bones; m.detail = getattr(model, 'detail', 1); add(m); v, n, uv, j, w, f, tex = m.bake(); band = size//4
+    strip = np.asarray(Image.fromarray((tex*255).round().astype(np.uint8)).resize((size, band), Image.LANCZOS))/255; k = size/(size+band)
+    UV = np.vstack([np.column_stack([UV[:, 0], 1-(1-UV[:, 1])*k]), np.column_stack([uv[:, 0], 1-(k+uv[:, 1]*(1-k))])]) # 体の UV は上下が逆
+    return np.vstack([V, v]), np.vstack([N, n]), UV, np.vstack([J, j]), np.vstack([W, w]), np.vstack([F, f+len(V)]), np.vstack([image, strip])
 
 
 def settle(V, J, W, bones, clips, scale):
@@ -203,9 +214,11 @@ def build(folder, name):
     ids = np.array([b['id'] for b in model.bones])[J[np.arange(len(V)), W.argmax(1)]] # 触れ合っていて、生成でくっついた所を切り離す
     for a, b in rig.get('apart', []):
         A, B = (np.array([bool(re.fullmatch(r, i)) for i in ids])[F].any(1) for r in (a, b)); F = F[~(A & B)]
+    own = len(V) # 持ち物を除いた、体だけの点の数
+    if hasattr(art_extras, name): V, N, UV, J, W, F, image = hold(V, N, UV, J, W, F, image, model, getattr(art_extras, name))
     model.bake = lambda: (V.astype(np.float32), N.astype(np.float32), np.column_stack([UV[:, 0], 1-UV[:, 1]]).astype(np.float32), J, W, F.astype(np.uint32), image)
     scale = getattr(model, 'mob', 0) or 1.
-    if getattr(model, 'settle', False): settle(V, J, W, model.bones, clips, scale)
+    if getattr(model, 'settle', False): settle(V[:own], J[:own], W[:own], model.bones, clips, model.tall[1]/np.ptp(V[:, model.tall[0]]) if hasattr(model, 'tall') else scale)
     model.save(clips, mob, scale)
 
 

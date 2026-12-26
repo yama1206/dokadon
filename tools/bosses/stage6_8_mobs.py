@@ -122,11 +122,11 @@ def bones_body(m, s=1.):
 
 
 def skeleton():
-    m = mobm('skeleton', 'スケルトン', '二本足', 1.75); P = bones_body(m); skull(m, 2.78); shapes.blade(m, (-.65, 1.08, .12), (0, .3, 1), 1.35, .09, grade('#6a5a50', '#b0a498', '#d8d0c0'), guard='#6a4a30'); return m, motions.biped_mob('slash', .8)
+    m = mobm('skeleton', 'スケルトン', '二本足', 1.75); m.settle = True; P = bones_body(m); skull(m, 2.78); shapes.blade(m, (-.65, 1.08, .12), (0, .3, 1), 1.35, .09, grade('#6a5a50', '#b0a498', '#d8d0c0'), guard='#6a4a30'); return m, motions.biped_mob('slash', .8)
 
 
 def archer():
-    m = mobm('archer', '骸骨弓兵', '二本足', 1.75); P = bones_body(m); skull(m, 2.78, glow='#ff6a4a'); cloth = fur('#5a3a34', '#2c1a1a', None, (5, 10, 5))
+    m = mobm('archer', '骸骨弓兵', '二本足', 1.75); m.settle = True; P = bones_body(m); skull(m, 2.78, glow='#ff6a4a'); cloth = fur('#5a3a34', '#2c1a1a', None, (5, 10, 5))
     m.loft([(0, 3.14, -.06), (0, 2.95, -.06), (0, 2.6, -.1), (0, 2.42, -.08)], [(.06, .06), (.36, .36), (.38, .36), (.46, .34)], 'head', cloth, up=Z, nv=16, nu=14); m.loft([(0, 1.55, 0), (0, 1.3, 0), (0, .95, 0)], [(.33, .26), (.38, .32), (.44, .38)], 'body', cloth, up=Z, nv=16, nu=8)
     m.only = True; w = np.array([.65, 1.08, .16]); wood = grade('#3a2418', '#8a5a34', '#3a2418'); m.loft([w+[0, -.95, -.32], w+[0, -.5, .12], w, w+[0, .5, .12], w+[0, .95, -.32]], [.015, .04, .05, .04, .015], 'handL', wood, up=Z, nv=7, nu=20); m.loft([w+[0, -.93, -.32], w+[0, .93, -.32]], [.008, .008], 'handL', flat('#e8e0d0'), up=Z, nv=4, nu=2); m.only = False
     m.loft([(-.25, 2.3, -.28), (.1, 1.75, -.3)], [.11, .1], 'chest', flat('#5a3a24', '#2c1a10'), nv=9, nu=5)
@@ -145,7 +145,7 @@ def wisp():
 
 
 def cursed_knight():
-    m = mobm('cursed_knight', '呪いの甲冑', '二本足の武者', 1.95); plate = tint(scales('#4a4a5c', '#1e1c28', None, .3, '#9a9ab4', .2), '#8a3ae0', lambda g: step(1.0, 1.05, 1-np.abs(fbm(g.p, 2.4)*2-1)*2.4+.1)); gold = flat('#a88a4a', '#5a4424'); s = 1.
+    m = mobm('cursed_knight', '呪いの甲冑', '二本足の武者', 1.95); m.settle = True; plate = tint(scales('#4a4a5c', '#1e1c28', None, .3, '#9a9ab4', .2), '#8a3ae0', lambda g: step(1.0, 1.05, 1-np.abs(fbm(g.p, 2.4)*2-1)*2.4+.1)); gold = flat('#a88a4a', '#5a4424'); s = 1.
     P = shapes.human(m, tall=s, bulk=1.4, skin=plate, armor=plate); y = 2.74; m.loft([(0, y-.3, .02), (0, y-.1, .04), (0, y+.18, .03), (0, y+.36, 0)], [(.27, .27), (.32, .34), (.29, .31), (.08, .08)], 'head', plate, up=Z, nv=16, nu=14, power=2.6); m.loft([(-.24, y, .32), (0, y, .38), (.24, y, .32)], [.03, .035, .03], 'head', flat('#c87aff', '#c87aff'), nv=6, nu=9, texels=2)
     m.loft([(0, y+.3, .2), (0, y+.56, -.02), (0, y+.35, -.5), (0, y-.1, -.62)], [(.03, .05), (.06, .13), (.06, .13), .012], 'head', flat('#5a1c8a', '#2a0c48'), up=(1, 0, 0), nv=9, nu=16); m.pair = True
     m.ball((.66, 2.36, 0), (.34, .27, .34), 'armL', plate, 13); m.spike((.72, 2.55, 0), (1.0, 2.95, -.05), .1, 'armL', grade('#3a3848', '#a88a4a'), 6); m.ball((.38, .8, .1), (.17, .18, .18), 'footL', plate, 9); m.pair = False; m.loft([(0, 1.62, .33), (0, 1.62, .4)], [.13, .05], 'body', gold, nv=10, nu=3)
@@ -153,7 +153,7 @@ def cursed_knight():
 
 
 def shaman():
-    m = mobm('shaman', '呪術師', '二本足', 1.75); robe = tint(fur('#4a2c5a', '#20102c', None, (4, 9, 4)), '#c8a04a', lambda g: step(.12, .08, np.abs(g.p[..., 1]-.35))*.8); P = shapes.human(m, tall=1., bulk=.95, skin=flat('#7a8a8a', '#4a5a5c'), cloth=robe, chest=robe, legs=robe, arms=robe)
+    m = mobm('shaman', '呪術師', '二本足', 1.75); m.settle = True; robe = tint(fur('#4a2c5a', '#20102c', None, (4, 9, 4)), '#c8a04a', lambda g: step(.12, .08, np.abs(g.p[..., 1]-.35))*.8); P = shapes.human(m, tall=1., bulk=.95, skin=flat('#7a8a8a', '#4a5a5c'), cloth=robe, chest=robe, legs=robe, arms=robe)
     m.loft([(0, 1.75, 0), (0, 1.2, 0), (0, .6, 0), (0, .12, 0)], [(.32, .26), (.4, .34), (.5, .44), (.6, .54)], 'body', robe, up=Z, nv=22, nu=14, bump=lambda p: .035*np.sin(np.arctan2(p[..., 2], p[..., 0])*9)); skull(m, 2.78, flat('#e8dcc0', '#9a8a6a', 5), '#c86aff', big=1.05)
     m.loft([(0, 3.2, -.05), (0, 3.02, -.04), (0, 2.7, -.1), (0, 2.42, -.06)], [(.05, .05), (.36, .35), (.39, .37), (.5, .36)], 'head', robe, up=Z, nv=16, nu=14); m.pair = True; horn(m, (.24, 3.0, .02), (.56, 3.42, -.08), .08, ('#3a2c28', '#c8b088', '#fffbe8'), curve=(.12, 0, 0)); m.pair = False
     w = np.array([-.65, 1.08, .16]); m.loft([w+[0, -1.0, .02], w, w+[0, 1.55, 0]], [.04, .045, .05], 'handR', grade('#2c1a14', '#6a4630', '#3a2418'), up=Z, nv=8, nu=12); m.crystal(w+[0, 1.5, 0], w+[0, 2.05, 0], .15, 'handR', ('#5a1aa0', '#c06aff', '#f8e8ff'), 6)
