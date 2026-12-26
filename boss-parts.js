@@ -62,7 +62,7 @@ const BOSS = {
   bone_dragon:{meat:'dragon', parts:[part('horn', '角', 'dragon_bone', {moves:['bite', 'toss', 'butt', 'cprep', 'headLift', 'breath']}), part('wing', '翼', 'dragon_bone'), part('tail', '尻尾', 'dragon_bone')]},
   giant_scorpion:{meat:'armored', arms:true, parts:[part('claw', '大ばさみ', 'scorpion_pincer'), part('tail', '毒針', 'scorpion_venom', {moves:['tail', 'bite'], ailment:.4})]},
   sidewinder:{meat:'serpent', parts:[part('fang', '毒牙', 'winder_fang', {ailment:.5}), part('tail', '尾', 'winder_scale', {cut:'seg7', moves:['spin', 'zig']})]},
-  cassowary:{meat:'beast', parts:[part('crest', '冠', 'casso_crest', {chop:['y', .86]}), part('wing', '羽', 'casso_plume')]},
+  cassowary:{meat:'beast', parts:[part('crest', '冠', 'casso_crest', {chop:['y', .72]}), part('wing', '羽', 'casso_plume')]},
   wolverine:{meat:'beast', arms:true, parts:[part('claw', '爪', 'wolverine_claw'), part('fang', '牙', 'wolverine_fang')]},
   marlin:{meat:'soft', parts:[part('horn', '角', 'marlin_bill', {chop:['z', .8]}), part('wing', '胸びれ', 'marlin_fin')]},
   manta:{meat:'soft', parts:[part('wing', '大びれ', 'manta_wing'), part('tail', '尾', 'manta_skin', {cut:'seg3', moves:['spin', 'ring']})]},
