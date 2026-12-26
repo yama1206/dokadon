@@ -13,7 +13,7 @@ def giant_scorpion():
     shapes.scorpion(m, shell, grade('#8a5a2c', '#d8a45a', '#5a3018'), claw=('#8a5028', '#4a2414', '#1c100c')); rng = np.random.default_rng(9)
     for i in range(16): # 背中にこびりついた砂岩
         x = (rng.random()-.5)*1.3; z = .8-rng.random()*2.0; m.spike((x, 1.2-abs(x)*.25, z), (x*1.25, 1.55+rng.random()*.3, z-.2), .13, 'body', grade('#a87840', '#f0d8a0'), 5, facet=True)
-    C = motions.of('giant_scorpion'); return m, motions.stinger(C, {'bite': KITS['bite']['beat'], 'spin': KITS['spin']['beat'], 'stomp': 1.3, 'line': KITS['line']['beat'], 'balls': KITS['balls']['beat']})
+    C = motions.of('giant_scorpion'); return m, motions.stinger(C, {'bite': KITS['bite']['beat'], 'spin': KITS['spin']['beat'], 'stomp': 1.3, 'line': KITS['line']['beat'], 'balls': KITS['balls']['beat']}, (30, 44, -16, -38))
 
 
 def sidewinder():

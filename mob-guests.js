@@ -3,7 +3,7 @@
 // 強さと攻撃のしかたは data/world.json の guests、体力は狩猟の時と同じ（hunt3d.html の bossHp）。
 import {loadBossRig} from './boss-rig.js?v=0.130.0';
 import {MOUTHS, mouthOpen} from './boss-mouth.js?v=0.81.1';
-import {MOVES} from './boss-moves.js?v=0.151.0';
+import {MOVES} from './boss-moves.js?v=0.152.0';
 
 // 近くの攻撃に使う動き：[技の名前, 当たる秒]
 const STRIKE = {boar:['butt', .52], wolf:['clawPair', .62], forest_rabbit:['earWhip', .8], giant_frog:['butt', .52]};

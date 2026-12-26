@@ -124,6 +124,8 @@ def paint(V, F, N, UV, folder, size, rig):
         low = rig.get('facing', {}).get(src, .12) # これより横や上を向いた面には、この絵を使わない
         w = np.clip((n@look-low)/(1-low), 0, 1)**3*clear*np.clip(nd.map_coordinates(inside, where, order=1, mode='nearest')/8, .05, 1)
         if src == 'side' and 'wide' in rig: w = w*(abs(X[:, 0]) < rig['wide']) # 体の中心から wide より外（広げた翼）は、前と後ろの絵だけで塗る
+        for only, *box in rig.get('skip', []): # 手前の頭や尾が重なって描かれた所には、その絵を使わない：[絵, |x| の下限, 上限, y の下限, 上限, z の下限, 上限]
+            if only == src: lo, hi = np.array(box, float).reshape(3, 2).T; q = np.column_stack([abs(X[:, 0]), X[:, 1:]]); w = w*~((q >= lo) & (q <= hi)).all(1)
         col += np.stack([nd.map_coordinates(near[..., k], where, order=1, mode='nearest') for k in range(3)], 1)*w[:, None]; tot += w
     ok = tot > rig.get('sure', .015); col[ok] /= tot[ok, None]
     if 'stray' in rig: # 体の中心から x より外の脚に、別の所の、くすんだ色が写ったら塗り直す（z より前のはさみなどは、そのまま）
