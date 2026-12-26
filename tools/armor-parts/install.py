@@ -11,12 +11,12 @@ def slots():return dict(head=dict(parts=['head'],hide=['hair','face'],rigid='hea
 OPEN={'crimson_serpent','volcano_dragon','mole','crystal_king','eternal_beast','giant_scorpion','sidewinder'}   # the face and the hair stay visible
 ALL={'handRoll':90}   # sets drawn as worn: the hand hangs with its edge to the front
 TH=dict(hide=['thigh','shin','foot']);PLATE=dict(parts=['body','plateL','plateR']);BOTH={'giant_scorpion','eternal_beast','sidewinder'}
-OPT={('felgnas','male'):dict(body=PLATE|dict(sideWall=1.36),arm=ALL|dict(sideWall=1.36),leg=TH),
- ('felgnas','female'):dict(head=dict(hide=[]),body=PLATE,arm=ALL,leg=TH),
+OPT={('felgnas','male'):dict(body=PLATE|dict(sideWall=1.36,crest=[1.74,.2]),arm=ALL|dict(sideWall=1.36),leg=TH),
+ ('felgnas','female'):dict(head=dict(hide=[]),body=PLATE|dict(shoulderX=.137),arm=ALL,leg=TH),
  ('crimson_serpent','male'):dict(head=dict(hide=[]),body=PLATE|dict(sideWall=1.36),arm=ALL|dict(sideWall=1.36),leg=TH),
- ('crimson_serpent','female'):dict(head=dict(hide=[]),body=PLATE,arm=ALL,leg=TH),
+ ('crimson_serpent','female'):dict(head=dict(hide=[]),body=PLATE|dict(shoulderX=.137),arm=ALL,leg=TH),
  ('volcano_dragon','male'):dict(head=dict(hide=[]),body=PLATE|dict(sideWall=1.36),arm=ALL|dict(sideWall=1.36),leg=TH),
- ('volcano_dragon','female'):dict(head=dict(hide=[]),body=PLATE,arm=ALL,leg=TH),
+ ('volcano_dragon','female'):dict(head=dict(hide=[]),body=PLATE|dict(shoulderX=.137),arm=ALL,leg=TH),
  ('mole','male'):dict(head=dict(hide=[]),body=PLATE|dict(sideWall=1.36),arm=ALL,leg=TH),
  ('mole','female'):dict(head=dict(hide=[],hairFit='cloth-cap',faceOpening='none'),body=PLATE|dict(shoulderPlates=.35,shoulderX=.137),arm=ALL,leg=TH),
  ('centipede','male'):dict(head=dict(hide=[]),body=PLATE|dict(sideWall=1.36),arm=ALL|dict(sideWall=1.36),leg=TH),
@@ -27,6 +27,8 @@ OPT={('felgnas','male'):dict(body=PLATE|dict(sideWall=1.36),arm=ALL|dict(sideWal
  ('sidewinder','male'):dict(head=dict(hide=[],hairFit='cloth-band',faceOpening='none'),arm=ALL,leg=dict(hide=['thigh','shin','foot'])),
  ('sidewinder','female'):dict(body=dict(parts=['body','plateL','plateR']),arm=ALL,leg=dict(hide=['thigh','shin','foot'])),
  ('giant_scorpion','female'):dict(arm=ALL,waist=dict(hide=['hips','thigh']))}   # changes per set, sex and slot
+for _k,_t in ((('felgnas','female'),.3),(('crimson_serpent','female'),.34),(('volcano_dragon','female'),.3),(('crimson_serpent','male'),.2),(('volcano_dragon','male'),.2)):OPT[_k].setdefault('waist',{})['physics']=dict(trail=_t,limit=.45,clearance=.17)   # a long hem: the back trails so that the heels stay under it
+for _s in ['mole', 'centipede', 'crystal_king', 'felgnas', 'crimson_serpent', 'volcano_dragon', 'giant_scorpion', 'sidewinder']:OPT.setdefault((_s,'female'),{}).setdefault('waist',{})['armsClose']=True   # a narrow skirt: the arms hang beside it
 def far(a):
   s,x=a;r=subprocess.run([BL,'-b','--factory-startup','--python-exit-code','1','-P',str(R/'tools/bake-far-lod.py'),'--',str(W/f'{s}-{x}-near.glb'),str(W/f'{s}-{x}-far.glb'),'far.json'],capture_output=True,text=True,encoding='utf8',errors='replace');return s,x,r.returncode,[l for l in (r.stdout+r.stderr).splitlines() if l.startswith('total') or 'rror' in l][-3:]
 if __name__=='__main__':

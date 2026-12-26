@@ -1,0 +1,1 @@
+bash inst.sh felgnas=felgnas_m,felgnas_fb crimson_serpent=crimson_serpent_m,crimson_serpent_fa volcano_dragon=volcano_dragon_m,volcano_dragon_fa

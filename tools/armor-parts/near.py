@@ -6,7 +6,7 @@ out,a,key=sys.argv[1:4];y0,y1=(float(v) for v in (sys.argv[4:6] or (0,.45)))
 s,x=a.split(':')
 with sync_playwright() as pw:
   b=pw.chromium.launch(channel='msedge',args=['--mute-audio']);p=b.new_page(viewport=dict(width=1000,height=1100),device_scale_factor=2)
-  p.goto(f'http://127.0.0.1:18799/wardrobe.html?set={s}&sex={x}&motion=idle');p.wait_for_function("window.wardrobeTest?.people.length && document.querySelector('#notice').textContent.includes('装着済み')",timeout=25000);p.select_option('#lod','near');r=[]
+  p.goto(f'http://127.0.0.1:18799/wardrobe.html?set={s}&sex={x}&motion=idle');p.wait_for_function("window.wardrobeTest?.people.length && document.querySelector('#notice').textContent.includes('装着済み')",timeout=70000);p.select_option('#lod','near');r=[]
   for i in range(4):
     p.locator('#angles button').nth(i).click();p.wait_for_timeout(500);r.append(Image.open(io.BytesIO(p.locator('#view').screenshot())).convert('RGB'))
   b.close()

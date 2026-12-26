@@ -3,6 +3,7 @@ import sys,numpy as np,trimesh,json
 from PIL import Image
 from pathlib import Path
 from scipy import ndimage as nd
+from snug import fitted
 B=json.load(open('boxes.json'));I=lambda x,t:np.interp(x,*zip(*t))
 # where the hunter's legs stand: height -> centre x, centre z of the shin
 LX=dict(m=[(0,.212),(.2,.2),(.4,.178),(.58,.162),(.7,.142)],f=[(0,.186),(.2,.172),(.4,.157),(.58,.139),(.7,.129)])
@@ -46,7 +47,7 @@ def drawn(s,p,V,x,o):
       i=np.argsort(-C);tb[i]=np.minimum.accumulate(tb[i]);j=C<np.median(C);tf[j]=np.maximum(tf[j],np.interp(np.median(C),C,tf))
     if o.get('tuck',1)<1:   # the end that goes under the belt
       q=np.interp(C-bot,[0,.05,.09],[o['tuck'],o['tuck'],1]);r=r*q;m=(tf+tb)/2;tf,tb=m+(tf-m)*q,m+(tb-m)*q
-    rz=np.maximum(f-b,.05);rz=(tf-tb)/rz;q=np.median(rz[~top_]) if (~top_).any() else 1;rz=np.clip(rz,q*.86,q*1.16) if p=='waist' else rz;rz=sm(rz);r,rz=(np.full_like(r,o['flat'][0]),np.full_like(rz,o['flat'][1])) if 'flat' in o else (r,rz);tq=np.interp(C-bot,[0,.05,.09],[o.get('tuck',1)]*2+[1]) if 'flat' in o else 1;r=r*tq;rz=rz*tq;mz=(sm((tf+tb)/2-(f+b)/2*rz) if 'flat' not in o else np.full_like(r,o['flat'][2]));print(s,p,'横の伸び',r.min().round(2),r.max().round(2),'奥行',rz.min().round(2),rz.max().round(2))
+    rz=np.maximum(f-b,.05);rz=(tf-tb)/rz;q=np.median(rz[~top_]) if (~top_).any() else 1;rz=np.clip(rz,q*.86,q*1.16) if p=='waist' or o.get('zlim') else rz;rz=sm(rz);r,rz=(np.full_like(r,o['flat'][0]),np.full_like(rz,o['flat'][1])) if 'flat' in o else (r,rz);tq=np.interp(C-bot,[0,.05,.09],[o.get('tuck',1)]*2+[1]) if 'flat' in o else 1;r=r*tq;rz=rz*tq;mz=(sm((tf+tb)/2-(f+b)/2*rz) if 'flat' not in o else np.full_like(r,o['flat'][2]));print(s,p,'横の伸び',r.min().round(2),r.max().round(2),'奥行',rz.min().round(2),rz.max().round(2))
     return np.stack([X*np.interp(y,C,r),y,Z*np.interp(y,C,rz)+np.interp(y,C,mz)],1)
   if p=='leg':
     xa,xb,za,zb=own(X,97),own(X,3),own(Z,98),own(Z,2);bw=np.interp(C,*zip(*B['lw']));bd=np.interp(C,*zip(*B['ld']));hem=o['hem'];L=[]
@@ -102,6 +103,16 @@ def place(s,p,V,x):
     A=np.array(TG[s]['arm']);e=TG[s]['span']/2;tk=(A[:,1]+A[:,2])/2;ow=np.maximum((xa-xb)/2,.01);ca=a0+(1-c)*(a1-a0);r=np.interp(ca*e/(a1+.0),A[:,0],tk)/ow;hd=ca>.735;q=np.median(r[~hd]);r=np.clip(r,q*.84,q*1.16);r[hd]=k*o.get('hand',1.0);r=nd.gaussian_filter1d(r,1.2,mode='nearest')*o.get('k',1);kx=kz=np.interp(t,c,r)*np.interp(t,[0,.80,.93,1],[1,1,o.get('top',1),o.get('top',1)]);print(s,p,'太さの倍率/長さの倍率',(r/k).min().round(2),(r/k).max().round(2))
   return np.stack([a,(1.55 if male else 1.55)+(Z-cz*.8)*kz,-(X-cx*.7)*kx+I(a,[(.42,-.05),(.6,-.054),(.7,-.045),(.95,-.045)])+(0 if male else .012)],1)
 LOUT=.36
+def behind(Q,V,g=.01,r=.018):
+  """what lies under the cloth stays under it: every point goes inside the cloth that is in front of it (seen from the front or the back)"""
+  from scipy.spatial import cKDTree
+  Q=Q.copy()
+  for sg in(1,-1):
+    B=V[(V[:,2]+.034)*sg>.01];I_=np.where((Q[:,2]+.034)*sg>0)[0]
+    if len(B) and len(I_):
+      for i,n in zip(I_,cKDTree(B[:,:2]).query_ball_point(Q[I_,:2],r)):
+        if n:Q[i,2]=sg*max(min(sg*Q[i,2],np.percentile(sg*B[n,2],20)-g),sg*-.034)
+  return Q
 def lining(x,neck=False,front=None):
   import fast_simplification
   m=trimesh.load(f"../../img/3d/wardrobe/{dict(m='male',f='female')[x]}-near.glb",force='mesh',process=False);V=m.vertices+[-.004,.98,0];_,f,i=np.unique(V.round(5),axis=0,return_index=True,return_inverse=True);V=V[f];F=i.ravel()[m.faces];F=F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2])]
@@ -121,12 +132,40 @@ def build(s,x):
   for p in [p for p in 'head body waist upperArm arm leg plate'.split() if p+'_V' in d and not O.get(s,{}).get(p,{}).get('skip')]:
     d_=(d[p+'_V'].astype(float),d[p+'_F'],d[p+'_UV'])
     if O.get(s,{}).get(p,{}).get('crystal'):d_=crystal(*d_,im,*O[s][p]['crystal'])
-    V=place(s,p,d_[0],x);F=d_[1];UV=d_[2];cut=O.get(s,{}).get(p,{}).get('cut');F=F[V[F][:,:,1].mean(1)<cut] if cut else F;dr=O.get(s,{}).get(p,{}).get('drop');c=V[F].mean(1)
+    V=place(s,p,d_[0],x);F=d_[1];UV=d_[2];V=fitted(V,F,x,p,O[s]['snug'].get(p)) if 'snug' in O.get(s,{}) else V;cut=O.get(s,{}).get(p,{}).get('cut');F=F[V[F][:,:,1].mean(1)<cut] if cut else F;dr=O.get(s,{}).get(p,{}).get('drop');c=V[F].mean(1)
     sl=O.get(s,{}).get(p,{}).get('slit')
     if sl:F=F[~((abs(c[:,0])>np.interp(c[:,1],*sl[0]))&(c[:,2]>sl[1])&(c[:,1]<sl[2])&(abs(c[:,0])<(np.interp(c[:,1],*sl[3]) if len(sl)>3 else 9)))];c=V[F].mean(1)
     if dr:F=F[~((abs(c[:,0])<dr[0])&(c[:,1]>dr[1])&(c[:,1]<dr[2])&(c[:,2]>dr[3]))]   # loose bits the drawing does not have
     for x0,x1,y0,y1,z0,z1 in O.get(s,{}).get(p,{}).get('drops',[]):c=V[F].mean(1);F=F[~((abs(c[:,0])>=x0)&(abs(c[:,0])<x1)&(c[:,1]>y0)&(c[:,1]<y1)&(c[:,2]>z0)&(c[:,2]<z1))]
     del c
+    wr=O.get(s,{}).get(p,{}).get('wrap')
+    if wr:   # a flat crown is laid around the forehead without changing its front view: [rx, rz, z of the middle, |x| from which it goes on straight]
+      rx_,rz_,zc_,xe=wr;q=np.minimum(abs(V[:,0]),xe);z_=rz_*np.sqrt(1-(q/rx_)**2);sl=-rz_*xe/rx_**2/np.sqrt(1-(xe/rx_)**2);V[:,2]=V[:,2]-np.median(V[:,2])+zc_+z_+sl*np.maximum(abs(V[:,0])-xe,0)
+    sk_=O.get(s,{}).get(p,{}).get('skin')
+    if sk_:   # the hunter's own chest shows in an opening: [half width, y0, y1, colour, margin]
+      m_=trimesh.load("../../img/3d/wardrobe/female-near.glb",force='mesh',process=False);Q=np.asarray(m_.vertices)+[-.004,.98,0];G=np.asarray(m_.faces);c_=Q[G].mean(1);n__=np.cross(Q[G[:,1]]-Q[G[:,0]],Q[G[:,2]]-Q[G[:,0]]);G=G[(abs(c_[:,0])<sk_[0])&(c_[:,1]>sk_[1])&(c_[:,1]<sk_[2])&(c_[:,2]>-.02)&(n__[:,2]>0)];u_,G=np.unique(G,return_inverse=True);G=G.reshape(-1,3);Q=behind(Q[u_]+[0,0,sk_[4]],V,.003,.01)
+      a_=np.asarray(im.convert('RGB').resize((1024,1024),Image.BOX)).astype(float);k=np.abs(nd.uniform_filter(a_,(5,5,0))-np.array(sk_[3])).sum(2).argmin();print(s,'skin',len(G),a_[k//1024,k%1024]);F=np.concatenate([F,G+len(V)]);V=np.concatenate([V,Q]);UV=np.concatenate([UV,np.repeat(np.array([[(k%1024+.5)/1024,1-(k//1024+.5)/1024]]),len(Q),0)])
+    for bx_,md,nz_,rgb in O.get(s,{}).get(p,{}).get('recol',[]):   # single faces take one plain colour: [x0,x1,y0,y1,z0,z1], 'warm' or 'all', side they must face (z) or 0, colour
+      c_=V[F].mean(1);n__=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);k_=np.all([(c_[:,i]>bx_[2*i])&(c_[:,i]<bx_[2*i+1]) for i in range(3)],0)&((nz_==0)|(n__[:,2]*nz_>0));a_=np.asarray(im.convert('RGB').resize((1024,1024),Image.BOX)).astype(float);t_=UV[F].mean(1);q_=a_[((1-t_[:,1])*1023).astype(int).clip(0,1023),(t_[:,0]*1023).astype(int).clip(0,1023)]
+      if md=='warm':k_&=(q_[:,0]>q_[:,2]+18)
+      if md=='orange':k_&=(q_[:,1]>38)&(q_[:,0]>85)&(q_[:,0]<235)
+      b_=np.abs(nd.uniform_filter(a_,(7,7,0))-np.array(rgb)).sum(2).argmin();G=F[k_];F=np.concatenate([F[~k_],np.arange(G.size).reshape(-1,3)+len(V)]);V=np.concatenate([V,V[G.ravel()]]);UV=np.concatenate([UV,np.repeat(np.array([[(b_%1024+.5)/1024,1-(b_//1024+.5)/1024]]),G.size,0)]);print(s,p,'塗り直し',int(k_.sum()))
+    un_=O.get(s,{}).get(p,{}).get('under')
+    if un_:   # plain cloth on the body behind an opening: [x0,x1,y0,y1,z0,z1], colour
+      m_=trimesh.load(f"../../img/3d/wardrobe/{dict(m='male',f='female')[x]}-near.glb",force='mesh',process=False);Q=np.asarray(m_.vertices)+[-.004,.98,0];G=np.asarray(m_.faces);c_=Q[G].mean(1);G=G[np.all([(c_[:,i]>un_[0][2*i])&(c_[:,i]<un_[0][2*i+1]) for i in range(3)],0)];u_,G=np.unique(G,return_inverse=True);G=G.reshape(-1,3);Q=behind(Q[u_]*[1.02,1,1]+[0,0,-.006],V,.004,.012)
+      a_=np.asarray(im.convert('RGB').resize((1024,1024),Image.BOX)).astype(float);b_=np.abs(nd.uniform_filter(a_,(7,7,0))-np.array(un_[1])).sum(2).argmin();F=np.concatenate([F,G+len(V)]);V=np.concatenate([V,Q]);UV=np.concatenate([UV,np.repeat(np.array([[(b_%1024+.5)/1024,1-(b_//1024+.5)/1024]]),len(Q),0)]);print(s,p,'下地',len(G))
+    co_=O.get(s,{}).get(p,{}).get('collar')
+    if co_:   # the back of the collar lies behind the neck: metres
+      w_=np.clip((V[:,1]-1.56)/.06,0,1)*np.clip((-.01-V[:,2])/.03,0,1);V[:,2]=V[:,2]-w_*co_
+    bf=O.get(s,{}).get(p,{}).get('backfit')
+    if bf:   # a back plate that stands off comes close to the hunter's back: metres between them
+      C_=np.linspace(V[:,1].min()+.01,V[:,1].max()-.01,30);m0=-.034;ow=np.array([V[(abs(V[:,1]-c_)<.03)][:,2].min() for c_ in C_]);nd_=np.interp(C_,*zip(*base(x)['b']))-bf;f_=nd.gaussian_filter1d(np.clip((nd_-m0)/np.minimum(ow-m0,-.02),.3,1),1);b_=V[:,2]<m0;V[b_,2]=m0+(V[b_,2]-m0)*np.interp(V[b_,1],C_,f_);print(s,p,'背中',f_.min().round(2),f_.max().round(2))
+    hl=O.get(s,{}).get(p,{}).get('hemline')
+    if hl:   # below this height the hem does not spread any further
+      r_=V[abs(V[:,1]-hl)<.03];low=V[:,1]<hl;V[low,0]=np.clip(V[low,0],r_[:,0].min()*1.03,r_[:,0].max()*1.03);V[low,2]=np.clip(V[low,2],r_[:,2].min()-.006,r_[:,2].max()+.006)
+    tp_=O.get(s,{}).get(p,{}).get('tip')
+    if tp_:   # the corners of a front apron stay in front of the legs: height below which, half width
+      w_=np.clip((tp_[0]-V[:,1])/.02,0,1)*(V[:,2]>(-.12 if len(tp_)<3 else tp_[2]));lx=np.sign(V[:,0])*tp_[1]*np.tanh(abs(V[:,0])/tp_[1]);V[:,0]=V[:,0]*(1-w_)+lx*w_
     bb=O.get(s,{}).get(p,{}).get('bib')
     if bb:   # neck and undershirt seen in an open collar: [y tip, y top, half width at the top, z tip, z top, white edge], skin, white
       yt,yu,xw,zt,zu,ed=bb[0];a_=np.asarray(im.convert('RGB').resize((512,512),Image.BOX)).astype(float);sm_=nd.uniform_filter(a_,(5,5,0));qx=(UV[:,0]*511).astype(int).clip(0,511);qy=((1-UV[:,1])*511).astype(int).clip(0,511);uv_=[UV[np.abs(sm_[qy,qx]-np.array(c_)).sum(1).argmin()] for c_ in bb[1:]]
@@ -150,7 +189,7 @@ def build(s,x):
     ln=O.get(s,{}).get(p,{}).get('lining')
     if ln:   # [r,g,b]: the hunter's own shape under the arm holes in the set's cloth colour, so that no hole opens between trunk and sleeve
       global LOUT;LOUT=O[s][p].get('lining_out',.36)
-      Q,G=lining(x,O[s][p].get('neckline'),O[s][p].get('lining_front'));lo=O[s][p].get('lining_top',9);q=Q[G].mean(1);G=G[(np.hypot(q[:,0],q[:,2]+.02)<.095)&(q[:,1]>1.5)|(q[:,1]<lo)|(abs(q[:,0])>O[s][p].get('lining_side',.215))];w=np.interp(abs(Q[:,0]),[.17,.23],[O[s][p].get('lining_in',.88),1]);Q=np.stack([Q[:,0]*np.interp(abs(Q[:,0]),[.17,.23],[.95,1]),Q[:,1],-.034+(Q[:,2]+.034)*np.where((Q[:,1]>1.56)&(abs(Q[:,0])<.1),1.05,w)],1);T=np.asarray(im.convert('RGB').resize((512,512),Image.BOX)).astype(float);px=(UV[:,0]%1*511).astype(int);py=((1-UV[:,1]%1)*511).astype(int);sm=nd.uniform_filter(T,(7,7,0));e=np.abs(sm-ln).sum(2)+3*np.sqrt(np.maximum(nd.uniform_filter(T**2,(7,7,0))-sm**2,0)).sum(2);k=np.argmin(e[py,px])
+      Q,G=lining(x,O[s][p].get('neckline'),O[s][p].get('lining_front'));lo=O[s][p].get('lining_top',9);q=Q[G].mean(1);G=G[(np.hypot(q[:,0],q[:,2]+.02)<.095)&(q[:,1]>1.5)|(q[:,1]<lo)|(abs(q[:,0])>O[s][p].get('lining_side',.215))];q=Q[G].mean(1);G=G[(q[:,1]>O[s][p].get('lining_low',0))|(abs(q[:,0])>.17)];w=np.interp(abs(Q[:,0]),[.17,.23],[O[s][p].get('lining_in',.88),1]);Q=np.stack([Q[:,0]*np.interp(abs(Q[:,0]),[.17,.23],[.95,1]),Q[:,1],-.034+(Q[:,2]+.034)*np.where((Q[:,1]>1.56)&(abs(Q[:,0])<.1),1.05,w)],1);Q=behind(Q,V) if O[s][p].get('lining_front') or O[s][p].get('backfit') else Q;T=np.asarray(im.convert('RGB').resize((512,512),Image.BOX)).astype(float);px=(UV[:,0]%1*511).astype(int);py=((1-UV[:,1]%1)*511).astype(int);sm=nd.uniform_filter(T,(7,7,0));e=np.abs(sm-ln).sum(2)+3*np.sqrt(np.maximum(nd.uniform_filter(T**2,(7,7,0))-sm**2,0)).sum(2);k=np.argmin(e[py,px])
       F=np.concatenate([F,G+len(V)]);V=np.concatenate([V,Q]);UV=np.concatenate([UV,np.repeat(UV[k:k+1],len(Q),0)]);print(s,'lining',len(G),'colour',sm[py[k],px[k]].round())
     rb=O.get(s,{}).get(p,{}).get('ribbon')
     if rb:   # cloth bands tied at the shoulder that hang along the outside of the arm: [colour, [x0,x1,front/back,wave,width],...]
@@ -190,6 +229,20 @@ def build(s,x):
         while len(H_)>1 and (H_[-1][1]-H_[-2][1])*(c_-H_[-2][0])>=(z_-H_[-2][1])*(H_[-1][0]-H_[-2][0]):H_.pop()
         H_.append((c_,z_))
       dl=np.interp(q[:,1],C_,np.interp(C_,*zip(*H_))-ow);w_=np.clip((-.02-q[:,2])/.05,0,1)*np.sqrt(np.clip(1-(q[:,0]/np.interp(q[:,1],[.3,1.2],[.36,.2]))**4,0,1));V[:n_,2]=q[:,2]+dl*w_;print(s,p,'後ろへ',dl.min().round(3))
+    cv=O.get(s,{}).get(p,{}).get('cover')
+    if cv:   # the trunk lies outside the hunter's own body all around, so that nothing of it shows with other belts: margin, height up to which
+      from scipy.interpolate import griddata
+      B_=trimesh.load(f"../../img/3d/wardrobe/{dict(m='male',f='female')[x]}-near.glb",force='mesh',process=False).vertices+[-.004,.98,0];B_=B_[(abs(B_[:,0])<.22)&(B_[:,1]>.98)&(B_[:,1]<1.5)&(B_[:,2]<-.02)]
+      gx=np.arange(-.2,.201,.01);gy=np.arange(1.0,1.48,.015);Z_=np.array([[(lambda q_:q_.min() if len(q_) else -.034)(B_[(abs(B_[:,0]-a)<.012)&(abs(B_[:,1]-b)<.014)][:,2]) for a in gx] for b in gy])
+      n_=len(d[p+'_V']);q=V[:n_];t_=nd.map_coordinates(Z_,[(q[:,1]-gy[0])/.015,(q[:,0]-gx[0])/.01],order=1,mode='nearest')-cv[0]
+      o_=np.array([q[(q[:,1]>b-.02)&(q[:,1]<b+.02)][:,2].min() if ((q[:,1]>b-.02)&(q[:,1]<b+.02)).any() else 0 for b in gy])
+      # the whole back moves by what its outermost layer needs, smoothly
+      G_=np.zeros(Z_.shape)
+      for i,b in enumerate(gy):
+        for k,a in enumerate(gx):
+          q_=q[(abs(q[:,0]-a)<.012)&(abs(q[:,1]-b)<.014)&(q[:,2]<-.02)][:,2]
+          if len(q_):G_[i,k]=max(0,q_.min()-(Z_[i,k]-cv[0]))
+      G_=nd.gaussian_filter(nd.maximum_filter(G_,3),1.2);g_=nd.map_coordinates(G_,[(q[:,1]-gy[0])/.015,(q[:,0]-gx[0])/.01],order=1,mode='nearest')*np.clip((-.0-q[:,2])/.04,0,1)*np.clip((cv[1]-q[:,1])/.05,0,1)*np.clip((q[:,1]-1.2)/.06,0,1);V[:n_,2]=q[:,2]-g_;print(s,p,'覆う',g_.max().round(3))
     lw_=O.get(s,{}).get(p,{}).get('lower')
     if lw_:V[:,1]=np.where(V[:,1]<lw_[0],lw_[0]-(lw_[0]-V[:,1])*lw_[1],V[:,1])-lw_[2]
     xs_=O.get(s,{}).get(p,{}).get('narrow')
