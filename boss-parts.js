@@ -52,7 +52,7 @@ const BOSS = {
   centipede:{meat:'armored', parts:[part('fang', '毒牙', 'centi_ember', {ailment:.5, moves:[...KIND.fang.moves, 'fireBalls', 'fireSweep', 'fireRain']}), part('shell', '晶殻', 'centi_shell'), part('tail', '尾', 'centi_shell', {cut:'seg7'})]},
   grados:{meat:'armored', arms:true, parts:[part('claw', '岩腕', 'grados_ore'), part('shell', '胸の岩', 'grados_core')]},
   volcano_dragon:{meat:'dragon', parts:[part('fang', '牙', 'hell_fang'), part('wing', '翼', 'black_scale'), part('tail', '尻尾', 'black_scale')]},
-  felgnas:{meat:'armored', parts:[part('horn', '角', 'felg_horn', {chop:['z', .86]}), part('shell', '熔けた甲殻', 'molten_armor')]},
+  felgnas:{meat:'armored', parts:[part('horn', '角', 'felg_horn', {snap:['x', .91]}), part('shell', '熔けた甲殻', 'molten_armor')]},
   crimson_serpent:{meat:'serpent', parts:[part('fang', '牙', 'centi_ember__crimson_serpent'), part('tail', '尾', 'centi_shell__crimson_serpent', {cut:'seg8', moves:['spin', 'sweep']})]},
   ice_ape:{meat:'beast', arms:true, parts:[part('claw', '氷の腕', 'ice_arm')]},
   frost_wyvern:{meat:'dragon', parts:[part('fang', '牙', 'frost_fang'), part('wing', '翼', 'frost_scale'), part('tail', '尻尾', 'frost_scale')]},
