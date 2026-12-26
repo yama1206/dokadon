@@ -1,7 +1,7 @@
 // ===== 状態異常の見た目：体のまわりに出る泡・火・雪などの小さな絵 =====
 // 狩人・仲間・大型獣・小型獣で共通。何が起きているか（keys）を渡すだけで、計算には関わらない。
 import * as T from 'three';
-import {AILMENTS} from './status-effects.js?v=0.146.0';
+import {AILMENTS} from './status-effects.js?v=0.147.0';
 
 const picture = draw => {
   const c = document.createElement('canvas'); c.width = c.height = 64;

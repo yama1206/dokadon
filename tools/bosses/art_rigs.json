@@ -1,0 +1,9 @@
+{
+"mole": {"size": [2, 5.95], "tris": 13000, "joints": {"thighL": [0.74, 0.95, -1.05], "tail1": [0, 1.0, -1.95]}},
+"centipede": {"size": [2, 9.66], "z": -2.04, "tris": 14000, "cut": 0.1, "code": ["body", "seg\\d+", "leg[LR]\\d+", "toe[LR]\\d+", "jaw"]},
+"grados": {"size": [1, 4.2], "tris": 13000, "gamma": 0.8, "zones": [["(hand|arm)[LR]", 1.1, true], ["(thigh|foot)[LR]|body", 1.3, false]], "apart": [["hand[LR]", "(thigh|foot)[LR]|body|chest"]], "joints": {"armL": [1.35, 3.0, 0.05], "handL": [1.62, 2.05, 0.15], "head": [0, 3.25, 0.75], "jaw": [0, 3.05, 1.05], "thighL": [0.62, 1.45, 0], "footL": [0.72, 0.8, 0.1]}},
+"cave_bat": {"size": [0, 6.48], "tris": 5500, "joints": {"body": [0, 1.0, -0.1], "head": [0, 1.5, 0.25], "jaw": [0, 1.4, 0.55], "wingL": [0.5, 1.5, -0.35], "tipL": [1.5, 2.2, -0.25], "thighL": [0.25, 0.45, -0.2]}},
+"rock_shell": {"size": [2, 4.48], "tris": 4500, "sure": 0.05, "facing": {"front": 0.6, "back": 0.5}, "joints": {"body": [0, 0.7, 0.45], "neck1": [0, 0.8, 1.05], "head": [0, 0.85, 1.6], "jaw": [0, 0.6, 1.8]}},
+"cave_spider": {"size": [0, 4.7], "tris": 6000},
+"crystal_slime": {"size": [1, 2.43], "tris": 3400, "keep": 0}
+}
