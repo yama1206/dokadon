@@ -19,7 +19,7 @@ const MOB_VOICE = {
   beetle:['beetle', 1], rock_shell:['beetle', .6], cave_spider:['beetle', 1.25], magma_beetle:['beetle', .75], scorpion:['beetle', 1.1], ice_beetle:['beetle', 1.2], ice_mantis:['beetle', 1.35], crab:['beetle', .7],
   worker_bee:['bee', 1], locust:['bee', 1.4], poison_frog:['frog', 1], spore_mushroom:['spore', 1],
   water_lizard:['lizard', 1], eel:['lizard', .8], fire_wyvern:['lizard', .7], snow_owl:['bird', .7], toucan:['bird', 1.15], albatross:['bird', .85],
-  piranha:['fish', 1.1], flying_fish:['fish', 1.25], skeleton:['bone', 1], archer:['bone', 1.15], zombie:['zombie', 1], cursed_knight:['zombie', .8], shaman:['ghost', .8], wisp:['ghost', 1.25],
+  piranha:['fish', 1.1], flying_fish:['fish', 1.25], skeleton:['bone', 1], archer:['bone', 1.15], cursed_knight:['zombie', .8], shaman:['ghost', .8], wisp:['ghost', 1.25],
 };
 // 大型獣：[声, 高さ, 足音の大きさ（0は足音なし）]
 const BOSS_VOICE = {

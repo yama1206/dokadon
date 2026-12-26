@@ -9,10 +9,10 @@ export function createMobRigs({T, clamp}) {
   const models = new Map(), known = new Set(), rad = Math.PI/180, next = new T.Quaternion(), euler = new T.Euler();
 
   async function read(look) {
-    const at = `./img/3d/mobs/${look}/`, response = await fetch(at+'mob.json?v=0.149.0');
+    const at = `./img/3d/mobs/${look}/`, response = await fetch(at+'mob.json?v=0.150.0');
     if (!response.ok) throw new Error('mob.json: '+response.status);
     const project = await response.json(), {GLTFLoader} = await import('./lib/jsm/loaders/GLTFLoader.js');
-    const gltf = await new GLTFLoader().loadAsync(at+project.skin+'?v=0.149.0');
+    const gltf = await new GLTFLoader().loadAsync(at+project.skin+'?v=0.150.0');
     let source; gltf.scene.traverse(o => { if (o.isMesh) source ||= o; });
     const {geometry, material} = source;
     // 絵の色が影で沈みすぎないよう、少しだけ自分の色で明るくする（ボスと同じ）

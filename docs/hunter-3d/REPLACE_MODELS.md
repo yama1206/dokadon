@@ -11,7 +11,7 @@
 - **見た目だけ替える**：`.glb` を入れ替える。骨の名前と位置は `boss.json` の `parts` と同じにする。大きさの単位は m、足の裏が y=0、顔は +Z。
 - **骨の位置も変わる**：`boss.json` の `parts` も新しい物にする。骨の名前（body・neck・head・jaw・tail1…・armL/R・handL/R・thighL/R・footL/R など）が前と同じなら、`python tools/bosses/make.py --clips <ID>` で今の動きを付け直せる。
 - 骨の名前を変えた時は、`tools/bosses/motions.py` の動きもその名前に合わせる。
-- **絵から作る**（狩場5〜7の23体はこの方法）：前・横（右向き）・後ろの絵から形を生成し、`作業フォルダー/<ID>/` に `raw.glb`・`front.png`・`side.png`・`back.png` を置いて `python tools/bosses/from_art.py 作業フォルダー <ID>`。大きさ・面数・骨の位置は `tools/bosses/art_rigs.json` に1体1行で書く。腕や脚が体とくっついて伸びる時は `zones` と `apart`、生成が崩れた部分を仮の形で補う時は `cut` と `code`、余分な脚は `drop`、翼の色むらやちらつきは `wide` と `puff`、短く描かれた尾は `stretch`。翼の膜が穴だらけの時は `solid`（`puff` より確実。scikit-image が要る）、片側だけ崩れた時は `mirror`、牙や水晶と体の色が混ざる時は `tusk`、絵で翼を高く上げている時は `lower`。正面や背面の絵で体の前に重なる牙や角は、先に絵から消しておく。絵の背景を抜いた時に体の白い所まで抜けていないかも見る。
+- **絵から作る**（狩場5〜8の31体はこの方法）：前・横（右向き）・後ろの絵から形を生成し、`作業フォルダー/<ID>/` に `raw.glb`・`front.png`・`side.png`・`back.png` を置いて `python tools/bosses/from_art.py 作業フォルダー <ID>`。大きさ・面数・骨の位置は `tools/bosses/art_rigs.json` に1体1行で書く。腕や脚が体とくっついて伸びる時は `zones` と `apart`、生成が崩れた部分を仮の形で補う時は `cut` と `code`、余分な脚は `drop`、翼の色むらやちらつきは `wide` と `puff`、短く描かれた尾は `stretch`。翼の膜が穴だらけの時は `solid`（`puff` より確実。scikit-image が要る）、片側だけ崩れた時は `mirror`、牙や水晶と体の色が混ざる時は `tusk`、絵で翼を高く上げている時は `lower`。正面や背面の絵で体の前に重なる牙や角は、先に絵から消しておく。絵の背景を抜いた時に体の白い所まで抜けていないかも見る。 絵にない持ち物や炎は `tools/bosses/art_extras.py` に、ID と同じ名前の関数で足す。
 - `make.py <ID>` は見た目も仮の物で上書きする。`art_rigs.json` に載っている物は飛ばす（動きだけの `--clips` は使える）。`stage*.py` の `BOSSES` からは外さない（骨の付き方の元に使う）。
 - 小型獣を入れ替えたら、`mob-rigs.js` の中の `?v=` と、`mobs.js` が `mob-rigs.js` を読む `?v=` を新しい版にする。
 

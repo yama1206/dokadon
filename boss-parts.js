@@ -144,12 +144,12 @@ const MOB_MEAT = {
   slime:[120, 70, 100], slug:[120, 70, 100], sea_slug:[120, 70, 100], jellyfish:[125, 70, 110], leech:[120, 80, 100],
   beetle:[80, 130, 90], crab:[80, 130, 90], rock_shell:[75, 135, 85], crystal_slime:[80, 130, 90], magma_beetle:[80, 130, 90], ice_beetle:[80, 130, 90], scorpion:[85, 125, 95], nautilus:[80, 130, 90],
   worker_bee:[100, 90, 125], cave_bat:[100, 90, 125], snow_owl:[100, 90, 125], fire_wyvern:[100, 90, 125], locust:[105, 95, 120], toucan:[100, 90, 125], albatross:[100, 90, 125], flying_fish:[100, 90, 125], wisp:[90, 90, 120],
-  skeleton:[85, 135, 75], archer:[85, 135, 75], cursed_knight:[80, 130, 90], hedgehog:[90, 115, 85], echidna:[90, 115, 85], spore_mushroom:[125, 85, 105], cave_spider:[110, 100, 120], zombie:[125, 90, 85],
+  skeleton:[85, 135, 75], archer:[85, 135, 75], cursed_knight:[80, 130, 90], hedgehog:[90, 115, 85], echidna:[90, 115, 85], spore_mushroom:[125, 85, 105], cave_spider:[110, 100, 120],
 };
 export const mobMeat = (id, type) => (MOB_MEAT[id]?.[ORDER.indexOf(type)] ?? 100)/100;
 export const mobMeatRow = id => ORDER.map(type => mobMeat(id, type));
 const MOB_AILMENT = {
-  poison:'giant_frog worker_bee poison_frog spore_mushroom scorpion zombie sea_slug', bleed:'boar wolf forest_wolf leech piranha cave_bat ice_mantis hedgehog echidna',
+  poison:'giant_frog worker_bee poison_frog spore_mushroom scorpion sea_slug', bleed:'boar wolf forest_wolf leech piranha cave_bat ice_mantis hedgehog echidna',
   para:'jellyfish eel cave_spider', soft:'beetle rock_shell crab', burn:'magma_beetle fire_wyvern molten_beast', chill:'snow_owl ice_seal ice_beetle snow_fox snow_monkey',
   dark:'wisp cursed_knight nautilus civet', sleep:'shaman', mud:'slug slime', stun:'forest_rabbit kangaroo',
 };

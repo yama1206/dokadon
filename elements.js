@@ -1,7 +1,7 @@
 // ===== 属性攻撃：火・水・雷・氷・冥 =====
 // 属性は「当たったその瞬間に足されるダメージ」。時間をかけて効く状態異常（status-effects.js）とは別の物。
 // 効きやすさは獣ごとの表に、部位の倍率を掛ける。数値はすべて試し（docs/GAME_DESIGN.md の9）。
-import {breakable} from './boss-parts.js?v=0.149.0';
+import {breakable} from './boss-parts.js?v=0.150.0';
 
 export const ELEMENTS = {
   fire:{name:'火', color:0xff6a20, css:'#ff9a5c'}, water:{name:'水', color:0x3f9cff, css:'#7cc0ff'}, thunder:{name:'雷', color:0xffe040, css:'#ffe85c'},
@@ -45,7 +45,7 @@ const MOB_KIND = {
   hot:[[20, 130, 100, 130, 100], 'fire_wyvern magma_beetle molten_beast'],
   desert:[[60, 120, 95, 130, 100], 'scorpion'],
   cold:[[135, 80, 115, 20, 100], 'snow_owl ice_seal snow_fox ice_beetle ice_mantis snow_monkey'],
-  dead:[[130, 95, 95, 75, 20], 'skeleton archer wisp zombie cursed_knight shaman'],
+  dead:[[130, 95, 95, 75, 20], 'skeleton archer wisp cursed_knight shaman'],
 };
 const mobTable = Object.fromEntries(Object.values(MOB_KIND).flatMap(([row, ids]) => ids.split(' ').map(id => [id, row])));
 export const mobElementMeat = (id, element) => (mobTable[id]?.[ELEMENT_KEYS.indexOf(element)] ?? 100)/100;
