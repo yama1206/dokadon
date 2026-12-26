@@ -3,7 +3,7 @@
 角度は [x, y, z] 度。+x：下を向く・脚が後ろへ、+y：左（+x）を向く、左の脚の +z：外へ上がる。'arm*' は左右を鏡にして両方に付ける。
 技の時間（当たる時 beat、動きの長さ dur）は boss-moves.js から読むので、そちらを直したら make.py を実行し直す。
 """
-import json, math, re
+import cmath, json, math, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -228,6 +228,66 @@ def biped(boss, moves, k=1., ape=False, weapon=False):
             return K(d, {'chest': [(b*.8, 4, -48, 0), (t[0]+.05, 10, 42, 0), (t[1]-.12, 6, 48, 0), (t[1]+.05, 10, -40, 0), (t[2]-.14, -18, -16, 0), (t[2]+.04, 30, 10, 0)], 'body': [(b*.8, 2, -16, 0), (t[0], 6, 16, 0), (t[1], 6, -14, 0), (t[2]-.14, -6, 0, 0), (t[2], 18, 0, 0)], 'armR': [(b*.8, -30, 0, -96), (t[0]+.05, -84, 40, -14), (t[1]-.12, -80, 60, -8), (t[1]+.05, -60, -30, -80), (t[2]-.14, -170, 0, -14), (t[2]+.04, -62, 6, -4)], 'handR': [(b*.8, -50, 0, 0), (t[0], -8, 0, 0), (t[2]-.14, -76, 0, 0), (t[2], -4, 0, 0)], 'armL': [(b*.8, -40, 0, 10), (t[0], 16, 0, 34), (t[2]-.14, -100, 0, 0), (t[2], -40, 0, 6)], 'thighL': [(t[0], -28, 0, 6), (t[1], 12, 0, 6), (t[2], -42, 0, 8)], 'thighR': [(t[0], 18, 0, -6), (t[1], -28, 0, -6), (t[2], 22, 0, -8)], 'foot*': [(t[0], 24, 0, 0), (t[2], 34, 0, 0)], 'head': [(t[0], -6, -16, 0), (t[2], -24, 0, 0)]})
         raise KeyError(kind)
     return finish(boss, moves, C, motion)
+
+
+# ---------- 猿（ゴリラ）：こぶしをついて四足で動く ----------
+def fours(name, fist, sole, hip, reach, foot=0., pitch=50):
+    """四足の姿勢を作る関数を返す。骨の位置は art_rigs.json。fist・sole：こぶしの先と足の裏（高さ, 前後）、hip：腰の高さ、reach：こぶしをつく所（前後）、foot：足をつく所（股からの前後）、pitch：体の前かがみ"""
+    J = {k: complex(v[1], v[2]) for k, v in json.loads((ROOT/'tools/bosses/art_rigs.json').read_text(encoding='utf-8'))[name]['joints'].items()}; J['fist'], J['sole'] = complex(*fist), complex(*sole)
+    turn = lambda a: cmath.exp(1j*math.radians(a)); deg = lambda z: math.degrees(cmath.phase(z)); foot0 = J['thighL'].imag+foot
+
+    def limb(root, goal, a, b, bend, parent): # 付け根から goal へ2本の骨を届かせる。bend：+1 は関節が後ろ（ひじ）、-1 は前（ひざ）
+        way = goal-root; far = min(abs(way), (abs(a)+abs(b))*.995); way *= far/abs(way); open_ = math.degrees(math.acos(max(-1, min(1, (abs(a)**2+far**2-abs(b)**2)/(2*abs(a)*far)))))
+        up = way/abs(way)*turn(bend*open_); low = way-up*abs(a); wrap = lambda v: (v+180) % 360-180; ua, la = deg(up/a), deg(low/b); return wrap(ua-parent), wrap(la-ua)
+
+    def pose(dy=0., dp=0., look=8., yaw=0., roll=0., nod=0., hands=((0, 0), (0, 0)), feet=((0, 0), (0, 0))):
+        """dy：腰の上下、dp：前かがみの足し引き、hands・feet：左右の（前後, 高さ）のずれ"""
+        body, whole = (pitch+dp)*.55, pitch+dp; root = complex(hip+dy, J['body'].imag); chest = root+(J['chest']-J['body'])*turn(body); out = {'body': (body, yaw, roll), 'chest': (whole-body, -yaw*1.6, -roll), 'head': (look-whole+nod, yaw*.6, 0)}
+        for i, s in enumerate('LR'):
+            z, y = hands[i]; a, b = limb(chest+(J['armL']-J['chest'])*turn(whole), complex(y, reach+z), J['handL']-J['armL'], J['fist']-J['handL'], 1, whole); out['arm'+s], out['hand'+s] = (a, 0, 0), (b, 0, 0)
+            z, y = feet[i]; a, b = limb(root+(J['thighL']-J['body'])*turn(body), complex(y, foot0+z), J['footL']-J['thighL'], J['sole']-J['footL'], -1, body); out['thigh'+s], out['foot'+s] = (a, 0, 0), (b, 0, 0)
+        return out
+    return pose
+
+
+def gorilla(C, pose, moves, step, lift=.3):
+    """biped の動きを、こぶしをついた姿勢から始めて、同じ姿勢へ戻るように直す。moves：{技: [(時, 四足の姿勢を残す割合)…]}、step：歩幅の半分"""
+    base = pose(); cos = lambda t, p=0: math.cos((t-p)*math.tau)
+    def film(dur, f, n=16, lift=None, events=(), ends=False): # f(0〜1) の姿勢を並べる
+        S = [f(i/n) for i in range(n+1)]; c = {'duration': dur, 'tracks': {b: [[round(dur*i/n, 4), [round(v, 2) for v in q[b]]] for i, q in enumerate(S)] for b in S[0]}, 'events': list(events), 'plant': True}
+        if lift: c['lift'] = [[round(dur*i/n, 4), round(lift(i/n), 3)] for i in range(n+1)]
+        return c
+    def pace(t, phase, amp, up, down=.64): # 地面についている間は後ろへ、残りで持ち上げて前へ
+        p = (t-phase) % 1
+        if p < down: return amp*(1-2*p/down), 0
+        q = (p-down)/(1-down); return -amp*math.cos(q*math.pi), up*math.sin(q*math.pi)
+    walk = lambda amp, up: lambda t: pose(.02*step*cos(2*t), 2*cos(2*t, .1), yaw=4*sn(t, .1), roll=2.5*sn(t), nod=3*cos(2*t, .2), hands=(pace(t, .25, amp, up), pace(t, .75, amp, up)), feet=(pace(t, 0, amp*.85, up*.7), pace(t, .5, amp*.85, up*.7)))
+    C['idle'] = film(2, lambda t: pose(.02*step*sn(t), 1.5*sn(t), nod=3*sn(t, .1), roll=.8*sn(t, .2)), 8)
+    look = film(3, lambda t: pose(.04*step*sn(t), -4*math.sin(t*math.pi)), 12); look['tracks']['head'] = [[t, [v[0], round(26*math.sin(t/3*math.tau), 2), 0]] for t, v in look['tracks']['head']]; C['breath'] = look
+    C['walk'] = film(1.5, walk(step, lift)); C['turn'] = film(.95, walk(step*.45, lift*.8))
+    # 走り：両こぶしを前につき、両足をその間へ引き寄せる
+    def gallop(t):
+        hands = tuple(pace(t, p, step*1.25, lift*1.7, .45) for p in (0, .1)); feet = tuple(pace(t, p, step*1.25, lift*1.3, .45) for p in (.5, .58)); return pose(-.06*step*cos(t, .25), 10*cos(t, .72), look=4, nod=5*cos(t, .8), hands=hands, feet=feet), min(f[1] for f in feet)
+    C['run'] = film(.72, lambda t: gallop(t)[0], 18, lambda t: gallop(t)[1]+.02, [dust('body', .1, (0, -1.4, .5), 1.1)])
+    ease = lambda t, a, b: (lambda u: u*u*(3-2*u))(max(0, min(1, (t-a)/(b-a))))
+    def paw(t): # 突進の前：低く構え、片手で地面をかく
+        k = ease(t, 0, .3)*(1-ease(t, .9, 1)); s = max(0, math.sin((t-.3)/.5*math.tau)) if .3 < t < .8 else 0; return pose(-.16*step*k, 5*k, look=8-4*k, nod=-6*k, hands=((0, 0), (-step*.5*s, lift*.5*s)), feet=((-step*.3*k, 0), (-step*.3*k, 0)))
+    C['cprep'] = film(1.25, paw, 20)
+    C['brake'] = film(.9, lambda t: pose(-.2*step*math.sin(math.pi*min(1, t*1.4)), -8*math.sin(math.pi*min(1, t*1.4)), hands=((step*.5*(1-ease(t, .4, .9)), 0),)*2, feet=((step*.3*(1-ease(t, .4, .9)), 0),)*2), 12, events=C['brake']['events'])
+    for name, keep in moves.items():
+        c = C[name]; d = c['duration']; keep = [(t, (w,)) for t, w in keep]; T = c['tracks']
+        times = sorted({round(d*i/round(d/.09), 4) for i in range(round(d/.09)+1)} | {t for q in T.values() for t, _ in q})
+        c['tracks'] = {b: [[t, [round(x+at(keep, t)[0]*y, 2) for x, y in zip(at(T[b], t) if b in T else O, base[b])]] for t in times] for b in base} | {b: q for b, q in T.items() if b not in base}
+    return C
+
+
+def chest_beat(C, a, b, name):
+    """立ち上がって、左右のこぶしで交互に胸を打つ（a〜b 秒）"""
+    T, d = C[name]['tracks'], C[name]['duration']; n = max(4, round((b-a)/.13))
+    for s, side, odd in (('L', 1, 0), ('R', -1, 1)): # 打ち終わったら、元の動きの腕へ戻る
+        for bone, x, near, wide in (('arm'+s, -26, 14, 34), ('hand'+s, -104, -44, -10)):
+            rest = [q for q in T[bone] if q[0] > b+.12]; T[bone] = [[0, [0, 0, 0]], *[[round(a+(b-a)*i/n, 4), [x, 0, side*(wide if (i+odd) % 2 else near)]] for i in range(n+1)], *rest]
+    return C
 
 
 # ---------- 長い体（骨：body が前のほう、neck1 neck2 head jaw、seg1〜n が後ろ） ----------

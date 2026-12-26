@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent/'armor-parts')]; sys.dont_write_bytecode = True
 from raster import raster
 from reg import register
+import motions
 
 S = 1024 # 絵と輪郭を比べる大きさ
 VIEWS = {'front': ('front', (1, 0, 0), (0, 0, 1)), 'back': ('back', (-1, 0, 0), (0, 0, -1)),
@@ -35,12 +36,16 @@ def normals(V, F):
     return (N/(np.linalg.norm(N, axis=1, keepdims=True)+1e-12))[same]
 
 
-def shape(path, target, turn=0, keep=.004):
+def shape(path, target, turn=0, keep=.004, wall=None, mirror=0):
     """小さな切れ端を捨て、面を減らす。turn：正面を +z に向ける角度"""
     m = trimesh.load(path, force='mesh', process=False); m.merge_vertices(merge_tex=True, merge_norm=True)
     V, F = np.asarray(m.vertices, float), np.asarray(m.faces); e = np.concatenate([F[:, :2], F[:, 1:]])
     label = connected_components(coo_matrix((np.ones(len(e)), e.T), shape=(len(V),)*2), directed=False)[1][F[:, 0]]
     count = np.bincount(label); F = F[count[label] > keep*count.max()]; used, F = np.unique(F, return_inverse=True); V, F = V[used], F.reshape(-1, 3); before = len(F)
+    if mirror: # 片側だけ崩れた時は、よい側（-1 か 1）を写して左右をそろえる
+        used, f = np.unique(F[(V[F][..., 0]*mirror > 0).any(1)], return_inverse=True); v, f = V[used], f.reshape(-1, 3); v[v[:, 0]*mirror < 0, 0] = 0; V, F = np.vstack([v, v*[-1, 1, 1]]), np.vstack([f, f[:, ::-1]+len(v)])
+        m = trimesh.Trimesh(V, F, process=False); m.merge_vertices(); V, F = np.asarray(m.vertices, float), np.asarray(m.faces)
+    if wall: V, F = solid(V, F, *wall)
     for hard in (3, 6, 9):
         if len(F) > target*1.05: V, F = fast_simplification.simplify(V.astype(np.float32), F.astype(np.int32), target_count=target, agg=hard)
     a = np.radians(turn); V = np.asarray(V, float)@np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]])
@@ -54,6 +59,29 @@ def mix_code(V, F, model, rig):
     main = J[np.arange(len(P)), W.argmax(1)]; f = f[keep[main[f]].all(1)]; used, f = np.unique(f, return_inverse=True)
     m = trimesh.Trimesh(P[used], f.reshape(-1, 3), process=False); m.merge_vertices(merge_tex=True, merge_norm=True)
     return np.concatenate([V, m.vertices]), np.concatenate([F, np.asarray(m.faces)+len(V)])
+
+
+def voxels(V, F, r, grid=420):
+    """形を格子に写し、r ます太らせて中を埋める"""
+    lo, h, pad = V.min(0), np.ptp(V, 0).max()/grid, int(r)+4; T = V[F]; area = np.linalg.norm(np.cross(T[:, 1]-T[:, 0], T[:, 2]-T[:, 0]), axis=1)
+    rng = np.random.default_rng(0); pick = rng.choice(len(F), 6_000_000, p=area/area.sum()); b = rng.random((len(pick), 2)); b[b.sum(1) > 1] = 1-b[b.sum(1) > 1]
+    q = np.rint((T[pick, 0]+(T[pick, 1]-T[pick, 0])*b[:, :1]+(T[pick, 2]-T[pick, 0])*b[:, 1:]-lo)/h).astype(int)+pad; g = np.zeros(q.max(0)+pad+1, bool); g[tuple(q.T)] = True
+    return nd.binary_fill_holes(nd.distance_transform_edt(~g).astype(np.float32) <= r), (lo, h, pad)
+
+
+def thick(V, F, r):
+    """半径 r の玉が入る太さの所かどうかを答える"""
+    full, (lo, h, pad) = voxels(V, F, 1.5, 300); core = nd.distance_transform_edt(full) > r/h+1.5; fat = nd.distance_transform_edt(~core) <= r/h+1.5
+    return lambda p: fat[tuple(np.rint((p-lo)/h).astype(int).T+pad)]
+
+
+def solid(V, F, inner, thick, grid=420):
+    """薄い翼の膜は、生成すると表と裏がからみ合って穴だらけになる。格子の上で固めて、1枚の厚みのある面にする。
+    inner：体の中心からこの距離までは元の太さのまま。thick：その外側で足す厚み（どちらも全幅に対する割合）"""
+    from skimage.measure import marching_cubes
+    r = max(2., thick*grid); full, at = voxels(V, F, r, grid); lo, h, pad = at; span = h*grid; d = (nd.distance_transform_edt(full)-nd.distance_transform_edt(~full)).astype(np.float32) # 外側が負
+    x = abs((np.arange(full.shape[0])-pad)*h+lo[0]-(lo[0]+V[:, 0].max())/2)/span; t = np.clip((x-inner)/.04, 0, 1); d = nd.gaussian_filter(d, .8)-(r*(1-t*.5))[:, None, None].astype(np.float32)
+    v, f, _, _ = marching_cubes(d, 0); v = (v-pad)*h+lo; f = f[:, ::-1] if np.einsum('ij,ij->', np.cross(v[f[:, 1]]-v[f[:, 0]], v[f[:, 2]]-v[f[:, 0]]), v[f[:, 0]]) < 0 else f; return v, f
 
 
 def drop(V, F, boxes):
@@ -91,7 +119,7 @@ def paint(V, F, N, UV, folder, size, rig):
         rng = np.random.default_rng(0); area = np.linalg.norm(np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]]), axis=1); pick = rng.choice(len(F), 2_000_000, p=area/area.sum()); r = rng.random((len(pick), 2)); r[r.sum(1) > 1] = 1-r[r.sum(1) > 1]
         Q = V[F[pick, 0]]+(V[F[pick, 1]]-V[F[pick, 0]])*r[:, :1]+(V[F[pick, 2]]-V[F[pick, 0]])*r[:, 1:]; q = np.rint(at(Q)).astype(int).clip(0, S-1); np.maximum.at(depth, (q[:, 1], q[:, 0]), Q@look); depth = nd.maximum_filter(depth, 3)
         p = at(X); i = np.rint(p).astype(int).clip(0, S-1); clear = np.clip(1.6-(depth[i[:, 1], i[:, 0]]-X@look)/(span*.008), 0, 1)
-        inside = nd.distance_transform_edt(ink); near = im[tuple(nd.distance_transform_edt(inside < np.minimum(5, .6*nd.maximum_filter(inside, 15)), return_distances=False, return_indices=True))] # 輪郭の線と背景は使わない
+        inside = nd.distance_transform_edt(ink); near = im[tuple(nd.distance_transform_edt(~ink | (inside < np.minimum(5, .6*nd.maximum_filter(inside, 15))), return_distances=False, return_indices=True))] # 輪郭の線と背景は使わない
         d = [nd.map_coordinates(m, [p[:, 1], p[:, 0]], order=1, mode='nearest') for m in move]; where = [p[:, 1]+d[0], p[:, 0]+d[1]]
         low = rig.get('facing', {}).get(src, .12) # これより横や上を向いた面には、この絵を使わない
         w = np.clip((n@look-low)/(1-low), 0, 1)**3*clear*np.clip(nd.map_coordinates(inside, where, order=1, mode='nearest')/8, .05, 1)
@@ -100,13 +128,21 @@ def paint(V, F, N, UV, folder, size, rig):
     ok = tot > rig.get('sure', .015); col[ok] /= tot[ok, None]
     if 'stray' in rig: # 体の中心から x より外の脚に、別の所の、くすんだ色が写ったら塗り直す（z より前のはさみなどは、そのまま）
         x, vivid, z = rig['stray']; top = col.max(1); ok &= ~((abs(X[:, 0]) > x) & (X[:, 2] < z) & (top-col.min(1) < vivid*top))
+    if 'ghost' in rig: # 横の絵で脚の前に重なる手などの黒い色が、脚に写ったら塗り直す：[x の下限, 上限, y の下限, 上限, 明るさ]
+        x0, x1, y0, y1, dark = rig['ghost']; ok &= ~((abs(X[:, 0]) > x0) & (abs(X[:, 0]) < x1) & (X[:, 1] > y0) & (X[:, 1] < y1) & (col.max(1) < dark))
     need = ~ok; print('   絵から塗れた所', round(float(ok.mean()), 3))
     if need.any():
         key = np.column_stack([X, n*span*.06]); have = np.where(ok)[0][::3]; far, j = cKDTree(key[have]).query(key[need], k=8, workers=-1); w = 1/(far+span*.004)**2
         col[need] = (col[have][j]*w[..., None]).sum(1)/w.sum(1, keepdims=True)
+    for r, x, y, z, *kind in rig.get('tusk', []): # 牙や水晶など細い所と、体の色が互いに写り込んだら塗り直す。半径 r の玉が入らない所を細いと見る（0 なら範囲の全部）
+        box = np.where((abs(X[:, 0]) >= x) & (X[:, 1] > y) & (X[:, 2] > z) & (X[:, 1] < (kind[1:2] or [99])[0]) & (X[:, 2] < (kind[2:] or [99])[0]))[0]; thin = ~thick(V, F, r)(X[box]-n[box]*r*.3) if r else np.ones(len(box), bool); c = col[box]
+        own = c[:, 1] > 105 if kind else c[:, 0] > c[:, 2]; good = thin & own & (c[:, 1] > kind[0] if kind else c[:, 0] > 130) # kind＝[緑の明るさ, y の上限, z の上限] があれば氷の色、なければ象牙の色
+        for a, b in ((thin & ~good, good), (~thin & own, ~thin & ~own)):
+            if a.any() and b.any(): col[box[a]] = col[box[b]][cKDTree(X[box[b]]).query(X[box[a]])[1]]
     col = 255*(col.clip(0, 255)/255)**rig.get('gamma', 1)
     tex, done = np.zeros((size, size, 3)), np.zeros((size, size), bool); tex[py, px] = col; done[py, px] = True
-    return tex[tuple(nd.distance_transform_edt(~done, return_distances=False, return_indices=True))].clip(0, 255)/255
+    far, at = nd.distance_transform_edt(~done, return_indices=True); tex = tex[tuple(at)]; tex[far > 12] = col.mean(0) # 使わない所は1色にして、ファイルを軽くする
+    return tex.clip(0, 255)/255
 
 
 def skin(V, F, N, model, rig):
@@ -134,9 +170,23 @@ def skin(V, F, N, model, rig):
     return order.astype(np.uint8), top.astype(np.float32)
 
 
+def settle(V, J, W, bones, clips, scale):
+    """雑魚はゲーム側で足を地面に合わせないので、どの動きでも体のいちばん低い所が地面に着くよう、上下（lift）を書いておく"""
+    at_, ids = {b['id']: np.array(b['at'], float) for b in bones}, [b['id'] for b in bones]; pick = np.arange(0, len(V), 6); P = np.c_[V[pick], np.ones(len(pick))]
+    def turn(v):
+        (a, b, c), I = np.radians(v), np.eye(3); (cx, sx), (cy, sy), (cz, sz) = ((np.cos(q), np.sin(q)) for q in (a, b, c))
+        return np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])@np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])@np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
+    def low(clip, t):
+        M = {}
+        for b in bones:
+            R = np.eye(4); R[:3, :3] = turn(motions.at(clip['tracks'][b['id']], t) if b['id'] in clip['tracks'] else (0, 0, 0)); R[:3, 3] = at_[b['id']]-R[:3, :3]@at_[b['id']]; M[b['id']] = M[b['parent']]@R if b['parent'] else R
+        return (np.einsum('nk,nkj,nj->n', W[pick], np.array([M[i][1] for i in ids])[J[pick]], P)).min()
+    for clip in clips.values(): n = max(2, round(clip['duration']/.08)); clip['lift'] = [[round(clip['duration']*i/n, 4), round(float(-low(clip, clip['duration']*i/n)*scale), 3)] for i in range(n+1)]
+
+
 def build(folder, name):
     rig = RIGS[name]; file = next(p for p in sorted(HERE.glob('stage*.py')) if any(b.__name__ == name for b in importlib.import_module(p.stem).BOSSES)); model, clips = getattr(importlib.import_module(file.stem), name)()
-    mob = bool(getattr(model, 'mob', 0) or hasattr(model, 'tall')); print(name); V, F = shape(folder/name/'raw.glb', rig.get('tris', 12000), rig.get('turn', 0), rig.get('keep', .004)); low, high = V.min(0), V.max(0)
+    mob = bool(getattr(model, 'mob', 0) or hasattr(model, 'tall')); print(name); V, F = shape(folder/name/'raw.glb', rig.get('tris', 12000), rig.get('turn', 0), rig.get('keep', .004), rig.get('solid'), rig.get('mirror', 0)); low, high = V.min(0), V.max(0)
     axis, length = rig['size']; V = (V-[(low[0]+high[0])/2, low[1], (low[2]+high[2])/2])*(length/(high-low)[axis])+[0, rig.get('up', 0), rig.get('z', 0)]
     if 'drop' in rig: V, F = drop(V, F, rig['drop'])
     if 'code' in rig: V, F = mix_code(V, F, model, rig)
@@ -144,6 +194,9 @@ def build(folder, name):
     image = paint(V, F, N, UV, folder/name, size, rig)
     if 'puff' in rig: # 薄い翼の膜は表と裏が重なってちらつくので、少しだけ離す
         far = abs(V[:, 0]) > rig['wide']; V[far] += N[far]*rig['puff']; N = normals(V, F)
+    if 'lower' in rig: # 絵では高く上げている翼を、動きの元になる高さまで下ろす：[付け根の x, 付け根の y, 角度]
+        x, y, deg = rig['lower']; t = np.clip((abs(V[:, 0])-x*.7)/(x*.8), 0, 1); a = -np.radians(deg)*t*t*(3-2*t)*(V[:, 1] > y*.62); s = np.sign(V[:, 0]); dx, dy = abs(V[:, 0])-x, V[:, 1]-y
+        V = np.column_stack([s*(x+dx*np.cos(a)-dy*np.sin(a)), y+dx*np.sin(a)+dy*np.cos(a), V[:, 2]]); N = normals(V, F)
     if 'stretch' in rig: # 絵では短い尾を、色を塗ってから z0 より後ろだけ伸ばす
         z0, k = rig['stretch']; back = V[:, 2] < z0; V[back, 2] = z0+(V[back, 2]-z0)*k; N = normals(V, F)
     J, W = skin(V, F, N, model, rig)
@@ -151,7 +204,9 @@ def build(folder, name):
     for a, b in rig.get('apart', []):
         A, B = (np.array([bool(re.fullmatch(r, i)) for i in ids])[F].any(1) for r in (a, b)); F = F[~(A & B)]
     model.bake = lambda: (V.astype(np.float32), N.astype(np.float32), np.column_stack([UV[:, 0], 1-UV[:, 1]]).astype(np.float32), J, W, F.astype(np.uint32), image)
-    scale = getattr(model, 'mob', 0) or 1.; model.save(clips, mob, scale)
+    scale = getattr(model, 'mob', 0) or 1.
+    if getattr(model, 'settle', False): settle(V, J, W, model.bones, clips, scale)
+    model.save(clips, mob, scale)
 
 
 if __name__ == '__main__':
