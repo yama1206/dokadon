@@ -141,6 +141,9 @@ def paint(V, F, N, UV, folder, size, rig):
         own = c[:, 1] > 105 if kind else c[:, 0] > c[:, 2]; good = thin & own & (c[:, 1] > kind[0] if kind else c[:, 0] > 130) # kind＝[緑の明るさ, y の上限, z の上限] があれば氷の色、なければ象牙の色
         for a, b in ((thin & ~good, good), (~thin & own, ~thin & ~own)):
             if a.any() and b.any(): col[box[a]] = col[box[b]][cKDTree(X[box[b]]).query(X[box[a]])[1]]
+    for limit, *box in rig.get('dark', []): # 暗い所（耳など）に写った明るい色を、同じ範囲の暗い色で塗り直す：[明るさ, |x| の下限, 上限, y の下限, 上限, z の下限, 上限]
+        lo, hi = np.array(box, float).reshape(3, 2).T; q = np.column_stack([abs(X[:, 0]), X[:, 1:]]); at = np.where(((q >= lo) & (q <= hi)).all(1))[0]; light = col[at].max(1) > limit
+        if light.any() and not light.all(): col[at[light]] = col[at[~light]][cKDTree(X[at[~light]]).query(X[at[light]])[1]]
     col = 255*(col.clip(0, 255)/255)**rig.get('gamma', 1)
     tex, done = np.zeros((size, size, 3)), np.zeros((size, size), bool); tex[py, px] = col; done[py, px] = True
     far, at = nd.distance_transform_edt(~done, return_indices=True); tex = tex[tuple(at)]; tex[far > 12] = col.mean(0) # 使わない所は1色にして、ファイルを軽くする
@@ -202,6 +205,8 @@ def build(folder, name):
     mob = bool(getattr(model, 'mob', 0) or hasattr(model, 'tall')); print(name); V, F = shape(folder/name/'raw.glb', rig.get('tris', 12000), rig.get('turn', 0), rig.get('keep', .004), rig.get('solid'), rig.get('mirror', 0)); low, high = V.min(0), V.max(0)
     axis, length = rig['size']; V = (V-[(low[0]+high[0])/2, low[1], (low[2]+high[2])/2])*(length/(high-low)[axis])+[0, rig.get('up', 0), rig.get('z', 0)]
     if 'drop' in rig: V, F = drop(V, F, rig['drop'])
+    if 'crumbs' in rig: # 面を減らしたあとに浮いて残る、ひげなどの切れ端（この面数より小さい物）を捨てる
+        same = np.unique(V.round(5), axis=0, return_inverse=True)[1].reshape(-1); f = same[F]; e = np.concatenate([f[:, :2], f[:, 1:]]); part = connected_components(coo_matrix((np.ones(len(e)), e.T), shape=(len(V),)*2), directed=False)[1][f[:, 0]]; F = F[np.bincount(part)[part] >= rig['crumbs']]
     if 'code' in rig: V, F = mix_code(V, F, model, rig)
     keep, F, UV = xatlas.parametrize(V.astype(np.float32), F.astype(np.uint32)); V, F = V[keep], F.astype(int); N = normals(V, F); size = rig.get('texture', 2048 if not mob else 1024)
     image = paint(V, F, N, UV, folder/name, size, rig)
