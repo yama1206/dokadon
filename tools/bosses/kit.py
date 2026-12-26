@@ -267,13 +267,13 @@ class Model:
         if hasattr(self, 'tall'): scale = self.tall[1]/float(np.ptp(P[:, self.tall[0]]))
         P = P*np.float32(scale)
         for b in self.bones: b['at'] = b['at']*scale; b['offset'] = [v*scale for v in b['offset']]; b['radius'] *= scale
-        jpg = io.BytesIO(); Image.fromarray((image*255).round().astype('uint8')).save(jpg, 'JPEG', quality=88)
+        jpg = io.BytesIO(); Image.fromarray((image*255).round().astype('uint8')).save(jpg, 'JPEG', quality=82)
         data, views, access = bytearray(), [], []
-        def put(a, kind=None, typ=None, target=None, bounds=False):
+        def put(a, kind=None, typ=None, target=None, bounds=False, whole=False):
             raw = a if isinstance(a, bytes) else a.tobytes(); views.append({'buffer': 0, 'byteOffset': len(data), 'byteLength': len(raw), **({'target': target} if target else {})}); data.extend(raw); data.extend(b'\0'*(-len(data) % 4))
-            if kind: access.append({'bufferView': len(views)-1, 'componentType': kind, 'count': a.size if typ == 'SCALAR' else len(a), 'type': typ, **({'min': a.min(0).tolist(), 'max': a.max(0).tolist()} if bounds else {})})
-        put(P, 5126, 'VEC3', 34962, True); put(N, 5126, 'VEC3', 34962); put(U, 5126, 'VEC2', 34962); put(J, 5121, 'VEC4', 34962); put(W, 5126, 'VEC4', 34962)
-        put(F.ravel(), 5125, 'SCALAR', 34963); put(jpg.getvalue())
+            if kind: access.append({'bufferView': len(views)-1, 'componentType': kind, 'count': a.size if typ == 'SCALAR' else len(a), 'type': typ, **({'normalized': True} if whole else {}), **({'min': a.min(0).tolist(), 'max': a.max(0).tolist()} if bounds else {})})
+        put(P, 5126, 'VEC3', 34962, True); put(N, 5126, 'VEC3', 34962); put(U, 5126, 'VEC2', 34962); put(J, 5121, 'VEC4', 34962); put(np.round(W*65535).astype(np.uint16), 5123, 'VEC4', 34962, whole=True)
+        small = len(P) < 65536; put(F.ravel().astype(np.uint16 if small else np.uint32), 5123 if small else 5125, 'SCALAR', 34963); put(jpg.getvalue())
         doc = {'asset': {'version': '2.0'}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'mesh': 0, 'name': 'body'}],
                'meshes': [{'name': 'body', 'primitives': [{'attributes': {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2, 'JOINTS_0': 3, 'WEIGHTS_0': 4}, 'indices': 5, 'material': 0}]}],
                'materials': [{'name': 'body', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': .85}}],
