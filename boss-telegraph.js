@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {activeAttackArea,areaProgress} from './boss-battle.js?v=0.150.0';
+import {activeAttackArea,areaProgress} from './boss-battle.js?v=0.151.0';
 
 // 両端が丸い帯（z が 0 から length まで）
 function laneGeometry(r,length){

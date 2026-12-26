@@ -5,9 +5,9 @@ import {createSlimes} from './slime.js?v=0.81.1';
 import {hold} from './arena.js?v=0.94.0';
 import {createBeasts} from './mob-beasts.js?v=0.81.1';
 import {createShore} from './mob-shore.js?v=0.129.0';
-import {WORLD} from './world.js?v=0.150.0';
-import {Ailments, BEAST_DRAIN, MOB_RULE, fromBits, validBits} from './status-effects.js?v=0.150.0';
-import {createMobRigs} from './mob-rigs.js?v=0.150.0';
+import {WORLD, sizeOf} from './world.js?v=0.151.0';
+import {Ailments, BEAST_DRAIN, MOB_RULE, fromBits, validBits} from './status-effects.js?v=0.151.0';
+import {createMobRigs} from './mob-rigs.js?v=0.151.0';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
   goblin_archer:  {hp:26, atk:10, def:1, look:'garcher', ai:'archer', spd:2.8, r:.42, h:1.15, range:14, wind:.85},
@@ -413,11 +413,13 @@ export function createMobs(ctx) {
   }
   // 予備動作から攻撃動作までは一続き。空振り・ひるみ・追跡解除でも次の攻撃まで待つ。
   const attacking = state => state === 'wind' || state === 'strike' || state === 'dash';
-  const MIN_ATTACK_GAP = 4;
+  const attackGap = m => sizeOf(m.id) === 'medium' ? 4 : 5; // 秒。中型獣は1体ずつ出るので少し短い
+  const PACK_GAP = 1.5; // 秒。近くの1体が攻撃を始めたら、ほかはこれだけ待つ
   function begin(m, state) {
     if (attacking(m.state) && !attacking(state)) {
-      m.cd = Math.max(m.cd, MIN_ATTACK_GAP + (state === 'recover' ? rnd(0, 1) : 0));
+      m.cd = Math.max(m.cd, attackGap(m) + (state === 'recover' ? rnd(0, 2) : 0));
     }
+    if (state === 'wind') for (const o of list) if (o !== m && !o.dead && !attacking(o.state) && Math.hypot(o.x-m.x, o.z-m.z) < 12) o.cd = Math.max(o.cd, PACK_GAP);
     m.state = state; m.t = 0; m.hitDone = false;
   }
 
