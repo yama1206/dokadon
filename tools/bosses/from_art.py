@@ -56,6 +56,18 @@ def mix_code(V, F, model, rig):
     return np.concatenate([V, m.vertices]), np.concatenate([F, np.asarray(m.faces)+len(V)])
 
 
+def drop(V, F, boxes):
+    """生成で余分にできた脚などを、左右まとめて根元で切り、切り口をふさぐ。boxes：[体の中心からの距離, z の始まり, z の終わり]"""
+    for x, z0, z1 in boxes:
+        T = V[F]; F = F[~((abs(T[..., 0]) > x) & (T[..., 2] > z0) & (T[..., 2] < z1)).all(1)]
+    e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); pairs = set(map(tuple, e.tolist())); edge = np.array([(a, b) for a, b in pairs if (b, a) not in pairs]).reshape(-1, 2)
+    if not len(edge): return V, F
+    group = connected_components(coo_matrix((np.ones(len(edge)), edge.T), shape=(len(V),)*2), directed=False)[1][edge[:, 0]]
+    for g in np.unique(group):
+        hole = edge[group == g]; F = np.vstack([F, np.column_stack([hole[:, 1], hole[:, 0], np.full(len(hole), len(V))])]); V = np.vstack([V, V[hole[:, 0]].mean(0)])
+    return V, F
+
+
 def picture(path):
     im = np.asarray(Image.open(path).convert('RGBA')).astype(float); ink = im[..., 3] > 127; ys, xs = np.where(ink)
     im[..., :3] = im[tuple(nd.distance_transform_edt(im[..., 3] < 250, return_distances=False, return_indices=True))][..., :3] # 縁に背景の色が混ざらないように
@@ -83,8 +95,12 @@ def paint(V, F, N, UV, folder, size, rig):
         d = [nd.map_coordinates(m, [p[:, 1], p[:, 0]], order=1, mode='nearest') for m in move]; where = [p[:, 1]+d[0], p[:, 0]+d[1]]
         low = rig.get('facing', {}).get(src, .12) # これより横や上を向いた面には、この絵を使わない
         w = np.clip((n@look-low)/(1-low), 0, 1)**3*clear*np.clip(nd.map_coordinates(inside, where, order=1, mode='nearest')/8, .05, 1)
+        if src == 'side' and 'wide' in rig: w = w*(abs(X[:, 0]) < rig['wide']) # 体の中心から wide より外（広げた翼）は、前と後ろの絵だけで塗る
         col += np.stack([nd.map_coordinates(near[..., k], where, order=1, mode='nearest') for k in range(3)], 1)*w[:, None]; tot += w
-    ok = tot > rig.get('sure', .015); col[ok] /= tot[ok, None]; need = ~ok; print('   絵から塗れた所', round(float(ok.mean()), 3))
+    ok = tot > rig.get('sure', .015); col[ok] /= tot[ok, None]
+    if 'stray' in rig: # 体の中心から x より外の脚に、別の所の、くすんだ色が写ったら塗り直す（z より前のはさみなどは、そのまま）
+        x, vivid, z = rig['stray']; top = col.max(1); ok &= ~((abs(X[:, 0]) > x) & (X[:, 2] < z) & (top-col.min(1) < vivid*top))
+    need = ~ok; print('   絵から塗れた所', round(float(ok.mean()), 3))
     if need.any():
         key = np.column_stack([X, n*span*.06]); have = np.where(ok)[0][::3]; far, j = cKDTree(key[have]).query(key[need], k=8, workers=-1); w = 1/(far+span*.004)**2
         col[need] = (col[have][j]*w[..., None]).sum(1)/w.sum(1, keepdims=True)
@@ -120,16 +136,22 @@ def skin(V, F, N, model, rig):
 
 def build(folder, name):
     rig = RIGS[name]; file = next(p for p in sorted(HERE.glob('stage*.py')) if any(b.__name__ == name for b in importlib.import_module(p.stem).BOSSES)); model, clips = getattr(importlib.import_module(file.stem), name)()
-    print(name); V, F = shape(folder/name/'raw.glb', rig.get('tris', 12000), rig.get('turn', 0), rig.get('keep', .004)); low, high = V.min(0), V.max(0)
+    mob = bool(getattr(model, 'mob', 0) or hasattr(model, 'tall')); print(name); V, F = shape(folder/name/'raw.glb', rig.get('tris', 12000), rig.get('turn', 0), rig.get('keep', .004)); low, high = V.min(0), V.max(0)
     axis, length = rig['size']; V = (V-[(low[0]+high[0])/2, low[1], (low[2]+high[2])/2])*(length/(high-low)[axis])+[0, rig.get('up', 0), rig.get('z', 0)]
+    if 'drop' in rig: V, F = drop(V, F, rig['drop'])
     if 'code' in rig: V, F = mix_code(V, F, model, rig)
-    keep, F, UV = xatlas.parametrize(V.astype(np.float32), F.astype(np.uint32)); V, F = V[keep], F.astype(int); N = normals(V, F); size = rig.get('texture', 2048 if not getattr(model, 'mob', 0) else 1024)
-    image = paint(V, F, N, UV, folder/name, size, rig); J, W = skin(V, F, N, model, rig)
+    keep, F, UV = xatlas.parametrize(V.astype(np.float32), F.astype(np.uint32)); V, F = V[keep], F.astype(int); N = normals(V, F); size = rig.get('texture', 2048 if not mob else 1024)
+    image = paint(V, F, N, UV, folder/name, size, rig)
+    if 'puff' in rig: # 薄い翼の膜は表と裏が重なってちらつくので、少しだけ離す
+        far = abs(V[:, 0]) > rig['wide']; V[far] += N[far]*rig['puff']; N = normals(V, F)
+    if 'stretch' in rig: # 絵では短い尾を、色を塗ってから z0 より後ろだけ伸ばす
+        z0, k = rig['stretch']; back = V[:, 2] < z0; V[back, 2] = z0+(V[back, 2]-z0)*k; N = normals(V, F)
+    J, W = skin(V, F, N, model, rig)
     ids = np.array([b['id'] for b in model.bones])[J[np.arange(len(V)), W.argmax(1)]] # 触れ合っていて、生成でくっついた所を切り離す
     for a, b in rig.get('apart', []):
         A, B = (np.array([bool(re.fullmatch(r, i)) for i in ids])[F].any(1) for r in (a, b)); F = F[~(A & B)]
     model.bake = lambda: (V.astype(np.float32), N.astype(np.float32), np.column_stack([UV[:, 0], 1-UV[:, 1]]).astype(np.float32), J, W, F.astype(np.uint32), image)
-    scale = getattr(model, 'mob', 0) or 1.; model.save(clips, bool(getattr(model, 'mob', 0)), scale)
+    scale = getattr(model, 'mob', 0) or 1.; model.save(clips, mob, scale)
 
 
 if __name__ == '__main__':
