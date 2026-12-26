@@ -1,6 +1,13 @@
 {
   "standIn": {"mole": "rhino", "centipede": "stag_beetle", "crystal_king": "turtle", "felgnas": "bull", "crimson_serpent": "swamp_croc", "volcano_dragon": "sea_dragon", "frost_wyvern": "wolf", "ice_ape": "boar", "eternal_beast": "bull", "yomi_samurai": "stag_beetle", "abyss_spider": "thunder_eel", "bone_dragon": "rhino", "hydra": "swamp_croc", "venom_king": "swamp_frog"},
  "_": "ステージとモンスターの表。stages の並び順がそのまま狩場の番号になる（入れ替えるだけで順番が変わる）。足し方は docs/hunter-3d/ADD_CONTENT.md。直したら python tools/check-world.py で点検する",
+ "medium": ["boar", "wolf", "forest_rabbit", "giant_frog", "cursed_knight", "camel", "cassowary", "wolverine", "okapi", "kangaroo"],
+ "guests": {
+  "boar": {"atk": 21, "def": 0, "ai": "dash", "spd": 4.4, "r": 1.05, "h": 2.3, "dash": 16, "reach": 2.7, "wind": 0.9, "heavy": true},
+  "wolf": {"atk": 23, "def": 0, "ai": "dash", "spd": 5.4, "r": 0.95, "h": 2.6, "dash": 14, "reach": 2.8, "wind": 0.75, "hop": true, "heavy": true},
+  "forest_rabbit": {"atk": 22, "def": 0, "ai": "dash", "spd": 5.2, "r": 1.05, "h": 2.6, "dash": 14, "reach": 2.7, "wind": 0.8, "hop": true, "heavy": true},
+  "giant_frog": {"atk": 23, "def": 0, "ai": "dash", "spd": 3.4, "r": 1.15, "h": 2.1, "dash": 13, "reach": 2.7, "wind": 0.95, "hop": true, "heavy": true}
+ },
  "stages": [
   {"key": "meadow", "name": "草原", "scene": "field-meadow.js", "bosses": ["meadow_bull", "boar", "rhino"], "mobs": ["slime", "field_rat", "wild_boar"]},
   {"key": "forest", "name": "緑風の森林", "scene": "field-forest.js", "bosses": ["wolf", "stag_beetle", "forest_rabbit"], "mobs": ["forest_wolf", "beetle", "worker_bee"]},
@@ -56,9 +63,9 @@
   "archer": {"hp": 92, "atk": 24, "def": 2, "look": "archer", "ai": "archer", "spd": 3, "r": 0.45, "h": 1.6, "wind": 0.95, "range": 14, "packSize": [1, 2], "reward": {"arrowhead": 2}},
   "wisp": {"hp": 70, "atk": 22, "def": 0, "look": "wisp", "ai": "archer", "spd": 3.4, "r": 0.4, "h": 0.7, "wind": 0.85, "range": 10, "fly": 1.1, "shot": {"color": 8048895, "ball": 0.17}, "packSize": [2, 2], "reward": {"soul_shard": 2}},
   "zombie": {"hp": 170, "atk": 26, "def": 2, "look": "zombie", "ai": "melee", "spd": 1.5, "r": 0.5, "h": 1.6, "wind": 0.9, "reach": 1.45, "drain": true, "packSize": [2, 3], "reward": {"rotten_cloth": 2}},
-  "cursed_knight": {"hp": 190, "atk": 30, "def": 10, "look": "cursed_knight", "ai": "melee", "spd": 2.2, "r": 0.6, "h": 1.8, "wind": 0.85, "reach": 1.9, "guard": true, "heavy": true, "packSize": [1, 1], "reward": {"cursed_iron": 2}},
+  "cursed_knight": {"hp": 380, "atk": 30, "def": 10, "look": "cursed_knight", "ai": "melee", "spd": 2.2, "r": 0.6, "h": 1.8, "wind": 0.85, "reach": 1.9, "guard": true, "heavy": true, "packSize": [1, 1], "reward": {"cursed_iron": 2}},
   "shaman": {"hp": 96, "atk": 26, "def": 2, "look": "shaman", "ai": "archer", "spd": 2.6, "r": 0.45, "h": 1.6, "wind": 1, "range": 13, "shot": {"color": 10115824, "ball": 0.2}, "packSize": [1, 1], "reward": {"curse_powder": 2}},
-  "camel": {"name": "ヒトコブラクダ", "hp": 190, "atk": 28, "def": 4, "look": "camel", "ai": "dash", "spd": 3.6, "r": 0.75, "h": 1.9, "wind": 0.85, "dash": 13, "reach": 1.6, "packSize": [1, 2], "reward": {"camel_hide": 2}},
+  "camel": {"name": "ヒトコブラクダ", "hp": 380, "atk": 28, "def": 4, "look": "camel", "ai": "dash", "spd": 3.6, "r": 0.75, "h": 1.9, "wind": 0.85, "dash": 13, "reach": 1.6, "heavy": true, "packSize": [1, 1], "reward": {"camel_hide": 2}},
   "meerkat": {"name": "ミーアキャット", "hp": 86, "atk": 24, "def": 1, "look": "meerkat", "ai": "melee", "spd": 5.6, "r": 0.35, "h": 0.8, "wind": 0.4, "reach": 1.05, "packSize": [2, 3], "reward": {"meerkat_claw": 2}},
   "locust": {"name": "サバクトビバッタ", "hp": 80, "atk": 25, "def": 2, "look": "locust", "ai": "dash", "spd": 4.8, "r": 0.42, "h": 0.7, "wind": 0.5, "dash": 15, "reach": 1.2, "fly": 1.0, "packSize": [2, 3], "reward": {"locust_leg": 2}},
   "hedgehog": {"name": "砂漠ハリネズミ", "hp": 120, "atk": 24, "def": 8, "look": "hedgehog", "ai": "archer", "spd": 2.6, "r": 0.5, "h": 0.7, "wind": 0.8, "range": 9, "guard": true, "shot": {"color": 14205066, "ball": 0.09}, "packSize": [1, 2], "reward": {"hedgehog_spine": 2}},
@@ -72,8 +79,8 @@
   "sea_slug": {"name": "ウミウシ", "hp": 150, "atk": 30, "def": 1, "look": "sea_slug", "ai": "spore", "spd": 1.7, "r": 0.5, "h": 0.6, "wind": 0.95, "cloud": 2.5, "puff": 16743112, "packSize": [1, 2], "reward": {"sea_slug_gel": 2}},
   "aardvark": {"name": "ツチブタ", "hp": 190, "atk": 32, "def": 3, "look": "aardvark", "ai": "melee", "spd": 3.2, "r": 0.6, "h": 1, "wind": 0.65, "reach": 1.5, "packSize": [1, 2], "reward": {"aardvark_claw": 2}},
   "echidna": {"name": "ハリモグラ", "hp": 160, "atk": 30, "def": 8, "look": "echidna", "ai": "archer", "spd": 2.4, "r": 0.5, "h": 0.7, "wind": 0.85, "range": 10, "guard": true, "shot": {"color": 15260848, "ball": 0.09}, "packSize": [1, 2], "reward": {"echidna_spine": 2}},
-  "okapi": {"name": "オカピ", "hp": 220, "atk": 34, "def": 3, "look": "okapi", "ai": "dash", "spd": 4.6, "r": 0.65, "h": 1.8, "wind": 0.7, "dash": 15, "reach": 1.6, "packSize": [1, 2], "reward": {"okapi_hide": 2}},
-  "kangaroo": {"name": "アカカンガルー", "hp": 210, "atk": 34, "def": 3, "look": "kangaroo", "ai": "hop", "spd": 3.4, "r": 0.6, "h": 1.6, "wind": 0.7, "slam": 2, "packSize": [1, 2], "reward": {"kangaroo_hide": 2}}
+  "okapi": {"name": "オカピ", "hp": 440, "atk": 34, "def": 3, "look": "okapi", "ai": "dash", "spd": 4.6, "r": 0.65, "h": 1.8, "wind": 0.7, "dash": 15, "reach": 1.6, "heavy": true, "packSize": [1, 1], "reward": {"okapi_hide": 2}},
+  "kangaroo": {"name": "アカカンガルー", "hp": 420, "atk": 34, "def": 3, "look": "kangaroo", "ai": "hop", "spd": 3.4, "r": 0.6, "h": 1.6, "wind": 0.7, "slam": 2, "heavy": true, "packSize": [1, 1], "reward": {"kangaroo_hide": 2}}
  },
  "materials": {
   "scorpion_pincer": {"name": "砂蠍の大ばさみ", "color": "#c88a4a", "desc": "岩もはさみ割る大きなはさみ。（砂漠・荒野）"},

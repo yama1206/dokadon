@@ -1,9 +1,9 @@
 import {BOSS_NAMES, BOSS_STATS} from './boss-names.js?v=0.130.0';
-import {STAGES, WORLD} from './world.js?v=0.130.0';
+import {STAGES, WORLD, sizeOf} from './world.js?v=0.146.0';
 import {addWorldGear, replaceMissing} from './world-gear.js?v=0.130.0';
-import {WEAPON_AILMENT} from './status-effects.js?v=0.145.0';
-import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.145.0';
-import {breakable} from './boss-parts.js?v=0.145.0';
+import {WEAPON_AILMENT} from './status-effects.js?v=0.146.0';
+import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.146.0';
+import {breakable} from './boss-parts.js?v=0.146.0';
 export {STAGES};
 import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 export const saveKey = 'kajutou3d_forge_v1';
@@ -328,7 +328,7 @@ const mobQuestReward = {
   ...Object.fromEntries(STAGES.flatMap(stage => stage.mobs.filter(mob => WORLD.mobs[mob]).map(mob => [mob, {money:stage.mobMoney, mats:WORLD.mobs[mob].reward}]))),
 };
 export const MOB_QUESTS = Object.fromEntries(STAGES.flatMap(stage => stage.mobs.map(mob => ['min_'+mob, {
-  id:'min_'+mob, stage:stage.n, mob, count:10, name:mobName(mob)+'の討伐',
+  id:'min_'+mob, stage:stage.n, mob, count:sizeOf(mob) === 'medium' ? 3 : 10, name:mobName(mob)+'の討伐',
   ...mobQuestReward[mob],
 }])));
 // 狩場の小型獣をまとめて退治（どの小型獣でも数える）
@@ -337,6 +337,10 @@ const mixedReward = {meadow:{money:420, mats:{boar_hide:2, slime_gel:2}}, forest
   ...Object.fromEntries(STAGES.filter(stage => stage.mix).map(stage => [stage.key, stage.mix]))};
 for (const stage of STAGES) if (stage.mobs.length) MOB_QUESTS['mix_'+stage.n] = {id:'mix_'+stage.n, stage:stage.n, mob:'any', count:10,
   name:stage.name+'の小型獣退治', ...mixedReward[stage.key]};
+// 倒す数：共闘では1人増えるごとに、小型獣は3体、中型獣は1体増える
+export const mobQuestNeed = (q, players = 1) => q.count+(sizeOf(q.mob) === 'medium' ? 1 : 3)*Math.max(0, players-1);
+// 倒すと数に入る相手。「どれでも」の依頼は小型獣だけ
+export const mobQuestPool = q => q.mob === 'any' ? STAGES[q.stage-1].mobs.filter(id => sizeOf(id) === 'small') : [q.mob];
 export const mobQuestTarget = q => q.mob === 'any' ? STAGES[q.stage-1].name+'の小型獣' : mobName(q.mob);
 export const mobMaterials = new Set(STAGES.flatMap(stage => stage.mobs.flatMap(mob =>
   Object.keys(mondan.dropTables[mondan.enemies[mondanId(mob)].table] || {}))));

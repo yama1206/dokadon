@@ -27,6 +27,11 @@
 1. `stages` の `mobs` に ID、`mobs` に1行。`ai` は melee（近づいて打つ）・dash（突進）・archer（弾）・hop（とびはね）・spore（まき散らす）。`packSize` は `[最少, 最多]` で、**最多は3まで**（りょうさんの指定）。`reward` の素材は `materials` か、もんだんの素材。
 2. 体は `mobm(ID, 名前, 形, 長さm, 軸)` で作り、`motions.quad_mob` などで動きを付ける。
 
+## 中型獣にする
+`data/world.json` の `medium` に ID を足すだけで、討伐所・獣生態録の分け方、体力（大型の枠なら0.6倍）、依頼の数（小型の枠なら3体）が変わる。小型の枠の物は `hp` を多め、`packSize` を `[1, 1]`、`heavy` を true にする。
+- 小型の枠（`mobs`）の中型獣は、同じ狩場の大型獣の狩りの途中にも自動で現れる。
+- 大型の枠（`bosses`）の物も途中に出すには、`guests` に1行と、`mob-guests.js` の `STRIKE` に近くの攻撃を1つ足す。
+
 ## ステージを足す
 1. 景色は `field-wild.js` が共通で作る。`stages` に `{"key", "name", "scene":"field-wild.js", "bosses", "mobs", "mobMoney", "mix"}` を足す。
 2. `wild-stages.js` の `WILD_MAPS` に地図、`WILD_LOOKS` に見た目を、同じ key で足す。似たステージを写して直すのが早い。

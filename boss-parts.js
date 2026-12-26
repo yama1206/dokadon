@@ -149,9 +149,9 @@ const MOB_MEAT = {
 export const mobMeat = (id, type) => (MOB_MEAT[id]?.[ORDER.indexOf(type)] ?? 100)/100;
 export const mobMeatRow = id => ORDER.map(type => mobMeat(id, type));
 const MOB_AILMENT = {
-  poison:'worker_bee poison_frog spore_mushroom scorpion zombie sea_slug', bleed:'forest_wolf leech piranha cave_bat ice_mantis hedgehog echidna',
+  poison:'giant_frog worker_bee poison_frog spore_mushroom scorpion zombie sea_slug', bleed:'boar wolf forest_wolf leech piranha cave_bat ice_mantis hedgehog echidna',
   para:'jellyfish eel cave_spider', soft:'beetle rock_shell crab', burn:'magma_beetle fire_wyvern molten_beast', chill:'snow_owl ice_seal ice_beetle snow_fox snow_monkey',
-  dark:'wisp cursed_knight nautilus civet', sleep:'shaman', mud:'slug slime', stun:'kangaroo',
+  dark:'wisp cursed_knight nautilus civet', sleep:'shaman', mud:'slug slime', stun:'forest_rabbit kangaroo',
 };
 const mobTable = Object.fromEntries(Object.entries(MOB_AILMENT).flatMap(([key, ids]) => ids.split(' ').map(id => [id, key])));
 export const mobAilment = id => mobTable[id] ? [mobTable[id], 40] : null;
