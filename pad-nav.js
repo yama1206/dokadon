@@ -87,9 +87,10 @@ export function createPadNav({root = () => document.body, back, start, tab, look
   const leave = () => { unmark(); hint.hidden = true; };
   for (const type of ['pointerdown', 'keydown']) addEventListener(type, leave, true);
 
-  function change(el, by) { // 選ぶ欄・つまみは左右で値を変える
+  function change(el, by, loop) { // 選ぶ欄・つまみは左右で値を変える。loop：最後まで行ったら最初に戻る
     if (el?.tagName === 'SELECT') {
       let i = el.selectedIndex; do i += by; while (el.options[i]?.disabled);
+      if (loop && !el.options[i]) i = [...el.options].findIndex(o => !o.disabled);
       if (el.options[i]) { el.selectedIndex = i; fire(el, 'input', 'change'); } return true;
     }
     if (el?.tagName === 'INPUT' && (el.type === 'range' || el.type === 'number')) { by > 0 ? el.stepUp() : el.stepDown(); fire(el, 'input', 'change'); return true; }
@@ -114,7 +115,7 @@ export function createPadNav({root = () => document.body, back, start, tab, look
   function press() {
     const el = current(); if (!el) return begin();
     if (typing(el)) return write(el);
-    if (el.tagName === 'SELECT' || el.type === 'range') return change(el, 1);
+    if (el.tagName === 'SELECT' || el.type === 'range') return change(el, 1, true); // 決定だけでも全部を選べるように
     el.click();
     const r = area(); if (r && !current()) begin(); else if (current()) focus(current());
   }
