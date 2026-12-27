@@ -52,6 +52,13 @@ body:has(#tc.on) #ver{right:auto;left:50%;transform:translateX(-50%);bottom:2px}
 .tb.down{background:#ffbe5080}
 .tb[hidden]{display:none}
 #ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#f0d8a0;font-size:20px;background:#1a120c}
+/* 読み込み中：右下を獣の足あとが歩く。3Dの準備で処理が詰まっても止まらないよう、動かすのは opacity だけにする */
+#ld-walk{position:absolute;right:calc(env(safe-area-inset-right,0px) + 26px);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;align-items:center;font-size:14px;letter-spacing:.08em}
+#ld-walk span{margin-right:14px}
+#ld-walk i{width:26px;height:26px;margin-right:-1px;opacity:0;will-change:opacity;transform:translateY(-9px) rotate(82deg);animation:ld-step 2.4s linear infinite;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='%23f0d8a0'%3E%3Cpath d='M16 15c4 0 8.5 5 8.5 9 0 3-2.3 4-4.5 4-1.6 0-2.6-.7-4-.7s-2.4.7-4 .7c-2.2 0-4.5-1-4.5-4 0-4 4.5-9 8.5-9z'/%3E%3Cellipse cx='5.5' cy='14' rx='2.7' ry='4' transform='rotate(-24 5.5 14)'/%3E%3Cellipse cx='12' cy='8' rx='2.9' ry='4.6' transform='rotate(-7 12 8)'/%3E%3Cellipse cx='20' cy='8' rx='2.9' ry='4.6' transform='rotate(7 20 8)'/%3E%3Cellipse cx='26.5' cy='14' rx='2.7' ry='4' transform='rotate(24 26.5 14)'/%3E%3C/svg%3E") center/contain no-repeat}
+#ld-walk i:nth-of-type(even){transform:translateY(9px) rotate(98deg)}
+#ld-walk i:nth-of-type(2){animation-delay:.25s}#ld-walk i:nth-of-type(3){animation-delay:.5s}#ld-walk i:nth-of-type(4){animation-delay:.75s}#ld-walk i:nth-of-type(5){animation-delay:1s}#ld-walk i:nth-of-type(6){animation-delay:1.25s}
+@keyframes ld-step{0%{opacity:0}5%,30%{opacity:1}60%,100%{opacity:0}}
 #pz{position:fixed;inset:0;display:none;align-items:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(90deg,#000b,#0005 62%,transparent)}
 #pause-panel{box-sizing:border-box;width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px;margin-left:clamp(0px,3vw,48px);padding:14px;color:#f0d8a0;background:linear-gradient(#29170fef,#140b08f5);border:1px solid #a77e46;border-radius:8px;box-shadow:0 12px 35px #0008}
 #eq{display:flex;min-height:0;flex-direction:column;gap:10px}
@@ -123,47 +130,47 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 <div><button type="button" data-boss-motion="idle" aria-pressed="true">待機</button><button type="button" data-boss-motion="walk" aria-pressed="false">歩行</button><button type="button" data-boss-motion="dash" aria-pressed="false">突進</button></div>
 <div><button type="button" data-boss-zoom=".8">拡大</button><button type="button" data-boss-zoom="1.25">縮小</button><a href="/#monster">工房に戻る</a></div>
 </section>
-<div id="ld">3Dの準備中…</div>
+<div id="ld"><div id="ld-walk" role="status" aria-label="読み込み中"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script src="game-content.js"></script>
 <script type="module">
 import * as THREE from 'three';
-import {SIZES, WORLD, sizeOf} from './world.js?v=0.157.0';
+import {SIZES, WORLD, sizeOf} from './world.js?v=0.158.0';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, wearSet, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
- completeMobQuest, markCleared, mobName, mobQuestTarget, mobQuestNeed, mobQuestPool, armorEffects, armorEffectRows} from './progression.js?v=0.157.0';
+ completeMobQuest, markCleared, mobName, mobQuestTarget, mobQuestNeed, mobQuestPool, armorEffects, armorEffectRows} from './progression.js?v=0.158.0';
 import {cameraText,readCamera,readGraphics,readHitArea,saveCamera,saveHitArea} from './game-settings.js?v=0.132.0';
-import {createHitEffects,surfacePoint} from './hit-effects.js?v=0.157.0';
-import {createStatusView} from './status-view.js?v=0.157.0';
-import {AILMENTS,Ailments,BEAST_DRAIN,BOSS_RULE,HUNTER_DRAIN,HUNTER_RULE,WEAPON_AILMENT,fromBits,isAilment} from './status-effects.js?v=0.157.0';
-import {ELEMENTS,attackElement,elementDamage,elementMeat,mobElement,mobElementMeat} from './elements.js?v=0.157.0';
-import {HIT_TYPES,TOUGH,WEAK,ZONES,attackAilment,bossSpheres,breakable,breakables,hitType,meatOf,mobAilment,mobMeat,partZone,usesArms,weakenPlan} from './boss-parts.js?v=0.157.0';
-import {createWounds} from './boss-wounds.js?v=0.157.0';
-import {createHitArea} from './hit-area.js?v=0.157.0';
-import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.157.0';
+import {createHitEffects,surfacePoint} from './hit-effects.js?v=0.158.0';
+import {createStatusView} from './status-view.js?v=0.158.0';
+import {AILMENTS,Ailments,BEAST_DRAIN,BOSS_RULE,HUNTER_DRAIN,HUNTER_RULE,WEAPON_AILMENT,fromBits,isAilment} from './status-effects.js?v=0.158.0';
+import {ELEMENTS,attackElement,elementDamage,elementMeat,mobElement,mobElementMeat} from './elements.js?v=0.158.0';
+import {HIT_TYPES,TOUGH,WEAK,ZONES,attackAilment,bossSpheres,breakable,breakables,hitType,meatOf,mobAilment,mobMeat,partZone,usesArms,weakenPlan} from './boss-parts.js?v=0.158.0';
+import {createWounds} from './boss-wounds.js?v=0.158.0';
+import {createHitArea} from './hit-area.js?v=0.158.0';
+import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.158.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.125.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.130.0';
-import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.157.0';
+import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.158.0';
 import {arena,hold} from './arena.js?v=0.94.0';
-import {BossEffects} from './boss-effects.js?v=0.157.0';
+import {BossEffects} from './boss-effects.js?v=0.158.0';
 import {audio,loadSounds,menuSounds,sfx,song,soundState,startAudio,volumeInputs} from './sound.js?v=0.131.0';
 import {createListener} from './listen.js?v=0.131.0';
 import {BOSS_NAMES,BOSS_STATS} from './boss-names.js?v=0.130.0';
 import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.82.0';
-import {BossTelegraph} from './boss-telegraph.js?v=0.157.0';
+import {BossTelegraph} from './boss-telegraph.js?v=0.158.0';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import {backwardLegs,stepLeg} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.157.0';
-import { PALM, createHunterMotionPlayer, gaitStride, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.157.0';
-import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.157.0';
-import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.157.0';
-import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.157.0';
-import {activePad,createPadNav,inShell,padDown,padStick,runPadNav} from './pad-nav.js?v=0.157.0';
-import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.157.0';
-import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.157.0';
+import {backwardLegs,stepLeg} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.158.0';
+import { PALM, createHunterMotionPlayer, gaitStride, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.158.0';
+import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.158.0';
+import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.158.0';
+import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.158.0';
+import {activePad,createPadNav,inShell,padDown,padStick,runPadNav} from './pad-nav.js?v=0.158.0';
+import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.158.0';
+import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.158.0';
 import {facetGeometry,hornGeometry} from './lib/jsm/kajutou/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
-import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.157.0';
-const T=THREE,VER='0.157.0',$=id=>document.getElementById(id);
+import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.158.0';
+const T=THREE,VER='0.158.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -187,11 +194,11 @@ const VILLAGE=params.has('village')&&!online&&!mockMode, FROM_VILLAGE=params.get
 function villageURL(){const q=new URLSearchParams({village:'guild',v:VER});for(const key of ['netfast','netdebug','quality','sex'])if(params.has(key))q.set(key,params.get(key));if(online&&FROM_VILLAGE){q.set('room',{host:'host',guest:'guest',lhost:'lhost',lguest:'lguest'}[mode]);q.set('code',params.get('code'))}return 'hunt3d.html?'+q}
 let room;
 if(online){
- $('ld').textContent='共闘部屋に接続中…';
+ const joining=document.createElement('span');joining.textContent='共闘部屋に接続中';$('ld-walk').prepend(joining);
  try{
   const {createPeerRoom}=await import('./peer-battle.js?v='+VER);
   room=await createPeerRoom(mode,params.get('code'),params.get('enemy')||'meadow_bull',{retry:params.get('from')==='village'?(mode.endsWith('host')?15:30):0});
-  addEventListener('pagehide',()=>room.close(),{once:true});
+  addEventListener('pagehide',()=>room.close(),{once:true});joining.remove();
  }catch(error){
   $('ld').textContent=error.message+' ';
   const back=document.createElement('a');back.href='index.html';back.textContent='タイトルに戻る';$('ld').append(back);
@@ -853,7 +860,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  }catch(error){if(STUDIO_FIT)throw error;console.warn('防具画像一覧を取得できません',error)}
  const active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
  if(!STUDIO_FIT){
-  const api=await import('./lib/jsm/kajutou/wardrobe.js?v=0.157.0');
+  const api=await import('./lib/jsm/kajutou/wardrobe.js?v=0.158.0');
   const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
   const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,wearSet(armorRecipe(next[k],k))])),{appearance});
   try{
@@ -2370,7 +2377,7 @@ async function loadRemoteBody(model,id,look,key){
  const data=model.userData;
  data.loading=true;data.lookKey=key;
  try{
-  const [mate,{animate}]=await Promise.all([dressRemoteHunter(look,id),import('./lib/jsm/kajutou/wardrobe-motion.js?v=0.157.0')]);
+  const [mate,{animate}]=await Promise.all([dressRemoteHunter(look,id),import('./lib/jsm/kajutou/wardrobe-motion.js?v=0.158.0')]);
   if(remoteHunters.get(id)!==model){mate.dispose();return}
   data.mate?.dispose();data.mate=mate;model.add(mate.o);
   model.children[0].visible=false;
