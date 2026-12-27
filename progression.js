@@ -1,9 +1,9 @@
 import {BOSS_NAMES, BOSS_STATS} from './boss-names.js?v=0.130.0';
-import {STAGES, WORLD, sizeOf} from './world.js?v=0.160.0';
+import {STAGES, WORLD, sizeOf} from './world.js?v=0.161.0';
 import {addWorldGear, replaceMissing} from './world-gear.js?v=0.130.0';
-import {WEAPON_AILMENT} from './status-effects.js?v=0.160.0';
-import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.160.0';
-import {breakable} from './boss-parts.js?v=0.160.0';
+import {WEAPON_AILMENT} from './status-effects.js?v=0.161.0';
+import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.161.0';
+import {breakable} from './boss-parts.js?v=0.161.0';
 export {STAGES};
 import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 export const saveKey = 'kajutou3d_forge_v1';
@@ -32,6 +32,7 @@ export const bosses = catalog;
 export const materials = {...mondan.materials, ...gear.extraMaterials,
   ...Object.assign({}, ...Object.values(catalog).map(boss => boss.newMaterials))};
 export const weaponTypes = gear.weaponTypes;
+for (const type of ['sword', 'dual']) weaponTypes[type].range *= 1.5; // 片手剣と双剣は、もんだんの1.5倍まで届く
 export const armorSlots = {head:'頭', body:'胴', arm:'腕', waist:'腰', leg:'脚'};
 const modelSets = {
   bull:'bull', wolf:'wolf', boar:'boar', stag:'stag_beetle', toad:'swamp_frog', rabbit:'forest_rabbit',
