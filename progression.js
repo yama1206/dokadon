@@ -1,9 +1,9 @@
 import {BOSS_NAMES, BOSS_STATS} from './boss-names.js?v=0.130.0';
-import {STAGES, WORLD, sizeOf} from './world.js?v=0.156.0';
+import {STAGES, WORLD, sizeOf} from './world.js?v=0.157.0';
 import {addWorldGear, replaceMissing} from './world-gear.js?v=0.130.0';
-import {WEAPON_AILMENT} from './status-effects.js?v=0.156.0';
-import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.156.0';
-import {breakable} from './boss-parts.js?v=0.156.0';
+import {WEAPON_AILMENT} from './status-effects.js?v=0.157.0';
+import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.157.0';
+import {breakable} from './boss-parts.js?v=0.157.0';
 export {STAGES};
 import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 export const saveKey = 'kajutou3d_forge_v1';
@@ -39,6 +39,7 @@ const modelSets = {
   aqua:'sea_dragon', centi:'centipede', grados:'crystal_king', mole:'mole', felg:'felgnas',
   serpent:'crimson_serpent', dragon:'volcano_dragon', wyv:'frost_wyvern',
   croc:'swamp_croc', ape:'ice_ape', mammoth:'eternal_beast', onry:'yomi_samurai', abyss:'abyss_spider',
+  armd:'armadillo', hana:'flower_dragon', yado:'hermit_crab', kama:'kama_mantis', sanshou:'salamander',
 };
 const legacyRecipes = new Map(Object.values(bosses).flatMap(boss =>
   boss.recipes.map(recipe => [recipe.id, {...recipe, modelSet:boss.set}])));
@@ -302,13 +303,16 @@ export function toggleTestMode() {
   try { on ? localStorage.setItem('kajutou_test','1') : localStorage.removeItem('kajutou_test'); } catch {}
   return on;
 }
+// 次の狩場が開くまでに狩る数（open）。大型の枠の獣を後から足しても、前に開いた狩場が閉じないようにする
+export const stageNeed = stage => Math.min(stage.open ?? stage.bosses.length, stage.bosses.length);
 export function stageOpen(n, state = progress()) {
   if (n <= 1 || testMode()) return true;
   const before = STAGES[n-2];
-  return Boolean(before) && before.bosses.every(id => state.cleared[id]);
+  return Boolean(before) && stageCleared(n-1, state);
 }
 export function stageCleared(n, state = progress()) {
-  return STAGES[n-1]?.bosses.every(id => state.cleared[id]) || false;
+  const stage = STAGES[n-1];
+  return Boolean(stage) && stage.bosses.filter(id => state.cleared[id]).length >= stageNeed(stage);
 }
 export function markCleared(id) {
   return change(state => { state.cleared[id] = (state.cleared[id] || 0) + 1; });
@@ -324,8 +328,8 @@ const mobQuestReward = {
   spore_mushroom:{money:300, mats:{poison_spore:2}},
   water_lizard:{money:360, mats:{water_scale:2}}, piranha:{money:360, mats:{piranha_tooth:2}}, jellyfish:{money:360, mats:{jelly_gel:2}},
   crab:{money:360, mats:{crab_shell:2}}, eel:{money:360, mats:{eel_sac:2}},
-  // ステージ5から先は data/world.json（stages の mobMoney と mobs の reward）
-  ...Object.fromEntries(STAGES.flatMap(stage => stage.mobs.filter(mob => WORLD.mobs[mob]).map(mob => [mob, {money:stage.mobMoney, mats:WORLD.mobs[mob].reward}]))),
+  // ほかは data/world.json（stages の mobMoney と mobs の reward）
+  ...Object.fromEntries(STAGES.flatMap(stage => stage.mobs.filter(mob => WORLD.mobs[mob]).map(mob => [mob, {money:WORLD.mobs[mob].money ?? stage.mobMoney, mats:WORLD.mobs[mob].reward}]))),
 };
 export const MOB_QUESTS = Object.fromEntries(STAGES.flatMap(stage => stage.mobs.map(mob => ['min_'+mob, {
   id:'min_'+mob, stage:stage.n, mob, count:sizeOf(mob) === 'medium' ? 3 : 10, name:mobName(mob)+'の討伐',
@@ -374,11 +378,13 @@ export function completeMobQuest(id) {
 export const MOB_GEAR = [
   {stage:1, name:'草原の小型獣素材', items:['cloth_cap','cloth','cloth_gloves','cloth_belt','cloth_boots','goblin_cap','goblin_vest','goblin_gloves','goblin_belt','goblin_boots',
     'leather_cap','leather_vest','leather_gloves','leather_belt','leather_boots','goblin_bow','hunter_sword']},
+  {stage:1, name:'大鎌蟷螂の素材', items:['kama_head','kama_body','kama_arms','kama_waist','kama_legs','kama_sword']},
   {stage:2, name:'森林の小型獣素材', items:['beast_hood','beast_vest','beast_gloves','beast_belt','beast_boots',
     'beetle_helm','beetle_vambrace','beetle_greaves','beast_lance','beast_db','beetle_gs','beetle_hammer',
     'bee_sword','bee_gs','bee_tachi','bee_dual','bee_hammer','bee_lance','bee_bow']},
   {stage:3, name:'沼地の小型獣素材', items:['frog_hood','frog_vest','frog_gloves','frog_belt','frog_boots',
     'frog_lance']},
+  {stage:3, name:'大山椒魚の素材', items:['sanshou_helm','sanshou_mail','sanshou_vambrace','sanshou_faulds','sanshou_greaves','sanshou_bow','sanshou_dual']},
 ];
 // 禍獣討伐録にまだいない大型獣の素材を使うレシピは、同じ狩場の小型獣素材に置きかえる
 const mobCost = {
@@ -386,11 +392,12 @@ const mobCost = {
   beast_vest:{beast_hide:3, poison_spore:1}, beast_belt:{beast_hide:2, poison_spore:1},
   beetle_helm:{hard_shell:2, slime_gel:1}, beetle_vambrace:{hard_shell:2, scrap_iron:1},
   frog_lance:{toxic_gland:4}, frog_vest:{toxic_gland:3, swamp_moss:1}, frog_belt:{toxic_gland:1, swamp_moss:2}, // 毒袋（膨張体の素材）は手に入らない
+  venom_helm:{venom_shell:2, venom_king_fang:1}, venom_mail:{venom_shell:3, toxic_gland:2}, venom_faulds:{venom_shell:2, venom_king_fang:1, toxic_gland:1},
 };
 for (const [id, cost] of Object.entries(mobCost)) if (all.has(id)) all.get(id).cost = cost;
 // ゴブリンと屍人（りょうさん決定で削除）が出ない間は、その素材を同じ狩場の小型獣の素材に読みかえる（狩場に戻せば元のレシピに戻る）
 const lives = mob => STAGES.some(stage => stage.mobs.includes(mob));
-const standIn = {...(lives('goblin') ? {} : {goblin_hide:'boar_hide', goblin_string:'herb', scrap_iron:'slime_gel'}), ...(lives('zombie') ? {} : {rotten_cloth:'old_bone'})};
+const standIn = {slime_gel__mud_whale:'slime_gel', ...(lives('goblin') ? {} : {goblin_hide:'boar_hide', goblin_string:'herb', scrap_iron:'slime_gel'}), ...(lives('zombie') ? {} : {rotten_cloth:'old_bone'})};
 for (const item of all.values()) {
   if (!item.cost || !Object.keys(item.cost).some(id => standIn[id])) continue;
   const cost = {};

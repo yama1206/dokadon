@@ -1,7 +1,7 @@
 // ===== 属性攻撃：火・水・雷・氷・冥 =====
 // 属性は「当たったその瞬間に足されるダメージ」。時間をかけて効く状態異常（status-effects.js）とは別の物。
 // 効きやすさは獣ごとの表に、部位の倍率を掛ける。数値はすべて試し（docs/GAME_DESIGN.md の9）。
-import {breakable} from './boss-parts.js?v=0.156.0';
+import {breakable} from './boss-parts.js?v=0.157.0';
 
 export const ELEMENTS = {
   fire:{name:'火', color:0xff6a20, css:'#ff9a5c'}, water:{name:'水', color:0x3f9cff, css:'#7cc0ff'}, thunder:{name:'雷', color:0xffe040, css:'#ffe85c'},
@@ -22,6 +22,8 @@ const HIDE = {
   yomi_samurai:[130, 90, 110, 75, 20], abyss_spider:[130, 100, 95, 115, 50], bone_dragon:[130, 85, 95, 60, 20],
   giant_scorpion:[60, 120, 95, 130, 100], sidewinder:[65, 110, 95, 135, 100], cassowary:[110, 85, 130, 115, 120], wolverine:[130, 95, 110, 60, 115],
   marlin:[105, 40, 20, 130, 110], manta:[95, 30, 135, 110, 105], anteater:[130, 100, 105, 115, 120], musk_ox:[130, 90, 115, 45, 30],
+  armadillo:[95, 120, 80, 125, 100], flower_dragon:[135, 45, 95, 120, 85], hermit_crab:[95, 50, 130, 115, 100], venomKing:[130, 60, 105, 120, 90],
+  dune_horn:[60, 130, 80, 125, 100], pangolin:[100, 125, 75, 120, 100], stone_lion:[70, 130, 85, 105, 60], plumed_serpent:[110, 40, 125, 130, 90], griffon:[115, 90, 25, 130, 105], basilisk:[110, 95, 105, 130, 25],
 };
 // 部位の倍率：やわらかい首や翼はよく通り、足先や尻尾は通りにくい
 const ZONE = {head:1.05, neck:1.15, body:1, arm:.85, leg:.85, tail:.8, wing:1.1};
@@ -36,8 +38,8 @@ export function elementMeat(id, zone, element, broken = []) {
 const MOB_KIND = {
   fur:[[125, 100, 110, 85, 100], 'field_rat wild_boar forest_wolf cave_bat camel meerkat hedgehog tapir civet aardvark echidna okapi kangaroo'],
   bird:[[115, 85, 130, 105, 105], 'toucan albatross'],
-  insect:[[130, 95, 100, 125, 95], 'beetle worker_bee cave_spider locust'],
-  damp:[[115, 50, 120, 130, 90], 'slime poison_frog leech slug'],
+  insect:[[130, 95, 100, 125, 95], 'beetle worker_bee cave_spider locust kama_mantis'],
+  damp:[[115, 50, 120, 130, 90], 'slime poison_frog leech slug salamander'],
   fungus:[[135, 50, 90, 115, 70], 'spore_mushroom'],
   sea:[[95, 40, 130, 110, 105], 'water_lizard piranha jellyfish crab flying_fish nautilus sea_slug'],
   volt:[[110, 60, 20, 125, 100], 'eel'],
@@ -58,7 +60,7 @@ export const elementDamage = (value, base, meat) => value*.16*Math.sqrt(Math.max
 const ATTACK = [[/^(fire|lava)/, 'fire'], [/^(water|splash|tsunami)/, 'water'], [/^thunder/, 'thunder'], [/^ic/, 'ice'], [/^dark/, 'mei']];
 export const attackElement = fx => fx && ATTACK.find(([pattern]) => pattern.test(fx))?.[1] || null;
 export const bossElements = moves => [...new Set(moves.map(move => attackElement(move.fx)).filter(Boolean))];
-const MOB_ATTACK = {fire_wyvern:'fire', magma_beetle:'fire', molten_beast:'fire', water_lizard:'water', jellyfish:'thunder', eel:'thunder',
+const MOB_ATTACK = {fire_wyvern:'fire', magma_beetle:'fire', molten_beast:'fire', water_lizard:'water', jellyfish:'thunder', eel:'thunder', salamander:'water',
   snow_owl:'ice', ice_seal:'ice', snow_fox:'ice', ice_beetle:'ice', snow_monkey:'ice', wisp:'mei', cursed_knight:'mei', shaman:'mei'};
 export const mobElement = id => MOB_ATTACK[id] || null;
 
@@ -80,9 +82,11 @@ export const BEAST_POWER = {
   yomi_samurai:['mei', 'bleed'], abyss_spider:[null, 'para'], bone_dragon:['mei', null],
   giant_scorpion:[null, 'poison'], sidewinder:[null, 'poison'], cassowary:[null, 'bleed'], wolverine:[null, 'soft'],
   marlin:['thunder', 'bleed'], manta:['water', null], anteater:[null, 'bleed'], musk_ox:['mei', 'poison'],
+  armadillo:[null, 'soft'], flower_dragon:[null, 'poison'], hermit_crab:[null, 'soft'], venomKing:[null, 'poison'], kama_mantis:[null, 'bleed'], salamander:['water', null],
+  dune_horn:[null, 'stun'], pangolin:[null, 'bleed'], stone_lion:[null, 'stun'], plumed_serpent:['water', null], griffon:['thunder', null], basilisk:['mei', 'para'],
   // まだ狩りに出ない獣
-  hydra:[null, 'poison'], venomKing:[null, 'poison'], mireGiant:[null, 'mud'], salamander:['water', null], mud_whale:[null, 'mud'], queen_bee:[null, 'poison'],
-  gale_bird:[null, null], rock_lizard:[null, 'bleed'], kama_mantis:[null, 'bleed'], armadillo:[null, 'soft'], flower_dragon:[null, 'poison'], hermit_crab:[null, 'soft'],
+  hydra:[null, 'poison'], mireGiant:[null, 'mud'], mud_whale:[null, 'mud'], queen_bee:[null, 'poison'],
+  gale_bird:[null, null], rock_lizard:[null, 'bleed'],
   twin_shark:['water', 'bleed'], mola_fish:['water', null], deep_octopus:[null, 'dark'], giantWorm:[null, 'mud'], quake_dragon:[null, 'stun'], scarab:[null, 'soft'],
   crystal_scorpion:[null, 'poison'], giant_bat:[null, 'bleed'], fire_phoenix:['fire', null], fire_griffon:['fire', null],
   ice_bear:['ice', null], ice_unicorn:['ice', null], ice_deer:['ice', null], frost_cat:['ice', 'bleed'],

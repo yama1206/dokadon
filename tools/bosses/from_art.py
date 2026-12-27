@@ -118,7 +118,10 @@ def paint(V, F, N, UV, folder, size, rig):
         depth = np.full((S, S), -1e9); yy, xx = np.where(seen) # いちばん手前の面だけに塗る
         rng = np.random.default_rng(0); area = np.linalg.norm(np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]]), axis=1); pick = rng.choice(len(F), 2_000_000, p=area/area.sum()); r = rng.random((len(pick), 2)); r[r.sum(1) > 1] = 1-r[r.sum(1) > 1]
         Q = V[F[pick, 0]]+(V[F[pick, 1]]-V[F[pick, 0]])*r[:, :1]+(V[F[pick, 2]]-V[F[pick, 0]])*r[:, 1:]; q = np.rint(at(Q)).astype(int).clip(0, S-1); np.maximum.at(depth, (q[:, 1], q[:, 0]), Q@look); depth = nd.maximum_filter(depth, 3)
-        p = at(X); i = np.rint(p).astype(int).clip(0, S-1); clear = np.clip(1.6-(depth[i[:, 1], i[:, 0]]-X@look)/(span*.008), 0, 1)
+        p = at(X)
+        for only, z, *box in rig.get('fold', []): # 絵では手前のえり飾りなどに隠れている所に、z で折り返した先（すぐ後ろの体）の絵を使う：[絵, 折り返す z, |x| の下限, 上限, y の下限, 上限, z の下限, 上限]
+            if only == src: lo, hi = np.array(box, float).reshape(3, 2).T; q = np.column_stack([abs(X[:, 0]), X[:, 1:]]); hit = ((q >= lo) & (q <= hi)).all(1); Y = X[hit].copy(); Y[:, 2] = 2*z-Y[:, 2]; p[hit] = at(Y)
+        here = np.rint(at(X)).astype(int).clip(0, S-1); clear = np.clip(1.6-(depth[here[:, 1], here[:, 0]]-X@look)/(span*.008), 0, 1)
         inside = nd.distance_transform_edt(ink); near = im[tuple(nd.distance_transform_edt(~ink | (inside < np.minimum(5, .6*nd.maximum_filter(inside, 15))), return_distances=False, return_indices=True))] # 輪郭の線と背景は使わない
         d = [nd.map_coordinates(m, [p[:, 1], p[:, 0]], order=1, mode='nearest') for m in move]; where = [p[:, 1]+d[0], p[:, 0]+d[1]]
         low = rig.get('facing', {}).get(src, .12) # これより横や上を向いた面には、この絵を使わない
@@ -136,6 +139,8 @@ def paint(V, F, N, UV, folder, size, rig):
     if need.any():
         key = np.column_stack([X, n*span*.06]); have = np.where(ok)[0][::3]; far, j = cKDTree(key[have]).query(key[need], k=8, workers=-1); w = 1/(far+span*.004)**2
         col[need] = (col[have][j]*w[..., None]).sum(1)/w.sum(1, keepdims=True)
+    for face, *rgb, x0, x1, y0, y1, z0, z1 in rig.get('tint', []): # あごの下など、どの絵にも写らず、となりの羽や花の色で埋まってしまう所を、決めた色で塗る。face より前を向いた面は、絵から塗れていても塗り直す（2 なら塗り直さない）：[face, 赤, 緑, 青, |x| の下限, 上限, y の下限, 上限, z の下限, 上限]
+        q = np.column_stack([abs(X[:, 0]), X[:, 1:]]); col[(need | (n[:, 2] > face)) & ((q >= [x0, y0, z0]) & (q <= [x1, y1, z1])).all(1)] = rgb
     for r, x, y, z, *kind in rig.get('tusk', []): # 牙や水晶など細い所と、体の色が互いに写り込んだら塗り直す。半径 r の玉が入らない所を細いと見る（0 なら範囲の全部）
         box = np.where((abs(X[:, 0]) >= x) & (X[:, 1] > y) & (X[:, 2] > z) & (X[:, 1] < (kind[1:2] or [99])[0]) & (X[:, 2] < (kind[2:] or [99])[0]))[0]; thin = ~thick(V, F, r)(X[box]-n[box]*r*.3) if r else np.ones(len(box), bool); c = col[box]
         own = c[:, 1] > 105 if kind else c[:, 0] > c[:, 2]; good = thin & own & (c[:, 1] > kind[0] if kind else c[:, 0] > 130) # kind＝[緑の明るさ, y の上限, z の上限] があれば氷の色、なければ象牙の色

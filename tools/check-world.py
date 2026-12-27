@@ -51,6 +51,9 @@ for id, m in W['mobs'].items():
     for key in ('hp', 'atk', 'def', 'ai', 'spd', 'r', 'h', 'wind', 'packSize', 'reward'): need(key in m, f'小型獣 {id}：{key} がない')
     need(m['packSize'][1] <= 3, f'小型獣 {id}：群れは3体まで（りょうさんの指定）'); need(m['ai'] in ('melee', 'dash', 'archer', 'hop', 'spore'), f'小型獣 {id}：動き方 {m["ai"]} は使えない')
     for mat in m['reward']: need(mat in materials, f'小型獣 {id}：素材 {mat} がない')
+for n, stage in enumerate(W['stages'], 1): # どの狩場にも、小型2・中型2・大型3種以上（りょうさんの決定）
+    here = stage['bosses']+stage['mobs']; medium = sum(id in W['medium'] for id in here); large = sum(id not in W['medium'] for id in stage['bosses'])
+    for name, has, least in (('小型獣', len(here)-medium-large, 2), ('中型獣', medium, 2), ('大型獣', large, 3)): need(has >= least, f'ステージ{n} {stage["key"]}：{name}が{has}種（{least}種以上）')
 for id in W['medium']: need(id in seen, f'中型獣 {id}：どのステージにもいない')
 for id, g in W['guests'].items():
     need(id in W['medium'], f'途中で現れる中型獣 {id}：medium に書かれていない'); [need(key in g, f'途中で現れる中型獣 {id}：{key} がない') for key in ('atk', 'def', 'ai', 'spd', 'r', 'h', 'dash', 'reach', 'wind')]
