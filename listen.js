@@ -1,12 +1,12 @@
 // 見えている様子から音と曲を鳴らす：足音・武器・獣の声・BGM。
 // 姿勢や位置を読むだけなので、共闘で部屋の主でも仲間でも同じ音になり、戦いの計算や通信には触らない
-import {ear, hum, loadSong, loadSounds, sfx, song} from './sound.js?v=0.131.0';
+import {ear, hum, loadSong, loadSounds, sfx, song} from './sound.js?v=0.160.0';
 
 const VILLAGE_SONG = 'otogi4';
 // 狩場ごとの [歩き回る時の曲, 大型獣と戦う時の曲, まわりの音]
 const STAGE_SONGS = {
-  1:['michikusa3', 'kengeki', 'forest'], 2:['shizima4', 'ametsuchi', 'forest'], 3:['oboro', 'amenoshita2', 'water'], 4:['minamo2', 'amenoshita3', 'water'],
-  5:['lost_place6', 'kengeki'], 6:['climbing', 'epicbattle_j', 'fire'], 7:['morning_snowfields', 'amenoshita3', 'wind'], 8:['tatari', 'thunderclap'],
+  1:['spirit_steeds', 'kengeki', 'forest'], 2:['endless_woods', 'ametsuchi', 'forest'], 3:['misty_hollow', 'amenoshita2', 'water'], 4:['limpid_water', 'amenoshita3', 'water'],
+  5:['black_crystal', 'kengeki'], 6:['overworld_folk', 'epicbattle_j', 'fire'], 7:['morning_snowfields', 'amenoshita3', 'wind'], 8:['foreboding', 'thunderclap'],
   9:['desert6', 'raid_ethnic', 'wind'], 10:['legacy_ruins', 'ametsuchi', 'forest'], 11:['ancient_gust', 'epicbattle_j', 'wind'], 12:['depthborn', 'epicbattle_deity', 'wind'],
 };
 // 小型獣：[声, 高さ]。1より小さいと低い声
