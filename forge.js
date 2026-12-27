@@ -1,13 +1,13 @@
 // ===== 鍛冶処：モンハンの加工屋のように、一覧・見た目・性能・素材を1つの画面で見て作る =====
-// 元になったモンスターの素材を一度も手に入れていない装備は出さない（素材を使い切っても、記録が残るので消えない）。
-import {sfx} from './sound.js?v=0.164.0';
+// 元になったモンスターの素材を、その装備に使う分だけ全種類手に入れるまで、装備を出さない（素材を使い切っても、記録が残るので消えない）。
+import {sfx} from './sound.js?v=0.165.0';
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
 import {MOB_GEAR, armorEffectRows, armorResist, resistText, setBonuses, skillText, equipment, allEquipment, armorRecipe, armorSlots, bosses, canForge, currentWeapon, equipArmor,
-  equipWeapon, forge, materials, mobMaterials, progress, weaponTypes} from './progression.js?v=0.164.0';
+  equipWeapon, forge, foundKey, materials, mobMaterials, progress, weaponTypes} from './progression.js?v=0.165.0';
 
-import {AILMENTS} from './status-effects.js?v=0.164.0';
-import {ELEMENTS} from './elements.js?v=0.164.0';
-import {HIT_TYPES, hitType} from './boss-parts.js?v=0.164.0';
+import {AILMENTS} from './status-effects.js?v=0.165.0';
+import {ELEMENTS} from './elements.js?v=0.165.0';
+import {HIT_TYPES, hitType} from './boss-parts.js?v=0.165.0';
 
 // 武器の状態異常の名前（なければ空）
 const ailment = item => item?.status ? AILMENTS[item.status.k].name : '';
@@ -23,14 +23,14 @@ const ICON = {
   waist:svg('M4 5h16v4l2 10-6 2-4-9-4 9-6-2L4 9z'), leg:svg('M7 2h8v12l6 4v4H7z'),
 };
 const BOSS = {...BOSS_NAMES, meadow_bull:'暴角獣', stag_beetle:'大顎クワガタ', forest_rabbit:'跳ね兎'};
-// 小型獣・中型獣の装備：[名前, 元になった獣の素材]。いっしょに使うほかの獣の素材だけでは、鍛冶処に出さない（布は薬草、ゴブリンと革は猪の毛皮が元）
+// 小型獣・中型獣の装備：[名前, 元になった獣の素材, 獣]。獣を書いた組は、同じ素材をほかの獣も落とすので、その獣から手に入れた時だけ数える。いっしょに使うほかの獣の素材だけでは、鍛冶処に出さない（布は薬草、ゴブリンと革は猪の毛皮が元）
 const MOB = {
   cloth:['布', ['herb']], leather:['革', ['boar_hide']], goblin:['ゴブリン', ['boar_hide']], hunter:['狩人', ['boar_hide']],
-  beast:['獣', ['beast_hide', 'beast_fang']], beetle:['甲虫', ['hard_shell']], bee:['蜂', ['poison_spore']], frog:['カエル', ['toxic_gland']],
+  beast:['獣', ['beast_hide', 'beast_fang']], beetle:['甲虫', ['hard_shell'], 'beetle'], bee:['蜂', ['poison_spore'], 'worker_bee'], frog:['カエル', ['toxic_gland'], 'poison_frog'],
   kama:['大鎌蟷螂', ['kama_scythe', 'cave_fang__kama_mantis', 'crystal_shard__kama_mantis']], sanshou:['大山椒魚', ['sanshou_hide', 'sanshou_mucus']],
 };
 
-// 装備をモンスターごとにまとめる。signs：どれか1つでも手に入れたら、その組を出す素材（大型獣は、そのモンスターだけが落とす物）
+// 装備をモンスターごとにまとめる。signs：元になった獣の素材。装備の材料にある分を全部手に入れたら出す（大型獣は、そのモンスターだけが落とす物）
 const groups = [{id:'iron', name:'鉄', items:[], signs:[]}];
 const shared = {};
 for (const boss of Object.values(bosses)) for (const id of boss.materials) shared[id] = (shared[id] || 0)+1;
@@ -44,7 +44,7 @@ for (const id of MOB_GEAR.flatMap(g => g.items)) {
   const item = equipment(id); if (!item || placed.has(id)) continue;
   const series = id.split('_')[0], key = MOB[series] ? series : 'hunter';
   let group = groups.find(g => g.id === 'mob_'+key);
-  if (!group) groups.push(group = {id:'mob_'+key, name:MOB[key][0], items:[], signs:MOB[key][1]});
+  if (!group) groups.push(group = {id:'mob_'+key, name:MOB[key][0], items:[], signs:MOB[key][1], from:MOB[key][2]});
   group.items.push(item); placed.add(id);
 }
 // ほかの装備は、持っている時だけ「そのほか」に出す
@@ -53,12 +53,13 @@ const rest = {id:'rest', name:'そのほか', items:[], signs:[]};
 for (const item of allEquipment) if (!placed.has(item.id) && !/^(stone_|iron_blade$)/.test(item.id)) (/^iron_/.test(item.id) && item.slot === 'weapon' ? groups[0] : rest).items.push(item);
 groups.push(rest);
 const met = (state, id) => Object.hasOwn(state.materials, id);
-const known = (state, group) => group.signs.some(id => met(state, id));
+const known = (state, group, item) => {
+  const own = Object.keys(item.cost || {}).filter(id => group.signs.includes(id));
+  return own.length > 0 && own.every(id => group.from ? state.found[foundKey(group.from, id)] : met(state, id));
+};
 // いま見せてよい装備
-export const visibleItems = (state = progress()) => groups.map(group => {
-  const open = known(state, group);
-  return {...group, items:group.items.filter(item => state.crafted[item.id] || open && item.cost)};
-}).filter(group => group.items.length);
+export const visibleItems = (state = progress()) => groups.map(group =>
+  ({...group, items:group.items.filter(item => state.crafted[item.id] || known(state, group, item))})).filter(group => group.items.length);
 
 const CSS = `
 #vpanel .vp.wide{width:min(1040px,100%);height:min(680px,100%)}
@@ -199,7 +200,7 @@ export function mount(host) {
   root.addEventListener('focusin', event => { const id = event.target.dataset?.item; if (id) select(id); });
   kind = currentWeapon(progress()).type || 'greatsword'; chosen = null; only = false;
   setKind(kind); rowOf(chosen)?.focus({preventScroll:true});
-  import('./forge-view.js?v=0.164.0').then(({forgeView}) => {
+  import('./forge-view.js?v=0.165.0').then(({forgeView}) => {
     if (mine !== serial || !root) return;
     view = forgeView(root.querySelector('.look canvas'), root.querySelector('.look i')); if (chosen) view.show(equipment(chosen), progress());
   }).catch(error => console.warn('見た目を出せません', error));

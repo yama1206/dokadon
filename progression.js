@@ -1,9 +1,9 @@
 import {BOSS_NAMES, BOSS_STATS} from './boss-names.js?v=0.130.0';
-import {STAGES, WORLD, sizeOf} from './world.js?v=0.164.0';
+import {STAGES, WORLD, sizeOf} from './world.js?v=0.165.0';
 import {addWorldGear, replaceMissing} from './world-gear.js?v=0.130.0';
-import {WEAPON_AILMENT} from './status-effects.js?v=0.164.0';
-import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.164.0';
-import {breakable} from './boss-parts.js?v=0.164.0';
+import {WEAPON_AILMENT} from './status-effects.js?v=0.165.0';
+import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.165.0';
+import {breakable} from './boss-parts.js?v=0.165.0';
 export {STAGES};
 import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 export const saveKey = 'kajutou3d_forge_v1';
@@ -120,6 +120,21 @@ function inferCleared(stored) {
   return cleared;
 }
 
+// 小型獣から手に入れた素材の記録（found）。同じ素材をほかの獣も落とすので、鍛冶処はこれで「その獣の素材」かを見る
+export const foundKey = (mob, id) => mob+'-'+id;  // 引き継ぎで通る文字だけを使う
+const markFound = (state, mob, gained) => { for (const id of Object.keys(gained)) state.found[foundKey(mob, id)] = 1; };
+// 記録ができる前のセーブ：その獣の討伐依頼を達成したか、ほかに落とす相手を狩っていないのに素材があれば、その獣から手に入れたことにする
+function inferFound(stored, cleared) {
+  const state = {found:{}};
+  for (const mob of STAGES.flatMap(stage => stage.mobs)) for (const id of mobDrops(mob)) {
+    if (!Object.hasOwn(stored?.materials || {}, id)) continue;
+    const others = [...Object.keys(bosses).filter(boss => bosses[boss].materials.includes(id)),
+      ...Object.values(MOB_QUESTS).filter(quest => quest.mob !== mob && quest.mats[id]).map(quest => quest.id)];
+    if (cleared['min_'+mob] || !others.some(other => cleared[other])) markFound(state, mob, {[id]:1});
+  }
+  return state.found;
+}
+
 export const starterArmor='cloth';
 export const starterArmorSet=Object.freeze(Object.fromEntries(clothSeries.map(([id,,slot])=>[slot,id])));
 const starterOwnership=Object.fromEntries(Object.values(starterArmorSet).map(id=>[id,true]));
@@ -135,10 +150,11 @@ function normalizeName(name) {
   return text&&Array.from(text).length<=16&&!/[\p{Cc}\p{Cf}]/u.test(text)?text:'';
 }
 function stateFrom(stored) {
+  const cleared = stored?.cleared || inferCleared(stored);
   return { materials: stored?.materials || {}, crafted: {...(stored?{...stored.crafted,[starterArmor]:true}:starterOwnership),...starterWeaponOwnership},
     armor: stored?(stored.armor||{body:starterArmor}):{...starterArmorSet}, weapon: retired.get(stored?.weapon) || stored?.weapon || starterWeapon.id,
     money: stored?.money ?? 300, items: stored?.items || {potion: 2}, box: stored?.box || {},
-    cleared: stored?.cleared || inferCleared(stored), hunterName:normalizeName(stored?.hunterName) };
+    cleared, found: stored?.found || inferFound(stored, cleared), hunterName:normalizeName(stored?.hunterName) };
 }
 export function progress() { return stateFrom(JSON.parse(savedHunter())); }
 function locked(write) { return navigator.locks ? navigator.locks.request(saveKey,write) : write(); }
@@ -348,8 +364,8 @@ export const mobQuestNeed = (q, players = 1) => q.count+(sizeOf(q.mob) === 'medi
 // 倒すと数に入る相手。「どれでも」の依頼は小型獣だけ
 export const mobQuestPool = q => q.mob === 'any' ? STAGES[q.stage-1].mobs.filter(id => sizeOf(id) === 'small') : [q.mob];
 export const mobQuestTarget = q => q.mob === 'any' ? STAGES[q.stage-1].name+'の小型獣' : mobName(q.mob);
-export const mobMaterials = new Set(STAGES.flatMap(stage => stage.mobs.flatMap(mob =>
-  Object.keys(mondan.dropTables[mondan.enemies[mondanId(mob)].table] || {}))));
+const mobDrops = mob => Object.keys(mondan.dropTables[mondan.enemies[mondanId(mob)].table] || {});
+export const mobMaterials = new Set(STAGES.flatMap(stage => stage.mobs.flatMap(mobDrops)));
 Object.values(MOB_QUESTS).forEach(quest => Object.keys(quest.mats).forEach(id => mobMaterials.add(id)));
 
 // 小型獣を1体倒したときの素材（もんだんのドロップ表をそのまま使う。rare はレア素材率スキル）
@@ -363,6 +379,7 @@ export function awardMob(mob, rare = 0, random = Math.random) {
       gained[id] = quantity;
       state.materials[id] = (state.materials[id] || 0) + quantity;
     }
+    markFound(state, mob, gained);
     return gained;
   });
 }
@@ -371,6 +388,7 @@ export function completeMobQuest(id) {
   return change(state => {
     state.money += quest.money;
     for (const [mat, quantity] of Object.entries(quest.mats)) state.materials[mat] = (state.materials[mat] || 0) + quantity;
+    if (quest.mob !== 'any') markFound(state, quest.mob, quest.mats);
     state.cleared[id] = (state.cleared[id] || 0) + 1;
     return {money:quest.money, mats:quest.mats};
   });
