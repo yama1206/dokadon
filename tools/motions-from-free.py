@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+TACHI = HERE / 'motions-tachi.npz'   # 太刀の動き。tachi-from-kimodo.py が作る
 _spec = importlib.util.spec_from_file_location('gait', HERE / 'gait-from-mocap.py')
 gait = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gait)
@@ -44,6 +45,7 @@ UAL2 = {'hips': 'pelvis', 'spine': 'spine_01', 'chest': 'spine_03', 'neck': 'nec
         'uArm': 'upperarm_', 'fArm': 'lowerarm_', 'hand': 'hand_', 'thigh': 'thigh_', 'shin': 'calf_', 'foot': 'foot_'}
 CMU = {'hips': 'Hips', 'spine': 'Spine', 'chest': 'Spine1', 'neck': 'Neck1', 'head': 'Head',
        'uArm': 'Arm', 'fArm': 'ForeArm', 'hand': 'Hand', 'thigh': 'UpLeg', 'shin': 'Leg', 'foot': 'Foot'}
+KIMODO_LEG = .856    # 太刀の素材の人の、脚のつけ根から足首まで
 
 # 名前: 元の動き、始めと終わり（秒）、hits 武器が正面を通る時刻（元の動きの秒）
 #   warp  [(仕上がりの秒, 元の秒), …] 速さを変える　　yaw 正面をこの角度（度）だけ回す
@@ -53,6 +55,7 @@ CMU = {'hips': 'Hips', 'spine': 'Spine', 'chest': 'Spine1', 'neck': 'Neck1', 'he
 #   lunge 踏み出しがいちばん深い時刻、前への長さ、下げる高さ（m）
 #   bow   右手を矢の線へ寄せ始める、寄せ終わる、弦を放す、戻し終わる時刻（元の動きの秒）
 #   grip  武器の持ち方：fist こぶしの向き、front いつも正面へ、up 正面の少し上へ向ける
+KATANA = dict(two=.22, snap=[(0, 20), (9, 20)])   # 太刀は、手首を返して腕の先の方へ少し倒して握る
 CLIPS = {
     # 片手剣
     'sword-chop': dict(src='1:Sword_Attack', a=.08, b=1.0, hits=[.44]),
@@ -83,12 +86,16 @@ CLIPS = {
     'great-stance': dict(src='c:124_07', a=2.0, b=2.5, two=.24),
     'back-draw': dict(src='c:79_86', a=.95, b=2.2, warp=[(0, .95), (.3, 1.42), (.36, 1.5), (.5, 1.72), (.8, 2.1)]),
     'back-sheathe': dict(src='c:79_86', a=.95, b=2.2, warp=[(0, 2.05), (.2, 1.78), (.4, 1.52), (.5, 1.4), (.8, .95)]),
-    'tachi-down': dict(src='c:02_07', a=6.9, b=8.0, hits=[7.36], two=.22, snap=[(6.9, 10), (7.3, 25), (7.5, 30), (8, 20)]),
-    'tachi-thrust': dict(src='c:79_04', a=.85, b=1.55, hits=[1.19], two=.22, snap=[(.8, 0), (1.55, 10)]),
-    'tachi-rise': dict(src='c:64_05', a=1.7, b=2.75, hits=[2.13], yaw=25, two=.22, snap=[(1.7, 0), (2.0, 30), (2.15, 65), (2.3, 30), (2.75, 0)]),
-    'tachi-cross': dict(src='c:02_07', a=15.2, b=16.4, hits=[15.62, 15.95], two=.22),
-    'tachi-spin': dict(src='2:Sword_Regular_C', a=.2, b=1.3, hits=[.695], two=.22),
-    'tachi-stance': dict(src='c:02_07', a=9.95, b=10.05, two=.22),
+    'great-ready': dict(src='k:gstand', a=.5, b=1, rise=.6, flat=True, **KATANA),
+    'great-walk': dict(src='k:gwalk', a=58 / 30, b=82 / 30, rise=.55, loop=True, flat=True, **KATANA),
+    'tachi-down': dict(src='k:down', hits=[.5], **KATANA),
+    'tachi-kesa': dict(src='k:kesa', hits=[.5], **KATANA),
+    'tachi-thrust': dict(src='k:thrust', hits=[.433], **KATANA),
+    'tachi-rise': dict(src='k:rise', hits=[.467], **KATANA),
+    'tachi-cross': dict(src='k:cross', hits=[.367, .667], **KATANA),
+    'tachi-back': dict(src='k:back', hits=[.4], flat=True, **KATANA),
+    'tachi-spin': dict(src='k:spin', hits=[.9], **KATANA),
+    'tachi-stance': dict(src='k:down', a=0, b=.1, **KATANA),
     'hammer-chop': dict(src='c:80_71', a=2.45, b=3.1, hits=[2.95], two=.3, snap=[(2.4, 20), (2.85, 10), (2.95, 50), (3.05, 75), (3.2, 75)], legs=('1:Sword_Attack', -2.51)),
     'hammer-chop2': dict(src='c:80_71', a=3.05, b=3.65, hits=[3.47], two=.3, snap=[(3.05, 40), (3.35, 10), (3.47, 50), (3.56, 75), (3.7, 75)], legs=('2:Sword_Regular_B', -3.205)),
     'hammer-side': dict(src='c:124_07', a=7.9, b=8.95, hits=[8.52], two=.26),
@@ -182,7 +189,13 @@ class Sources:
 
     def read(self, ref):
         kind, name = ref.split(':')
-        if kind == 'c':
+        if kind == 'k':
+            data = np.load(TACHI)
+            size, sole, step = KIMODO_LEG, .07, 1 / 30
+            names = data['joints'].tolist()
+            turned = {j: gait.average(smooth(data[name + '_turn'][:, i].astype(float), .7)) for i, j in enumerate(names)}
+            placed = {j: smooth(data[name + '_place'][:, i].astype(float), .7) for i, j in enumerate(names)}
+        elif kind == 'c':
             step, turns, points, offsets = gait.read_bvh(self.folder / f'{name}.bvh')
             size = np.linalg.norm(offsets['LeftLeg']) + np.linalg.norm(offsets['LeftFoot'])
             pick = [(b, CMU[b]) for b in TRUNK] + [(b + s, w + CMU[b]) for b in LIMBS for s, w in (('L', 'Left'), ('R', 'Right'))]
@@ -249,7 +262,7 @@ def assemble(world, hip):
     return points
 
 
-def bake(sources, src, a=0, b=None, hits=(), warp=None, yaw=0, face=None, two=0, snap=None, dual=0, legs=None, then=None, flat=False, bow=None, lunge=None, grip='fist'):
+def bake(sources, src, a=0, b=None, hits=(), warp=None, yaw=0, face=None, two=0, snap=None, dual=0, legs=None, then=None, flat=False, bow=None, lunge=None, rise=0, loop=False, grip='fist'):
     step, turned, placed = sources.load(src)
     b = b or (len(placed['hips']) - 1) * step
     if warp:
@@ -273,6 +286,14 @@ def bake(sources, src, a=0, b=None, hits=(), warp=None, yaw=0, face=None, two=0,
         ahead = sum(sample(turned[j], step, at, True)[0][:, 2] for j in ('hips', 'chest'))
         heading -= np.arctan2(ahead[0], ahead[2])
     turns, points = take(src, times, heading)
+    if loop:
+        # 歩きの1周期：終わりへ向けて1周期前の動きへ寄せ、始めの形にぴったり戻す
+        early, before = take(src, times - (b - a), heading)
+        for j in turns:
+            part = np.linspace(0, 1, len(times))
+            shift = points['hips'][0] * [1, 0, 1] - before['hips'][-1] * [1, 0, 1]
+            turns[j] = gait.average(turns[j] * (1 - part)[:, None, None] + early[j] * part[:, None, None])
+            points[j] = points[j] * (1 - part)[:, None] + (before[j] + shift) * part[:, None]
     if then:
         more = take(then[0], then[1] + np.arange(1, round((then[2] - then[1]) * RATE) + 1) / RATE)
         # つなぎ目の前後3コマずつをなじませる
@@ -303,11 +324,24 @@ def bake(sources, src, a=0, b=None, hits=(), warp=None, yaw=0, face=None, two=0,
             world[j + s] = turns[j + s] @ T_POSE[s]
         world['foot' + s] = turns['foot' + s]
 
+    if src.startswith('k:'):
+        # 顔はほぼ水平に前を見て、首は胸と頭の間をなだらかにつなぐ
+        ahead = unit(world['head'][:, :, 2] * [1, 0, 1])
+        up = np.tile([0., 1., 0.], (count, 1))
+        level = frame(np.cross(up, ahead), up)
+        world['head'] = gait.average(world['head'] * .3 + level * .7)
+        if rise:
+            # 前かがみを、この割合だけ起こす（腕の向きはそのまま）
+            for j in ('spine', 'chest'):
+                front = unit(world[j][:, :, 2] * [1, 0, 1])
+                world[j] = gait.average(world[j] * (1 - rise) + frame(np.cross(up, front), up) * rise)
+        world['neck'] = gait.average(world['chest'] + world['head'])
+
     middle = points['thighL'] / 2 + points['thighR'] / 2
     hip = middle.copy()
     if flat:
         hip[:, [0, 2]] = 0
-    elif src.startswith('c:') and not legs:
+    elif src[0] in 'ck' and not legs:
         hip[:, [0, 2]] -= middle[0, [0, 2]]
     for s in 'LR':
         way, knee = points['foot' + s] - points['thigh' + s], points['shin' + s] - points['thigh' + s]
@@ -318,9 +352,15 @@ def bake(sources, src, a=0, b=None, hits=(), warp=None, yaw=0, face=None, two=0,
         front = np.sum(bent * ahead, -1, keepdims=True)
         sideways = (bent - front * ahead) * np.clip(front / .12, 0, 1)
         upper, lower, _ = reach_for(np.zeros_like(way), toward * np.minimum(far, LEG * .997), ahead * np.maximum(front, .03) + sideways, THIGH, SHIN)
-        axis = unit(np.cross(lower, upper))
+        axis = unit(np.cross(upper, lower))  # ひざはひじと逆に曲がる
         world['thigh' + s], world['shin' + s] = frame(axis, -upper), frame(axis, -lower)
 
+    if rise:
+        # 起こした分だけ下がった右手を、元の所（腰当てに当たらないよう少し前）へ戻す
+        joints, held = assemble(world, hip), points['handR'] - middle + hip + [0, .03, .10]
+        upper, lower, _ = reach_for(joints['uArmR'], held, joints['fArmR'] + [-.12, -.1, 0], UPPER, FORE)
+        axis = unit(np.cross(lower, upper))
+        world['uArmR'], world['fArmR'] = frame(axis, -upper), frame(axis, -lower)
     if dual:
         # 左手は、右手の動きを胸から見て左右逆にした物
         late = take(src, times - dual, heading)[0]
@@ -369,7 +409,7 @@ def bake(sources, src, a=0, b=None, hits=(), warp=None, yaw=0, face=None, two=0,
     local = {'motionRoot': world['motionRoot']}
     for joint, parent in PARENT.items():
         local[joint] = np.swapaxes(world[parent], -1, -2) @ world[joint]
-    return root, {j: gait.quaternion(r) for j, r in local.items()}, {'hits': [round(t, 3) for t in contact], 'grip': grip}
+    return root, {j: gait.quaternion(r) for j, r in local.items()}, {'hits': [round(t, 3) for t in contact], 'grip': grip, **({'cycle': True} if loop else {})}
 
 
 def write(path, name, root, turns, extras):
