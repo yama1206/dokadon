@@ -20,7 +20,7 @@ const BANK = {
 };
 const LOOPS = {fire:.8, forest:.6, water:.7, wind:.7}, MAX = 28;
 // くり返す長さ（秒。tools/build-music.py が出す値）
-const SONGS = {sakuya:82.353, otogi4:117.6533, michikusa3:68.8696, shizima4:134.2059, oboro:141.1765, minamo2:117.3913, lost_place6:99.6933, climbing:103.3492, morning_snowfields:85.8948, tatari:132.5733,
+const SONGS = {sakuya:82.353, otogi4:117.6533, spirit_steeds:121.1429, endless_woods:120.6, misty_hollow:130.1818, limpid_water:157.5, black_crystal:95.8333, overworld_folk:75, morning_snowfields:85.8948, foreboding:129.8571,
   desert6:83.3333, legacy_ruins:155.2941, ancient_gust:63.1578, depthborn:121.0634, kengeki:98.9091, ametsuchi:112.5, amenoshita2:94.6479, amenoshita3:120, epicbattle_j:91.2, thunderclap:95, raid_ethnic:108, epicbattle_deity:117.6585};
 const EDGE = .1;
 
