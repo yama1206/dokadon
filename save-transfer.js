@@ -1,6 +1,6 @@
 // ===== セーブデータの引き継ぎ：2台を直接つないで送る（8けたの番号）か、ファイルで移す。どこのサーバーにも保存しない =====
-import {peerLibrary, opening} from './peer-battle.js?v=0.164.0';
-import {progress, savedHunter, saveKey} from './progression.js?v=0.164.0';
+import {peerLibrary, opening} from './peer-battle.js?v=0.165.0';
+import {progress, savedHunter, saveKey} from './progression.js?v=0.165.0';
 import {APPEARANCE_KEY, normalizeAppearance, readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 
 const BACKUP = 'kajutou3d_transfer_backup_v1', PREFIX = 'kajutou3d-save-', GAME = 'kajutou-save', LIMIT = 200_000;
@@ -10,7 +10,11 @@ const count = v => Number.isSafeInteger(v) && v >= 0 && v <= 99_999_999;
 const pick = (from, ok) => Object.fromEntries(Object.entries(plain(from) || {}).filter(([k, v]) => id(k) && ok(v)));
 
 // 送る中身（クラウドでも同じ形を使う）
-export const payload = () => JSON.stringify({game:GAME, version:1, save:progress(), look:readAppearance()});
+// found は、まだ記録していないセーブでは送らない（更新しただけで「この端末が進んだ」と見なされないように）
+export const payload = () => {
+  const {found, ...save} = progress(), kept = JSON.parse(savedHunter())?.found;
+  return JSON.stringify({game:GAME, version:1, save:kept ? {...save, found} : save, look:readAppearance()});
+};
 export function exportSave() {
   if (!savedHunter()) throw new Error('この端末には、まだセーブデータがありません。');
   return JSON.stringify({...JSON.parse(payload()), at:new Date().toISOString()});
@@ -25,7 +29,7 @@ export function readTransfer(text) {
   const name = typeof from.hunterName === 'string' ? from.hunterName.trim() : '';
   const save = {
     materials:pick(from.materials, count), crafted:pick(from.crafted, v => v === true), armor:pick(from.armor, id), weapon:from.weapon, money:from.money,
-    items:pick(from.items, count), box:pick(from.box, count), cleared:pick(from.cleared, count),
+    items:pick(from.items, count), box:pick(from.box, count), cleared:pick(from.cleared, count), ...(plain(from.found) ? {found:pick(from.found, count)} : {}),
     hunterName:Array.from(name).length <= 16 && !/[\p{Cc}\p{Cf}]/u.test(name) ? name : '',
   };
   const at = new Date(data.at ?? NaN);
