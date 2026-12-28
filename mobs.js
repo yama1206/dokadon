@@ -5,9 +5,9 @@ import {createSlimes} from './slime.js?v=0.81.1';
 import {hold} from './arena.js?v=0.94.0';
 import {createBeasts} from './mob-beasts.js?v=0.81.1';
 import {createShore} from './mob-shore.js?v=0.129.0';
-import {WORLD, sizeOf} from './world.js?v=0.166.0';
-import {Ailments, BEAST_DRAIN, MOB_RULE, fromBits, validBits} from './status-effects.js?v=0.166.0';
-import {createMobRigs} from './mob-rigs.js?v=0.166.0';
+import {WORLD, sizeOf} from './world.js?v=0.167.0';
+import {Ailments, BEAST_DRAIN, MOB_RULE, fromBits, validBits} from './status-effects.js?v=0.167.0';
+import {createMobRigs} from './mob-rigs.js?v=0.167.0';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
   goblin_archer:  {hp:26, atk:10, def:1, look:'garcher', ai:'archer', spd:2.8, r:.42, h:1.15, range:14, wind:.85},
@@ -41,15 +41,11 @@ export function createMobs(ctx) {
     for (let i = 0; i < idx.length; i += 3) { const t = idx[i+1]; idx[i+1] = idx[i+2]; idx[i+2] = t; }
     g.index.needsUpdate = true; g.computeVertexNormals(); return g;
   };
-  const list = [], shots = [], marks = [];
+  const list = [], shots = [];
   const basic = c => new T.MeshBasicMaterial({color:c});
   const halfSph = new T.SphereGeometry(1, 18, 10, 0, Math.PI*2, 0, Math.PI/2);
   const cone = new T.ConeGeometry(1, 1, 8).translate(0, .5, 0);
   const torus = new T.TorusGeometry(1, .28, 8, 18);
-  const markGeo = new T.CircleGeometry(1, 40).rotateX(-Math.PI/2);
-  const ringGeo = new T.RingGeometry(.9, 1, 40).rotateX(-Math.PI/2);
-  const markMat = new T.MeshBasicMaterial({color:0xff3020, transparent:true, opacity:.22, depthWrite:false});
-  const ringMat = new T.MeshBasicMaterial({color:0xff5030, transparent:true, opacity:.7, depthWrite:false});
 
   function eyes(parent, x, y, z, s, iris = 0x201008, white = 0xfff6e0) {
     for (const side of [-1, 1]) {
@@ -365,13 +361,6 @@ export function createMobs(ctx) {
     return m;
   }
   function place(m) { m.o.position.set(m.x, 0, m.z); m.o.rotation.y = m.yaw; }
-  function mark(x, z, r, life, ring) {
-    const g = new T.Group();
-    const fill = new T.Mesh(markGeo, markMat); fill.scale.setScalar(r); g.add(fill);
-    if (ring) { const rr = new T.Mesh(ringGeo, ringMat); rr.scale.setScalar(r); g.add(rr); }
-    g.position.set(x, .04, z); scene.add(g);
-    const item = {g, life, t:0}; marks.push(item); return item;
-  }
   function puff(x, y, z, color, n = 10, size = 1) {
     for (let i = 0; i < n; i++) {
       const mesh = new T.Mesh(SPH, new T.MeshBasicMaterial({color, transparent:true, opacity:.55, depthWrite:false}));
@@ -476,10 +465,9 @@ export function createMobs(ctx) {
       }
       case 'wind': {
         if (d.ai !== 'hop' && d.ai !== 'spore') turn(face, d.ai === 'archer' ? 4 : 2.2);
-        if (!m.hitDone) { // 構えた最初の1回だけ、ねらう場所と予告を決める（コマ数が少ない端末でも必ず通る）
+        if (!m.hitDone) { // 構えた最初の1回だけ、ねらう場所を決める（コマ数が少ない端末でも必ず通る）
           m.hitDone = true;
-          if (d.ai === 'hop') { m.tx = m.x+clamp(dx, -3, 3); m.tz = m.z+clamp(dz, -3, 3); m.mark = mark(m.tx, m.tz, d.slam*m.scale, d.wind+.55, true); }
-          if (d.ai === 'spore') m.mark = mark(m.x, m.z, d.cloud, d.wind+.2, true);
+          if (d.ai === 'hop') { m.tx = m.x+clamp(dx, -3, 3); m.tz = m.z+clamp(dz, -3, 3); }
         }
         if (m.t >= d.wind) {
           if (d.ai === 'dash' && m.dashMode) { begin(m, 'dash'); m.dashYaw = m.yaw; }
@@ -603,11 +591,7 @@ export function createMobs(ctx) {
         scene.remove(s.mesh); s.mesh.geometry.dispose(); shots.splice(i, 1);
       }
     }
-    for (let i = marks.length-1; i >= 0; i--) {
-      const k = marks[i]; k.t += dt;
-      k.g.children[0].material.opacity = .14+Math.abs(Math.sin(k.t*8))*.14;
-      if (k.t > k.life) { scene.remove(k.g); marks.splice(i, 1); }
-    }
+    ctx.telegraph?.update(list, dt); // 攻撃の予告（mob-telegraph.js）
   }
 
   // ハンターの攻撃が当たる球（名前 'mob:番号'）
@@ -619,13 +603,12 @@ export function createMobs(ctx) {
       for (const key in BEAST_DRAIN) if (a.on(key)) n += m.maxHp*BEAST_DRAIN[key]*5/a.rule.time[key]*(key === 'bleed' && !m.moving ? .5 : 1);
       if (n && (m.hp -= Math.max(1, Math.round(n))) <= 0) { die(m); return 0; }
     }
-    if (a.held()) { if (m.state !== 'hit') begin(m, 'hit'); m.t = .1; if (m.mark) m.mark.life = 0; return 0; }
+    if (a.held()) { if (m.state !== 'hit') begin(m, 'hit'); m.t = .1; return 0; }
     return (a.on('chill') ? .6 : 1)*(a.on('mud') ? .55 : 1);
   }
   const ailing = m => m.ailBits ? fromBits(m.ailBits) : [];
   function die(m) {
     m.dead = true; m.t = 0; m.fall = Math.random() < .5 ? 1 : -1;
-    if (m.mark) m.mark.life = 0;
     ctx.onKill?.(m);
   }
   function spheres() {
@@ -667,7 +650,7 @@ export function createMobs(ctx) {
     if (info.ail) m.ail.add(info.ail, info.ailN*(guarded ? .4 : 1));
     m.ailBits = m.ail.bits;
     if (!m.d.heavy || amount > m.maxHp*.35) {
-      if (m.state !== 'dash') { begin(m, 'hit'); if (m.mark) m.mark.life = 0; }
+      if (m.state !== 'dash') begin(m, 'hit');
       if (from && m.d.spd > 0) { const fx = m.x-from.x, fz = m.z-from.z, d = Math.hypot(fx, fz) || 1; m.x += fx/d*.35; m.z += fz/d*.35; }
     }
     return {dmg, guarded, killed:false, m};
@@ -686,17 +669,14 @@ export function createMobs(ctx) {
       if (!m) { if (s < 0) continue; m = spawn(IDS[id], x, z, {scale}); m.uid = uid; m.yaw = yaw; }
       if (m.dead) continue;
       m.net = {x, z, yaw}; m.hp = hp; m.ailBits = ail; m.aggro = Boolean(bits & 2); m.dashMode = Boolean(bits & 4); m.nap = Boolean(bits & 8); m.tx = tx; m.tz = tz;
-      if (s < 0) { m.dead = true; m.t = 0; m.fall = Math.random() < .5 ? 1 : -1; if (m.mark) m.mark.life = 0; ctx.onKill?.(m); continue; }
+      if (s < 0) { m.dead = true; m.t = 0; m.fall = Math.random() < .5 ? 1 : -1; ctx.onKill?.(m); continue; }
       const state = STATES[s] || 'idle';
       if (state !== m.state || t < m.t-.25) {
         m.state = state; m.t = t; m.hitDone = false;
-        if (state === 'wind' && m.d.ai === 'hop') m.mark = mark(tx, tz, m.d.slam*m.scale, Math.max(.1, m.d.wind+.55-t), true);
-        if (state === 'wind' && m.d.ai === 'spore') m.mark = mark(x, z, m.d.cloud, Math.max(.1, m.d.wind+.2-t), true);
-        if (state === 'hit' && m.mark) m.mark.life = 0;
       }
       m.moving = Boolean(bits & 1); m.speedNow = speed;
     }
-    for (let i = list.length-1; i >= 0; i--) if (!list[i].dead && !seen.has(list[i].uid)) { scene.remove(list[i].o); list[i].rig.dispose?.(); if (list[i].mark) list[i].mark.life = 0; list.splice(i, 1); }
+    for (let i = list.length-1; i >= 0; i--) if (!list[i].dead && !seen.has(list[i].uid)) { scene.remove(list[i].o); list[i].rig.dispose?.(); list.splice(i, 1); }
   }
   function follow(m, dt) {
     m.t += dt; if (!m.net) return;

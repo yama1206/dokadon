@@ -83,7 +83,7 @@ body:has(#tc.on) #ver{right:auto;left:50%;transform:translateX(-50%);bottom:2px}
 .eq-status{margin:0;color:#ffceaa;font-size:13px}
 .eq-status:empty{display:none}
 #cam-far-control{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#cam-far{flex:1 1 120px;min-height:36px;accent-color:#d8a850}#cam-far-text{min-width:7.5em}
-#hit-area-control{flex:none;display:flex;align-items:center;gap:10px;min-height:36px}#hit-area{width:22px;height:22px;margin:0;accent-color:#d8a850}
+#hit-area-control,#forecast-control{flex:none;display:flex;align-items:center;gap:10px;min-height:36px}#hit-area,#forecast{width:22px;height:22px;margin:0;accent-color:#d8a850}
 .volumes{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) 4em;align-items:center;gap:4px 10px}.volumes input{min-width:0;min-height:36px;accent-color:#d8a850}
 #pause-actions{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #896338;padding-top:10px}
 #pause-actions button,.eq-back{padding-inline:12px}
@@ -121,7 +121,7 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
  <label id="shield-look-control" hidden><input id="shield-look" type="checkbox">左手に盾を装備</label>
  <label id="cam-far-control">カメラの距離 <input id="cam-far" type="range" min="60" max="160" step="10"><output id="cam-far-text" for="cam-far"></output></label>
  <div class="volumes"><label for="vol-bgm">BGM</label><input id="vol-bgm" type="range" data-sound="bgm"><output for="vol-bgm"></output><label for="vol-sfx">効果音</label><input id="vol-sfx" type="range" data-sound="sfx"><output for="vol-sfx"></output></div>
- <div id="pause-actions"><button id="pzc">続ける</button><button id="pzk" type="button">操作の設定</button><button id="pzr">はじめから</button><button id="pzv">里へ帰還</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具目録</button><button id="pzweapon" type="button">武器目録</button><label id="hit-area-control"><input id="hit-area" type="checkbox">攻撃が当たる範囲を色で見せる</label></div>
+ <div id="pause-actions"><button id="pzc">続ける</button><button id="pzk" type="button">操作の設定</button><button id="pzr">はじめから</button><button id="pzv">里へ帰還</button><button id="pzt">タイトルへ</button><button id="pzgallery" type="button">防具目録</button><button id="pzweapon" type="button">武器目録</button><label id="hit-area-control"><input id="hit-area" type="checkbox">攻撃が当たる範囲を色で見せる</label><label id="forecast-control"><input id="forecast" type="checkbox"> 敵の攻撃の予告を見せる</label></div>
  <p id="pause-help"></p><p id="song-credit">音楽：<a href="https://peritune.com/" target="_blank" rel="noopener" data-se="none">PeriTune</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener" data-se="none">CC BY 4.0</a>）</p>
 </section></div>
 <div id="attack-warning" style="position:fixed;top:73px;left:50%;transform:translateX(-50%);z-index:5;background:#590f17e8;color:#fff3d6;padding:7px 13px;border-radius:5px;pointer-events:none" hidden></div>
@@ -135,42 +135,43 @@ body.boss-inspect #hud,body.boss-inspect #tc,body.boss-inspect #pz{display:none!
 <script src="game-content.js"></script>
 <script type="module">
 import * as THREE from 'three';
-import {SIZES, WORLD, sizeOf} from './world.js?v=0.166.0';
+import {SIZES, WORLD, sizeOf} from './world.js?v=0.167.0';
 import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, equipArmor,
  currentWeapon, equipment, weaponTypes, wearSet, awardMoney, useItem, shopItems, MOB_QUESTS, STAGES, stageOf, awardMob,
- completeMobQuest, markCleared, mobName, mobQuestTarget, mobQuestNeed, mobQuestPool, armorEffects, armorEffectRows} from './progression.js?v=0.166.0';
-import {cameraText,readCamera,readGraphics,readHitArea,saveCamera,saveHitArea} from './game-settings.js?v=0.132.0';
-import {createHitEffects,surfacePoint} from './hit-effects.js?v=0.166.0';
-import {createStatusView} from './status-view.js?v=0.166.0';
-import {AILMENTS,Ailments,BEAST_DRAIN,BOSS_RULE,HUNTER_DRAIN,HUNTER_RULE,WEAPON_AILMENT,fromBits,isAilment} from './status-effects.js?v=0.166.0';
-import {ELEMENTS,attackElement,elementDamage,elementMeat,mobElement,mobElementMeat} from './elements.js?v=0.166.0';
-import {HIT_TYPES,TOUGH,WEAK,ZONES,attackAilment,bossSpheres,breakable,breakables,hitType,meatOf,mobAilment,mobMeat,partZone,usesArms,weakenPlan} from './boss-parts.js?v=0.166.0';
-import {createWounds} from './boss-wounds.js?v=0.166.0';
-import {createHitArea} from './hit-area.js?v=0.166.0';
-import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.166.0';
+ completeMobQuest, markCleared, mobName, mobQuestTarget, mobQuestNeed, mobQuestPool, armorEffects, armorEffectRows} from './progression.js?v=0.167.0';
+import {cameraText,readCamera,readForecast,readGraphics,readHitArea,saveCamera,saveForecast,saveHitArea} from './game-settings.js?v=0.167.0';
+import {createHitEffects,surfacePoint} from './hit-effects.js?v=0.167.0';
+import {createStatusView} from './status-view.js?v=0.167.0';
+import {AILMENTS,Ailments,BEAST_DRAIN,BOSS_RULE,HUNTER_DRAIN,HUNTER_RULE,WEAPON_AILMENT,fromBits,isAilment} from './status-effects.js?v=0.167.0';
+import {ELEMENTS,attackElement,elementDamage,elementMeat,mobElement,mobElementMeat} from './elements.js?v=0.167.0';
+import {HIT_TYPES,TOUGH,WEAK,ZONES,attackAilment,bossSpheres,breakable,breakables,hitType,meatOf,mobAilment,mobMeat,partZone,usesArms,weakenPlan} from './boss-parts.js?v=0.167.0';
+import {createWounds} from './boss-wounds.js?v=0.167.0';
+import {createHitArea} from './hit-area.js?v=0.167.0';
+import {createMobTelegraph} from './mob-telegraph.js?v=0.167.0';
+import {BossAuthority, LocalBattlePlayer, MockBattleBus} from './boss-battle.js?v=0.167.0';
 import {PartyLooks,packPose,showPose} from './party-look.js?v=0.125.0';
 import {bossAttackPlan,grassland,isBossAttack} from './boss-attacks.js?v=0.130.0';
-import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.166.0';
+import {MOVES,chooseMove,moveOf,planMove,placeAt,rollAt,gallopAt} from './boss-moves.js?v=0.167.0';
 import {arena,hold} from './arena.js?v=0.94.0';
-import {BossEffects} from './boss-effects.js?v=0.166.0';
-import {audio,loadSounds,menuSounds,sfx,song,soundState,startAudio,volumeInputs} from './sound.js?v=0.166.0';
-import {createListener} from './listen.js?v=0.166.0';
+import {BossEffects} from './boss-effects.js?v=0.167.0';
+import {audio,loadSounds,menuSounds,sfx,song,soundState,startAudio,volumeInputs} from './sound.js?v=0.167.0';
+import {createListener} from './listen.js?v=0.167.0';
 import {BOSS_NAMES,BOSS_STATS} from './boss-names.js?v=0.130.0';
 import {MOUTHS,openMouth,gripSkin,insideMesh,hingeOf,mouthOpen} from './boss-mouth.js?v=0.82.0';
-import {BossTelegraph} from './boss-telegraph.js?v=0.166.0';
+import {BossTelegraph} from './boss-telegraph.js?v=0.167.0';
 import {VisualSnapshots,FrameQuality} from './multiplayer-perf.js?v=0.48.1';
-import {backwardLegs,stepLeg} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.166.0';
-import { PALM, createHunterMotionPlayer, gaitStride, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.166.0';
-import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.166.0';
-import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.166.0';
-import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.166.0';
-import {activePad,createPadNav,inShell,padDown,padStick,runPadNav} from './pad-nav.js?v=0.166.0';
-import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.166.0';
-import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.166.0';
+import {backwardLegs,stepLeg} from './lib/jsm/kajutou/wardrobe-motion.js?v=0.167.0';
+import { PALM, createHunterMotionPlayer, gaitStride, hunterMotionProfile, loadHunterMotions } from './lib/jsm/kajutou/hunter-motions.js?v=0.167.0';
+import { weaponMoves, moveNames, controlHelp } from './lib/jsm/kajutou/hunter-moves.js?v=0.167.0';
+import {KEYS,OPTIONS,PAD,closeControls,controlsBox,inputName,openControls} from './controls.js?v=0.167.0';
+import {closeCloud,cloudBox,startCloud} from './cloud-save.js?v=0.167.0';
+import {activePad,createPadNav,inShell,padDown,padStick,runPadNav} from './pad-nav.js?v=0.167.0';
+import {buildModelSword,mountGear,sheatheWeapon,holdWeapon,alignGrip} from './lib/jsm/kajutou/weapon-grip.js?v=0.167.0';
+import {loadWeaponModel,poseGear,WEAPON_SIZE} from './lib/jsm/kajutou/weapon-models.js?v=0.167.0';
 import {facetGeometry,hornGeometry} from './lib/jsm/kajutou/weapon-shapes.js?v=0.66.0';
 import {normalizeAppearance,readAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
-import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.166.0';
-const T=THREE,VER='0.166.0',$=id=>document.getElementById(id);
+import {HN,SK,makeHunterRig as sharedHunterRig,gearColor as sharedGearColor} from './lib/jsm/kajutou/hunter-rig.js?v=0.167.0';
+const T=THREE,VER='0.167.0',$=id=>document.getElementById(id);
 // ホーム画面から開いた時とコントローラーからは、新しいタブを使わないので、同じ画面で開く（狩りの途中なら、もう一度押して決める）
 for(const [id,page] of [['pzgallery','wardrobe'],['pzweapon','weapon-gallery']]){
  $(id).addEventListener('click',e=>{const url=page+'.html?v='+VER;
@@ -241,7 +242,8 @@ const lightGraphics=readGraphics()==='light';
 const quality=new FrameQuality(Math.min(lightGraphics?1:1.5,devicePixelRatio||1));
 R.setPixelRatio(quality.ratio);R.shadowMap.enabled=!lightGraphics;R.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,0.1,1500);
-const telegraph=new BossTelegraph(scene),bossEffects=new BossEffects(scene,{ring,dust,sfx,shake,mouth:()=>M.mouthPoint?.()});
+const telegraph=new BossTelegraph(scene),bossEffects=new BossEffects(scene,{ring,dust,sfx,shake,mouth:()=>M.mouthPoint?.()}),mobTelegraph=createMobTelegraph(scene);
+telegraph.enabled=readForecast();
 let authority,localBattle,mockGuest,mockState,transport,snapshot,roomDisconnected=false;
 let sendClock=0,sendPhase='',controlSequence=0,guestRound=null,bossVisual=null;
 const visualFrames=new VisualSnapshots();let sampledVisual=null;
@@ -860,7 +862,7 @@ async function buildSkinnedHunter(sword,bladeMat,equipOverride,appearanceOverrid
  }catch(error){if(STUDIO_FIT)throw error;console.warn('防具画像一覧を取得できません',error)}
  const active={},revision={},equip=equipOverride?{...equipOverride}:readHunterEquip();
  if(!STUDIO_FIT){
-  const api=await import('./lib/jsm/kajutou/wardrobe.js?v=0.166.0');
+  const api=await import('./lib/jsm/kajutou/wardrobe.js?v=0.167.0');
   const clothes=api.wardrobe({o,pivot,body,J,seg,skel},await api.catalog(),appearance.sex);
   const dress=next=>clothes.dress(Object.fromEntries(SLOTS.map(([k])=>[k,wearSet(armorRecipe(next[k],k))])),{appearance});
   try{
@@ -1824,7 +1826,7 @@ const crowd=id=>sizeOf(id)==='medium'?1:Math.max(2,rollPack(id));
 async function initMobs(){
  const mobKit=await import('./mobs.js?v='+VER),{createMobs}=mobKit;MOB_DEFS=mobKit.MOB_DEFS;
  MOBS=createMobs({T,scene,part,joint,SPH,CAP,taper,toon,V,rnd,clamp,wrapA,addFx,sfx,dust,shake,
-  follow:online&&!authority,hunter:()=>H,hunters:party,
+  follow:online&&!authority,hunter:()=>H,hunters:party,telegraph:{update(list,dt){if(telegraph.enabled)mobTelegraph.update(list,dt)}},
   // 仲間に当たった時は知らせを送り、よけたかどうかは仲間の画面で決める
   hurt:(dmg,kind,fx,fz,m,p)=>{if(p&&p!==H){transport.send({type:'mob-hit',to:p.id,dmg,kind,fx,fz,mob:m.id});return true}return !H.dead&&mobBite(dmg,kind,fx,fz,m.id)},
   strike:(m,damage,from,info={})=>transport.send({type:'mob-strike',uid:m.uid,damage,x:from?.x??H.x,z:from?.z??H.z,hit:info.type,stun:info.stun,ail:info.ail,ailN:info.ailN}),
@@ -2298,6 +2300,9 @@ $('cam-far').oninput=()=>{const v=Number($('cam-far').value),k=v/100;camDist*=k/
 // 攻撃が当たる範囲の表示。メニューで切り替えたら、すぐ反映する
 $('hit-area').checked=readHitArea();
 $('hit-area').onchange=()=>{const on=$('hit-area').checked;if(HITAREA)HITAREA.enabled=on;try{saveHitArea(on)}catch{}};
+// 敵の攻撃の予告（小型獣から大型獣まで）。切っても、当たる範囲や時間は変わらない
+$('forecast').checked=telegraph.enabled;
+$('forecast').onchange=()=>{const on=telegraph.enabled=$('forecast').checked;if(!on)mobTelegraph.clear();try{saveForecast(on)}catch{}};
 function updCam(dt){camYaw+=camYawV*dt;camYawV=0;
  if(I.focus&&!M.dead&&!H.ail.on('dark'))camAim=Math.atan2(M.x-H.x,M.z-H.z);if(camAim!==null){const d=wrapA(camAim-camYaw);camYaw+=d*Math.min(1,dt*8);if(Math.abs(d)<0.02)camAim=null}
  updAim(dt);
@@ -2396,7 +2401,7 @@ async function loadRemoteBody(model,id,look,key){
  const data=model.userData;
  data.loading=true;data.lookKey=key;
  try{
-  const [mate,{animate}]=await Promise.all([dressRemoteHunter(look,id),import('./lib/jsm/kajutou/wardrobe-motion.js?v=0.166.0')]);
+  const [mate,{animate}]=await Promise.all([dressRemoteHunter(look,id),import('./lib/jsm/kajutou/wardrobe-motion.js?v=0.167.0')]);
   if(remoteHunters.get(id)!==model){mate.dispose();return}
   data.mate?.dispose();data.mate=mate;model.add(mate.o);
   model.children[0].visible=false;
@@ -2573,7 +2578,7 @@ function syncBattle(dt){
  syncRemoteHunters(sampledVisual?.players||snapshot.players,dt,snapshot.boss.round,!!sampledVisual);
  telegraph.update(snapshot,{id:transport.id,...localPlayerState()});bossEffects.update(snapshot);
  const {attack,phase}=snapshot,warning=$('attack-warning');
- warning.hidden=phase!=='telegraph'||!attack;
+ warning.hidden=phase!=='telegraph'||!attack||!telegraph.enabled;
  if(!warning.hidden){
   const label=attack.label+' · 標的 '+attack.targetPlayerId.toUpperCase()+(attack.targetPlayerId===transport.id?'（あなた）':'');
   if(warning.textContent!==label)warning.textContent=label;

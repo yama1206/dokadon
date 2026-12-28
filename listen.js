@@ -1,6 +1,6 @@
 // 見えている様子から音と曲を鳴らす：足音・武器・獣の声・BGM。
 // 姿勢や位置を読むだけなので、共闘で部屋の主でも仲間でも同じ音になり、戦いの計算や通信には触らない
-import {ear, hum, loadSong, loadSounds, sfx, song} from './sound.js?v=0.166.0';
+import {ear, hum, loadSong, loadSounds, sfx, song} from './sound.js?v=0.167.0';
 
 const VILLAGE_SONG = 'otogi4';
 // 狩場ごとの [歩き回る時の曲, 大型獣と戦う時の曲, まわりの音]

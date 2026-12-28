@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {activeAttackArea,areaProgress} from './boss-battle.js?v=0.166.0';
+import {activeAttackArea,areaProgress} from './boss-battle.js?v=0.167.0';
 
 // 両端が丸い帯（z が 0 から length まで）
 function laneGeometry(r,length){
@@ -55,6 +55,7 @@ export class BossTelegraph {
     this.shapes=[];
     this.time={value:0};
     this.id=null;
+    this.enabled=true; // false：予告（赤い印と、ねらわれた人への線）だけ消す。出ている毒や水は残す
   }
 
   clearAreas() {
@@ -103,7 +104,7 @@ export class BossTelegraph {
     if(!this.group.visible)return;
     const target=snapshot.players.find(player=>player.id===attack.targetPlayerId);
     const position=target?.id===local.id?local:target;
-    this.marker.visible=this.line.visible=Boolean(telegraph&&position);
+    this.marker.visible=this.line.visible=Boolean(this.enabled&&telegraph&&position);
     if(position){
       this.marker.position.set(position.x,.135,position.z);
       const points=this.line.geometry.attributes.position;
@@ -115,10 +116,10 @@ export class BossTelegraph {
     const elapsed=attack.elapsed-attack.windup;
     this.time.value=attack.elapsed;
     for(const {area,mesh,active} of this.shapes){
-      mesh.visible=telegraph||attacking&&elapsed<(area.from??0);
+      mesh.visible=this.enabled&&(telegraph||attacking&&elapsed<(area.from??0));
       active.visible=attacking&&activeAttackArea(area,elapsed);
       const lane=area.kind==='lane', progress=areaProgress(area,elapsed,attack.active);
-      if(area.kind==='ring'){mesh.visible=telegraph||attacking&&elapsed<area.until;active.scale.setScalar(area.inner+(area.radius-area.inner)*progress)}
+      if(area.kind==='ring'){mesh.visible=this.enabled&&(telegraph||attacking&&elapsed<area.until);active.scale.setScalar(area.inner+(area.radius-area.inner)*progress)}
       active.position.set(lane?THREE.MathUtils.lerp(area.x,area.endX,progress):area.x,.104,
         lane?THREE.MathUtils.lerp(area.z,area.endZ,progress):area.z);
     }

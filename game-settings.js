@@ -12,6 +12,10 @@ export const cameraText=v=>v+'％'+(v<100?'（近い）':v>100?'（遠い）':'�
 const areaKey='kajutou3d_hitarea_v1';
 export function readHitArea(){try{return localStorage.getItem(areaKey)!=='off'}catch{return true}}
 export function saveHitArea(on){localStorage.setItem(areaKey,on?'on':'off')}
+// 敵の攻撃の予告を、地面に赤く見せるか（標準は見せる）
+const forecastKey='kajutou3d_forecast_v1';
+export function readForecast(){try{return localStorage.getItem(forecastKey)!=='off'}catch{return true}}
+export function saveForecast(on){localStorage.setItem(forecastKey,on?'on':'off')}
 // 音の大きさ（％）
 const soundKey='kajutou3d_sound_v1',percent=(v,normal)=>Number.isInteger(v)&&v>=0&&v<=100?v:normal;
 export function readSound(){let v={};try{v=JSON.parse(localStorage.getItem(soundKey))||{}}catch{}return {bgm:percent(v.bgm,60),sfx:percent(v.sfx,80)}}
