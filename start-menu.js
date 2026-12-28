@@ -1,16 +1,16 @@
 import {faceAdjustEditor} from './lib/jsm/kajutou/face-adjust.js?v=face-edit-1';
 import {hairAdjustEditor} from './lib/jsm/kajutou/hair-adjust.js?v=0.119.11';
-import {progress, savedHunter, saveHunter} from './progression.js?v=0.166.0';
+import {progress, savedHunter, saveHunter} from './progression.js?v=0.167.0';
 import {APPEARANCE, NEW_HUNTER_SKIN, normalizeAppearance, readAppearance, hairColorHex, parseHairColor, recommendedHairColor} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
-import {cameraText, readCamera, readGraphics, readHitArea, saveCamera, saveGraphics, saveHitArea} from './game-settings.js?v=0.132.0';
-import {menuSounds, song, startAudio, volumeInputs} from './sound.js?v=0.166.0';
-import {playURL, runPadNav} from './pad-nav.js?v=0.166.0';
-import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.166.0';
-import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.166.0';
-import {closeControls, controlsBox, openControls} from './controls.js?v=0.166.0';
+import {cameraText, readCamera, readForecast, readGraphics, readHitArea, saveCamera, saveForecast, saveGraphics, saveHitArea} from './game-settings.js?v=0.167.0';
+import {menuSounds, song, startAudio, volumeInputs} from './sound.js?v=0.167.0';
+import {playURL, runPadNav} from './pad-nav.js?v=0.167.0';
+import {backupSave, importSave, openFile, receiveSave, restoreBackup, saveFile, sendSave, summary} from './save-transfer.js?v=0.167.0';
+import {closeCloud, cloudBox, cloudInfo, connectCloud, disconnectCloud, startCloud, syncCloud} from './cloud-save.js?v=0.167.0';
+import {closeControls, controlsBox, openControls} from './controls.js?v=0.167.0';
 
 const $=id=>document.getElementById(id);
-const home='hunt3d.html?village&v=0.166.0';
+const home='hunt3d.html?village&v=0.167.0';
 startAudio();menuSounds();song('sakuya');volumeInputs($('settings'));
 let mode='continue', expectedSave=null, draft, display, revision=0, closeOnReturn='menu';
 const notice=message=>{$('notice').textContent=message};
@@ -57,7 +57,7 @@ async function preview(){
  const tick=++revision;
  $('preview-status').textContent='3Dを読み込み中…';
  try{
-  const module=await import('./hunter-preview.js?v=0.166.0');
+  const module=await import('./hunter-preview.js?v=0.167.0');
   if(tick!==revision)return;
   display??=module.hunterPreview($('preview'));
   display.angle(angles[angle]);
@@ -104,7 +104,7 @@ $('continue').onclick=async()=>{
  // ほかの端末で進んだ分を、先に読みこむ（つながらない時は待たない）
  if(cloudInfo()){$('continue').disabled=true;notice('クラウドを確かめています…');await Promise.race([cloudReady,new Promise(r=>setTimeout(r,5000))]);$('continue').disabled=false;notice('');if(cloudBox())return}
  if(progress().hunterName)location.href=playURL(home);else setup('continue')};
-$('settings-open').onclick=()=>{refreshMenu();$('hit-area').checked=readHitArea();$('quality').value=readGraphics();$('camera').value=readCamera();$('camera-text').textContent=cameraText(readCamera());panel('settings')};
+$('settings-open').onclick=()=>{refreshMenu();$('hit-area').checked=readHitArea();$('forecast').checked=readForecast();$('quality').value=readGraphics();$('camera').value=readCamera();$('camera-text').textContent=cameraText(readCamera());panel('settings')};
 $('edit').onclick=()=>setup('edit');
 $('keys').onclick=()=>openControls();
 // ---------- セーブデータの引き継ぎ ----------
@@ -161,6 +161,7 @@ $('cancel').onclick=()=>{revision++;display?.cancel();refreshMenu();panel(closeO
 document.querySelectorAll('[data-menu]').forEach(el=>el.onclick=()=>{refreshMenu();panel('menu')});
 $('quality').onchange=()=>{try{saveGraphics($('quality').value);notice('画質設定を保存しました。')}catch{notice('画質設定を保存できませんでした。')}};
 $('camera').oninput=()=>{const v=Number($('camera').value);$('camera-text').textContent=cameraText(v);try{saveCamera(v);notice('カメラの距離を保存しました。')}catch{notice('カメラの距離を保存できませんでした。')}};
+$('forecast').onchange=()=>{const on=$('forecast').checked;try{saveForecast(on);notice(on?'敵の攻撃の予告を見せます。':'敵の攻撃の予告を消しました。')}catch{notice('設定を保存できませんでした。')}};
 $('hit-area').onchange=()=>{const on=$('hit-area').checked;try{saveHitArea(on);notice(on?'攻撃が当たる範囲を色で見せます。':'攻撃が当たる範囲の色を消しました。')}catch{notice('設定を保存できませんでした。')}};
 $('body-type').onchange=()=>{draft.sex=$('body-type').value;chooseFaces();chooseHair();paletteView();preview()};
 $('face-pick').onchange=()=>{draft.face=Number($('face-pick').value);preview()};

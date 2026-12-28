@@ -5,7 +5,7 @@
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
 <body><main>
-<header><a href="index.html?v=0.166.0">‹ タイトルへ</a><span>禍獣討伐録</span></header>
+<header><a href="index.html?v=0.167.0">‹ タイトルへ</a><span>禍獣討伐録</span></header>
 <section class="card narrow" id="menu" aria-labelledby="menu-heading">
 <p class="kicker">猟火の里</p><h1 id="menu-heading" tabindex="-1">狩りの支度</h1>
 <p id="save-label">セーブデータを確認中…</p>
@@ -23,6 +23,8 @@
 <label for="vol-sfx">効果音の音量 <output for="vol-sfx"></output></label><input id="vol-sfx" type="range" data-sound="sfx"></div>
 <label class="check"><input id="hit-area" type="checkbox"> 攻撃が当たる範囲を色で見せる</label>
 <p>攻撃した時、届く範囲が地面にうすい色で出ます。遊んでいる時もメニューから変えられます。</p>
+<label class="check"><input id="forecast" type="checkbox"> 敵の攻撃の予告を見せる</label>
+<p>敵が攻撃する前に、当たる場所が地面に赤く出ます。遊んでいる時もメニューから変えられます。</p>
 <button id="keys" type="button">操作（ボタンを変える）</button>
 <button id="edit" type="button" hidden>名前・外見を変更</button>
 <button id="transfer-open" type="button">クラウド保存・引き継ぎ</button>
@@ -103,5 +105,5 @@
 </form>
 </section>
 <p id="notice" role="status"></p>
-</main><script type="module" src="start-menu.js?v=0.166.0"></script>
+</main><script type="module" src="start-menu.js?v=0.167.0"></script>
 </body></html>
