@@ -23,7 +23,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;user-select:none;
 @keyframes dmg-pop{0%{transform:translate(-50%,-50%) scale(1.9)}60%{transform:translate(-50%,-50%) scale(.92)}100%{transform:translate(-50%,-50%) scale(1)}}
 .dmg small{display:block;-webkit-text-stroke:0;text-shadow:0 0 2px #000,1px 1px 1px #000,-1px -1px 1px #000,1px -1px 1px #000,-1px 1px 1px #000;text-align:center;font-size:18px;line-height:1.05}.dmg small.big{font-size:24px}
 .dmg.h{color:#8ff08a}
-.dmg.dodge{color:#9fe8ff;font-size:23px;animation:dmg-pop .22s ease-out}
+.dmg.dodge{color:#9fe8ff;font-size:24px;-webkit-text-stroke:0;text-shadow:0 0 3px #04202e,1px 1px 1px #04202e,-1px -1px 1px #04202e,1px -1px 1px #04202e,-1px 1px 1px #04202e;animation:dmg-pop .22s ease-out}
 .dmg.g{color:#9ab0c0;font-size:17px}
 .dmg.t{color:#b4c0cc;font-size:20px}
 #ail{position:absolute;top:68px;left:16px;display:flex;flex-wrap:wrap;gap:4px;max-width:46vw}
@@ -1141,7 +1141,7 @@ function aimAttack(c,ang){
  if((c.guardFrames||c.move?.some(m=>m[2]<0))&&Math.abs(wrapA(ang-H.yaw))>Math.PI/2)return;
  H.face=ang}
 const turnTo=(ang,speed,dt)=>{H.yaw+=clamp(wrapA(ang-H.yaw),-speed*dt,speed*dt)};
-function hStart(a){const fromAtk=H.act.startsWith('atk');setAct(H,a,a==='roll'||a==='hop'?0.06:a.startsWith('atk')?(fromAtk?0.07:0.1):0.12);H.hitIdx=-1;H.struck.clear();H.dodged=false;H.riposteOn=a.startsWith('atk')&&H.riposte>0;
+function hStart(a){if(a==='roll'||a==='hop')H.from={x:H.x,z:H.z};const fromAtk=H.act.startsWith('atk');setAct(H,a,a==='roll'||a==='hop'?0.06:a.startsWith('atk')?(fromAtk?0.07:0.1):0.12);H.hitIdx=-1;H.struck.clear();H.dodged=false;H.riposteOn=a.startsWith('atk')&&H.riposte>0;
  if(a.startsWith('atk')){const c=HC[a];H.charge=0;H.chargeT=0;H.released=false;H.drawAtk=!H.drawn;H.drawn=true;H.trail.length=0;H.queued=null;H.countered=false;
   if(H.chargeCarry&&c.hold!==undefined){H.charge=H.chargeCarry;flashCharge(H.charge)}H.chargeCarry=0;
   H.face=null;if(H.aiming||H.focusMode||ranged)H.yaw=camYaw;else aimAttack(c,H.wantDir??(H.riposteOn&&H.foe?Math.atan2(H.foe.x-H.x,H.foe.z-H.z):null)); // 反撃は、スティックを倒していなければ、よけた相手の方を向く
@@ -1276,6 +1276,8 @@ function hUpdate(dt,I){hAil(dt,I);const c=HC[H.act];H.inv=Math.max(0,H.inv-dt);
 function hIframe(){const c=HC[H.act];return H.dead||H.inv>0||(c?.ifr&&H.t>=c.ifr[0]&&H.t<=c.ifr[1]+(skillFx().evade||0))}
 // ぎりぎり回避（perfect-dodge.js）。太刀は、これまでどおり8秒間の攻撃力アップも付く
 let slowT=0;
+// 回避を始めたばかりなら、始めた場所。そこに攻撃が来れば、もう離れていても成功
+const escaping=()=>!H.dead&&['roll','hop'].includes(H.act)&&!H.dodged&&H.t<=DODGE.window?H.from:null;
 function perfectDodge(foe){
  H.dodged=true;H.foe=foe;H.riposte=DODGE.time;H.st=Math.min(100,H.st+DODGE.stamina);H.inv=Math.max(H.inv,DODGE.safe);
  if(weaponType.perfect)H.perfectTime=weaponType.perfect.time;
@@ -1286,7 +1288,7 @@ function perfectDodge(foe){
 function hDamage(dmg,kind,fx,fz,element){
  const poison=kind==='poison';
  if((!poison&&hIframe())||H.dead){
-  if(!H.dead&&!poison&&['roll','hop'].includes(H.act)&&!H.dodged&&H.t<=DODGE.window)perfectDodge({x:H.x-fx,z:H.z-fz});
+  if(!poison&&escaping())perfectDodge({x:H.x-fx,z:H.z-fz});
   return false;
  }
  if(!poison&&weaponType.hurtMult)dmg*=weaponType.hurtMult;
@@ -1860,6 +1862,7 @@ async function initMobs(){
  MOBS=createMobs({T,scene,part,joint,SPH,CAP,taper,toon,V,rnd,clamp,wrapA,addFx,sfx,dust,shake,
   follow:online&&!authority,hunter:()=>H,hunters:party,telegraph:{update(list,dt){if(telegraph.enabled)mobTelegraph.update(list,dt)}},
   // 仲間に当たった時は知らせを送り、よけたかどうかは仲間の画面で決める
+  escaping,escaped:m=>perfectDodge(m),
   hurt:(dmg,kind,fx,fz,m,p)=>{if(p&&p!==H){transport.send({type:'mob-hit',to:p.id,dmg,kind,fx,fz,mob:m.id});return true}return !H.dead&&mobBite(dmg,kind,fx,fz,m.id)},
   strike:(m,damage,from,info={})=>transport.send({type:'mob-strike',uid:m.uid,damage,x:from?.x??H.x,z:from?.z??H.z,hit:info.type,stun:info.stun,ail:info.ail,ailN:info.ailN}),
   healText:(p,n)=>dmgNum(p,'+'+n,false,'h'),onKill:mobKilled});
@@ -2571,7 +2574,7 @@ function initBattleSync(){
   });
  }
  if(authority&&FIELD)authority.limit=Math.max(FIELD.size.x,FIELD.size.z);
- localBattle=new LocalBattlePlayer(transport,{state:localPlayerState,pose:sharedPose,hit:showLocalHit,onSnapshot:presentSnapshot});
+ localBattle=new LocalBattlePlayer(transport,{state:localPlayerState,pose:sharedPose,hit:showLocalHit,escaping,escaped:()=>perfectDodge(M),onSnapshot:presentSnapshot});
  if(online)partyLooks=new PartyLooks(transport,hunterLook);
  // 広いマップのお知らせ（大型獣が逃げた、眠ったなど）は、ホストから仲間へ
  if(online&&!authority)transport.onMessage((from,message)=>{if(from==='p1'&&message?.type==='field-note'&&typeof message.text==='string')FHUD?.say(message.text.slice(0,60))});
@@ -2743,6 +2746,7 @@ function step(dt){const menu=paused||VUI?.busy()||cloudBox();readInput(dt);NAV.u
  const pounce=chargeBoss?.pounce;
  const lift=authority?(pounce&&M.act==='dash'?.80*Math.sin(Math.PI*clamp(M.dashT/pounce,0,1)):0):(snapshot?.boss.y??0);
  M.o.position.set(M.x,lift,M.z);M.o.rotation.y=M.yaw;
+ if(!VILLAGE){M.tall??=M.o.scale.y;M.o.scale.y=M.tall*(1-(.05+.018*Math.sin(performance.now()/190))*M.slump)} // 疲れている間は体が沈み、大きく息をする
  const rolling=attackNow&&moveOf(huntBoss,attackNow.attackId);
  rollBoss(rolling?.roll&&!M.dead?rollAt(rolling,authority?M.t:((snapshot?.attack?.elapsed)||0)*attackNow.animationSpeed):0,Boolean(authority));
  applyPose(M,M.pose);
