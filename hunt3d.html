@@ -2699,7 +2699,7 @@ function raised(by,to){
  }
  notice(`${by.toUpperCase()} が ${to.toUpperCase()} を助け起こした！`)}
 function initHelp(){
- TRAPVIEW=createTrapView({T,scene,dust,sfx,wide:mobQuest?1:1.35,sprung:trap=>notice(TRAPS[trap.kind].name+'にかかった！')});
+ TRAPVIEW=createTrapView({T,scene,dust,sfx,wide:mobQuest?1:clamp((chargeBoss?.height||2.6)/2.4,1,1.5),sprung:trap=>notice(TRAPS[trap.kind].name+'にかかった！')});
  if(authority){
   trapField=new TrapField({
    boss:()=>mobQuest||M.dead||[...BOSS_HELD,'airDive','knockdown'].includes(M.act)||M.o.position.y>.3?null:{x:M.x,z:M.z,r:Math.min(bossSpot.r,2.2)},

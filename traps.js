@@ -83,9 +83,9 @@ export function createTrapView({T, scene, dust, sfx, sprung = () => {}, wide = 1
   function build(trap) {
     const o = new T.Group(), r = TRAPS[trap.kind].r, pics = draw(); o.position.set(trap.x, 0, trap.z); scene.add(o);
     if (trap.kind === 'pitfall') {
-      const lid = flat(r, pics.net, 2), hole = flat(r*1.5*wide, pics.hole, 2); hole.visible = false; o.add(lid, hole);
-      for (let i = 0; i < 6; i++) { const a = i*Math.PI/3, peg = new T.Mesh(new T.CylinderGeometry(.05, .07, .4, 6), wood); peg.position.set(Math.cos(a)*r, .16, Math.sin(a)*r); peg.castShadow = true; o.add(peg); }
-      return {o, lid, hole, on:false};
+      const lid = flat(r, pics.net, 2), hole = flat(r*1.5*wide, pics.hole, 2); hole.visible = false; o.add(lid, hole); const pegs = [];
+      for (let i = 0; i < 6; i++) { const a = i*Math.PI/3, peg = new T.Mesh(new T.CylinderGeometry(.05, .07, .4, 6), wood); peg.position.set(Math.cos(a)*r, .16, Math.sin(a)*r); peg.castShadow = true; o.add(peg); pegs.push(peg); }
+      return {o, lid, hole, pegs, on:false};
     }
     const glow = flat(r*1.15, pics.glow, 3), base = new T.Mesh(new T.CylinderGeometry(.34, .46, .22, 8), wood), rim = new T.Mesh(new T.TorusGeometry(.36, .05, 6, 16).rotateX(Math.PI/2), brass), core = new T.Mesh(new T.OctahedronGeometry(.2), stone);
     base.position.y = .14; rim.position.y = .26; core.position.y = .48; base.castShadow = true; o.add(glow, base, rim, core);
@@ -101,7 +101,7 @@ export function createTrapView({T, scene, dust, sfx, sprung = () => {}, wide = 1
         let item = shown.get(trap.id); if (!item) shown.set(trap.id, item = build(trap));
         if (trap.on && !item.on) {
           item.on = true; sprung(trap); sfx(trap.kind === 'pitfall' ? 'stomp' : 'thunder', {at:trap, wide:true}); dust({x:trap.x, y:.1, z:trap.z}, 14, 1.5);
-          if (item.hole) { item.lid.visible = false; item.hole.visible = true; }
+          if (item.hole) { item.lid.visible = false; item.hole.visible = true; for (const peg of item.pegs) peg.visible = false; }
         }
         if (item.core) { item.core.rotation.y += dt*(item.on ? 12 : 2); item.glow.material.opacity = item.on ? .75+.25*Math.sin(clock*40) : .38+.14*Math.sin(clock*3); }
         if (item.lines) for (const [i, line] of item.lines.entries()) { // 稲妻：かかっている間、四方へ走る
