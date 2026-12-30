@@ -1,8 +1,8 @@
 // ===== 上位（強い個体）：ふつうの依頼とは別のまとまり =====
 // 数字は data/high-rank.json だけを直す。base が全員分、each に {"wolf":{"hp":[1.8,2000]}} のように書くと、その獣だけ変わる。
 // 依頼のIDは hr_＋獣のID。討伐の記録（cleared）も部屋の受注もこのIDなので、ふつうの依頼とは混ざらない。
-import {STAGES} from './world.js?v=0.170.0';
-const response = await fetch(new URL('./data/high-rank.json?v=0.170.0', import.meta.url));
+import {STAGES} from './world.js?v=0.171.0';
+const response = await fetch(new URL('./data/high-rank.json?v=0.171.0', import.meta.url));
 if (!response.ok) throw new Error('上位の表を読み込めませんでした');
 const TABLE = await response.json();
 

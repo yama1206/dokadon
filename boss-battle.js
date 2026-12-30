@@ -121,11 +121,12 @@ export class BossAuthority {
 }
 
 export class LocalBattlePlayer {
-  constructor(transport,{state,hit,pose=()=>null,onSnapshot=()=>{}}) {
+  constructor(transport,{state,hit,escaping=()=>null,escaped,pose=()=>null,onSnapshot=()=>{}}) {
     this.transport=transport;
     this.state=state;
     this.pose=pose;
     this.hit=hit;
+    this.escaping=escaping;this.escaped=escaped; // ぎりぎり回避：回避を始めた場所（なければ null）と、そこに攻撃が来た時の知らせ
     this.onSnapshot=onSnapshot;
     this.lastSequence=0;
     this.controlSequence=null;
@@ -162,6 +163,8 @@ export class LocalBattlePlayer {
     if(key===this.lastHit)return;
     const {x,z,hp}=this.state();
     const area=attack.areas.find(part=>activeAttackArea(part,elapsed)&&attackAreaContains(part,x,z,areaProgress(part,elapsed,attack.active)));
+    const spot=attack.damage>0&&attack.kind!=='poison'?this.escaping():null;
+    if(spot&&!area&&attack.areas.some(part=>activeAttackArea(part,elapsed)&&attackAreaContains(part,spot.x,spot.z,areaProgress(part,elapsed,attack.active))))this.escaped(attack);
     if(hp>0&&area&&this.hit(attack,area,areaProgress(area,elapsed,attack.active))){
       this.lastHit=key;
       if(this.transport.id!==HOST)this.sendState();

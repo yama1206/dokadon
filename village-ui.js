@@ -1,15 +1,15 @@
 // ===== 村の画面（話しかける表示・討伐衆／鍛冶処／万屋の窓） =====
-import {ELEMENTS} from './elements.js?v=0.170.0';
-import {AILMENTS} from './status-effects.js?v=0.170.0';
-import {armorEffectRows, skillText, STAGES, stageNeed, MOB_QUESTS, mobQuestNeed, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, highMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon, armorSkills, currentLetter, ownedLetters, openBands, buyLetters, sellLetters} from './progression.js?v=0.170.0';
-import {SIZES, sizeOf} from './world.js?v=0.170.0';
-import {LETTERS, LETTER_MAX, bandPrice, letterCap} from './letters.js?v=0.170.0';
+import {ELEMENTS} from './elements.js?v=0.171.0';
+import {AILMENTS} from './status-effects.js?v=0.171.0';
+import {armorEffectRows, skillText, STAGES, stageNeed, MOB_QUESTS, mobQuestNeed, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, highMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon, armorSkills, currentLetter, ownedLetters, openBands, buyLetters, sellLetters} from './progression.js?v=0.171.0';
+import {SIZES, sizeOf} from './world.js?v=0.171.0';
+import {LETTERS, LETTER_MAX, bandPrice, letterCap} from './letters.js?v=0.171.0';
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
-import {HIGH_NAME, HIGH_QUESTS, highQuestOpen} from './high-rank.js?v=0.170.0';
+import {HIGH_NAME, HIGH_QUESTS, highQuestOpen} from './high-rank.js?v=0.171.0';
 import {CHAPTER_ONE,storyProgress} from './story.mjs?v=0.126.0';
-import {padName} from './pad-nav.js?v=0.170.0';
-import {sfx} from './sound.js?v=0.170.0';
-import {inputName, keyLabel, padLabel} from './controls.js?v=0.170.0';
+import {padName} from './pad-nav.js?v=0.171.0';
+import {sfx} from './sound.js?v=0.171.0';
+import {inputName, keyLabel, padLabel} from './controls.js?v=0.171.0';
 
 const QUESTS=STAGES.map(st=>[`狩場${st.n} · ${st.name}`,st.bosses.map(id=>[id,bosses[id]?.name||BOSS_NAMES[id]||id]),st]);
 

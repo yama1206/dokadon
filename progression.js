@@ -1,11 +1,11 @@
 import {BOSS_NAMES, BOSS_STATS} from './boss-names.js?v=0.130.0';
-import {STAGES, WORLD, sizeOf} from './world.js?v=0.170.0';
+import {STAGES, WORLD, sizeOf} from './world.js?v=0.171.0';
 import {addWorldGear, replaceMissing} from './world-gear.js?v=0.130.0';
-import {WEAPON_AILMENT} from './status-effects.js?v=0.170.0';
-import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.170.0';
-import {LETTER_BANDS, LETTER_MAX, bandPrice, drawBand, huntLetters, readLetter} from './letters.js?v=0.170.0';
-import {breakable} from './boss-parts.js?v=0.170.0';
-import {highQuest} from './high-rank.js?v=0.170.0';
+import {WEAPON_AILMENT} from './status-effects.js?v=0.171.0';
+import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.171.0';
+import {LETTER_BANDS, LETTER_MAX, bandPrice, drawBand, huntLetters, readLetter} from './letters.js?v=0.171.0';
+import {breakable} from './boss-parts.js?v=0.171.0';
+import {highQuest} from './high-rank.js?v=0.171.0';
 export {STAGES};
 import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 export const saveKey = 'kajutou3d_forge_v1';

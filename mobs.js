@@ -5,9 +5,9 @@ import {createSlimes} from './slime.js?v=0.81.1';
 import {hold} from './arena.js?v=0.94.0';
 import {createBeasts} from './mob-beasts.js?v=0.81.1';
 import {createShore} from './mob-shore.js?v=0.129.0';
-import {WORLD, sizeOf} from './world.js?v=0.170.0';
-import {Ailments, BEAST_DRAIN, MOB_RULE, fromBits, validBits} from './status-effects.js?v=0.170.0';
-import {createMobRigs} from './mob-rigs.js?v=0.170.0';
+import {WORLD, sizeOf} from './world.js?v=0.171.0';
+import {Ailments, BEAST_DRAIN, MOB_RULE, fromBits, validBits} from './status-effects.js?v=0.171.0';
+import {createMobRigs} from './mob-rigs.js?v=0.171.0';
 export const MOB_DEFS = {
   goblin:         {hp:34, atk:9,  def:2, look:'goblin',  ai:'melee',  spd:3.0, r:.42, h:1.15, reach:1.25, wind:.5},
   goblin_archer:  {hp:26, atk:10, def:1, look:'garcher', ai:'archer', spd:2.8, r:.42, h:1.15, range:14, wind:.85},
@@ -386,6 +386,7 @@ export function createMobs(ctx) {
   function hurtAll(m, H, dmg, kind, inside) {
     let hit = false;
     for (const p of hunters(H)) if (!p.dead && inside(p) && ctx.hurt(dmg, kind, p.x-m.x, p.z-m.z, m, p)) hit = true;
+    const spot = ctx.escaping?.(); if (spot && inside(spot)) ctx.escaped(m); // 回避を始めた所に攻撃が来た＝ぎりぎり回避
     return hit;
   }
   function inFront(m, H, reach, cos = .45) {
@@ -481,6 +482,7 @@ export function createMobs(ctx) {
         if (!m.hitDone) {
           const near = p => Math.hypot(p.x-m.x, p.z-m.z) < (d.r+.55)*m.scale;
           if (hunters(H).some(p => !p.dead && near(p))) { m.hitDone = true; hurtAll(m, H, d.atk*ATK_MULT*1.25, d.hop ? 'hit' : 'down', near); }
+          else { const spot = ctx.escaping?.(); if (spot && near(spot)) ctx.escaped(m); }
         }
         if (m.t > dur) { m.side = Math.random() < .5 ? 1 : -1; begin(m, 'recover'); if (d.hop) ctx.dust?.(V(m.x, 0, m.z), 5, .6); }
         return;
