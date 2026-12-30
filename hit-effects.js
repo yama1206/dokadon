@@ -1,12 +1,12 @@
 // ===== 攻撃が当たった時の見た目：閃光・切り傷・火花・輪・体が光る・体が震える =====
 // 見た目だけ。ダメージ・当たり判定・通信には関わらない。
 import * as T from 'three';
-import {ELEMENTS} from './elements.js?v=0.171.0';
+import {ELEMENTS} from './elements.js?v=0.172.0';
 
 const plane = new T.PlaneGeometry(1, 1), shard = new T.SphereGeometry(1, 6, 4);
 const WHITE = new T.Color(1, 1, 1);
 // 明るい草原でも暗い沼でも見えるよう、白い芯のまわりに色のふちを付ける
-const COLORS = {normal:'255,176,48', weak:'255,74,30', guard:'140,170,200', dodge:'70,200,255'};
+const COLORS = {normal:'255,176,48', weak:'255,74,30', guard:'140,170,200', dodge:'70,200,255', parry:'255,205,70'};
 // 武器ごとの当たり方：slash＝切り傷の線、blunt＝丸い衝撃、pierce＝細い星
 const KIND = {hammer:'blunt', lance:'pierce', bow:'pierce'};
 
@@ -110,11 +110,15 @@ export function createHitEffects({addFx, cam, weapon}) {
   let shiver = 0, clock = 0;
   return {
     mote,
-    // ぎりぎり回避：青い星と輪
-    dodge(point) {
-      board(art.dodge.needle, point, 0, .34, u => { const s = 2.4+2.6*Math.sqrt(u); return [s, s, 1-u*u]; });
-      board(art.dodge.hoop, point, 0, .4, u => { const s = .8+3*Math.sqrt(u); return [s, s, (1-u)*.9]; });
-      streaks(point, new T.Vector3(), 10, 1, art.dodge);
+    // 押し返せる攻撃の合図：獣の頭に、金色の十字の光
+    glint(point) {
+      for (const angle of [0, Math.PI/2]) board(art.parry.needle, point, angle, .42, u => { const s = 4.2*Math.sin(Math.PI*Math.min(1, u*1.1+.12)); return [s, s, 1-u*u]; });
+    },
+    // ぎりぎり回避：青い星と輪（ジャストガードは金色）
+    dodge(point, look = 'dodge') {
+      board(art[look].needle, point, 0, .34, u => { const s = 2.4+2.6*Math.sqrt(u); return [s, s, 1-u*u]; });
+      board(art[look].hoop, point, 0, .4, u => { const s = .8+3*Math.sqrt(u); return [s, s, (1-u)*.9]; });
+      streaks(point, new T.Vector3(), 10, 1, art[look]);
     },
     // point：当たった所、from：攻撃した人の位置、level：ための段階、root：相手の体
     hit({point, from, level = 0, weak = false, critical = false, guarded = false, killed = false, look, root, big = false, element, riposte = false}) {
