@@ -5,7 +5,7 @@
 // keys があるものは共通の四つ足の骨の動き。ウサギ・クワガタとステージ4の3体は boss.json の clips に同じ名前の動きがある。
 
 import {keepPoint} from './arena.js?v=0.94.0';
-import {KITS, WORLD} from './world.js?v=0.167.0';
+import {KITS, WORLD} from './world.js?v=0.170.0';
 
 const X = v => [v, 0, 0];
 const legs = (f, fl, b, bl) => ({fUL:X(f), fUR:X(f), fLL:X(fl), fLR:X(fl), bUL:X(b), bUR:X(b), bLL:X(bl), bLR:X(bl)});
@@ -416,7 +416,7 @@ export function chooseMove(boss, {distance, angle, recent = [], rage = false, po
 }
 
 export function planMove(move, boss, player, random = Math.random) {
-  const speed = boss.rage ? 1.2 : 1, dx = player.x-boss.x, dz = player.z-boss.z, d = Math.hypot(dx, dz);
+  const speed = (boss.rage ? 1.2 : 1)*(boss.tempo || 1), dx = player.x-boss.x, dz = player.z-boss.z, d = Math.hypot(dx, dz);
   const aim = d > .001 ? Math.atan2(dx, dz) : boss.yaw;
   const yaw = move.face === 'back' || move.spin ? boss.yaw : aim;
   const keep = p => keepPoint(boss, p, ARENA);

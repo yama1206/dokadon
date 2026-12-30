@@ -1,5 +1,5 @@
 // 効果音と BGM。元の素材と曲は snd/SOURCES.md、作る道具は tools/build-sounds.py と tools/build-music.py
-import {readSound, saveSound} from './game-settings.js?v=0.167.0';
+import {readSound, saveSound} from './game-settings.js?v=0.170.0';
 const V = '0.131.0';
 // 名前：[種類の数, 大きさ, 高さのばらつき, 続けて鳴らす時の間（秒）]
 const BANK = {

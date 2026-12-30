@@ -1,13 +1,15 @@
 // ===== 村の画面（話しかける表示・討伐衆／鍛冶処／万屋の窓） =====
-import {ELEMENTS} from './elements.js?v=0.167.0';
-import {AILMENTS} from './status-effects.js?v=0.167.0';
-import {armorEffectRows, skillText, STAGES, stageNeed, MOB_QUESTS, mobQuestNeed, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon} from './progression.js?v=0.167.0';
-import {SIZES, sizeOf} from './world.js?v=0.167.0';
+import {ELEMENTS} from './elements.js?v=0.170.0';
+import {AILMENTS} from './status-effects.js?v=0.170.0';
+import {armorEffectRows, skillText, STAGES, stageNeed, MOB_QUESTS, mobQuestNeed, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, highMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon, armorSkills, currentLetter, ownedLetters, openBands, buyLetters, sellLetters} from './progression.js?v=0.170.0';
+import {SIZES, sizeOf} from './world.js?v=0.170.0';
+import {LETTERS, LETTER_MAX, bandPrice, letterCap} from './letters.js?v=0.170.0';
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
+import {HIGH_NAME, HIGH_QUESTS, highQuestOpen} from './high-rank.js?v=0.170.0';
 import {CHAPTER_ONE,storyProgress} from './story.mjs?v=0.126.0';
-import {padName} from './pad-nav.js?v=0.167.0';
-import {sfx} from './sound.js?v=0.167.0';
-import {inputName, keyLabel, padLabel} from './controls.js?v=0.167.0';
+import {padName} from './pad-nav.js?v=0.170.0';
+import {sfx} from './sound.js?v=0.170.0';
+import {inputName, keyLabel, padLabel} from './controls.js?v=0.170.0';
 
 const QUESTS=STAGES.map(st=>[`狩場${st.n} · ${st.name}`,st.bosses.map(id=>[id,bosses[id]?.name||BOSS_NAMES[id]||id]),st]);
 
@@ -33,7 +35,10 @@ const css=`
 #vpanel .msg{min-height:1.2em;margin:0;color:#ffceaa;font-size:14px}
 #vpanel label{font-size:14px}
 #vpanel input{font:inherit;width:7em;min-height:40px;padding:4px 8px;border:1px solid #967047;border-radius:5px;background:#1c110b;color:#f6e2b0}
-#vpanel .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#vpanel .tabs button.on{background:#6a4220;border-color:#ffe3a4;color:#fff3d0}
+#vpanel .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}#vpanel .filters select{width:100%}
+#vpanel .row .btns{grid-area:1/2/3/3;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}#vpanel .row .btns button{grid-area:auto}
+@media(max-width:520px){#vpanel .row .btns{grid-area:3/1/4/3}#vpanel .row .btns button{flex:1}}
+#vpanel .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#vpanel .tabs button.on{background:#6a4220;border-color:#ffe3a4;color:#fff3d0}
 #vpanel .room{display:grid;gap:8px;padding:10px;border:1px solid #c89a50;border-radius:8px;background:#2a1a10cc}
 #vpanel .room .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #vpanel .mem{display:flex;flex-wrap:wrap;gap:6px}#vpanel .mem span{padding:3px 9px;border-radius:12px;background:#1c110b;border:1px solid #5a4028;font-size:14px}
@@ -41,14 +46,16 @@ const css=`
 `;
 
 const storyCSS=`#vpanel .story-note{padding:12px;border:1px solid #9c7544;border-radius:6px;background:#21140b;color:#f6e4bc;line-height:1.65;overflow-wrap:anywhere}#vpanel .story-note p{margin:6px 0}#vpanel .story-note strong{color:#ffe2a2}#vpanel .story-note small{color:#d7b87c}#vpanel .tabs button{padding:6px;white-space:normal}#vpanel .story-urgent{color:#ffbe93}`;
-const QNAME={...Object.fromEntries(QUESTS.flatMap(([,l])=>l)),...Object.fromEntries(Object.values(MOB_QUESTS).map(q=>[q.id,q.name]))};
-export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
+const QNAME={...Object.fromEntries(QUESTS.flatMap(([,l])=>l)),...Object.fromEntries(Object.values(MOB_QUESTS).map(q=>[q.id,q.name])),...Object.fromEntries(Object.values(HIGH_QUESTS).map(q=>[q.id,HIGH_NAME+'：'+(bosses[q.boss]?.name||BOSS_NAMES[q.boss]||q.boss)]))};
+// 討伐所のタブ：物語・大型・中型・小型・上位（強い個体。ふつうの依頼とは別のまとまり）
+const TABS={story:'物語',...SIZES,high:HIGH_NAME};
+export function createVillageUI({spots,exitPointer,ver,net,applyArmor,applyLetter}){
  const st=document.createElement('style');st.textContent=css+storyCSS;document.head.append(st);
  const prompt=document.createElement('div');prompt.id='vprompt';document.body.append(prompt);
  const toast=document.createElement('div');toast.id='vtoast';document.body.append(toast);
  const panel=document.createElement('div');panel.id='vpanel';panel.innerHTML='<section class="vp" role="dialog"></section>';document.body.append(panel);
  const box=panel.firstChild;
- let guildTab='story',open=null,near=null,toastT=0,smithBefore='',forgeUI=null,dev='key',picking=false;
+ let letterTier='',letterSkill='',guildTab='story',open=null,near=null,toastT=0,smithBefore='',forgeUI=null,dev='key',picking=false;
  const key=(d,what)=>d==='pad'?(what==='ok'?padLabel('talk'):padName(1)):d==='touch'?{back:'戻る'}[what]:{ok:keyLabel('talk'),back:'Esc'}[what];
 
  function say(text){toast.textContent=text;toast.style.opacity=1;toastT=2.6}
@@ -82,12 +89,22 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   for(const item of CHAPTER_ONE.steps){const done=s.cleared[item.id]>0;html+='<div class="story-note"><strong>'+(done?'✔ ':item===step?'進行中　':'未達成　')+item.title+'</strong>'+(done?'<p><b>'+item.speaker+'</b>　'+item.dialogue+'</p><small>'+item.after+'</small>':'')+'</div>'}
   return html;
  }
+ // 上位：一度狩った獣だけが並ぶ
+ function highBlock(s,inRoom){
+  let html='<div class="story-note"><strong>'+HIGH_NAME+'の依頼</strong><p>一度狩った獣の、手ごわい強い個体です。体力も攻撃も上がり、技の間が短くなります。怒ると、地面を打つ技のあとに余波の輪が広がります。</p><small>報酬金と素材が多く、良い手紙も出やすくなります</small></div>',any=false;
+  for(const st of STAGES){const all=Object.values(HIGH_QUESTS).filter(q=>q.stage===st.n),list=all.filter(q=>testMode()||highQuestOpen(q,s));
+   if(!list.length)continue;any=true;html+=`<h3>狩場${st.n} · ${st.name}</h3>`;
+   for(const q of list){const now=inRoom&&net.quest===q.id,done=s.cleared[q.id]||0;
+    html+=`<div class="row"><strong>${QNAME[q.id]}${now?'　【受注中】':''}${done?'　✔':''}</strong><small>報酬金 ${highMoney(q)}文 ＋ 素材 約${q.rolls}倍 ＋ 手紙2通${done?`　討伐 ${done}回`:''}</small><button type="button" data-hunt="${q.id}" ${now?'disabled':''}>${inRoom?'受注する':'受注して出発'}</button></div>`}
+   if(list.length<all.length)html+=`<div class="row"><small>ほか${all.length-list.length}体：ふつうの依頼で一度狩ると、ここに出ます</small></div>`}
+  return html+(any?'':'<div class="row"><small>まだありません。ふつうの依頼で獣を一度狩ると、ここに出ます</small></div>')}
  function guild(){const s=progress(),inRoom=net?.status==='in';let html='<div class="vbody">'+roomBlock();
   if(testMode())html+='<p class="msg">テストモード：すべての狩場が開いています</p>';
   // 上のタブで、物語と大型・中型・小型を切りかえる。中型獣は、1体を狩る依頼と、何体か倒す依頼の両方が並ぶ
-  html+=`<div class="tabs"><button type="button" data-tab="story" class="${guildTab==='story'?'on':''}">物語</button>${Object.entries(SIZES).map(([size,name])=>`<button type="button" data-tab="${size}" class="${guildTab===size?'on':''}">${name}</button>`).join('')}</div>`;
+  html+=`<div class="tabs">${Object.entries(TABS).map(([size,name])=>`<button type="button" data-tab="${size}" class="${guildTab===size?'on':''}">${name}</button>`).join('')}</div>`;
   if(guildTab==='story')html+=storyBlock(s,inRoom);
-  if(guildTab!=='story')for(const [stage,list,st] of QUESTS){const open=stageOpen(st.n,s);
+  if(guildTab==='high')html+=highBlock(s,inRoom);
+  if(SIZES[guildTab])for(const [stage,list,st] of QUESTS){const open=stageOpen(st.n,s);
    html+=`<h3>${stage}${stageCleared(st.n,s)?'　✔クリア':''}</h3>`;
    if(!open){html+=`<div class="row"><strong>🔒 まだ行けません</strong><small>狩場${st.n-1}の依頼で${STAGES[st.n-2].bosses.map(id=>bosses[id]?.name||BOSS_NAMES[id]||id).join('・')}${stageNeed(STAGES[st.n-2])<STAGES[st.n-2].bosses.length?`のうち${stageNeed(STAGES[st.n-2])}体を狩る`:'をすべて狩る'}と開きます</small><button type="button" disabled>未解放</button></div>`;continue}
    const hunts=list.filter(([id])=>sizeOf(id)===guildTab),culls=Object.values(MOB_QUESTS).filter(q=>q.stage===st.n&&sizeOf(q.mob)===guildTab);
@@ -113,6 +130,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
    if(inRoom){net.accept(b.dataset.hunt);say(`${QNAME[b.dataset.hunt]}を受注しました`);setTimeout(()=>{if(open==='guild')guild()},150);return}
    const q=new URLSearchParams({from:'village',v:ver});if(b.dataset.hunt!=='meadow_bull')q.set('enemy',b.dataset.hunt);
    b.textContent='出発！';sfx('depart');location.href='hunt3d.html?'+q})}
+ const letterName=l=>l?`<span style="color:${l.color}">${l.name}</span>`:'なし';
  // 道具蔵：装備を替える・持っていく道具を出し入れする
  function itembox(msg=''){const s=progress(),owned=ownedEquipment(s);const cw=currentWeapon(s);
   const wopts=owned.filter(i=>i.slot==='weapon');
@@ -121,18 +139,46 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   for(const [slot,label] of Object.entries(armorSlots)){const cur=armorRecipe(s.armor[slot],slot);const curId=s.crafted[cur?.id]?cur.id:'none';
    const opts=owned.filter(i=>i.slot===slot);
    html+=`<div class="row"><strong>${label}：${curId==='none'?'なし':cur.name}</strong><small>${opts.length?`持っている${label}防具 ${opts.length}種`:'作った防具がまだありません（鍛冶処で作れます）'}</small><button type="button" data-arm="${slot}" ${opts.length?'':'disabled'}>替える</button></div>`}
+  const letter=currentLetter(s),letters=ownedLetters(s).reduce((n,l)=>n+l.count,0);
+  html+=`<div class="row"><strong>手紙：${letterName(letter)}</strong><small>${letter?skillText(letter.skills)+'　':''}${letters?`持っている手紙 ${letters}通`:'狩りの報酬や、万屋の手紙くじで手に入ります'}</small><button type="button" data-letters ${letters?'':'disabled'}>替える・売る</button></div>`;
   const effects=armorEffectRows(s.armor);
-  html+='<h3>防具のスキル</h3>'+(effects.map(([name,text,on])=>`<small style="color:${on?'#b9f09a':'#a89478'}">${name}　${text}</small>`).join('')||'<small>スキルのある防具を着けていません</small>');
+  html+='<h3>防具と手紙のスキル</h3>'+(effects.map(([name,text,on])=>`<small style="color:${on?'#b9f09a':'#a89478'}">${name}　${text}</small>`).join('')||'<small>スキルのある防具や手紙を身につけていません</small>');
   html+='<h3>持っていく道具（道具袋 ⇔ 道具蔵）</h3>';
   for(const [id,it] of Object.entries(shopItems)){const p=s.items[id]||0,b=s.box[id]||0;
    html+=`<div class="row"><strong>${it.name}</strong><small>道具袋 ${p}/${it.max}　道具蔵 ${b}</small><span class="btns" style="grid-area:1/2/3/3;display:flex;gap:6px"><button type="button" data-in="${id}" ${b&&p<it.max?'':'disabled'}>持っていく</button><button type="button" data-out="${id}" ${p?'':'disabled'}>しまう</button></span></div>`}
   html+=`<p class="msg" role="status">${msg}</p></div>`;
   show(html+foot('狩りに持っていけるのは道具袋の中の道具だけです'),'道具蔵',`所持金 ${s.money}文`);
+  box.querySelector('[data-letters]').onclick=()=>{letterTier=letterSkill='';letterBox()};
   box.querySelector('[data-wep]').onclick=()=>pick('武器を選ぶ',wopts.map(w=>[w.id,w.name+(w.attack?`（攻撃 +${w.attack}${w.element?'・'+ELEMENTS[w.element.k].name+w.element.v:''}${w.status?'・'+AILMENTS[w.status.k].name:''}）`:'')]),cw.id,async id=>{await equipWeapon(id);sfx('wear');say('武器を替えました');reloadAt('box')});
   box.querySelectorAll('[data-arm]').forEach(b=>b.onclick=()=>{const slot=b.dataset.arm,cur=armorRecipe(s.armor[slot],slot);
    pick(armorSlots[slot]+'の防具を選ぶ',[['none','なし'],...owned.filter(i=>i.slot===slot).map(i=>[i.id,i.name+(i.defense?`（防御 ${i.defense}${i.skills?'・'+skillText(i.skills):''}）`:'')])],s.crafted[cur?.id]?cur.id:'none',
     async id=>{await applyArmor(slot,id);sfx('wear');itembox('防具を替えました。')})});
   for(const [attr,to] of [['in',true],['out',false]])box.querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=async()=>{const id=b.dataset[attr];let m;try{await moveItem(id,to);m=to?`${shopItems[id].name}を道具袋に入れました。`:`${shopItems[id].name}を道具蔵にしまいました。`}catch(err){m=err.message}itembox(m);box.querySelector(`[data-${attr}="${id}"]`)?.focus()})}
+ // 手紙：身につける・売る。位とスキルでしぼれる
+ function letterBox(msg='',focus=''){const s=progress(),own=ownedLetters(s),cur=currentLetter(s)?.code||'none',total=own.reduce((n,l)=>n+l.count,0);
+  if(letterSkill&&!own.some(l=>l.skills[letterSkill]))letterSkill='';if(letterTier!==''&&!own.some(l=>l.tier===+letterTier))letterTier='';
+  const list=own.filter(l=>(letterTier===''||l.tier===+letterTier)&&(!letterSkill||l.skills[letterSkill]));
+  if(letterSkill)list.sort((a,b)=>b.skills[letterSkill]-a.skills[letterSkill]);
+  const options=(rows,now)=>rows.map(([v,t])=>`<option value="${v}" ${String(v)===String(now)?'selected':''}>${t}</option>`).join('');
+  const skills=[...new Set(own.flatMap(l=>Object.keys(l.skills)))].map(id=>[id,armorSkills[id].name]);
+  const spare=Object.fromEntries(list.map(l=>[l.code,l.count-(l.code===cur?1:0)]).filter(([,n])=>n>0)),n=Object.values(spare).reduce((a,b)=>a+b,0),gold=list.reduce((sum,l)=>sum+l.price*(spare[l.code]||0),0);
+  let html=`<div class="vbody"><div class="filters"><select data-tier aria-label="手紙の種類">${options([['','すべての手紙'],...LETTERS.map((l,i)=>[i,l.name]).filter(([i])=>own.some(l=>l.tier===i))],letterTier)}</select><select data-skill aria-label="スキル">${options([['','すべてのスキル'],...skills],letterSkill)}</select></div>`;
+  for(const l of list){const on=l.code===cur;
+   html+=`<div class="row"><strong>${letterName(l)}${l.count>1?` ×${l.count}`:''}${on?'　【装備中】':''}</strong><small>${skillText(l.skills)}</small><span class="btns"><button type="button" data-wear="${on?'none':l.code}">${on?'はずす':'身につける'}</button><button type="button" data-sell="${l.code}" ${spare[l.code]?'':'disabled'}>売る ${l.price}文</button></span></div>`}
+  if(!list.length)html+='<p>この条件に合う手紙はありません。</p>';
+  if((letterTier!==''||letterSkill)&&n)html+=`<button type="button" data-sellall>出ている手紙を全部売る（${n}通・${gold}文）</button>`;
+  show(html+`<p class="msg" role="status">${msg}</p></div>`+foot('身につけられる手紙は1通です'),'手紙',`${total}／${LETTER_MAX}通　所持金 ${s.money}文`);picking=true;
+  const back=document.createElement('button');back.type='button';back.textContent='道具蔵へ戻る';back.onclick=()=>itembox();box.querySelector('.vfoot').prepend(back);
+  const act=(run,to)=>async()=>{let m;try{m=await run()}catch(err){m=err.message}letterBox(m,to)};
+  box.querySelector('[data-tier]').onchange=e=>{letterTier=e.target.value;letterBox('','[data-tier]')};
+  box.querySelector('[data-skill]').onchange=e=>{letterSkill=e.target.value;letterBox('','[data-skill]')};
+  box.querySelectorAll('[data-wear]').forEach(b=>b.onclick=act(async()=>{await applyLetter(b.dataset.wear);sfx('wear');return b.dataset.wear==='none'?'手紙をはずしました。':'手紙を身につけました。'},b.dataset.wear==='none'?`[data-wear="${cur}"]`:'[data-wear="none"]'));
+  const rows=[...box.querySelectorAll('[data-sell]')];
+  rows.forEach((b,i)=>b.onclick=act(async()=>{const r=await sellLetters({[b.dataset.sell]:1});sfx('coin');return `手紙を${r.money}文で売りました。`},[b,rows[i+1],rows[i-1]].filter(Boolean).map(x=>`[data-sell="${x.dataset.sell}"]:not(:disabled)`)));
+  const all=box.querySelector('[data-sellall]');
+  if(all)all.onclick=()=>{if(!all.dataset.sure){all.dataset.sure='1';all.textContent=`本当に売る（${n}通・${gold}文）　もう一度押すと売ります`;return}
+   act(async()=>{const r=await sellLetters(spare);sfx('coin');return `手紙を${r.count}通、${r.money}文で売りました。`},'[data-tier]')()};
+  const to=[].concat(focus||`[data-wear="${cur==='none'?list[0]?.code:'none'}"]`).map(q=>box.querySelector(q)).find(Boolean);if(to){to.focus({preventScroll:true});to.scrollIntoView({block:'nearest'})}}
  function pick(title,list,cur,done){let html='<div class="vbody">';
   for(const [id,name] of list)html+=`<div class="row"><strong>${name}${id===cur?'　【装備中】':''}</strong><button type="button" data-pick="${id}" ${id===cur?'disabled':''}>これにする</button></div>`;
   show(html+'<p class="msg" role="status"></p></div>'+foot(''),title,'');picking=true;
@@ -143,12 +189,20 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
  // メニューの中に出す、部屋のようす
  const room=()=>net?.status!=='in'?'':`部屋 ${net.code}　${net.quest?'受注中：'+(QNAME[net.quest]||net.quest):'討伐依頼未受注'}\n${net.members().map(m=>`${m.id.toUpperCase()}${m.me?'（あなた）':''} ${m.ready?'✓準備完了':'準備中'}`).join('　')}`;
  // 万屋
- function shop(msg=''){const s=progress();let html='<div class="vbody">';
+ function shop(msg='',drawn=null){const s=progress();let html='<div class="vbody">';
   for(const [id,it] of Object.entries(shopItems)){const have=s.items[id]||0;
    html+=`<div class="row"><strong>${it.name}　<span style="font-weight:normal">${it.price}文</span></strong><small>${it.text}　道具袋 ${have}/${it.max}　道具蔵 ${s.box[id]||0}</small><button type="button" data-buy="${id}" ${s.money<it.price?'disabled':''}>買う</button></div>`}
+  // 手紙くじ（もんだんの手紙ガチャと同じ）
+  html+=`<h3>手紙くじ</h3><small>手紙は、身につけるとスキルが付くお守りです。道具蔵で身につけます（${ownedLetters(s).reduce((n,l)=>n+l.count,0)}／${LETTER_MAX}通）</small>`;
+  for(const band of openBands(s)){const one=bandPrice(band,1),ten=bandPrice(band,10);
+   html+=`<div class="row"><strong>狩場${band.start}〜${band.end}の手紙</strong><small>${LETTERS[band.min].name} 〜 ${LETTERS[letterCap(band.end)].name}</small><span class="btns"><button type="button" data-draw="${band.start}-1" ${s.money<one?'disabled':''}>1通 ${one}文</button><button type="button" data-draw="${band.start}-10" ${s.money<ten?'disabled':''}>10通 ${ten}文</button></span></div>`;
+   if(drawn?.start===band.start)html+=`<div class="story-note" role="status"><strong>届いた手紙</strong>${drawn.letters.map(l=>`<div>${letterName(l)}　${skillText(l.skills)}</div>`).join('')}${drawn.sold?`<small>持ちきれない手紙を${drawn.sold}通、安い物から売りました</small>`:''}</div>`}
   html+=`<p class="msg" role="status">${msg}</p></div>`;
   show(html+foot(`狩りで納刀中に ${dev==='touch'?'回復ボタン':inputName('item',dev)} で使えます（罠は、道具を替えて仕掛けます）`),'万屋',`所持金 ${s.money}文`);
-  box.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{let m;try{const where=await buyItem(b.dataset.buy);sfx('coin');m=`${shopItems[b.dataset.buy].name}を買いました。`+(where==='box'?'（道具袋がいっぱいなので道具蔵へ）':'')}catch(e){m=e.message}shop(m);box.querySelector(`[data-buy="${b.dataset.buy}"]`)?.focus()})}
+  box.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{let m;try{const where=await buyItem(b.dataset.buy);sfx('coin');m=`${shopItems[b.dataset.buy].name}を買いました。`+(where==='box'?'（道具袋がいっぱいなので道具蔵へ）':'')}catch(e){m=e.message}shop(m);box.querySelector(`[data-buy="${b.dataset.buy}"]`)?.focus()});
+  box.querySelectorAll('[data-draw]').forEach(b=>b.onclick=async()=>{const [start,n]=b.dataset.draw.split('-').map(Number);b.disabled=true;let got=null,m='';
+   try{got={start,...await buyLetters(start,n)};sfx(got.letters.some(l=>l.tier>=3)?'win':'coin')}catch(e){m=e.message}
+   shop(m,got);(box.querySelector(`[data-draw="${b.dataset.draw}"]:not(:disabled)`)||focusables().at(-1))?.focus({preventScroll:true});box.querySelector('.story-note')?.scrollIntoView({block:'nearest'})})}
  // 鍛冶処（今までの鍛冶処の画面をそのまま入れる）
  async function smith(){const s=progress();smithBefore=JSON.stringify([s.weapon,s.armor]);
   show('<div class="vbody"></div>'+foot(dev==='pad'?'L1・R1 で種類を切りかえ':'素材を手に入れた相手の装備が増えていきます'),'鍛冶処',`所持金 ${s.money}文`);
@@ -178,7 +232,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   say,room,panel:box,
   // 一つ前へ戻る（えらぶ画面からは道具蔵へ、ほかは閉じる）
   back(){if(picking)itembox();else close()},
-  tab(by){if(open==='guild'){const tabs=['story',...Object.keys(SIZES)];guildTab=tabs[(tabs.indexOf(guildTab)+by+tabs.length)%tabs.length];guild();box.querySelector(`[data-tab="${guildTab}"]`)?.focus()}
+  tab(by){if(open==='guild'){const tabs=Object.keys(TABS);guildTab=tabs[(tabs.indexOf(guildTab)+by+tabs.length)%tabs.length];guild();box.querySelector(`[data-tab="${guildTab}"]`)?.focus()}
    else if(open==='smith')forgeUI?.tab(by)},
   refresh(){if(open==='guild')guild()},
   update(dt,H,talk,d){dev=d;if(toastT>0){toastT-=dt;if(toastT<=0)toast.style.opacity=0}
