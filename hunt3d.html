@@ -142,7 +142,7 @@ import {allEquipment, awardHunt, bosses, materialText, progress, armorRecipe, eq
  completeMobQuest, markCleared, mobName, mobQuestTarget, mobQuestNeed, mobQuestPool, armorEffects, armorEffectRows} from './progression.js?v=0.167.0';
 import {cameraText,readCamera,readForecast,readGraphics,readHitArea,saveCamera,saveForecast,saveHitArea} from './game-settings.js?v=0.167.0';
 import {DODGE} from './perfect-dodge.js?v=0.167.0';
-import {RHYTHM,TIRED,bossSpeed,newMood,stepMood} from './boss-rhythm.js?v=0.167.0';
+import {rhythmOf,TIRED,bossSpeed,newMood,stepMood} from './boss-rhythm.js?v=0.167.0';
 import {createHitEffects,surfacePoint} from './hit-effects.js?v=0.167.0';
 import {createStatusView} from './status-view.js?v=0.167.0';
 import {AILMENTS,Ailments,BEAST_DRAIN,BOSS_RULE,HUNTER_DRAIN,HUNTER_RULE,WEAPON_AILMENT,fromBits,isAilment} from './status-effects.js?v=0.167.0';
@@ -1630,17 +1630,17 @@ function mAil(dt){
  let n=0;for(const key in BEAST_DRAIN)if(a.on(key))n+=M.maxHp*BEAST_DRAIN[key]/a.rule.time[key]*(key==='bleed'?(['idle','sleep',...BOSS_HELD].includes(M.act)?.5:1.4):1);
  if(n){M.hp-=Math.round(n);if(M.hp<=0)mFall()}
 }
-// 怒りと疲れの波（boss-rhythm.js）。表にない大型獣は、体力が半分を切ると最後まで怒ったまま
+// 怒りと疲れの波（boss-rhythm.js）。罠や状態異常で動けない間、逃げている間、眠っている間は時間が進まない
 function mRhythm(dt){
- const rule=RHYTHM[huntBoss];if(!rule||M.dead)return;
- const now=stepMood(M.mood,rule,{dt,hp:M.hp/M.maxHp,fighting:M.aggro&&!['wander','flee','sleep',...BOSS_HELD].includes(M.act),free:!authority.attack&&['idle','walk','turn'].includes(M.act)});
+ if(M.dead)return;
+ const now=stepMood(M.mood,rhythmOf(huntBoss,sizeOf(huntBoss)==='medium'),{dt,hp:M.hp/M.maxHp,fighting:M.aggro&&!['wander','flee','sleep',...BOSS_HELD].includes(M.act),free:!authority.attack&&['idle','walk','turn'].includes(M.act)});
  if(!now)return;
  M.rage=now==='rage';M.tired=now==='tired';if(M.rage)M.ragedRoar=false;
  if(M.tired){M.spd=0;mIdle(TIRED.rest);M.lull=TIRED.rest}
 }
 // 疲れた姿：頭が下がり、口を開けて、肩で息をする
-function mSlump(dt){
- M.slump+=((M.tired&&['idle','walk','turn'].includes(M.act)?1:0)-M.slump)*Math.min(1,dt*3);if(M.slump<.01)return;
+function mSlump(){
+ if(M.slump<.01)return;
  const at=name=>MRig.names.indexOf(name)*3,breath=Math.sin(M.t*5.2),k=M.slump;
  M.tmp[at('neck')]+=(.42+.05*breath)*k;M.tmp[at('head')]+=.12*k;M.tmp[at('jaw')]+=(.3+.12*breath)*k;M.tmp[MRig.n*3]+=(.03+.025*breath)*k;
 }
@@ -1746,7 +1746,7 @@ function mUpdate(dt){
   M.ph+=Math.hypot(M.x-oldX,M.z-oldZ)/7.5;M.tmp.set(bullGait(null,M.ph,1,'gallop'));
   if(Math.random()<dt*14)dust(M.o.localToWorld(V(rnd(-0.7,0.7),0,rnd(-1.5,1.5))),1,0.6);
   if(progress>=1){M.spd=0;mStart('brake',0.15)}break}
- case 'brake':{M.spd*=Math.exp(-dt*4);fwd(M.spd);if(Math.random()<dt*25)dust(M.o.localToWorld(V(rnd(-0.8,0.8),0,M.FZ)),1,0.9);sample(c,M.t,M.tmp);if(M.t>=c.dur){if(M.tired){mHold('topple',TIRED.trip);notice('足がもつれて倒れた！')}else mIdle(0.6)}break}
+ case 'brake':{M.spd*=Math.exp(-dt*4);fwd(M.spd);if(Math.random()<dt*25)dust(M.o.localToWorld(V(rnd(-0.8,0.8),0,M.FZ)),1,0.9);sample(c,M.t,M.tmp);if(M.t>=c.dur){if(M.tired)mTrip();else mIdle(0.6)}break}
  case 'roar':{sample(c,M.t,M.tmp);if(M.t>=c.shout&&M.t<c.shoutEnd){const n=MRig.n*3;M.tmp[1*3+1]+=Math.sin(M.t*55)*0.06;M.tmp[0]+=Math.sin(M.t*41)*0.04;if(!M.ev.s){M.ev.s=1;shake(0.25);}
   if(Math.floor(M.t*3)!==M.ev.r){M.ev.r=Math.floor(M.t*3);ring(M.J.head.localToWorld(V(0,0,1)),'roar')}shake(0.06)}
   if(M.t>=c.dur){M.seen=true;mIdle(0.3)}break}
@@ -1770,7 +1770,7 @@ function mUpdate(dt){
  case 'flinch':{sample(c,M.t,M.tmp);if(M.t>=c.dur)mIdle(0.2);break}
  case 'knockdown':{if(M.t>=authoredBoss.project.clips.fall.duration)mIdle(0.7);break}
  }
- mSlump(dt);
+ mSlump();
  blendOut(M,M.tmp,dt);
  // 押し出し
  hold(M,47,1.5)}
@@ -1782,7 +1782,7 @@ function moveStep(c,dt){
   M.ph+=dt*2.2;M.tmp.set(bullGait(null,M.ph,1,'gallop'));
  }else sample(c,M.t,M.tmp);
  if(attack?.attackId===move.id)Object.assign(M,placeAt(attack,move,M.t));
- if(M.t>=move.dur){M.yaw=wrapA(M.yaw);mIdle(.55)}
+ if(M.t>=move.dur){M.yaw=wrapA(M.yaw);if(M.tired&&move.fx==='rush')mTrip();else mIdle(.55)}
 }
 // 転がる攻撃：体の真ん中を軸に横回転させる
 function rollBoss(angle,place){
@@ -1791,6 +1791,8 @@ function rollBoss(angle,place){
  M.o.position.x+=Math.cos(M.o.rotation.y)*side;M.o.position.z-=Math.sin(M.o.rotation.y)*side;M.o.position.y+=h*(1-Math.cos(angle));
 }
 function mIdle(w){mStart('idle',0.3);M.wait=w*(M.rage?0.55:1)*(M.ail?.on('chill')?1.8:1)+rnd(0,0.4)+(M.ail?.on('chill')?.4:0)}
+// 疲れている時に突進すると、足がもつれて倒れる
+function mTrip(){mHold('topple',TIRED.trip);notice(SIZES[sizeOf(huntBoss)]+'の足がもつれた！')}
 function mRise(key){M.ail.clear(key);mIdle(.5);M.blendDur=.7}
 function moveClip(ch,c,dt){if(!c.move)return;const t0=ch.t-dt;for(const [a,b,dist] of c.move){const u0=clamp((t0-a)/(b-a),0,1),u1=clamp((ch.t-a)/(b-a),0,1),d=(EASE.sio(u1)-EASE.sio(u0))*dist;ch.x+=Math.sin(ch.yaw)*d;ch.z+=Math.cos(ch.yaw)*d}}
 // part：部位、info：{type 斬・打・刺, stun 気絶のたまり, ail 状態異常, ailN そのたまり}
@@ -1799,7 +1801,7 @@ function mDamage(dmg,part,info={}){
  if(!authority){localBattle.sendState();transport.send({type:'strike',damage:Math.min(dmg,2500),part,ranged,hit:info.type,stun:info.stun,ail:info.ail,ailN:info.ailN});return}
  if(FBOSS)dmg*=FBOSS.struck();
  M.hp-=dmg;M.aggro=true;if(M.act==='wander')mStart('roar',0.2);
- if(part==='head')M.headDmg+=dmg;M.anyDmg+=dmg;if(M.hp<M.maxHp*0.5&&!RHYTHM[huntBoss])M.rage=true;
+ if(part==='head')M.headDmg+=dmg;M.anyDmg+=dmg;
  const broke=mBreak(part,dmg,info.type),asleep=M.act==='doze';
  if(M.hp<=0){mFall();return}
  if(info.stun)mAfflict('stun',info.stun);
@@ -2373,7 +2375,7 @@ function bossView(dt){
  const mood=M.dead?'':M.rage?'rage':M.tired?'tired':'calm';
  if(mood!==shownMood){
   M.eyes.forEach(e=>{e.material.color.set(M.rage?0xff3020:0xffd040);e.material.opacity=M.rage||!M.skinned?1:0});
-  if(RHYTHM[huntBoss]&&mood==='rage')notice(SIZES[sizeOf(huntBoss)]+'が怒りだした！');
+  if(mood==='rage')notice(SIZES[sizeOf(huntBoss)]+'が怒りだした！');
   if(mood==='tired')notice(SIZES[sizeOf(huntBoss)]+'は疲れている！　今が攻め時');
   shownMood=mood;
  }
@@ -2392,7 +2394,7 @@ function statusView(dt){
  STATUS.update(dt,list);
  const mine=H.ail.active(),cure={bleed:'立ち止まる',burn:'転がる',poison:'回復薬',para:'連打',sleep:'連打',stun:'連打'};
  const text=(H.riposte>0?`<span class="ail" style="color:#9fe8ff">反撃のチャンス <small>${Math.ceil(H.riposte)}</small></span>`:'')+mine.map(key=>chip(key,H.ail.left[key])+(cure[key]?`<span class="ail" style="border:0;padding:1px 2px">${cure[key]}</span>`:'')).join('');if($('ail').dataset.now!==text){$('ail').dataset.now=text;$('ail').innerHTML=text}
- const mood=!RHYTHM[huntBoss]?'':M.rage?'<span class="ail" style="color:#ff8a70">怒り</span>':M.tired?'<span class="ail" style="color:#9fe8ff">疲れ</span>':'';
+ const mood=M.rage?'<span class="ail" style="color:#ff8a70">怒り</span>':M.tired?'<span class="ail" style="color:#9fe8ff">疲れ</span>':'';
  const boss=mobQuest||M.dead?'':mood+fromBits(M.ailBits).map(key=>chip(key)).join('');if($('bossail').dataset.now!==boss){$('bossail').dataset.now=boss;$('bossail').innerHTML=boss}
  $('gloom').style.opacity=H.ail.on('dark')&&!H.dead?1:0;
 }
@@ -2415,7 +2417,8 @@ function updateAuthoredBoss(dt){
  const time=locomotion ? M.ph*(clip?.duration||1) : M.act==='para' ? clip.duration*.22+Math.sin(M.t*60)*.02 : M.act==='topple' ? Math.min(M.t*1.7,clip.duration*(.8+.02*Math.sin(M.t*6))) : M.t-(breathing?rest:0);
  const nativeDuration=MCL[M.act]?.dur;
  const clipTime=nativeDuration&&clip ? time/nativeDuration*clip.duration : time;
- rig.apply(clip,clipTime,locomotion||M.act==='idle',Math.min(1,dt*22));
+ const breath=Math.sin(performance.now()/190)*3,slump=M.slump>.01?{neck:(16+breath)*M.slump,head:(12+breath)*M.slump,jaw:(14+breath*2)*M.slump}:null; // 疲れた姿
+ rig.apply(clip,clipTime,locomotion||M.act==='idle',Math.min(1,dt*22),slump);
  const down=['knockdown','die','sleep','doze','topple'].includes(M.act);
  rig.plantFeet(locomotion||down||clip?.plant,down);
  if(!clip||!authority)return;
@@ -2703,6 +2706,7 @@ function step(dt){const menu=paused||VUI?.busy()||cloudBox();readInput(dt);NAV.u
  const hs=hitStop>0;if(hs)hitStop-=dt;const adt=hs?dt*0.02:slowT>0?dt*DODGE.slow.rate:dt;slowT=Math.max(0,slowT-dt);
  if(H.inHand)recordTip();
  hUpdate(adt,I);stepMockGuest(adt);
+ if(!VILLAGE)M.slump+=((M.tired&&!M.dead&&['idle','walk','turn'].includes(M.act)?1:0)-M.slump)*Math.min(1,adt*3);
  if(authority){
   authority.updatePlayer(transport.id,localPlayerState());
   authority.step(adt);mUpdate(adt);

@@ -130,7 +130,7 @@ export async function loadBossRig(project, modelURL, guides = false, mouthCfg = 
     return gapLines.children.length;
   }
 
-  function apply(clip, time, loop = false, blend = 1) {
+  function apply(clip, time, loop = false, blend = 1, extra = null) { // extra：動きに足す角度（度）{部位:角度}
     const t = clip ? (loop ? time % clip.duration : Math.min(time, clip.duration)) : 0;
     lift += (angleAt(clip?.lift, t) - lift) * blend;
     const airborne = flying(clip, t);
@@ -138,8 +138,9 @@ export async function loadBossRig(project, modelURL, guides = false, mouthCfg = 
     for (const [id, { part, axis, joint, holder }] of nodes) {
       holder.visible = !part.flightWing || airborne;
       const value = angleAt(clip?.tracks?.[id], t);
-      if (Array.isArray(value)) next.setFromEuler(euler.set(value[0]*rad, value[1]*rad, value[2]*rad, 'YXZ'));
-      else next.setFromAxisAngle(axis, Math.min(part.limits[1], Math.max(part.limits[0], value))*rad);
+      const add = extra?.[id] || 0;
+      if (Array.isArray(value)) next.setFromEuler(euler.set((value[0]+add)*rad, value[1]*rad, value[2]*rad, 'YXZ'));
+      else next.setFromAxisAngle(axis, Math.min(part.limits[1], Math.max(part.limits[0], value+add))*rad);
       // 羽ばたきは速いので、なめらかにつなぐと振れ幅が消えてしまう
       joint.quaternion.slerp(next, skins.length && part.flightWing ? 1 : blend);
     }
