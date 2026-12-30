@@ -4,9 +4,9 @@
 // shape(c) が当たる場所（areas）と体の移動（path）を返す。area の from/until は beat からの秒。
 // keys があるものは共通の四つ足の骨の動き。ウサギ・クワガタとステージ4の3体は boss.json の clips に同じ名前の動きがある。
 
-import {bossSpeed} from './boss-rhythm.js?v=0.172.0';
+import {bossSpeed} from './boss-rhythm.js?v=0.173.0';
 import {keepPoint} from './arena.js?v=0.94.0';
-import {KITS, WORLD} from './world.js?v=0.172.0';
+import {KITS, WORLD} from './world.js?v=0.173.0';
 
 const X = v => [v, 0, 0];
 const legs = (f, fl, b, bl) => ({fUL:X(f), fUR:X(f), fLL:X(fl), fLR:X(fl), bUL:X(b), bUR:X(b), bLL:X(bl), bLR:X(bl)});

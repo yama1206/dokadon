@@ -1,6 +1,6 @@
 // 見えている様子から音と曲を鳴らす：足音・武器・獣の声・BGM。
 // 姿勢や位置を読むだけなので、共闘で部屋の主でも仲間でも同じ音になり、戦いの計算や通信には触らない
-import {ear, hum, loadSong, loadSounds, sfx, song} from './sound.js?v=0.172.0';
+import {ear, hum, loadSong, loadSounds, sfx, song} from './sound.js?v=0.173.0';
 
 const VILLAGE_SONG = 'otogi4';
 // 狩場ごとの [歩き回る時の曲, 大型獣と戦う時の曲, まわりの音]
@@ -48,7 +48,7 @@ export function createListener(c) {
 
   function hunter() {
     // 足が地面につくのは、1周期に2回（位相の 1/4 と 3/4。狩人の動きも同じ位相で進む）
-    const stride = H.ph*2; if (H.spd > .6 && (H.act === 'loco' || H.stepping) && Math.abs(stride-me.stride) < .5 && crossed(Math.min(me.stride, stride), Math.max(me.stride, stride), .5)) sfx('step', {gain:.55+.06*H.spd, rate:H.drawn ? .92 : 1});
+    const stride = H.ph*2; if (H.spd > .6 && (H.act === 'loco' || H.act === 'draw' || H.stepping) && Math.abs(stride-me.stride) < .5 && crossed(Math.min(me.stride, stride), Math.max(me.stride, stride), .5)) sfx('step', {gain:.55+.06*H.spd, rate:H.drawn ? .92 : 1});
     me.stride = stride;
     const act = H.act, clip = c.HC[act], from = act !== me.act || H.t < me.t-.02 ? -1 : me.t, t = H.t;
     if (from < 0) {
