@@ -1,14 +1,15 @@
 // ===== 村の画面（話しかける表示・討伐衆／鍛冶処／万屋の窓） =====
-import {ELEMENTS} from './elements.js?v=0.168.0';
-import {AILMENTS} from './status-effects.js?v=0.168.0';
-import {armorEffectRows, skillText, STAGES, stageNeed, MOB_QUESTS, mobQuestNeed, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon, armorSkills, currentLetter, ownedLetters, openBands, buyLetters, sellLetters} from './progression.js?v=0.168.0';
-import {SIZES, sizeOf} from './world.js?v=0.168.0';
-import {LETTERS, LETTER_MAX, bandPrice, letterCap} from './letters.js?v=0.168.0';
+import {ELEMENTS} from './elements.js?v=0.169.0';
+import {AILMENTS} from './status-effects.js?v=0.169.0';
+import {armorEffectRows, skillText, STAGES, stageNeed, MOB_QUESTS, mobQuestNeed, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, highMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon, armorSkills, currentLetter, ownedLetters, openBands, buyLetters, sellLetters} from './progression.js?v=0.169.0';
+import {SIZES, sizeOf} from './world.js?v=0.169.0';
+import {LETTERS, LETTER_MAX, bandPrice, letterCap} from './letters.js?v=0.169.0';
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
+import {HIGH_NAME, HIGH_QUESTS, highQuestOpen} from './high-rank.js?v=0.169.0';
 import {CHAPTER_ONE,storyProgress} from './story.mjs?v=0.126.0';
-import {padName} from './pad-nav.js?v=0.168.0';
-import {sfx} from './sound.js?v=0.168.0';
-import {inputName, keyLabel, padLabel} from './controls.js?v=0.168.0';
+import {padName} from './pad-nav.js?v=0.169.0';
+import {sfx} from './sound.js?v=0.169.0';
+import {inputName, keyLabel, padLabel} from './controls.js?v=0.169.0';
 
 const QUESTS=STAGES.map(st=>[`狩場${st.n} · ${st.name}`,st.bosses.map(id=>[id,bosses[id]?.name||BOSS_NAMES[id]||id]),st]);
 
@@ -37,7 +38,7 @@ const css=`
 #vpanel .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}#vpanel .filters select{width:100%}
 #vpanel .row .btns{grid-area:1/2/3/3;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}#vpanel .row .btns button{grid-area:auto}
 @media(max-width:520px){#vpanel .row .btns{grid-area:3/1/4/3}#vpanel .row .btns button{flex:1}}
-#vpanel .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#vpanel .tabs button.on{background:#6a4220;border-color:#ffe3a4;color:#fff3d0}
+#vpanel .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#vpanel .tabs button.on{background:#6a4220;border-color:#ffe3a4;color:#fff3d0}
 #vpanel .room{display:grid;gap:8px;padding:10px;border:1px solid #c89a50;border-radius:8px;background:#2a1a10cc}
 #vpanel .room .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #vpanel .mem{display:flex;flex-wrap:wrap;gap:6px}#vpanel .mem span{padding:3px 9px;border-radius:12px;background:#1c110b;border:1px solid #5a4028;font-size:14px}
@@ -45,7 +46,9 @@ const css=`
 `;
 
 const storyCSS=`#vpanel .story-note{padding:12px;border:1px solid #9c7544;border-radius:6px;background:#21140b;color:#f6e4bc;line-height:1.65;overflow-wrap:anywhere}#vpanel .story-note p{margin:6px 0}#vpanel .story-note strong{color:#ffe2a2}#vpanel .story-note small{color:#d7b87c}#vpanel .tabs button{padding:6px;white-space:normal}#vpanel .story-urgent{color:#ffbe93}`;
-const QNAME={...Object.fromEntries(QUESTS.flatMap(([,l])=>l)),...Object.fromEntries(Object.values(MOB_QUESTS).map(q=>[q.id,q.name]))};
+const QNAME={...Object.fromEntries(QUESTS.flatMap(([,l])=>l)),...Object.fromEntries(Object.values(MOB_QUESTS).map(q=>[q.id,q.name])),...Object.fromEntries(Object.values(HIGH_QUESTS).map(q=>[q.id,HIGH_NAME+'：'+(bosses[q.boss]?.name||BOSS_NAMES[q.boss]||q.boss)]))};
+// 討伐所のタブ：物語・大型・中型・小型・上位（強い個体。ふつうの依頼とは別のまとまり）
+const TABS={story:'物語',...SIZES,high:HIGH_NAME};
 export function createVillageUI({spots,exitPointer,ver,net,applyArmor,applyLetter}){
  const st=document.createElement('style');st.textContent=css+storyCSS;document.head.append(st);
  const prompt=document.createElement('div');prompt.id='vprompt';document.body.append(prompt);
@@ -86,12 +89,22 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor,applyLette
   for(const item of CHAPTER_ONE.steps){const done=s.cleared[item.id]>0;html+='<div class="story-note"><strong>'+(done?'✔ ':item===step?'進行中　':'未達成　')+item.title+'</strong>'+(done?'<p><b>'+item.speaker+'</b>　'+item.dialogue+'</p><small>'+item.after+'</small>':'')+'</div>'}
   return html;
  }
+ // 上位：一度狩った獣だけが並ぶ
+ function highBlock(s,inRoom){
+  let html='<div class="story-note"><strong>'+HIGH_NAME+'の依頼</strong><p>一度狩った獣の、手ごわい強い個体です。体力も攻撃も上がり、技の間が短くなります。怒ると、地面を打つ技のあとに余波の輪が広がります。</p><small>報酬金と素材が多く、良い手紙も出やすくなります</small></div>',any=false;
+  for(const st of STAGES){const all=Object.values(HIGH_QUESTS).filter(q=>q.stage===st.n),list=all.filter(q=>testMode()||highQuestOpen(q,s));
+   if(!list.length)continue;any=true;html+=`<h3>狩場${st.n} · ${st.name}</h3>`;
+   for(const q of list){const now=inRoom&&net.quest===q.id,done=s.cleared[q.id]||0;
+    html+=`<div class="row"><strong>${QNAME[q.id]}${now?'　【受注中】':''}${done?'　✔':''}</strong><small>報酬金 ${highMoney(q)}文 ＋ 素材 約${q.rolls}倍 ＋ 手紙2通${done?`　討伐 ${done}回`:''}</small><button type="button" data-hunt="${q.id}" ${now?'disabled':''}>${inRoom?'受注する':'受注して出発'}</button></div>`}
+   if(list.length<all.length)html+=`<div class="row"><small>ほか${all.length-list.length}体：ふつうの依頼で一度狩ると、ここに出ます</small></div>`}
+  return html+(any?'':'<div class="row"><small>まだありません。ふつうの依頼で獣を一度狩ると、ここに出ます</small></div>')}
  function guild(){const s=progress(),inRoom=net?.status==='in';let html='<div class="vbody">'+roomBlock();
   if(testMode())html+='<p class="msg">テストモード：すべての狩場が開いています</p>';
   // 上のタブで、物語と大型・中型・小型を切りかえる。中型獣は、1体を狩る依頼と、何体か倒す依頼の両方が並ぶ
-  html+=`<div class="tabs"><button type="button" data-tab="story" class="${guildTab==='story'?'on':''}">物語</button>${Object.entries(SIZES).map(([size,name])=>`<button type="button" data-tab="${size}" class="${guildTab===size?'on':''}">${name}</button>`).join('')}</div>`;
+  html+=`<div class="tabs">${Object.entries(TABS).map(([size,name])=>`<button type="button" data-tab="${size}" class="${guildTab===size?'on':''}">${name}</button>`).join('')}</div>`;
   if(guildTab==='story')html+=storyBlock(s,inRoom);
-  if(guildTab!=='story')for(const [stage,list,st] of QUESTS){const open=stageOpen(st.n,s);
+  if(guildTab==='high')html+=highBlock(s,inRoom);
+  if(SIZES[guildTab])for(const [stage,list,st] of QUESTS){const open=stageOpen(st.n,s);
    html+=`<h3>${stage}${stageCleared(st.n,s)?'　✔クリア':''}</h3>`;
    if(!open){html+=`<div class="row"><strong>🔒 まだ行けません</strong><small>狩場${st.n-1}の依頼で${STAGES[st.n-2].bosses.map(id=>bosses[id]?.name||BOSS_NAMES[id]||id).join('・')}${stageNeed(STAGES[st.n-2])<STAGES[st.n-2].bosses.length?`のうち${stageNeed(STAGES[st.n-2])}体を狩る`:'をすべて狩る'}と開きます</small><button type="button" disabled>未解放</button></div>`;continue}
    const hunts=list.filter(([id])=>sizeOf(id)===guildTab),culls=Object.values(MOB_QUESTS).filter(q=>q.stage===st.n&&sizeOf(q.mob)===guildTab);
@@ -219,7 +232,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor,applyLette
   say,room,panel:box,
   // 一つ前へ戻る（えらぶ画面からは道具蔵へ、ほかは閉じる）
   back(){if(picking)itembox();else close()},
-  tab(by){if(open==='guild'){const tabs=['story',...Object.keys(SIZES)];guildTab=tabs[(tabs.indexOf(guildTab)+by+tabs.length)%tabs.length];guild();box.querySelector(`[data-tab="${guildTab}"]`)?.focus()}
+  tab(by){if(open==='guild'){const tabs=Object.keys(TABS);guildTab=tabs[(tabs.indexOf(guildTab)+by+tabs.length)%tabs.length];guild();box.querySelector(`[data-tab="${guildTab}"]`)?.focus()}
    else if(open==='smith')forgeUI?.tab(by)},
   refresh(){if(open==='guild')guild()},
   update(dt,H,talk,d){dev=d;if(toastT>0){toastT-=dt;if(toastT<=0)toast.style.opacity=0}

@@ -22,7 +22,7 @@ export function bossAttackPlan(action,id,boss,player,native,charge,slamRadius) {
   const x=Math.sin(yaw), z=Math.cos(yaw);
   const fixedFacing=['crocSweep','rearKick','sideCheck'];
   const facing=fixedFacing.includes(action)?boss.yaw:yaw;
-  const speed=boss.rage?1.2:1;
+  const speed=(boss.rage?1.2:1)*(boss.tempo||1);
   const tune=grassland[id], reach=tune?.reach||1;
   const attackSide=dx*Math.cos(facing)-dz*Math.sin(facing)>=0?1:-1;
   const center=(forward,radius,lateral=0)=>({
