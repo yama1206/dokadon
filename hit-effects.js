@@ -6,7 +6,7 @@ import {ELEMENTS} from './elements.js?v=0.167.0';
 const plane = new T.PlaneGeometry(1, 1), shard = new T.SphereGeometry(1, 6, 4);
 const WHITE = new T.Color(1, 1, 1);
 // 明るい草原でも暗い沼でも見えるよう、白い芯のまわりに色のふちを付ける
-const COLORS = {normal:'255,176,48', weak:'255,74,30', guard:'140,170,200'};
+const COLORS = {normal:'255,176,48', weak:'255,74,30', guard:'140,170,200', dodge:'70,200,255'};
 // 武器ごとの当たり方：slash＝切り傷の線、blunt＝丸い衝撃、pierce＝細い星
 const KIND = {hammer:'blunt', lance:'pierce', bow:'pierce'};
 
@@ -110,10 +110,16 @@ export function createHitEffects({addFx, cam, weapon}) {
   let shiver = 0, clock = 0;
   return {
     mote,
+    // ぎりぎり回避：青い星と輪
+    dodge(point) {
+      board(art.dodge.needle, point, 0, .34, u => { const s = 2.4+2.6*Math.sqrt(u); return [s, s, 1-u*u]; });
+      board(art.dodge.hoop, point, 0, .4, u => { const s = .8+3*Math.sqrt(u); return [s, s, (1-u)*.9]; });
+      streaks(point, new T.Vector3(), 10, 1, art.dodge);
+    },
     // point：当たった所、from：攻撃した人の位置、level：ための段階、root：相手の体
-    hit({point, from, level = 0, weak = false, critical = false, guarded = false, killed = false, look, root, big = false, element}) {
-      const colors = art[guarded ? 'guard' : weak ? 'weak' : 'normal'], way = look || kind;
-      const power = (guarded ? .65 : 1)*(1+.22*level)*(weak ? 1.15 : 1)*(critical ? 1.2 : 1)*(killed ? 1.3 : 1);
+    hit({point, from, level = 0, weak = false, critical = false, guarded = false, killed = false, look, root, big = false, element, riposte = false}) {
+      const colors = art[guarded ? 'guard' : riposte ? 'dodge' : weak ? 'weak' : 'normal'], way = look || kind;
+      const power = (guarded ? .65 : 1)*(1+.22*level)*(weak ? 1.15 : 1)*(critical || riposte ? 1.25 : 1)*(killed ? 1.3 : 1);
       const away = from.clone().sub(point).setY(0).normalize(), turn = rnd(0, Math.PI);
       board(way === 'pierce' ? colors.needle : colors.star, point, way === 'pierce' ? turn*.15 : turn, .17+.02*level, u => { const s = power*(1.05+1.25*Math.sqrt(u)); return [s, s, u < .4 ? 1 : (1-u)/.6]; });
       if (way === 'slash' && !guarded) {

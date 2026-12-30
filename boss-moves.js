@@ -4,6 +4,7 @@
 // shape(c) が当たる場所（areas）と体の移動（path）を返す。area の from/until は beat からの秒。
 // keys があるものは共通の四つ足の骨の動き。ウサギ・クワガタとステージ4の3体は boss.json の clips に同じ名前の動きがある。
 
+import {bossSpeed} from './boss-rhythm.js?v=0.167.0';
 import {keepPoint} from './arena.js?v=0.94.0';
 import {KITS, WORLD} from './world.js?v=0.167.0';
 
@@ -416,7 +417,7 @@ export function chooseMove(boss, {distance, angle, recent = [], rage = false, po
 }
 
 export function planMove(move, boss, player, random = Math.random) {
-  const speed = boss.rage ? 1.2 : 1, dx = player.x-boss.x, dz = player.z-boss.z, d = Math.hypot(dx, dz);
+  const speed = bossSpeed(boss), dx = player.x-boss.x, dz = player.z-boss.z, d = Math.hypot(dx, dz);
   const aim = d > .001 ? Math.atan2(dx, dz) : boss.yaw;
   const yaw = move.face === 'back' || move.spin ? boss.yaw : aim;
   const keep = p => keepPoint(boss, p, ARENA);

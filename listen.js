@@ -104,7 +104,7 @@ export function createListener(c) {
     // 4本の足：駆ける時は強く
     const run = ['dash', 'flee'].includes(act) || M.ph-boss.ph > dt*1.6;
     if (feet && !M.dead && M.ph > boss.ph && M.ph-boss.ph < .4) for (const leg of run ? [.13, .25] : [.25, .75]) if (crossed(boss.ph, M.ph, leg)) sfx('hoof', {at, gain:(run ? 1.6 : .8)*feet, rate:Math.min(1.15, .75+.25*pitch)});
-    if (!M.dead && ['idle', 'walk', 'turn', 'wander'].includes(act) && (boss.calm -= dt) <= 0) { boss.calm = 6+Math.random()*7; sfx(growl, {at, gain:.6, rate:pitch}); }
+    if (!M.dead && ['idle', 'walk', 'turn', 'wander'].includes(act) && (boss.calm -= dt) <= 0) { boss.calm = M.tired ? 2.2 : 6+Math.random()*7; sfx(growl, {at, gain:M.tired ? .45 : .6, rate:pitch*(M.tired ? .75 : 1)}); }
     if (act === 'sleep' && (boss.calm -= dt) <= 0) { boss.calm = 3.6; sfx('growl', {at, gain:.4, rate:.6*pitch}); }
     Object.assign(boss, {act, t:M.t, ph:M.ph});
   }
