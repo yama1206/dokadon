@@ -20,12 +20,12 @@ export const highQuestOpen = (quest, state) => highRankOpen(state) && state.clea
 export const highHp = (quest, hp) => Math.round(hp*quest.hp[0]+quest.hp[1]);
 
 // 攻撃を上位の強さにする。怒っている間は、地面を打つ技のあとに「余波」の輪が広がる（転がって抜けられる）
-const WAIT = .3, SPREAD = .75;
+const WAIT = .3, SPREAD = .75, POUND = new Set(['stomp', 'leapSlam', 'capSlam', 'airDive']);
 export function hardenPlan(quest, plan, rage) {
   if (!quest) return plan;
   const [times, more] = quest.damage;
   const damage = plan.damage > 0 ? Math.round(plan.damage*times+(plan.kind === 'poison' ? 0 : more)) : plan.damage, {areas, active} = plan;
-  if (!rage || plan.kind !== 'down' || plan.interval || areas.length > 3 || areas.some(area => area.kind !== 'circle')) return {...plan, damage};
+  if (!rage || !(POUND.has(plan.attackId) || plan.fx === 'quake') || plan.kind !== 'down' || plan.interval || areas.length > 3 || areas.some(area => area.kind !== 'circle')) return {...plan, damage};
   const timed = areas.map(area => ({...area, from:area.from ?? 0, until:area.until ?? active}));
   // 同時に当たる技はその真ん中から、順に当たる技は最後の場所から広がる
   const last = Math.max(...timed.map(area => area.from)), from = timed.filter(area => area.from === last), start = Math.max(...timed.map(area => area.until))+WAIT;
@@ -45,7 +45,7 @@ export function highLook(T, root) {
       material.onBeforeCompile = function (shader, renderer) {
         before.call(this, shader, renderer); shader.uniforms.highGlow = glow;
         shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float highGlow;')
-          .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1., .13, .05)*highGlow*pow(1.-abs(dot(normalize(normal), normalize(vViewPosition))), 2.4);');
+          .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1., .13, .05)*highGlow*pow(1.-abs(dot(normalize(normal), normalize(vViewPosition))), 3.2);');
       };
       material.customProgramCacheKey = () => key+'high'; material.needsUpdate = true;
     }
@@ -53,7 +53,7 @@ export function highLook(T, root) {
   let time = 0;
   return (dt, {rage, dead}) => {
     time += dt;
-    const to = dead ? 0 : rage ? 1.5+.4*Math.sin(time*7) : .7+.12*Math.sin(time*2.2);
+    const to = dead ? 0 : rage ? 1.15+.3*Math.sin(time*7) : .55+.1*Math.sin(time*2.2);
     glow.value += (to-glow.value)*Math.min(1, dt*4);
   };
 }
