@@ -147,7 +147,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor}){
   for(const [id,it] of Object.entries(shopItems)){const have=s.items[id]||0;
    html+=`<div class="row"><strong>${it.name}　<span style="font-weight:normal">${it.price}文</span></strong><small>${it.text}　道具袋 ${have}/${it.max}　道具蔵 ${s.box[id]||0}</small><button type="button" data-buy="${id}" ${s.money<it.price?'disabled':''}>買う</button></div>`}
   html+=`<p class="msg" role="status">${msg}</p></div>`;
-  show(html+foot(`狩りで納刀中に ${dev==='touch'?'回復ボタン':inputName('item',dev)} で飲めます`),'万屋',`所持金 ${s.money}文`);
+  show(html+foot(`狩りで納刀中に ${dev==='touch'?'回復ボタン':inputName('item',dev)} で使えます（罠は、道具を替えて仕掛けます）`),'万屋',`所持金 ${s.money}文`);
   box.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{let m;try{const where=await buyItem(b.dataset.buy);sfx('coin');m=`${shopItems[b.dataset.buy].name}を買いました。`+(where==='box'?'（道具袋がいっぱいなので道具蔵へ）':'')}catch(e){m=e.message}shop(m);box.querySelector(`[data-buy="${b.dataset.buy}"]`)?.focus()})}
  // 鍛冶処（今までの鍛冶処の画面をそのまま入れる）
  async function smith(){const s=progress();smithBefore=JSON.stringify([s.weapon,s.armor]);

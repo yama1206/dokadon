@@ -33,13 +33,14 @@ export function createFieldHud({field, hud}) {
   const dot = (p, r, color) => { g.fillStyle = color; g.strokeStyle = '#1a1408'; g.lineWidth = 2; g.beginPath(); g.arc(X(p.x), Y(p.z), r, 0, 7); g.fill(); g.stroke(); };
   return {
     say(text) { note.textContent = text; note.style.opacity = 1; left = 3.4; },
-    update(dt, {hunter, boss, mobs}) {
+    update(dt, {hunter, boss, mobs, fallen = []}) {
       if (left > 0 && (left -= dt) <= 0) note.style.opacity = 0;
       if ((wait -= dt) > 0) return; wait = .1;
       const area = field.areaAt(hunter.x, hunter.z);
       if (area && area !== here) { here = area; name.textContent = area.kind === 'start' ? area.name : 'エリア'+area.n+'　'+area.name; }
       g.clearRect(0, 0, cv.width, cv.height); g.drawImage(base, 0, 0);
       for (const m of mobs) dot(m, 4, '#e8a040');
+      for (const p of fallen) { dot(p, 9, '#4fc4ff'); g.fillStyle = '#fff'; g.fillRect(X(p.x)-1.5, Y(p.z)-5, 3, 10); g.fillRect(X(p.x)-5, Y(p.z)-1.5, 10, 3); } // 倒れた仲間
       if (boss) dot(boss, 10, boss.asleep ? '#8f8ae0' : '#e03828');
       g.save(); g.translate(X(hunter.x), Y(hunter.z)); g.rotate(-hunter.yaw); // 下が南。yaw 0 は南向き
       g.fillStyle = '#fff'; g.strokeStyle = '#143a66'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 13); g.lineTo(8, -9); g.lineTo(0, -4); g.lineTo(-8, -9); g.closePath(); g.stroke(); g.fill(); g.restore();

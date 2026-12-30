@@ -263,6 +263,8 @@ export function currentWeapon(state) {
 // ===== 村：お金（文）と道具 =====
 export const shopItems = {
   potion: {name:'回復薬', price:60, max:10, heal:50, text:'体力を50回復する。狩りの中で納刀して飲む。'},
+  pitfall: {name:'落とし穴', short:'落とし穴', price:200, max:2, text:'地面に仕掛け、かかった獣を穴に落として、しばらく動けなくする。飛ぶ小型獣は落ちない。'},
+  shock: {name:'しびれ罠', short:'しびれ罠', price:200, max:2, text:'地面に仕掛け、かかった獣をしびれさせて、しばらく動けなくする。'},
 };
 export const huntRewardMoney = {meadow_bull:400, boar:420, rhino:480, wolf:600, stag_beetle:620,
   forest_rabbit:580, giant_frog:800, swamp_croc:840, mushroom:900,
@@ -429,16 +431,18 @@ for (const item of all.values()) {
 replaceMissing({all, gear, mondan, bosses, STAGES, materials, WORLD, mondanId});
 
 // ===== 防具スキル（もんだんと同じ：ポイント10・15・20で1〜3段階。効き目の数値ももんだんのまま） =====
-// 名前と説明は、3Dの狩りの言葉と効き方に合わせる。wait：効かせる遊び（角笛・採取・助け起こし）がまだない
+// 名前と説明は、3Dの狩りの言葉と効き方に合わせる。wait：効かせる遊び（角笛・採取）がまだない
 const skillWords = {
   weakness:{fmt:'弱点への攻撃の会心率 +{v}%'}, boss_hunter:{name:'大型獣特効', fmt:'大型獣へのダメージ +{v}%'},
   minion_hunter:{name:'小型獣特効', fmt:'小型獣へのダメージ +{v}%'}, hp_up:{fmt:'最大体力 +{v}'}, regen:{fmt:'体力が毎秒 {v} ずつ回復'},
   flinch_free:{fmt:'攻撃を受けた時の吹き飛び -{v}%（100%なら小さな攻撃でひるまず、大きな攻撃でも倒れない）'},
   status_res:{fmt:'状態異常のたまりやすさ -{v}%（100%ならかからない）'}, heal_up:{fmt:'回復薬の回復量 +{v}%'}, charge_up:{name:'溜め短縮', fmt:'溜めの速さ +{v}%'},
   // もんだんは回復薬に2秒かかり、そこから0.3・0.6・0.9秒短くなる。こちらは飲む時間が違うので、同じ割合で短くする
-  item_speed:{name:'道具使用高速化', vals:[15,30,45], fmt:'回復薬を飲む時間 -{v}%'},
+  item_speed:{name:'道具使用高速化', vals:[15,30,45], fmt:'回復薬を飲む時間と、罠を仕掛ける時間 -{v}%'},
   renkiri:{fmt:'ダメージを受けずに3秒以内に続けて攻撃を当てると、ダメージ +{v}%'}, rare_up:{fmt:'確定でない素材の出る確率 {v}%増し'},
-  item_power:{name:'道具使用強化', wait:true}, gather_up:{wait:true}, rescue:{wait:true},
+  item_power:{name:'道具使用強化', wait:true}, gather_up:{wait:true},
+  // もんだんは助け起こす時間が1.5・3・4.5秒短くなる。こちらは4秒で助け起こせるので、割合に直した（試し）
+  rescue:{vals:[25,50,75], fmt:'倒れた仲間を助け起こす時間 -{v}%'},
 };
 export const armorSkills = Object.fromEntries(Object.entries(gear.armorSkills).map(([id, spec]) => [id, {...spec, ...skillWords[id]}]));
 const skillStep = n => [10,15,20][n-1] ?? 20+5*(n-3);
@@ -484,7 +488,7 @@ export function setBonuses(equip) {
 export const armorResist = item => gear.seriesResistances[item.id.split('_')[0]] || {};
 export const resistText = resist => ELEMENT_KEYS.filter(key => resist?.[key]).map(key => `${ELEMENTS[key].name} ${resist[key] > 0 ? '+' : ''}${resist[key]}%`).join('　');
 const skillEffect = {elem_up:'elem', atk_up:'atk', crit_up:'crit', crit_dmg:'critDmg', weakness:'weak', boss_hunter:'boss', minion_hunter:'minion', def_up:'def', hp_up:'hp', dmg_cut:'cut', heal_up:'heal',
-  regen:'regen', evade:'evade', rare_up:'rare', status_res:'resist', status_up:'status', flinch_free:'steady', dodge_dist:'dodge', charge_up:'charge', item_speed:'quick', renkiri:'chain'};
+  regen:'regen', evade:'evade', rare_up:'rare', status_res:'resist', status_up:'status', flinch_free:'steady', dodge_dist:'dodge', charge_up:'charge', item_speed:'quick', rescue:'aid', renkiri:'chain'};
 // いま着ている防具の、スキルとシリーズ効果を合わせた効き目。elemAtk と res は属性ごとの表
 export function armorEffects(equip) {
   const fx = {elemAtk:{}, res:{}}, add = (key, value, to = fx) => { if (key) to[key] = (to[key] || 0)+value; };
