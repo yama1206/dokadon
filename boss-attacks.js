@@ -1,4 +1,4 @@
-import {bossSpeed} from './boss-rhythm.js?v=0.167.0';
+import {bossSpeed} from './boss-rhythm.js?v=0.170.0';
 import {keepPoint,runLength} from './arena.js?v=0.94.0';
 
 export const LABELS={

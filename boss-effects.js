@@ -1,7 +1,7 @@
 // ===== 新しい攻撃の見た目（音・土けむり・飛ぶ物・根・舌・水） =====
 // 予告と同じスナップショットから作るので、ホストでもゲストでも同じように見える。
 import * as THREE from 'three';
-import {areaProgress} from './boss-battle.js?v=0.167.0';
+import {areaProgress} from './boss-battle.js?v=0.170.0';
 
 const COLORS = {rock:0x7d6f60, mud:0x6b4a2c, venom:0xa238e6, spore:0xb06ad0, rain:0xb06ad0, water:0x6fc4f0, tongue:0xff6f94, wind:0xe8f4ff,
   mudrush:0x6b4a2c, mudwave:0x6b4a2c, root:0x6a4c30, spike:0x8a7a68,
@@ -78,10 +78,12 @@ export class BossEffects {
   }
   begin(attack) {
     this.clear(); this.id = attack?.id ?? null;
-    if (!attack?.fx) return;
-    const {fx} = attack, color = COLORS[fx] ?? 0xcbb896;
+    // fx のない技でも、上位の余波（after）の輪だけは見せる
+    this.shown = attack?.fx ? attack.areas : attack?.areas.filter(area => area.after) || [];
+    if (!this.shown.length) return;
+    const fx = attack.fx || 'quake', color = COLORS[fx] ?? 0xcbb896;
     this.fx = fx;
-    for (const area of attack.areas) {
+    for (const area of this.shown) {
       const entry = {area};
       if (area.shot) { entry.shot = this.mesh(this.ball, color); entry.shot.scale.setScalar(fx === 'rock' ? .62 : .42); }
       if (SPIKES.has(fx) && area.kind === 'circle') entry.spikes = [0,1,2,3,4].map(i => {
@@ -115,8 +117,8 @@ export class BossEffects {
   update(snapshot) {
     const attack = snapshot?.boss?.dead ? null : snapshot?.attack;
     if ((attack?.id ?? null) !== this.id) this.begin(attack);
-    if (!attack?.fx) return;
-    const now = attack.elapsed-attack.windup, {fx} = attack, color = COLORS[fx], big = fx === 'mudwave' || fx === 'tsunami';
+    if (!attack || !this.shown.length) return;
+    const now = attack.elapsed-attack.windup, {fx} = this, color = COLORS[fx], big = fx === 'mudwave' || fx === 'tsunami';
     const at = (x, z, y = 0) => new THREE.Vector3(x, y, z);
     this.areas.forEach(({area, shot, spikes, beam, tongue, bolts}, i) => {
       if (tongue) this.lick(tongue, attack, now);

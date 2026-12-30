@@ -1,9 +1,11 @@
 import {BOSS_NAMES, BOSS_STATS} from './boss-names.js?v=0.130.0';
-import {STAGES, WORLD, sizeOf} from './world.js?v=0.167.0';
+import {STAGES, WORLD, sizeOf} from './world.js?v=0.170.0';
 import {addWorldGear, replaceMissing} from './world-gear.js?v=0.130.0';
-import {WEAPON_AILMENT} from './status-effects.js?v=0.167.0';
-import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.167.0';
-import {breakable} from './boss-parts.js?v=0.167.0';
+import {WEAPON_AILMENT} from './status-effects.js?v=0.170.0';
+import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.170.0';
+import {LETTER_BANDS, LETTER_MAX, bandPrice, drawBand, huntLetters, readLetter} from './letters.js?v=0.170.0';
+import {breakable} from './boss-parts.js?v=0.170.0';
+import {highQuest} from './high-rank.js?v=0.170.0';
 export {STAGES};
 import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 export const saveKey = 'kajutou3d_forge_v1';
@@ -154,7 +156,7 @@ function stateFrom(stored) {
   return { materials: stored?.materials || {}, crafted: {...(stored?{...stored.crafted,[starterArmor]:true}:starterOwnership),...starterWeaponOwnership},
     armor: stored?(stored.armor||{body:starterArmor}):{...starterArmorSet}, weapon: retired.get(stored?.weapon) || stored?.weapon || starterWeapon.id,
     money: stored?.money ?? 300, items: stored?.items || {potion: 2}, box: stored?.box || {},
-    cleared, found: stored?.found || inferFound(stored, cleared), hunterName:normalizeName(stored?.hunterName) };
+    letters: stored?.letters || {}, cleared, found: stored?.found || inferFound(stored, cleared), hunterName:normalizeName(stored?.hunterName) };
 }
 export function progress() { return stateFrom(JSON.parse(savedHunter())); }
 function locked(write) { return navigator.locks ? navigator.locks.request(saveKey,write) : write(); }
@@ -189,22 +191,84 @@ export async function saveHunter({name,look,newGame=false,expectedSave=null,conf
   });
 }
 
+// ===== 手紙（letters.js）。身につける手紙は1通で、armor の charm に入れる =====
+export const ownedLetters = (state = progress()) => Object.entries(state.letters).map(([code, count]) => ({...readLetter(code), code, count}))
+  .filter(letter => letter.name && letter.count > 0).sort((a, b) => b.tier-a.tier || b.points-a.points || (a.code < b.code ? -1 : 1));
+export const currentLetter = state => state.letters[state.armor.charm] > 0 ? readLetter(state.armor.charm) : null;
+export const letterText = letter => letter ? `${letter.name}（${skillText(letter.skills)}）` : 'なし';
+const letterCount = state => ownedLetters(state).reduce((sum, letter) => sum+letter.count, 0);
+function dropLetter(state, code, n) {
+  const letter = readLetter(code);
+  state.letters[code] -= n; state.money += letter.price*n;
+  if (state.letters[code] <= 0) delete state.letters[code];
+}
+// もらった手紙を入れる。持ちきれない分は、身につけている物のほかで、いちばん安い物から売る。戻り値は売った数
+function keepLetters(state, codes) {
+  for (const code of codes) state.letters[code] = (state.letters[code] || 0)+1;
+  let sold = 0;
+  for (let over = letterCount(state)-LETTER_MAX; over > 0; over--, sold++) {
+    const spare = ownedLetters(state).filter(letter => letter.count > (letter.code === state.armor.charm ? 1 : 0)).sort((a, b) => a.price-b.price);
+    dropLetter(state, spare[0].code, 1);
+  }
+  return sold;
+}
+// 狩りでもらう手紙。戻り値は画面に出す文字（なければ空）
+export function awardLetters(kind, stage, rare = 0, random = Math.random) {
+  const codes = huntLetters(kind, stage, rare, random);
+  if (!codes.length) return Promise.resolve('');
+  return change(state => {
+    const sold = keepLetters(state, codes);
+    return codes.map(code => letterText(readLetter(code))).join('、')+(sold ? `　持ちきれない手紙を${sold}通売りました` : '');
+  });
+}
+export const openBands = (state = progress()) => LETTER_BANDS.filter(band => stageOpen(band.start, state));
+export function buyLetters(start, n, random = Math.random) {
+  return change(state => {
+    const band = openBands(state).find(entry => entry.start === start), price = band && bandPrice(band, n);
+    if (!band) throw new Error('まだ引けません。');
+    if (state.money < price) throw new Error('お金が足りません。');
+    state.money -= price;
+    const codes = Array.from({length:n}, () => drawBand(band, random)), sold = keepLetters(state, codes);
+    return {letters:codes.map(readLetter), sold};
+  });
+}
+export function equipLetter(code) {
+  return change(state => {
+    if (code !== 'none' && !(state.letters[code] > 0 && readLetter(code))) throw new Error('その手紙は持っていません。');
+    state.armor.charm = code;
+  });
+}
+// 売る：身につけている1通は残す。戻り値は {売った数, お金}
+export function sellLetters(wanted) { // wanted：{手紙: 数}
+  return change(state => {
+    const before = state.money; let count = 0;
+    for (const [code, asked] of Object.entries(wanted)) {
+      if (!readLetter(code)) continue;
+      const n = Math.min(asked, (state.letters[code] || 0)-(code === state.armor.charm ? 1 : 0));
+      if (n > 0) { dropLetter(state, code, n); count += n; }
+    }
+    if (!count) throw new Error('身につけている手紙は売れません。');
+    return {count, money:state.money-before};
+  });
+}
+
 export function materialText(items) {
   return Object.entries(items).map(([id, quantity]) => `${materials[id].name} ×${quantity}`).join('、');
 }
 
 // broken：壊した部位のid。壊すと、その部位の素材が必ず1つ（半々で2つ）増える
 // rare：レア素材率スキル（必ず出る素材には関係ない）
-export function awardHunt(enemy, broken = [], rare = 0, random = Math.random) {
+// rolls：素材を何回分引くか（上位は多い）
+export function awardHunt(enemy, broken = [], rare = 0, random = Math.random, rolls = 1) {
   const boss = bosses[enemy];
   const table = {...mondan.dropTables[mondan.enemies[enemy].table], ...boss.drops};
   return change(state => {
     const gained = {};
-    for (const id of boss.materials) {
+    for (const id of Array(rolls).fill(boss.materials).flat()) {
       const [chance, min, max] = table[id];
       if (random() >= Math.min(1, chance*(1+rare/100))) continue;
       const quantity = min + Math.floor(random()*(max-min+1));
-      gained[id] = quantity;
+      gained[id] = (gained[id] || 0) + quantity;
       state.materials[id] = (state.materials[id] || 0) + quantity;
     }
     const guaranteed = boss.guaranteedMaterial;
@@ -267,8 +331,9 @@ export const shopItems = {
 export const huntRewardMoney = {meadow_bull:400, boar:420, rhino:480, wolf:600, stag_beetle:620,
   forest_rabbit:580, giant_frog:800, swamp_croc:840, mushroom:900,
   turtle:1050, thunderEel:1000, aquarios:1100, ...Object.fromEntries(Object.entries(BOSS_STATS).map(([id, boss]) => [id, boss.money]))};
+export const highMoney = quest => Math.round((huntRewardMoney[quest.boss] || 300)*quest.money/10)*10;
 export function awardMoney(enemy) {
-  const gain = huntRewardMoney[enemy] || 300;
+  const high = highQuest(enemy), gain = high ? highMoney(high) : huntRewardMoney[enemy] || 300;
   return change(state => { state.money += gain; return gain; });
 }
 export function buyItem(id) {
@@ -333,7 +398,11 @@ export function stageCleared(n, state = progress()) {
   return Boolean(stage) && stage.bosses.filter(id => state.cleared[id]).length >= stageNeed(stage);
 }
 export function markCleared(id) {
-  return change(state => { state.cleared[id] = (state.cleared[id] || 0) + 1; });
+  return change(state => {
+    state.cleared[id] = (state.cleared[id] || 0) + 1;
+    // 共闘でいきなり上位を狩った時も、その獣を狩ったことにする
+    const high = highQuest(id); if (high) state.cleared[high.boss] ||= 1;
+  });
 }
 
 // 小型獣の討伐討伐依頼（もんだんの「〜の討伐」と同じ報酬。もんだんにないものは同じ形で作った）
@@ -449,7 +518,7 @@ export function skillText(skills) {
 const wornArmor = equip => Object.keys(armorSlots).map(slot => armorRecipe(equip?.[slot], slot)).filter(Boolean);
 export function skillLevels(equip) {
   const points = {};
-  for (const item of wornArmor(equip)) for (const [skill, value] of Object.entries(item.skills || {})) points[skill] = (points[skill] || 0) + value;
+  for (const item of [...wornArmor(equip), readLetter(equip?.charm)]) for (const [skill, value] of Object.entries(item?.skills || {})) points[skill] = (points[skill] || 0) + value;
   return Object.entries(points).map(([id, pts]) => {
     const spec = armorSkills[id];
     if (!spec) return null;

@@ -32,6 +32,9 @@
 - 小型の枠（`mobs`）の中型獣は、同じ狩場の大型獣の狩りの途中にも自動で現れる。
 - 大型の枠（`bosses`）の物も途中に出すには、`guests` に1行と、`mob-guests.js` の `STRIKE` に近くの攻撃を1つ足す。
 
+## 上位（強い個体）
+大型の枠（`bosses`）に足した獣は、上位の依頼も自動でできる。強さとごほうびは `data/high-rank.json`：`base` は全員分（`hp`・`damage` は [倍率, 足す数]）、`each` に `"wolf":{"hp":[1.8,2000]}` と書くとその獣だけ変わり、`except` に入れると出ない。開放条件は `high-rank.js` の `highRankOpen`（全体）と `highQuestOpen`（依頼ごと）。
+
 ## ステージを足す
 1. 景色は `field-wild.js` が共通で作る。`stages` に `{"key", "name", "scene":"field-wild.js", "bosses", "mobs", "mobMoney", "mix"}` を足す。
 2. `wild-stages.js` の `WILD_MAPS` に地図、`WILD_LOOKS` に見た目を、同じ key で足す。似たステージを写して直すのが早い。
