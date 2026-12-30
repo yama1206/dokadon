@@ -1,16 +1,16 @@
 // ===== 手紙（モンハンのお守り） =====
 // もんだんと同じ：防御力はなく、防具スキルのポイントが1〜2種、1通ごとにランダムで付く。位（0〜4）が高いほど、強いスキルが多く付く。
 // 出やすさとポイントの数字は、もんだんの DATA.letters・rarities・letterDrops・LETTER_BANDS のまま。
-// もんだんと違う所：装飾品がまだないので穴は付かない。こちらで効かないスキル（採取強化・救命・道具使用強化）は付かない。
+// もんだんと違う所：装飾品がまだないので穴は付かない。こちらで効かないスキル（採取強化・道具使用強化）は付かない。
 // 1通は「位-スキル-ポイント-スキル-ポイント」の文字で表す（例 2-atk_up-5-evade-3）。セーブには {この文字: 持っている数} で入る。引き継ぎで通る文字だけを使う。
 
 // pts：1つ目のポイント／pts2：2つ目のポイント／two：2つ目が付く確率／pool：付きやすさ／w：位の出やすさ
 export const LETTERS = [
-  {name:'走り書きの手紙', rank:'コモン', color:'#c8c8c8', w:50, pts:[2,4], pts2:[1,2], two:.35, pool:{evade:2, hp_up:3, status_res:6, item_speed:2, heal_up:2}},
-  {name:'旅人の手紙', rank:'アンコモン', color:'#5fd35f', w:28, pts:[3,5], pts2:[1,3], two:.5, pool:{evade:3, hp_up:3, def_up:2, dodge_dist:2, regen:2, minion_hunter:2, item_speed:2, heal_up:2, status_res:2}},
+  {name:'走り書きの手紙', rank:'コモン', color:'#c8c8c8', w:50, pts:[2,4], pts2:[1,2], two:.35, pool:{evade:2, hp_up:3, status_res:6, item_speed:2, heal_up:2, rescue:1}},
+  {name:'旅人の手紙', rank:'アンコモン', color:'#5fd35f', w:28, pts:[3,5], pts2:[1,3], two:.5, pool:{evade:3, hp_up:3, def_up:2, dodge_dist:2, regen:2, minion_hunter:2, item_speed:2, heal_up:2, status_res:2, rescue:2}},
   {name:'騎士の手紙', rank:'レア', color:'#6ab4ff', w:14, pts:[4,6], pts2:[2,4], two:.65, pool:{atk_up:3, def_up:3, dodge_dist:3, dmg_cut:2, flinch_free:2, crit_up:2, hp_up:2, minion_hunter:2, elem_up:2, regen:1, evade:1}},
   {name:'賢者の手紙', rank:'エピック', color:'#cf8bff', w:6, pts:[5,8], pts2:[3,5], two:.85, pool:{crit_up:3, crit_dmg:2, weakness:2, atk_up:3, elem_up:3, dodge_dist:2, dmg_cut:2, boss_hunter:2, rare_up:1, evade:1}},
-  {name:'王家の手紙', rank:'レジェンダリー', color:'#ffb030', w:2, pts:[7,10], pts2:[4,7], two:1, pool:{crit_dmg:3, weakness:3, boss_hunter:3, atk_up:3, elem_up:2, dodge_dist:2, rare_up:2, evade:2, dmg_cut:1}},
+  {name:'王家の手紙', rank:'レジェンダリー', color:'#ffb030', w:2, pts:[7,10], pts2:[4,7], two:1, pool:{crit_dmg:3, weakness:3, boss_hunter:3, atk_up:3, elem_up:2, dodge_dist:2, rare_up:2, evade:2, dmg_cut:1, rescue:1}},
 ];
 // 持てる数。これを超えたら、いちばん安い物から売る
 export const LETTER_MAX = 200;
