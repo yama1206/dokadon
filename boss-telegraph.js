@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {activeAttackArea,areaProgress} from './boss-battle.js?v=0.171.0';
+import {activeAttackArea,areaProgress} from './boss-battle.js?v=0.172.0';
 
 // 両端が丸い帯（z が 0 から length まで）
 function laneGeometry(r,length){
@@ -48,6 +48,9 @@ export class BossTelegraph {
     // 広がる輪：通る範囲をうすく塗り、今いる所だけ輪で見せる
     this.band=new THREE.RingGeometry(.93,1.05,64).rotateX(-Math.PI/2);
     this.faint=new THREE.MeshBasicMaterial({color:0xff192b,transparent:true,opacity:.17,side:THREE.DoubleSide,depthWrite:false});
+    // 押し返せる攻撃（ジャストガードで獣がひるむ）は金色。parry：ガードできる武器を持っているか
+    this.gold=new THREE.MeshBasicMaterial({color:0xffb514,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false});
+    this.parry=false;
     this.marker=new THREE.Mesh(this.markerRing,this.warning);
     this.line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),
       new THREE.LineBasicMaterial({color:0xff303c,depthTest:false,transparent:true,opacity:.85}));
@@ -70,6 +73,8 @@ export class BossTelegraph {
   setAreas(attack) {
     this.clearAreas();
     if(!attack)return;
+    const gold=Boolean(attack.parry&&this.parry);
+    this.marker.material=gold?this.gold:this.warning;this.line.material.color.set(gold?0xffc53a:0xff303c);
     for(const area of attack.areas){
       const lane=area.kind==='lane', ring=area.kind==='ring';
       let geometry=this.disc, yaw=0;
@@ -78,11 +83,11 @@ export class BossTelegraph {
         geometry=laneGeometry(r,length);
         yaw=Math.atan2(area.endX-area.x,area.endZ-area.z);
       }
-      const mesh=new THREE.Mesh(geometry,ring?this.faint:this.warning);
+      const mesh=new THREE.Mesh(geometry,ring?this.faint:gold?this.gold:this.warning);
       mesh.position.set(area.x,.106,area.z);
       if(lane)mesh.rotation.y=yaw;else mesh.scale.setScalar(area.radius);
       const active=new THREE.Mesh(ring?this.band:this.disc,attack.kind==='poison'&&!ring?poisonMaterial(this.time):new THREE.MeshBasicMaterial({
-        color:attack.kind==='poison'?0xa030e0:0xff5042,transparent:true,opacity:ring?.75:.30,depthWrite:false,side:THREE.DoubleSide,
+        color:attack.kind==='poison'?0xa030e0:gold?0xffd257:0xff5042,transparent:true,opacity:ring?.75:.30,depthWrite:false,side:THREE.DoubleSide,
       }));
       active.scale.setScalar(area.radius);
       // 半透明の地面の模様より後に描く（先に描かれると、予告が薄く見える）
