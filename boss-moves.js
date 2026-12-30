@@ -416,7 +416,7 @@ export function chooseMove(boss, {distance, angle, recent = [], rage = false, po
 }
 
 export function planMove(move, boss, player, random = Math.random) {
-  const speed = boss.rage ? 1.2 : 1, dx = player.x-boss.x, dz = player.z-boss.z, d = Math.hypot(dx, dz);
+  const speed = (boss.rage ? 1.2 : 1)*(boss.tempo || 1), dx = player.x-boss.x, dz = player.z-boss.z, d = Math.hypot(dx, dz);
   const aim = d > .001 ? Math.atan2(dx, dz) : boss.yaw;
   const yaw = move.face === 'back' || move.spin ? boss.yaw : aim;
   const keep = p => keepPoint(boss, p, ARENA);

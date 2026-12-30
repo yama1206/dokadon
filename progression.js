@@ -4,6 +4,7 @@ import {addWorldGear, replaceMissing} from './world-gear.js?v=0.130.0';
 import {WEAPON_AILMENT} from './status-effects.js?v=0.167.0';
 import {ELEMENTS, ELEMENT_KEYS, weaponPower} from './elements.js?v=0.167.0';
 import {breakable} from './boss-parts.js?v=0.167.0';
+import {highQuest} from './high-rank.js?v=0.167.0';
 export {STAGES};
 import {APPEARANCE_KEY,normalizeAppearance} from './lib/jsm/kajutou/appearance.js?v=0.122.0';
 export const saveKey = 'kajutou3d_forge_v1';
@@ -195,16 +196,17 @@ export function materialText(items) {
 
 // broken：壊した部位のid。壊すと、その部位の素材が必ず1つ（半々で2つ）増える
 // rare：レア素材率スキル（必ず出る素材には関係ない）
-export function awardHunt(enemy, broken = [], rare = 0, random = Math.random) {
+// rolls：素材を何回分引くか（上位は多い）
+export function awardHunt(enemy, broken = [], rare = 0, random = Math.random, rolls = 1) {
   const boss = bosses[enemy];
   const table = {...mondan.dropTables[mondan.enemies[enemy].table], ...boss.drops};
   return change(state => {
     const gained = {};
-    for (const id of boss.materials) {
+    for (const id of Array(rolls).fill(boss.materials).flat()) {
       const [chance, min, max] = table[id];
       if (random() >= Math.min(1, chance*(1+rare/100))) continue;
       const quantity = min + Math.floor(random()*(max-min+1));
-      gained[id] = quantity;
+      gained[id] = (gained[id] || 0) + quantity;
       state.materials[id] = (state.materials[id] || 0) + quantity;
     }
     const guaranteed = boss.guaranteedMaterial;
@@ -267,8 +269,9 @@ export const shopItems = {
 export const huntRewardMoney = {meadow_bull:400, boar:420, rhino:480, wolf:600, stag_beetle:620,
   forest_rabbit:580, giant_frog:800, swamp_croc:840, mushroom:900,
   turtle:1050, thunderEel:1000, aquarios:1100, ...Object.fromEntries(Object.entries(BOSS_STATS).map(([id, boss]) => [id, boss.money]))};
+export const highMoney = quest => Math.round((huntRewardMoney[quest.boss] || 300)*quest.money/10)*10;
 export function awardMoney(enemy) {
-  const gain = huntRewardMoney[enemy] || 300;
+  const high = highQuest(enemy), gain = high ? highMoney(high) : huntRewardMoney[enemy] || 300;
   return change(state => { state.money += gain; return gain; });
 }
 export function buyItem(id) {
@@ -333,7 +336,11 @@ export function stageCleared(n, state = progress()) {
   return Boolean(stage) && stage.bosses.filter(id => state.cleared[id]).length >= stageNeed(stage);
 }
 export function markCleared(id) {
-  return change(state => { state.cleared[id] = (state.cleared[id] || 0) + 1; });
+  return change(state => {
+    state.cleared[id] = (state.cleared[id] || 0) + 1;
+    // 共闘でいきなり上位を狩った時も、その獣を狩ったことにする
+    const high = highQuest(id); if (high) state.cleared[high.boss] ||= 1;
+  });
 }
 
 // 小型獣の討伐討伐依頼（もんだんの「〜の討伐」と同じ報酬。もんだんにないものは同じ形で作った）
