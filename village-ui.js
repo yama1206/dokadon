@@ -1,15 +1,15 @@
 // ===== 村の画面（話しかける表示・討伐衆／鍛冶処／万屋の窓） =====
-import {ELEMENTS} from './elements.js?v=0.170.0';
-import {AILMENTS} from './status-effects.js?v=0.170.0';
-import {armorEffectRows, skillText, STAGES, stageNeed, MOB_QUESTS, mobQuestNeed, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, highMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon, armorSkills, currentLetter, ownedLetters, openBands, buyLetters, sellLetters} from './progression.js?v=0.170.0';
-import {SIZES, sizeOf} from './world.js?v=0.170.0';
-import {LETTERS, LETTER_MAX, bandPrice, letterCap} from './letters.js?v=0.170.0';
+import {ELEMENTS} from './elements.js?v=0.171.0';
+import {AILMENTS} from './status-effects.js?v=0.171.0';
+import {armorEffectRows, skillText, STAGES, stageNeed, MOB_QUESTS, mobQuestNeed, stageOpen, stageCleared, testMode, toggleTestMode, materialText, bosses, progress, shopItems, buyItem, huntRewardMoney, highMoney, moveItem, ownedEquipment, armorSlots, armorRecipe, currentWeapon, equipWeapon, armorSkills, currentLetter, ownedLetters, openBands, buyLetters, sellLetters} from './progression.js?v=0.171.0';
+import {SIZES, sizeOf} from './world.js?v=0.171.0';
+import {LETTERS, LETTER_MAX, bandPrice, letterCap} from './letters.js?v=0.171.0';
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
-import {HIGH_NAME, HIGH_QUESTS, highQuestOpen} from './high-rank.js?v=0.170.0';
+import {HIGH_NAME, HIGH_QUESTS, highQuestOpen} from './high-rank.js?v=0.171.0';
 import {CHAPTER_ONE,storyProgress} from './story.mjs?v=0.126.0';
-import {padName} from './pad-nav.js?v=0.170.0';
-import {sfx} from './sound.js?v=0.170.0';
-import {inputName, keyLabel, padLabel} from './controls.js?v=0.170.0';
+import {padName} from './pad-nav.js?v=0.171.0';
+import {sfx} from './sound.js?v=0.171.0';
+import {inputName, keyLabel, padLabel} from './controls.js?v=0.171.0';
 
 const QUESTS=STAGES.map(st=>[`狩場${st.n} · ${st.name}`,st.bosses.map(id=>[id,bosses[id]?.name||BOSS_NAMES[id]||id]),st]);
 
@@ -198,7 +198,7 @@ export function createVillageUI({spots,exitPointer,ver,net,applyArmor,applyLette
    html+=`<div class="row"><strong>狩場${band.start}〜${band.end}の手紙</strong><small>${LETTERS[band.min].name} 〜 ${LETTERS[letterCap(band.end)].name}</small><span class="btns"><button type="button" data-draw="${band.start}-1" ${s.money<one?'disabled':''}>1通 ${one}文</button><button type="button" data-draw="${band.start}-10" ${s.money<ten?'disabled':''}>10通 ${ten}文</button></span></div>`;
    if(drawn?.start===band.start)html+=`<div class="story-note" role="status"><strong>届いた手紙</strong>${drawn.letters.map(l=>`<div>${letterName(l)}　${skillText(l.skills)}</div>`).join('')}${drawn.sold?`<small>持ちきれない手紙を${drawn.sold}通、安い物から売りました</small>`:''}</div>`}
   html+=`<p class="msg" role="status">${msg}</p></div>`;
-  show(html+foot(`狩りで納刀中に ${dev==='touch'?'回復ボタン':inputName('item',dev)} で飲めます`),'万屋',`所持金 ${s.money}文`);
+  show(html+foot(`狩りで納刀中に ${dev==='touch'?'回復ボタン':inputName('item',dev)} で使えます（罠は、道具を替えて仕掛けます）`),'万屋',`所持金 ${s.money}文`);
   box.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{let m;try{const where=await buyItem(b.dataset.buy);sfx('coin');m=`${shopItems[b.dataset.buy].name}を買いました。`+(where==='box'?'（道具袋がいっぱいなので道具蔵へ）':'')}catch(e){m=e.message}shop(m);box.querySelector(`[data-buy="${b.dataset.buy}"]`)?.focus()});
   box.querySelectorAll('[data-draw]').forEach(b=>b.onclick=async()=>{const [start,n]=b.dataset.draw.split('-').map(Number);b.disabled=true;let got=null,m='';
    try{got={start,...await buyLetters(start,n)};sfx(got.letters.some(l=>l.tier>=3)?'win':'coin')}catch(e){m=e.message}

@@ -1,6 +1,6 @@
 // ===== 大型獣の波：怒る → 疲れて隙だらけ → 息を整える → また怒る =====
 // 全部の大型獣と、1体を狩る依頼の中型獣で使う。個性を付ける時は OWN に1行足す（なければ大きさごとの標準）。
-// low：怒りだす体力の割合、rage・tired・calm：それぞれの長さ（秒）。数値はすべて試し（docs/GAME_DESIGN.md の14）
+// low：怒りだす体力の割合、rage・tired・calm：それぞれの長さ（秒）。数値はすべて試し（docs/GAME_DESIGN.md の15）
 const LARGE = {low:.5, rage:25, tired:12, calm:12}, MEDIUM = {low:.5, rage:18, tired:9, calm:9};
 // QUICK：身軽でよく怒り、疲れても立ち直りが早い。HEAVY：長く怒るが、疲れると長く動けない
 const QUICK = {low:.5, rage:20, tired:9, calm:9}, HEAVY = {low:.5, rage:32, tired:15, calm:13};

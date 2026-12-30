@@ -1,13 +1,13 @@
 // ===== 鍛冶処：モンハンの加工屋のように、一覧・見た目・性能・素材を1つの画面で見て作る =====
 // 元になったモンスターの素材を、その装備に使う分だけ全種類手に入れるまで、装備を出さない（素材を使い切っても、記録が残るので消えない）。
-import {sfx} from './sound.js?v=0.170.0';
+import {sfx} from './sound.js?v=0.171.0';
 import {BOSS_NAMES} from './boss-names.js?v=0.130.0';
 import {MOB_GEAR, armorEffectRows, armorResist, resistText, setBonuses, skillText, equipment, allEquipment, armorRecipe, armorSlots, bosses, canForge, currentWeapon, equipArmor,
-  equipWeapon, forge, foundKey, materials, mobMaterials, progress, weaponTypes} from './progression.js?v=0.170.0';
+  equipWeapon, forge, foundKey, materials, mobMaterials, progress, weaponTypes} from './progression.js?v=0.171.0';
 
-import {AILMENTS} from './status-effects.js?v=0.170.0';
-import {ELEMENTS} from './elements.js?v=0.170.0';
-import {HIT_TYPES, hitType} from './boss-parts.js?v=0.170.0';
+import {AILMENTS} from './status-effects.js?v=0.171.0';
+import {ELEMENTS} from './elements.js?v=0.171.0';
+import {HIT_TYPES, hitType} from './boss-parts.js?v=0.171.0';
 
 // 武器の状態異常の名前（なければ空）
 const ailment = item => item?.status ? AILMENTS[item.status.k].name : '';
@@ -200,7 +200,7 @@ export function mount(host) {
   root.addEventListener('focusin', event => { const id = event.target.dataset?.item; if (id) select(id); });
   kind = currentWeapon(progress()).type || 'greatsword'; chosen = null; only = false;
   setKind(kind); rowOf(chosen)?.focus({preventScroll:true});
-  import('./forge-view.js?v=0.170.0').then(({forgeView}) => {
+  import('./forge-view.js?v=0.171.0').then(({forgeView}) => {
     if (mine !== serial || !root) return;
     view = forgeView(root.querySelector('.look canvas'), root.querySelector('.look i')); if (chosen) view.show(equipment(chosen), progress());
   }).catch(error => console.warn('見た目を出せません', error));

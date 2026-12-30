@@ -84,7 +84,9 @@ export class BossAuthority {
   updatePlayer(id,player) {
     if(!player||![player.x,player.z,player.hp,player.yaw].every(Number.isFinite))return;
     this.players.set(id,{id,x:clamp(player.x,-this.limit,this.limit),z:clamp(player.z,-this.limit,this.limit),hp:clamp(player.hp,0,150),
-      yaw:player.yaw,dead:player.hp<=0,...(Number.isInteger(player.ail)&&player.ail>0&&player.ail<1024?{ail:player.ail}:{}),...(validPose(player.pose)?{pose:player.pose}:{})});
+      yaw:player.yaw,dead:player.hp<=0,...(Number.isInteger(player.ail)&&player.ail>0&&player.ail<1024?{ail:player.ail}:{}),
+      ...(/^p[1-5]$/.test(player.aid)&&player.aid!==id?{aid:player.aid}:{}), // 助け起こしている相手
+      ...(validPose(player.pose)?{pose:player.pose}:{})});
   }
 
   target(x,z,locked=true) {
